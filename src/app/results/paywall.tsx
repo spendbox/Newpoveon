@@ -30,7 +30,7 @@ type Perk = { icon: IconName; anim: string; tint: string; title: string; text: s
 /**
  * Before paying. Built on methods that are known to help people decide, without pressure tricks:
  * credit for the effort already made, a locked preview of their own results, what their plan will
- * focus on, the value laid out clearly, a small daily price, a refund promise, and the button always
+ * focus on, the value laid out clearly, a small daily price, and the button always
  * in reach. Anything urgent is shown free.
  */
 export function Paywall({ results, answers, saved, offer, confirming, onOffline }: {
@@ -139,7 +139,7 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline 
           <div className="mt-5">{cta}</div>
           <div className="mt-4 grid grid-cols-3 gap-2 text-[12px] font-medium text-muted">
             <span className="flex flex-col items-center gap-1"><Icon name="shield" size={18} strokeWidth={2} className="text-primary" />Paystack secure</span>
-            <span className="flex flex-col items-center gap-1"><Icon name="arrowLeft" size={18} strokeWidth={2} className="text-primary" />7-day refund</span>
+            <span className="flex flex-col items-center gap-1"><Icon name="lock" size={18} strokeWidth={2} className="text-primary" />Private to you</span>
             <span className="flex flex-col items-center gap-1"><Icon name="heart" size={18} strokeWidth={2} className="text-primary" />WHO-based tools</span>
           </div>
         </div>

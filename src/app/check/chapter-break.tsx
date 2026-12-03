@@ -7,6 +7,10 @@ import { Button } from "@/components/ui";
 import { beatsAt, big, CHAPTERS, factsFor, minutesLeft, words, type ChapterKey } from "@/lib/chapters";
 import type { Answers } from "@/lib/questions";
 import { whatsappShareLink } from "@/lib/whatsapp";
+import Image from "next/image";
+import { PersonalityButtons } from "@/components/personality-card";
+import { cardImage, PERSONALITIES, personalityFor } from "@/lib/personality";
+import { AgeFace } from "./age-face";
 
 const LOOK: Record<ChapterKey, { bg: string; hex: string; ink: string; soft: string; chip: string; icon: IconName }> = {
   you: { bg: "bg-[#FFD166]", hex: "#FFD166", ink: "text-ink", soft: "text-ink/70", chip: "bg-ink/10", icon: "user" },
@@ -148,6 +152,10 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
   const f = factsFor(answers, now);
   const beats = useLiveBeats(answers.dob);
   const next = CHAPTERS[chapter + 1];
+  const [leaving, setLeaving] = useState(false);
+  const persona = PERSONALITIES[personalityFor(answers)];
+  const age = f.days ? Math.floor(f.days / 365.25) : null;
+  const showFace = key === "you" && age !== null && (answers.sex === "female" || answers.sex === "male");
   /** Each part rises into place, one after another. */
   const rise = (i: number, y = 24) => (reduce ? {} : { initial: { opacity: 0, y }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.2 + i * 0.12, duration: 0.5, ease: [0.2, 0.8, 0.2, 1] as const } });
 
@@ -170,10 +178,10 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
     ];
   } else if (key === "nights") {
     head = f.sleepYears ? <>You&apos;ve spent about <CountUp to={f.sleepYears} decimals={1} /> years of your life asleep</> : <>Sleep chapter done</>;
-    lines = [f.days ? `That's ${big(f.days)} nights of dreams.` : null, "Owl or Eagle? Your personality is almost ready."];
+    lines = [f.days ? `That's ${big(f.days)} nights of dreams.` : null];
   } else {
     head = <>That&apos;s everything!</>;
-    lines = [f.days ? `You've seen ${big(f.days)} sunrises, and today's one counts.` : "Thank you for sharing all of that.", "Ready to meet your health personality?"];
+    lines = [f.days ? `You've seen ${big(f.days)} sunrises, and today's one counts.` : "Thank you for sharing all of that.", "Here's your health personality, free to share. Your full results and personal plan are ready to unlock."];
   }
 
   return (
@@ -194,6 +202,11 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
 
         <div className="flex flex-1 flex-col justify-center py-10 md:grid md:grid-cols-[1.5fr_1fr] md:items-center md:gap-14 md:py-8">
           <div>
+          {showFace ? (
+            <motion.div initial={reduce ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 220, damping: 16, delay: 0.25 }}>
+              <AgeFace age={age!} female={answers.sex === "female"} />
+            </motion.div>
+          ) : (
           <motion.span className="block w-fit" initial={reduce ? false : { scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.25 }}>
             <motion.span className={`flex h-24 w-24 items-center justify-center rounded-full md:h-28 md:w-28 ${look.chip}`}
               animate={reduce ? undefined : key === "heart" ? { scale: [1, 1.12, 1, 1.08, 1] } : { y: [0, -8, 0] }}
@@ -201,6 +214,7 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
               <Icon name={look.icon} size={48} strokeWidth={2} />
             </motion.span>
           </motion.span>
+          )}
 
           <motion.h2 id="chapter-done" className={`mt-7 text-[34px] leading-[1.1] font-bold md:text-[48px] ${look.ink}`} {...rise(1)}>{head}</motion.h2>
           <div className="mt-4 flex flex-col gap-2">
@@ -216,7 +230,19 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
           </div>
 
           <motion.div initial={reduce ? false : { opacity: 0, x: 40, scale: 0.96 }} animate={{ opacity: 1, x: 0, scale: 1 }} transition={{ duration: 0.6, delay: 0.75, ease: [0.2, 0.8, 0.2, 1] }}>
+          {final ? (
+            <div className={`mt-8 flex flex-col items-center rounded-[var(--radius-xl)] ${look.chip} p-5 text-center md:mt-0 md:p-7`}>
+              <p className="text-[13px] font-semibold tracking-[0.08em] uppercase opacity-80">Your health personality</p>
+              <motion.div className="mt-3" initial={reduce ? false : { opacity: 0, scale: 0.6, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 140, damping: 13, delay: 1 }}>
+                <Image src={cardImage(persona.id)} alt={`${persona.name}: ${persona.tagline}`} width={1080} height={1920} className="w-[150px] rounded-[14px] shadow-[0_18px_40px_rgba(0,0,0,0.35)] md:w-[180px]" />
+              </motion.div>
+              <p className="mt-4 text-[22px] leading-tight font-bold">You&apos;re {persona.name}!</p>
+              <p className={`mt-1 text-[15px] ${look.soft}`}>{persona.tagline}</p>
+              <div className="mt-4"><PersonalityButtons id={persona.id} dark /></div>
+            </div>
+          ) : (
           <PlanProgress chapter={chapter} answers={answers} chip={look.chip} soft={look.soft} tick={look.hex} next={next ? `${next.title} · about ${minutesLeft(questionsLeft)} min` : null} />
+          )}
           </motion.div>
         </div>
 
@@ -224,7 +250,10 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
           <button type="button" onClick={onBack} className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${look.chip}`} aria-label="Back to the last question">
             <Icon name="arrowLeft" size={20} strokeWidth={2} />
           </button>
-          <Button className="min-h-[56px] flex-1 text-[17px]" onClick={onContinue} iconRight="arrowRight">{final ? "Reveal my personality" : "Continue"}</Button>
+          <Button className="min-h-[56px] flex-1 text-[17px]" disabled={leaving} iconRight="arrowRight"
+            onClick={() => { if (final) setLeaving(true); onContinue(); }}>
+            {final ? (leaving ? "Opening…" : "Unlock my results") : "Continue"}
+          </Button>
         </motion.div>
       </div>
     </motion.section>

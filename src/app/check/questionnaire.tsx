@@ -168,8 +168,9 @@ export function Questionnaire() {
   function leaveBreak() {
     if (!brk) return;
     const sc = buildScreens(visibleQuestions(answers));
-    setBrk(null);
+    // The last break stays on screen while the results page opens, so the last question never flashes back.
     if (brk.next >= sc.length) return finish();
+    setBrk(null);
     setDir(1);
     update({ currentId: sc[brk.next][0].id });
     window.scrollTo({ top: 0 });
