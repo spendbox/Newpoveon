@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { animate, motion, useReducedMotion } from "framer-motion";
 import { site } from "@/config/site";
 import { Icon, type IconName } from "@/components/icons";
 import { Button } from "@/components/ui";
@@ -54,13 +54,15 @@ function PlanProgress({ chapter, answers, chip, soft, tick, next }: { chapter: n
       </div>
       <ul className="mt-4 flex flex-col gap-2" aria-label="What we've learned so far">
         {LEARNED.map((t, i) => (
-          <li key={t} className={`flex items-center gap-2.5 text-[15px] ${i <= chapter ? "font-semibold" : soft}`}>
-            <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${i <= chapter ? "bg-current" : "border-2 border-current opacity-40"}`}>
+          <motion.li key={t} className={`flex items-center gap-2.5 text-[15px] ${i <= chapter ? "font-semibold" : soft}`}
+            initial={reduce ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1 + i * 0.08, duration: 0.35 }}>
+            <motion.span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${i <= chapter ? "bg-current" : "border-2 border-current opacity-40"}`}
+              initial={reduce || i !== chapter ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14, delay: 1.9 }}>
               {i <= chapter && <span style={{ color: tick }} className="flex"><Icon name="check" size={14} strokeWidth={3} /></span>}
-            </span>
+            </motion.span>
             <span>{t}</span>
             {i === chapter + 1 && <span className={`ml-auto text-[12px] ${soft}`}>Next</span>}
-          </li>
+          </motion.li>
         ))}
       </ul>
       {next && <p className={`mt-4 text-[13px] ${soft}`}>Next: {next}</p>}
@@ -94,6 +96,43 @@ function Confetti() {
   );
 }
 
+/** A number that counts up from zero when the screen opens. */
+function CountUp({ to, decimals = 0, delay = 0.5 }: { to: number; decimals?: number; delay?: number }) {
+  const reduce = useReducedMotion();
+  const [n, setN] = useState(reduce ? to : 0);
+  useEffect(() => {
+    if (reduce) return;
+    const c = animate(0, to, { duration: 1.4, delay, ease: [0.16, 1, 0.3, 1], onUpdate: setN });
+    return () => c.stop();
+  }, [to, delay, reduce]);
+  return <span className="tabular">{decimals ? n.toFixed(decimals) : big(n)}</span>;
+}
+
+/** The heartbeat count: counts up from zero, then keeps ticking live. */
+function HeartCount({ beats }: { beats: number }) {
+  const reduce = useReducedMotion();
+  const [start] = useState(beats);
+  const [done, setDone] = useState(!!reduce);
+  const [n, setN] = useState(reduce ? beats : 0);
+  useEffect(() => {
+    if (reduce) return;
+    const c = animate(0, start, { duration: 1.8, delay: 0.5, ease: [0.16, 1, 0.3, 1], onUpdate: setN, onComplete: () => setDone(true) });
+    return () => c.stop();
+  }, [start, reduce]);
+  return <span className="tabular">{big(done ? beats : n)}</span>;
+}
+
+/** Soft shapes drifting slowly in the background. */
+function Drift() {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <motion.span className="absolute -top-24 -right-24 h-80 w-80 rounded-full bg-current opacity-[0.06]" animate={{ x: [0, -30, 0], y: [0, 24, 0] }} transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }} />
+      <motion.span className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-current opacity-[0.05]" animate={{ x: [0, 36, 0], y: [0, -20, 0] }} transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }} />
+      <motion.span className="absolute top-1/3 left-1/2 h-40 w-40 rounded-full bg-current opacity-[0.04]" animate={{ x: [0, 40, -20, 0], y: [0, -30, 10, 0] }} transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }} />
+    </div>
+  );
+}
+
 /**
  * The pause between chapters: a cheerful screen with fun, personal numbers (never health risks), how
  * close we are to making their personal plan, and what's next. It stays until the person taps Continue.
@@ -109,16 +148,18 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
   const f = factsFor(answers, now);
   const beats = useLiveBeats(answers.dob);
   const next = CHAPTERS[chapter + 1];
+  /** Each part rises into place, one after another. */
+  const rise = (i: number, y = 24) => (reduce ? {} : { initial: { opacity: 0, y }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.2 + i * 0.12, duration: 0.5, ease: [0.2, 0.8, 0.2, 1] as const } });
 
   let head: React.ReactNode = null, lines: React.ReactNode[] = [], share: string | null = null;
   if (key === "you") {
-    head = f.days ? <>You&apos;ve been alive for <span className="whitespace-nowrap">{big(f.days)} days</span></> : <>Nice to meet you!</>;
+    head = f.days ? <>You&apos;ve been alive for <span className="whitespace-nowrap"><CountUp to={f.days} /> days</span></> : <>Nice to meet you!</>;
     lines = [
-      f.hours ? <>That&apos;s about {big(f.hours)} hours, and {big(f.moons ?? 0)} full moons.</> : "Let's find out how your body's doing.",
+      f.hours ? <>That&apos;s {big(f.hours)} hours, and about {big(f.moons ?? 0)} full moons.</> : "Let's find out how your body's doing.",
       f.birthdayIn === 0 ? "Happy birthday today!" : f.birthdayIn !== null ? `Your next birthday is in ${f.birthdayIn} ${f.birthdayIn === 1 ? "day" : "days"}.` : null,
     ];
   } else if (key === "heart") {
-    head = beats ? <>Your heart has beaten about <span className="tabular block font-display text-[44px] leading-none md:text-[52px]">{big(beats)}</span> times</> : <>Your heart section is done</>;
+    head = beats ? <>Your heart has beaten about <span className="block font-display text-[44px] leading-none md:text-[52px]"><HeartCount beats={beats} /></span> times</> : <>Your heart section is done</>;
     lines = ["It's never taken a day off. Let's look after it."];
     if (beats) share = `My heart has beaten about ${words(beats)} times so far. How many times has yours? Find out on Poveon: ${site.siteUrl}/?utm_source=heartbeats`;
   } else if (key === "day") {
@@ -128,56 +169,64 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
       f.breaths ? `You've taken about ${words(f.breaths)} breaths so far.` : null,
     ];
   } else if (key === "nights") {
-    head = f.sleepYears ? <>You&apos;ve spent about {f.sleepYears} years of your life asleep</> : <>Sleep chapter done</>;
-    lines = [f.days ? `That's around ${big(f.days)} nights of dreams.` : null, "Owl or Eagle? Your personality is almost ready."];
+    head = f.sleepYears ? <>You&apos;ve spent about <CountUp to={f.sleepYears} decimals={1} /> years of your life asleep</> : <>Sleep chapter done</>;
+    lines = [f.days ? `That's ${big(f.days)} nights of dreams.` : null, "Owl or Eagle? Your personality is almost ready."];
   } else {
     head = <>That&apos;s everything!</>;
-    lines = [f.days ? `You've seen about ${big(f.days)} sunrises, and today's one counts.` : "Thank you for sharing all of that.", "Ready to meet your health personality?"];
+    lines = [f.days ? `You've seen ${big(f.days)} sunrises, and today's one counts.` : "Thank you for sharing all of that.", "Ready to meet your health personality?"];
   }
 
   return (
-    <section className={`fixed inset-0 z-50 overflow-y-auto ${look.bg} ${look.ink}`} role="dialog" aria-modal="true" aria-labelledby="chapter-done" aria-live="polite">
+    <motion.section className={`fixed inset-0 z-50 overflow-y-auto ${look.bg} ${look.ink}`} role="dialog" aria-modal="true" aria-labelledby="chapter-done" aria-live="polite"
+      initial={reduce ? false : { clipPath: "circle(0% at 50% 100%)" }} animate={{ clipPath: "circle(150% at 50% 100%)" }} transition={{ duration: 0.7, ease: [0.65, 0, 0.35, 1] }}>
+      {!reduce && <Drift />}
       {final && !reduce && <Confetti />}
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[1040px] flex-col px-6 pt-6 md:px-10 md:pt-8 md:pb-10">
-        <div className="flex items-center justify-between">
+        <motion.div className="flex items-center justify-between" {...rise(0, -12)}>
           <span className={`rounded-full ${look.chip} px-3.5 py-1.5 text-[14px] font-semibold`}>Chapter {chapter + 1} of {CHAPTERS.length} done</span>
           <span className="flex gap-2" aria-hidden="true">
-            {CHAPTERS.map((c, i) => <span key={c.key} className={`h-3 w-3 rounded-full bg-current ${i <= chapter ? "" : "opacity-25"}`} />)}
+            {CHAPTERS.map((c, i) => (
+              <motion.span key={c.key} className={`h-3 w-3 rounded-full bg-current ${i <= chapter ? "" : "opacity-25"}`}
+                initial={reduce || i !== chapter ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 12, delay: 0.6 }} />
+            ))}
           </span>
-        </div>
+        </motion.div>
 
         <div className="flex flex-1 flex-col justify-center py-10 md:grid md:grid-cols-[1.5fr_1fr] md:items-center md:gap-14 md:py-8">
           <div>
-          <motion.span className={`flex h-24 w-24 items-center justify-center rounded-full md:h-28 md:w-28 ${look.chip}`}
-            animate={reduce ? undefined : key === "heart" ? { scale: [1, 1.12, 1, 1.08, 1] } : { y: [0, -8, 0] }}
-            transition={key === "heart" ? { duration: 0.86, repeat: Infinity } : { duration: 2.2, repeat: Infinity }}>
-            <Icon name={look.icon} size={48} strokeWidth={2} />
+          <motion.span className="block w-fit" initial={reduce ? false : { scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.25 }}>
+            <motion.span className={`flex h-24 w-24 items-center justify-center rounded-full md:h-28 md:w-28 ${look.chip}`}
+              animate={reduce ? undefined : key === "heart" ? { scale: [1, 1.12, 1, 1.08, 1] } : { y: [0, -8, 0] }}
+              transition={key === "heart" ? { duration: 0.86, repeat: Infinity, delay: 1 } : { duration: 2.2, repeat: Infinity, delay: 1 }}>
+              <Icon name={look.icon} size={48} strokeWidth={2} />
+            </motion.span>
           </motion.span>
 
-          <h2 id="chapter-done" className={`mt-7 text-[34px] leading-[1.1] font-bold md:text-[48px] ${look.ink}`}>{head}</h2>
+          <motion.h2 id="chapter-done" className={`mt-7 text-[34px] leading-[1.1] font-bold md:text-[48px] ${look.ink}`} {...rise(1)}>{head}</motion.h2>
           <div className="mt-4 flex flex-col gap-2">
-            {lines.filter(Boolean).map((l, i) => <p key={i} className={`text-[18px] leading-snug md:text-[20px] ${look.soft}`}>{l}</p>)}
+            {lines.filter(Boolean).map((l, i) => <motion.p key={i} className={`text-[18px] leading-snug md:text-[20px] ${look.soft}`} {...rise(2 + i)}>{l}</motion.p>)}
           </div>
-          <p className={`mt-3 text-[13px] ${look.soft}`}>Fun estimates, not measurements.</p>
 
           {share && (
-            <a href={whatsappShareLink(share)} target="_blank" rel="noopener noreferrer" className={`mt-5 inline-flex min-h-[44px] w-fit items-center gap-2 rounded-full ${look.chip} px-5 text-[15px] font-semibold whitespace-nowrap`}>
+            <motion.a {...rise(4)} href={whatsappShareLink(share)} target="_blank" rel="noopener noreferrer" className={`mt-5 inline-flex min-h-[44px] w-fit items-center gap-2 rounded-full ${look.chip} px-5 text-[15px] font-semibold whitespace-nowrap`}>
               <Icon name="whatsapp" size={18} /> Share this
-            </a>
+            </motion.a>
           )}
 
           </div>
 
+          <motion.div initial={reduce ? false : { opacity: 0, x: 40, scale: 0.96 }} animate={{ opacity: 1, x: 0, scale: 1 }} transition={{ duration: 0.6, delay: 0.75, ease: [0.2, 0.8, 0.2, 1] }}>
           <PlanProgress chapter={chapter} answers={answers} chip={look.chip} soft={look.soft} tick={look.hex} next={next ? `${next.title} · about ${minutesLeft(questionsLeft)} min` : null} />
+          </motion.div>
         </div>
 
-        <div className={`sticky bottom-0 -mx-6 flex gap-3 px-6 pt-3 pb-5 md:static md:mx-0 md:ml-auto md:w-[420px] md:px-0 md:pt-0 md:pb-0 ${look.bg}`}>
+        <motion.div {...rise(5, 20)} className={`sticky bottom-0 -mx-6 flex gap-3 px-6 pt-3 pb-5 md:static md:mx-0 md:ml-auto md:w-[420px] md:px-0 md:pt-0 md:pb-0 ${look.bg}`}>
           <button type="button" onClick={onBack} className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${look.chip}`} aria-label="Back to the last question">
             <Icon name="arrowLeft" size={20} strokeWidth={2} />
           </button>
           <Button className="min-h-[56px] flex-1 text-[17px]" onClick={onContinue} iconRight="arrowRight">{final ? "Reveal my personality" : "Continue"}</Button>
-        </div>
+        </motion.div>
       </div>
-    </section>
+    </motion.section>
   );
 }
