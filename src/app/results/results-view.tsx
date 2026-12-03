@@ -47,9 +47,9 @@ export function ResultsView({ offer, signedInEmail = null }: { offer: Offer; sig
     setConfirming(true);
     fetch("/api/check/confirm", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(ref ? { reference: ref } : { screeningId: s!.screeningId, ownerToken: s!.ownerToken }) })
       .then((r) => r.json()).catch(() => ({}))
-      .then((d: { paid?: boolean; screeningId?: string | null; accountCreated?: boolean }) => {
+      .then((d: { paid?: boolean; screeningId?: string | null; accountCreated?: boolean; covered?: boolean }) => {
         if (d.paid && (!d.screeningId || d.screeningId === s!.screeningId)) {
-          const next = { ...s!, paid: true, accountNew: !!d.accountCreated || s!.accountNew };
+          const next = { ...s!, paid: true, covered: !!d.covered || s!.covered, accountNew: !!d.accountCreated || s!.accountNew };
           saveSaved(next);
           setSaved(next);
         }
@@ -98,7 +98,8 @@ export function ResultsView({ offer, signedInEmail = null }: { offer: Offer; sig
     );
   }
   if (!offline && saved && !saved.paid) {
-    return <Paywall results={results} answers={progress.answers} saved={saved} offer={offer} confirming={confirming} onOffline={() => setOffline(true)} />;
+    return <Paywall results={results} answers={progress.answers} saved={saved} offer={offer} confirming={confirming} onOffline={() => setOffline(true)}
+      onSaved={(s) => { saveSaved(s); setSaved(s); window.scrollTo({ top: 0 }); }} />;
   }
   return <Reveal results={results} answers={progress.answers} saved={offline ? null : saved} offer={offer} signedIn={!!signedInEmail} />;
 }
@@ -129,7 +130,10 @@ function EmailGate({ progress, onDone }: { progress: Progress; onDone: (s: Saved
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.screeningId) {
         rememberMe({ email: email.trim(), phone: phone.trim() || undefined });
-        onDone({ screeningId: data.screeningId, ownerToken: data.ownerToken, email: email.trim(), phone: phone.trim() || undefined, savedAt: new Date().toISOString() });
+        onDone({
+          screeningId: data.screeningId, ownerToken: data.ownerToken, email: email.trim(), phone: phone.trim() || undefined, savedAt: new Date().toISOString(),
+          ...(data.paid ? { paid: true, covered: true } : data.memberUntil ? { memberUntil: data.memberUntil as string } : {}),
+        });
       } else if (res.status === 503) {
         // Backend not connected yet (e.g. a preview): still show results, nothing stored.
         onDone(null);
@@ -219,8 +223,10 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
 
       {saved?.paid && signedIn && (
         <section className="mt-4 flex flex-col gap-3 rounded-[var(--radius-xl)] border border-primary/30 bg-primary-soft p-5" aria-label="Your plan">
-          <p className="flex items-center gap-2 font-semibold"><Icon name="target" size={20} strokeWidth={2} className="text-primary" /> Your {offer.months}-month plan is ready</p>
-          <p className="text-[15px] text-ink/80">We&apos;ve made a plan from these results{offer.perk ? `, and you get ${perkText(offer.perk)} while it's active` : ""}. Open it to see this week&apos;s steps.</p>
+          <p className="flex items-center gap-2 font-semibold"><Icon name="target" size={20} strokeWidth={2} className="text-primary" /> {saved.covered ? "Free with your plan" : `Your ${offer.months}-month plan is ready`}</p>
+          <p className="text-[15px] text-ink/80">{saved.covered
+            ? "Your plan is still running, so this check cost nothing. These results are saved to your account, so you can see how you've changed."
+            : <>We&apos;ve made a plan from these results{offer.perk ? `, and you get ${perkText(offer.perk)} while it's active` : ""}. Open it to see this week&apos;s steps.</>}</p>
           <ButtonLink href="/account/plan" icon="target">Open my plan</ButtonLink>
         </section>
       )}

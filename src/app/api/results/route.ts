@@ -4,6 +4,7 @@ import { isComplete, sanitizeAnswers } from "@/lib/questions";
 import { computeResults, RESULTS_VERSION } from "@/lib/scoring/results";
 import { currentUser, supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 import { insertScreening } from "@/lib/screening-insert";
+import { activePlanFor, unlockIfMember } from "@/lib/check/member";
 import { randomToken, sha256 } from "@/lib/tokens";
 
 /**
@@ -48,6 +49,13 @@ export async function POST(req: Request) {
       await sb.from("profiles").update({ latest_answers: answers, phone: phone ?? undefined, updated_at: new Date().toISOString() }).eq("id", user.id);
     }
 
+    // Paid before and the plan is still running? Then this check is free: straight away if they're
+    // logged in as this email, otherwise once they log in (so a stranger can't use their email).
+    const member = await activePlanFor(email);
+    if (member) {
+      const paid = await unlockIfMember(data.id);
+      return json({ screeningId: data.id, ownerToken, paid, covered: true, memberUntil: member.paidUntil });
+    }
     return json({ screeningId: data.id, ownerToken });
   } catch (e) {
     return handleError(e);

@@ -13,7 +13,7 @@ const MIN = 10;
  * `presetEmail`: the email is already known (just paid for a check): no email box, one tap sends the code.
  * Otherwise a remembered email (from this browser) is offered as "Continue as …".
  */
-export function LoginForm({ next, changeEmail, presetEmail }: { next: string; changeEmail?: string; presetEmail?: string }) {
+export function LoginForm({ next, changeEmail, presetEmail, onDone }: { next: string; changeEmail?: string; presetEmail?: string; onDone?: () => void }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState(changeEmail ?? presetEmail ?? "");
@@ -62,6 +62,8 @@ export function LoginForm({ next, changeEmail, presetEmail }: { next: string; ch
   }
   function done() {
     rememberMe({ email, hasAccount: true });
+    // Stay on this page (e.g. unlocking a check after logging in) when the page asks to.
+    if (onDone) { onDone(); router.refresh(); return; }
     router.push(next);
     router.refresh();
   }

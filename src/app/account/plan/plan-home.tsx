@@ -193,7 +193,7 @@ export function PlanHome({ goals, today, paidUntil, reminders, startsOn, recheck
         </label>
         <ButtonLink href="/account/plan?edit=1" variant="secondary" icon="edit">Change my plan</ButtonLink>
       </section>
-      <p className="text-center text-xs text-subtle">Your plan runs until {long.format(d(paidUntil))}. It doesn&apos;t renew automatically.</p>
+      <p className="text-center text-xs text-subtle">Your plan runs until {long.format(d(paidUntil))}. Until then, taking the check again is free. It doesn&apos;t renew automatically.</p>
     </div>
   );
 }
