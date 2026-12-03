@@ -61,7 +61,6 @@ function Face({ stage, female }: { stage: number; female: boolean }) {
       {baby
         ? <ellipse cx="100" cy={eyeY + 26} rx="6" ry="5" fill={INK} opacity="0.8" />
         : <path d={`M${100 - 16} ${eyeY + 32} q16 14 32 0`} stroke={INK} strokeWidth="4" fill="none" strokeLinecap="round" />}
-      {(stage === 4 || middle) && !female && <path d={`M${100 - 22} ${eyeY + 44} q22 18 44 0`} stroke={HAIR} strokeWidth="5" fill="none" strokeLinecap="round" opacity="0.35" />}
 
       {/* Glasses for older faces */}
       {older && <g fill="none" stroke={INK} strokeWidth="3"><circle cx="80" cy={eyeY} r="13" /><circle cx="120" cy={eyeY} r="13" /><path d={`M93 ${eyeY} h14`} /></g>}
