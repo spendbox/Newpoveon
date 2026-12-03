@@ -1,23 +1,72 @@
 "use client";
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { site } from "@/config/site";
 import { Icon, type IconName } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { beatsAt, big, CHAPTERS, factsFor, minutesLeft, words, type ChapterKey } from "@/lib/chapters";
-import { cardImage, personalityFor } from "@/lib/personality";
 import type { Answers } from "@/lib/questions";
 import { whatsappShareLink } from "@/lib/whatsapp";
 
-const LOOK: Record<ChapterKey, { bg: string; ink: string; soft: string; chip: string; icon: IconName }> = {
-  you: { bg: "bg-[#FFD166]", ink: "text-ink", soft: "text-ink/70", chip: "bg-ink/10", icon: "user" },
-  heart: { bg: "bg-[#D9452B]", ink: "text-white", soft: "text-white/80", chip: "bg-white/15", icon: "heart" },
-  day: { bg: "bg-[#8FD3BF]", ink: "text-ink", soft: "text-ink/70", chip: "bg-ink/10", icon: "run" },
-  nights: { bg: "bg-[#1D2A4D]", ink: "text-white", soft: "text-white/75", chip: "bg-white/12", icon: "moon" },
-  mind: { bg: "bg-[#0E2A24]", ink: "text-white", soft: "text-white/75", chip: "bg-white/12", icon: "mind" },
+const LOOK: Record<ChapterKey, { bg: string; hex: string; ink: string; soft: string; chip: string; icon: IconName }> = {
+  you: { bg: "bg-[#FFD166]", hex: "#FFD166", ink: "text-ink", soft: "text-ink/70", chip: "bg-ink/10", icon: "user" },
+  heart: { bg: "bg-[#D9452B]", hex: "#D9452B", ink: "text-white", soft: "text-white/80", chip: "bg-white/15", icon: "heart" },
+  day: { bg: "bg-[#8FD3BF]", hex: "#8FD3BF", ink: "text-ink", soft: "text-ink/70", chip: "bg-ink/10", icon: "run" },
+  nights: { bg: "bg-[#1D2A4D]", hex: "#1D2A4D", ink: "text-white", soft: "text-white/75", chip: "bg-white/12", icon: "moon" },
+  mind: { bg: "bg-[#0E2A24]", hex: "#0E2A24", ink: "text-white", soft: "text-white/75", chip: "bg-white/12", icon: "mind" },
 };
-const BLUR = [22, 16, 10, 5, 0];
+
+/** What we've learned in each chapter, for the "your plan is X% ready" checklist. */
+const LEARNED = ["Your age and body", "Your heart and health", "Your daily routine", "Your sleep", "How you've been feeling"];
+
+/** One line about how their own answers shape their plan. Kind, never about risk. */
+function planLine(chapter: number, a: Answers): string {
+  switch (CHAPTERS[chapter].key) {
+    case "you": return "Your plan will be made for you, not copied from everyone else's.";
+    case "heart": return "Your plan can now include steps to look after your heart and health.";
+    case "day": return a.active_days === "5+" || a.active_days === "2-4" ? "We'll build on how active you already are." : "We'll start with small, easy steps you can actually keep.";
+    case "nights": return a.sleep_hours === "lt6" ? "We'll help you get more rest, without slowing your hustle." : a.sleep_hours === "7-9" ? "We'll protect the good sleep you already get." : "We'll fit your plan around your sleep.";
+    default: return "Next: meet your health personality, then see your results.";
+  }
+}
+
+/** A ring and checklist: how close we are to understanding them and making their personal plan. */
+function PlanProgress({ chapter, answers, chip, soft, tick, next }: { chapter: number; answers: Answers; chip: string; soft: string; tick: string; next: string | null }) {
+  const reduce = useReducedMotion();
+  const pct = Math.round(((chapter + 1) / CHAPTERS.length) * 100);
+  const before = Math.round((chapter / CHAPTERS.length) * 100);
+  const r = 34, c = 2 * Math.PI * r;
+  return (
+    <div className={`mt-8 rounded-[var(--radius-xl)] ${chip} p-5 md:mt-0 md:p-7`}>
+      <div className="flex items-center gap-4">
+        <span className="relative h-[84px] w-[84px] shrink-0" aria-hidden="true">
+          <svg viewBox="0 0 84 84" width="84" height="84" className="-rotate-90">
+            <circle cx="42" cy="42" r={r} fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="8" />
+            <motion.circle cx="42" cy="42" r={r} fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeDasharray={c}
+              initial={{ strokeDashoffset: c * (1 - (reduce ? pct : before) / 100) }} animate={{ strokeDashoffset: c * (1 - pct / 100) }} transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }} />
+          </svg>
+          <span className={`absolute inset-0 flex items-center justify-center font-display font-bold ${pct === 100 ? "text-[18px]" : "text-[22px]"}`}>{pct}%</span>
+        </span>
+        <span>
+          <b className="block text-[17px] leading-tight md:text-[19px]">{pct === 100 ? "We know you well enough to make your plan" : `Your personal plan is ${pct}% ready`}</b>
+          <span className={`mt-1 block text-[14px] leading-snug ${soft}`}>{planLine(chapter, answers)}</span>
+        </span>
+      </div>
+      <ul className="mt-4 flex flex-col gap-2" aria-label="What we've learned so far">
+        {LEARNED.map((t, i) => (
+          <li key={t} className={`flex items-center gap-2.5 text-[15px] ${i <= chapter ? "font-semibold" : soft}`}>
+            <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${i <= chapter ? "bg-current" : "border-2 border-current opacity-40"}`}>
+              {i <= chapter && <span style={{ color: tick }} className="flex"><Icon name="check" size={14} strokeWidth={3} /></span>}
+            </span>
+            <span>{t}</span>
+            {i === chapter + 1 && <span className={`ml-auto text-[12px] ${soft}`}>Next</span>}
+          </li>
+        ))}
+      </ul>
+      {next && <p className={`mt-4 text-[13px] ${soft}`}>Next: {next}</p>}
+    </div>
+  );
+}
 
 /** The heartbeat count, ticking up live at about 70 a minute. */
 function useLiveBeats(dob: unknown): number | null {
@@ -46,8 +95,8 @@ function Confetti() {
 }
 
 /**
- * The pause between chapters: a cheerful screen with fun, personal numbers (never health risks), a
- * glimpse of the personality taking shape, and what's next. It stays until the person taps Continue.
+ * The pause between chapters: a cheerful screen with fun, personal numbers (never health risks), how
+ * close we are to making their personal plan, and what's next. It stays until the person taps Continue.
  */
 export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBack }: {
   chapter: number; answers: Answers; questionsLeft: number; onContinue: () => void; onBack: () => void;
@@ -59,7 +108,6 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
   const [now] = useState(() => new Date());
   const f = factsFor(answers, now);
   const beats = useLiveBeats(answers.dob);
-  const persona = personalityFor(answers);
   const next = CHAPTERS[chapter + 1];
 
   let head: React.ReactNode = null, lines: React.ReactNode[] = [], share: string | null = null;
@@ -90,7 +138,7 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
   return (
     <section className={`fixed inset-0 z-50 overflow-y-auto ${look.bg} ${look.ink}`} role="dialog" aria-modal="true" aria-labelledby="chapter-done" aria-live="polite">
       {final && !reduce && <Confetti />}
-      <div className={`relative mx-auto flex min-h-dvh w-full flex-col px-6 pt-6 pb-8 md:px-10 md:pt-8 md:pb-10 ${final ? "max-w-[680px]" : "max-w-[1040px]"}`}>
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[1040px] flex-col px-6 pt-6 md:px-10 md:pt-8 md:pb-10">
         <div className="flex items-center justify-between">
           <span className={`rounded-full ${look.chip} px-3.5 py-1.5 text-[14px] font-semibold`}>Chapter {chapter + 1} of {CHAPTERS.length} done</span>
           <span className="flex gap-2" aria-hidden="true">
@@ -98,7 +146,7 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
           </span>
         </div>
 
-        <div className={`flex flex-1 flex-col justify-center py-10 md:py-8 ${final ? "" : "md:grid md:grid-cols-[1.5fr_1fr] md:items-center md:gap-14"}`}>
+        <div className="flex flex-1 flex-col justify-center py-10 md:grid md:grid-cols-[1.5fr_1fr] md:items-center md:gap-14 md:py-8">
           <div>
           <motion.span className={`flex h-24 w-24 items-center justify-center rounded-full md:h-28 md:w-28 ${look.chip}`}
             animate={reduce ? undefined : key === "heart" ? { scale: [1, 1.12, 1, 1.08, 1] } : { y: [0, -8, 0] }}
@@ -120,21 +168,10 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
 
           </div>
 
-          {!final && (
-            <div className={`mt-8 flex items-center gap-4 rounded-[var(--radius-xl)] ${look.chip} p-4 md:mt-0 md:flex-col md:items-center md:gap-5 md:p-7 md:text-center`}>
-              <span className="relative h-[104px] w-[58px] shrink-0 overflow-hidden rounded-lg md:h-[260px] md:w-[146px] md:rounded-2xl">
-                <Image src={cardImage(persona, true)} alt="" width={540} height={960} className="h-full w-full object-cover" style={{ filter: `blur(${BLUR[chapter]}px)` }} />
-                <span className="absolute inset-0 flex items-center justify-center font-display text-3xl font-bold text-white drop-shadow md:text-6xl">?</span>
-              </span>
-              <span className="text-[15px] leading-snug md:text-[16px]">
-                <b className="block">Your health personality is taking shape…</b>
-                <span className={look.soft}>Next: {next.title} · about {minutesLeft(questionsLeft)} min</span>
-              </span>
-            </div>
-          )}
+          <PlanProgress chapter={chapter} answers={answers} chip={look.chip} soft={look.soft} tick={look.hex} next={next ? `${next.title} · about ${minutesLeft(questionsLeft)} min` : null} />
         </div>
 
-        <div className={`flex gap-3 ${final ? "" : "md:ml-auto md:w-[420px]"}`}>
+        <div className={`sticky bottom-0 -mx-6 flex gap-3 px-6 pt-3 pb-5 md:static md:mx-0 md:ml-auto md:w-[420px] md:px-0 md:pt-0 md:pb-0 ${look.bg}`}>
           <button type="button" onClick={onBack} className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${look.chip}`} aria-label="Back to the last question">
             <Icon name="arrowLeft" size={20} strokeWidth={2} />
           </button>
