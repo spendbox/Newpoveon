@@ -47,8 +47,7 @@ function Confetti() {
 
 /**
  * The pause between chapters: a cheerful screen with fun, personal numbers (never health risks), a
- * glimpse of the personality taking shape, and what's next. Tap to continue; it also moves on by
- * itself after a few seconds, except at the end.
+ * glimpse of the personality taking shape, and what's next. It stays until the person taps Continue.
  */
 export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBack }: {
   chapter: number; answers: Answers; questionsLeft: number; onContinue: () => void; onBack: () => void;
@@ -62,13 +61,6 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
   const beats = useLiveBeats(answers.dob);
   const persona = personalityFor(answers);
   const next = CHAPTERS[chapter + 1];
-  const auto = !final;
-
-  useEffect(() => {
-    if (!auto) return;
-    const t = setTimeout(onContinue, 9000);
-    return () => clearTimeout(t);
-  }, [auto, onContinue]);
 
   let head: React.ReactNode = null, lines: React.ReactNode[] = [], share: string | null = null;
   if (key === "you") {
@@ -142,11 +134,6 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
         </button>
         <Button className="flex-1" onClick={onContinue} iconRight="arrowRight">{final ? "Reveal my personality" : "Continue"}</Button>
       </div>
-      {auto && !reduce && (
-        <span className="relative mt-3 block h-1 overflow-hidden rounded-full bg-current/15" aria-hidden="true">
-          <motion.span className="block h-full bg-current/60" initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: 9, ease: "linear" }} />
-        </span>
-      )}
     </section>
   );
 }

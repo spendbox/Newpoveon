@@ -4,7 +4,7 @@ import { HELP } from "@/lib/help";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { AnswerTile, ProgressWalker } from "@/components/client";
+import { AnswerTile } from "@/components/client";
 import { QuestionArt } from "@/components/question-art";
 import { DobInput } from "@/components/dob-input";
 import { Icon } from "@/components/icons";
@@ -16,14 +16,29 @@ import { loadProgress, saveProgress, type Progress } from "@/lib/storage";
 import { newCheckId, track, trackCheck } from "@/lib/track";
 import { ChapterBreak } from "./chapter-break";
 
-function cheerFor(i: number, total: number) {
-  if (i >= total - 1) return "Last one!";
-  const f = i / total;
-  if (f < 0.12) return "Easy start";
-  if (f < 0.42) return "Nice, keep going";
-  if (f < 0.58) return "Halfway there!";
-  if (f < 0.85) return "You're doing great";
-  return "Almost done";
+function cheerFor(f: number) {
+  if (f <= 0) return "New chapter";
+  if (f < 0.4) return "Nice, keep going";
+  if (f < 0.6) return "Halfway through this chapter";
+  if (f < 0.9) return "You're doing great";
+  return "Chapter almost done!";
+}
+
+/** Progress for the chapter you're in: 5 segments, the current one filling up as you answer. */
+function ChapterProgress({ chapter, fraction }: { chapter: number; fraction: number }) {
+  const pct = Math.round(Math.max(0, Math.min(1, fraction)) * 100);
+  return (
+    <div className="mt-4">
+      <div className="flex gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`Chapter ${chapter + 1} of ${CHAPTERS.length}: ${pct}% done`}>
+        {CHAPTERS.map((c, i) => (
+          <span key={c.key} className={`relative overflow-hidden rounded-full bg-line ${i === chapter ? "h-2.5 flex-[3]" : "h-1.5 flex-1 self-center"}`}>
+            <span className="absolute inset-y-0 left-0 rounded-full bg-primary transition-[width] duration-500" style={{ width: i < chapter ? "100%" : i === chapter ? `${pct}%` : "0%" }} />
+          </span>
+        ))}
+      </div>
+      <p className="mt-2 text-[13px] font-semibold text-primary">{cheerFor(fraction)}</p>
+    </div>
+  );
 }
 
 /** Titles for screens that hold several questions. */
@@ -80,6 +95,26 @@ export function Questionnaire() {
   const q = screen?.[0];
   const chapter = q ? chapterOf(q.topic) : 0;
   const questionsLeft = q ? list.length - list.indexOf(q) : 0;
+  const isAnswered = (x: Question) => {
+    const v = answers[x.id];
+    return v !== undefined && !(Array.isArray(v) && v.length === 0);
+  };
+  // Sub-steps: on a screen with several questions, the next one appears once the one before is answered.
+  const firstOpen = screen ? screen.findIndex((x) => !isAnswered(x)) : -1;
+  const lastDone = screen ? screen.reduce((m, x, i) => (isAnswered(x) ? i : m), -1) : -1;
+  const shown = !screen ? 0 : firstOpen === -1 ? screen.length : Math.max(firstOpen + 1, lastDone + 1);
+  // Progress inside the current chapter, counting answered sub-steps.
+  const chapterScreens = screens.filter((s) => chapterOf(s[0].topic) === chapter);
+  const pos = screen ? chapterScreens.indexOf(screen) : 0;
+  const chapterFraction = screen ? (pos + screen.filter(isAnswered).length / screen.length) / Math.max(1, chapterScreens.length) : 0;
+
+  // Bring a newly revealed sub-step into view.
+  const lastShownId = screen && shown > 1 ? screen[shown - 1].id : null;
+  useEffect(() => {
+    if (!lastShownId) return;
+    const t = setTimeout(() => document.getElementById(`step-${lastShownId}`)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }), 120);
+    return () => clearTimeout(t);
+  }, [lastShownId, reduce]);
 
   // Count how far this attempt gets: which question is on screen (no answers are sent).
   const sid = progress?.sessionId;
@@ -174,10 +209,6 @@ export function Questionnaire() {
     );
   }
 
-  const isAnswered = (x: Question) => {
-    const v = answers[x.id];
-    return v !== undefined && !(Array.isArray(v) && v.length === 0);
-  };
   const single = screen.length === 1;
   const value = answers[q.id];
   const answered = screen.every(isAnswered);
@@ -205,7 +236,7 @@ export function Questionnaire() {
         </Link>
       </div>
 
-      <ProgressWalker fraction={index / Math.max(1, screens.length - 1)} cheer={cheerFor(index, screens.length)} />
+      <ChapterProgress chapter={chapter} fraction={chapterFraction} />
 
       <AnimatePresence mode="wait" initial={false} custom={dir}>
         <motion.section
@@ -231,9 +262,11 @@ export function Questionnaire() {
               <h1 id={`q-${q.id}`} className="text-[26px] leading-[1.15] font-semibold">{GROUP_TITLE[q.group ?? ""] ?? q.title}</h1>
               {q.help && q.kind === "choice" && <p className="mt-2 text-[15px] leading-snug text-muted">{q.help}</p>}
               <div className="mt-5 flex flex-col gap-4">
-                {screen.map((x) => (
-                  <div key={x.id} className="rounded-[var(--radius-lg)] border border-line bg-surface p-4">
-                    <p id={`q-${x.id}`} className="text-[16px] leading-snug font-semibold">{x.title}</p>
+                {screen.slice(0, shown).map((x, i) => (
+                  <motion.div key={x.id} id={`step-${x.id}`} className={`scroll-mt-24 rounded-[var(--radius-lg)] border bg-surface p-4 ${i === shown - 1 && !isAnswered(x) ? "border-primary/50 shadow-[var(--shadow-md)]" : "border-line"}`}
+                    initial={reduce || i === 0 ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+                    <p className="text-[12px] font-semibold text-subtle">{i + 1} of {screen.length}</p>
+                    <p id={`q-${x.id}`} className="mt-0.5 text-[16px] leading-snug font-semibold">{x.title}</p>
                     {x.help && x.kind !== "choice" && <p className="mt-1 text-[13px] leading-snug text-muted">{x.help}</p>}
                     <div className="mt-3">
                       {x.kind === "choice" && x.group === "who5" ? (
@@ -251,13 +284,13 @@ export function Questionnaire() {
                         <QuestionInput q={x} value={answers[x.id]} onChoose={(v) => choose(x, v, false)} onSet={(v) => setAnswer(x.id, v)} />
                       )}
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </>
           )}
 
-          {(!single || q.kind !== "choice" || answered) && (
+          {(single ? q.kind !== "choice" || answered : answered) && (
             <Button className="mt-6 w-full" disabled={!answered} onClick={() => goTo(index + 1)} iconRight="arrowRight">
               {last ? "Finish" : "Continue"}
             </Button>
