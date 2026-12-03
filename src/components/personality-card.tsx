@@ -7,6 +7,7 @@ import { site } from "@/config/site";
 import { cardImage, PERSONALITIES, shareText, type PersonalityId } from "@/lib/personality";
 import { whatsappShareLink } from "@/lib/whatsapp";
 import { Icon } from "./icons";
+import { ShareRow } from "./share-row";
 
 /**
  * Share the card image itself. On phones this opens the share sheet with the picture attached, so
@@ -54,6 +55,7 @@ function Buttons({ id, dark = false }: { id: PersonalityId; dark?: boolean }) {
           <Icon name="download" size={18} strokeWidth={2.2} /> Save image
         </a>
       </div>
+      <div className="mt-2"><ShareRow text={`I'm ${PERSONALITIES[id].name}! What's your health personality? Find out on Poveon:`} url={`${site.siteUrl}/personality/${id}`} dark={dark} label="Or share the link on" /></div>
       {state === "fallback" && (
         <p className={`text-[13px] ${dark ? "text-white/75" : "text-muted"}`} role="status">
           Your card is saved. Attach it in WhatsApp, or post it to your Status.
