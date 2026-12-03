@@ -55,6 +55,8 @@ export interface SavedScreening {
   covered?: boolean;
   /** This email has a plan running until this date: they log in to unlock for free. */
   memberUntil?: string;
+  /** That account has a password, so they log in with it (no emailed code). */
+  hasPassword?: boolean;
   /** An account was created for this email when they paid. */
   accountNew?: boolean;
 }

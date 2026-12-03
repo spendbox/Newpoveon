@@ -11,13 +11,13 @@ import { currentUser, supabaseAdmin } from "@/lib/supabase/server";
  */
 
 /** The account and plan end date for an email, if its plan is still active today. */
-export async function activePlanFor(email: string): Promise<{ userId: string; paidUntil: string } | null> {
+export async function activePlanFor(email: string): Promise<{ userId: string; paidUntil: string; hasPassword: boolean } | null> {
   const sb = supabaseAdmin();
-  const { data: p } = await sb.from("profiles").select("id").ilike("email", email.trim()).maybeSingle();
+  const { data: p } = await sb.from("profiles").select("id, has_password").ilike("email", email.trim()).maybeSingle();
   if (!p) return null;
   const { data: plan } = await sb.from("plans").select("status, paid_until").eq("user_id", p.id).maybeSingle();
   if (!plan || plan.status !== "active" || !plan.paid_until || plan.paid_until < lagosDay()) return null;
-  return { userId: p.id as string, paidUntil: plan.paid_until as string };
+  return { userId: p.id as string, paidUntil: plan.paid_until as string, hasPassword: Boolean(p.has_password) };
 }
 
 /**

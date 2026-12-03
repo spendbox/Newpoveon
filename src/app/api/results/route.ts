@@ -54,7 +54,7 @@ export async function POST(req: Request) {
     const member = await activePlanFor(email);
     if (member) {
       const paid = await unlockIfMember(data.id);
-      return json({ screeningId: data.id, ownerToken, paid, covered: true, memberUntil: member.paidUntil });
+      return json({ screeningId: data.id, ownerToken, paid, covered: true, memberUntil: member.paidUntil, hasPassword: member.hasPassword });
     }
     return json({ screeningId: data.id, ownerToken });
   } catch (e) {

@@ -13,9 +13,10 @@ const MIN = 10;
  * `presetEmail`: the email is already known (just paid for a check): no email box, one tap sends the code.
  * Otherwise a remembered email (from this browser) is offered as "Continue as …".
  */
-export function LoginForm({ next, changeEmail, presetEmail, onDone }: { next: string; changeEmail?: string; presetEmail?: string; onDone?: () => void }) {
+export function LoginForm({ next, changeEmail, presetEmail, withPassword, onDone }: { next: string; changeEmail?: string; presetEmail?: string; withPassword?: boolean; onDone?: () => void }) {
   const router = useRouter();
-  const [step, setStep] = useState<Step>("email");
+  // We already know this email has a password: ask for it straight away, no emailed code.
+  const [step, setStep] = useState<Step>(presetEmail && withPassword ? "password" : "email");
   const [email, setEmail] = useState(changeEmail ?? presetEmail ?? "");
   /** An email remembered on this device, offered as one tap. */
   const [known, setKnown] = useState<string | null>(null);

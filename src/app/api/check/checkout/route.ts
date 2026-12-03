@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     const member = await activePlanFor(s!.email);
     if (member) {
       if (await unlockIfMember(s!.id)) return json({ paid: true, covered: true });
-      return json({ memberUntil: member.paidUntil });
+      return json({ memberUntil: member.paidUntil, hasPassword: member.hasPassword });
     }
     return json(await startCheckCheckout(s!));
   } catch (e) {

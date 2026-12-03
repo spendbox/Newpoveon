@@ -132,7 +132,7 @@ function EmailGate({ progress, onDone }: { progress: Progress; onDone: (s: Saved
         rememberMe({ email: email.trim(), phone: phone.trim() || undefined });
         onDone({
           screeningId: data.screeningId, ownerToken: data.ownerToken, email: email.trim(), phone: phone.trim() || undefined, savedAt: new Date().toISOString(),
-          ...(data.paid ? { paid: true, covered: true } : data.memberUntil ? { memberUntil: data.memberUntil as string } : {}),
+          ...(data.paid ? { paid: true, covered: true } : data.memberUntil ? { memberUntil: data.memberUntil as string, hasPassword: !!data.hasPassword } : {}),
         });
       } else if (res.status === 503) {
         // Backend not connected yet (e.g. a preview): still show results, nothing stored.

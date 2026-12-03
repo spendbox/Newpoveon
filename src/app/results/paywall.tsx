@@ -68,7 +68,7 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline,
     const d = r ? await r.json().catch(() => ({})) : {};
     if (r?.ok && d.authorizationUrl) { window.location.assign(d.authorizationUrl); return; }
     if (r?.ok && d.paid) { onSaved({ ...saved, paid: true, covered: !!d.covered }); return; }
-    if (r?.ok && d.memberUntil) { setBusy(false); onSaved({ ...saved, memberUntil: d.memberUntil }); return; }
+    if (r?.ok && d.memberUntil) { setBusy(false); onSaved({ ...saved, memberUntil: d.memberUntil, hasPassword: !!d.hasPassword }); return; }
     if (r?.status === 503) { onOffline(); return; }
     setBusy(false);
     setError(d.error ?? "We couldn't start the payment. Please try again.");
@@ -116,11 +116,11 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline,
         <motion.section {...rise(1)} className="mt-6 rounded-[var(--radius-xl)] border-2 border-primary bg-primary-soft p-5" aria-labelledby="pw-member">
           <p className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.06em] text-primary uppercase"><Icon name="check" size={16} strokeWidth={3} /> No payment needed</p>
           <h2 id="pw-member" className="mt-1 text-[22px] leading-tight font-semibold">Welcome back! This check is free</h2>
-          <p className="mt-1 text-[15px] text-ink/80">Your plan is active until <b className="whitespace-nowrap">{memberUntil}</b>. Log in as <b className="break-all">{saved.email}</b> to unlock these results. We just need to check it&apos;s really you.</p>
+          <p className="mt-1 text-[15px] text-ink/80">Your plan is active until <b className="whitespace-nowrap">{memberUntil}</b>. {saved.hasPassword ? "Enter your password" : <>Log in as <b className="break-all">{saved.email}</b></>} to unlock these results. We just need to check it&apos;s really you.</p>
           {error && <div className="mt-3"><Notice tone="warn">{error}</Notice></div>}
           {busy || confirming
             ? <p className="mt-4 text-[15px] font-medium">Unlocking your results…</p>
-            : <div className="-mt-2"><LoginForm next="/results" presetEmail={saved.email} onDone={unlockMember} /></div>}
+            : <div className="-mt-2"><LoginForm next="/results" presetEmail={saved.email} withPassword={saved.hasPassword} onDone={unlockMember} /></div>}
         </motion.section>
       )}
 
