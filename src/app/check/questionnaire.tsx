@@ -202,10 +202,7 @@ export function Questionnaire() {
   if (brk) {
     const left = brk.next < screens.length ? list.length - list.indexOf(screens[brk.next][0]) : 0;
     return (
-      <div className={shell}>
-        <ChapterBreak key={brk.chapter} chapter={brk.chapter} answers={answers} questionsLeft={left} onContinue={leaveBreak} onBack={() => setBrk(null)} />
-        <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-subtle"><Icon name="shield" size={14} strokeWidth={2} /> Saved privately on this phone as you go</p>
-      </div>
+      <ChapterBreak key={brk.chapter} chapter={brk.chapter} answers={answers} questionsLeft={left} onContinue={leaveBreak} onBack={() => setBrk(null)} />
     );
   }
 
