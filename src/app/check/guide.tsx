@@ -2,23 +2,13 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { GUIDE_NAME } from "@/lib/chat";
-
-/** Pove, the guide: a simple friendly face in Poveon green. */
-export function GuideAvatar({ size = 36 }: { size?: number }) {
-  return (
-    <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true" className="shrink-0">
-      <circle cx="20" cy="20" r="20" fill="#136F58" />
-      <circle cx="14.5" cy="17" r="2.4" fill="#FFFFFF" /><circle cx="25.5" cy="17" r="2.4" fill="#FFFFFF" />
-      <path d="M13 24 Q20 30.5 27 24" fill="none" stroke="#FFD166" strokeWidth="2.8" strokeLinecap="round" />
-    </svg>
-  );
-}
+import { Pove } from "./pove";
 
 /**
  * The guide's chat bubbles. A short "typing…" moment, then each line appears, like a message.
  * The first line (a reply to the last answer) is tinted; the next one leads into the question.
  */
-export function Guide({ lines, replyFirst = false }: { lines: string[]; replyFirst?: boolean }) {
+export function Guide({ lines, replyFirst = false, big = false }: { lines: string[]; replyFirst?: boolean; big?: boolean }) {
   const reduce = useReducedMotion();
   const [typing, setTyping] = useState(!reduce && lines.length > 0);
   useEffect(() => {
@@ -29,8 +19,8 @@ export function Guide({ lines, replyFirst = false }: { lines: string[]; replyFir
   if (!lines.length) return null;
 
   return (
-    <div className="flex items-end gap-2.5" aria-live="polite">
-      <GuideAvatar />
+    <div className={big ? "flex flex-col items-start gap-4" : "flex items-end gap-2.5"} aria-live="polite">
+      <Pove size={big ? 104 : 44} happy={replyFirst} wave={big} />
       <div className="flex min-w-0 flex-col items-start gap-1.5">
         <span className="sr-only">{GUIDE_NAME} says:</span>
         <AnimatePresence mode="wait" initial={false}>

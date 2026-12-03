@@ -332,7 +332,7 @@ function Hello({ shell, onDone, onClose }: { shell: string; onDone: (name: strin
         </button>
       </div>
       <div className="mt-8">
-        <Guide lines={[`Hi! I'm ${GUIDE_NAME} 👋`, "I'll walk you through this. It's a quick chat about you, and there are no wrong answers.", "First, what should I call you?"]} />
+        <Guide big lines={[`Hi! I'm ${GUIDE_NAME} 👋`, "I'll walk you through this. It's a quick chat about you, and there are no wrong answers.", "First, what should I call you?"]} />
       </div>
       <form className="mt-6 flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (name) onDone(name); }}>
         <label htmlFor="first-name" className="text-[15px] font-semibold">Your first name</label>
