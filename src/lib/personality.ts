@@ -1,64 +1,102 @@
 /**
- * Health personalities: a fun, shareable result worked out from everyday habits (activity, sleep,
- * food, how people have been feeling). It never uses or reveals any health risk, score or number,
- * so everyone gets a card they're happy to post. The real results stay private in the dashboard.
+ * Health personalities: a fun, shareable result worked out from everyday habits. It never uses or
+ * reveals any health risk, score or number, so everyone gets a card they're happy to post.
+ *
+ * 50 personalities = 10 characters (from how active they are and how they sleep) × 5 flavours (from
+ * how they've been feeling and what they eat). For example "The Sunny Lion" or "The Green Night Owl".
+ * The words and colours live in personality-data.json, which also makes the card images.
  */
+import data from "./personality-data.json";
 import type { Answers } from "./questions";
 
-export type PersonalityId = "lion" | "hustler" | "eagle" | "baobab" | "owl" | "jollof" | "tortoise" | "spirit";
+export type BaseId = keyof typeof data.bases;
+export type FlavorId = keyof typeof data.flavors;
+export type PersonalityId = `${FlavorId}-${BaseId}`;
 
 export type Personality = {
   id: PersonalityId;
-  name: string; // "The Lagos Hustler"
+  base: BaseId;
+  flavor: FlavorId;
+  name: string; // "The Sunny Lion"
   tagline: string;
   traits: [string, string, string];
   power: string;
   weather: string;
-  /** Card colours, for the page around the image. */
   bg: string;
   ink: string;
 };
 
-export const PERSONALITIES: Record<PersonalityId, Personality> = {
-  hustler: { id: "hustler", name: "The Lagos Hustler", tagline: "Big energy, big dreams. Sleep is for later.", traits: ["Runs on purpose", "Always on the move", "The friend with the plan"], power: "Energy that never runs out", weather: "Body weather: sunny, with a 60% chance of jollof.", bg: "#FFD166", ink: "#10221D" },
-  baobab: { id: "baobab", name: "The Baobab", tagline: "Rooted, steady, built to last.", traits: ["Calm in any storm", "Good habits, every day", "Everyone's safe place"], power: "Consistency that grows into strength", weather: "Body weather: clear skies and deep roots.", bg: "#136F58", ink: "#FFFFFF" },
-  owl: { id: "owl", name: "The Night Owl", tagline: "The city sleeps. Your ideas don't.", traits: ["Creative after dark", "Deep thinker", "Best ideas at midnight"], power: "Ideas that shine when others sleep", weather: "Body weather: starry, with bright ideas after 10pm.", bg: "#1D2A4D", ink: "#FFFFFF" },
-  eagle: { id: "eagle", name: "The Eagle", tagline: "Up before the sun, already winning.", traits: ["Early riser", "Sharp focus", "Always a step ahead"], power: "Mornings that set the pace", weather: "Body weather: bright and early, clear all day.", bg: "#FF8A5B", ink: "#10221D" },
-  tortoise: { id: "tortoise", name: "The Tortoise", tagline: "Slow and steady wins the race.", traits: ["Calm and unbothered", "Sleeps like a champion", "Never in a rush"], power: "Peace that keeps you going", weather: "Body weather: calm, with long sunny spells of rest.", bg: "#8FD3BF", ink: "#0E2A24" },
-  jollof: { id: "jollof", name: "Jollof Royalty", tagline: "Good food, good people, good life.", traits: ["Life of the party", "Feeds everyone", "Joy is the main dish"], power: "Bringing people together", weather: "Body weather: warm, with a 100% chance of party jollof.", bg: "#D9452B", ink: "#FFFFFF" },
-  lion: { id: "lion", name: "The Lion", tagline: "Born to lead the pack.", traits: ["Strong routine", "Leads by example", "Never skips a workout"], power: "Strength others can follow", weather: "Body weather: hot, with strong winds of motivation.", bg: "#7A3E12", ink: "#FFFFFF" },
-  spirit: { id: "spirit", name: "The Free Spirit", tagline: "Flexible, curious, always flowing.", traits: ["Goes with the flow", "Loves new things", "Every day is different"], power: "Joy in every new day", weather: "Body weather: breezy, with sudden adventures likely.", bg: "#EFEDFE", ink: "#1D2A4D" },
-};
+export const BASE_IDS = Object.keys(data.bases) as BaseId[];
+export const FLAVOR_IDS = Object.keys(data.flavors) as FlavorId[];
 
+function build(flavor: FlavorId, base: BaseId): Personality {
+  const b = data.bases[base], f = data.flavors[flavor];
+  return {
+    id: `${flavor}-${base}`, base, flavor,
+    name: `The ${f.name} ${b.name}`,
+    tagline: b.tagline,
+    traits: [b.traits[0], b.traits[1], f.trait],
+    power: b.power,
+    weather: f.weather,
+    bg: b.bg,
+    ink: b.ink,
+  };
+}
+
+export const PERSONALITIES = Object.fromEntries(
+  FLAVOR_IDS.flatMap((f) => BASE_IDS.map((b) => [`${f}-${b}`, build(f, b)])),
+) as Record<PersonalityId, Personality>;
 export const PERSONALITY_IDS = Object.keys(PERSONALITIES) as PersonalityId[];
 export const isPersonalityId = (s: string): s is PersonalityId => s in PERSONALITIES;
 
+/** Links shared before there were 50 personalities still work. */
+export const LEGACY_IDS: Record<string, PersonalityId> = {
+  hustler: "sunny-hustler", baobab: "green-baobab", owl: "curious-owl", eagle: "sunny-eagle",
+  tortoise: "cool-tortoise", jollof: "jollof-baobab", lion: "sunny-lion", spirit: "curious-spirit",
+};
+
 const n = (v: unknown) => (typeof v === "string" && /^\d$/.test(v) ? Number(v) : null);
 
-/**
- * Which personality fits, from lifestyle answers only. Rules run in order and the first match wins;
- * everyone lands somewhere, and every personality is a flattering one.
- */
-export function personalityFor(a: Answers): PersonalityId {
-  const act = a.active_days; // "0-1" | "2-4" | "5+"
-  const sleep = a.sleep_hours; // "lt6" | "6-7" | "7-9" | "gt9"
-  const veg = a.veg_daily; // "yes" | "no"
-  const cheer = (n(a.who1) ?? 0) + (n(a.who5) ?? 0); // cheerful + interested, 0 to 10
-  const calm = n(a.who2) ?? 0;
-  const restful = sleep === "7-9" || sleep === "gt9";
-
-  if (act === "5+" && sleep === "7-9") return "lion";
-  if ((act === "5+" || act === "2-4") && sleep === "lt6") return "hustler";
-  if (act === "5+") return "eagle";
-  if (veg === "yes" && restful && act === "2-4") return "baobab";
-  if (sleep === "lt6" || (sleep === "6-7" && act === "0-1")) return "owl";
-  if (cheer >= 7) return "jollof";
-  if (restful && calm >= 3) return "tortoise";
-  if (act === "2-4" && veg === "yes") return "baobab";
-  return "spirit";
+/** The character, from how active they are and how much they sleep. */
+export function baseFor(a: Answers): BaseId {
+  const act = a.active_days, sleep = a.sleep_hours;
+  const grid: Record<string, Record<string, BaseId>> = {
+    "5+": { lt6: "hustler", "6-7": "eagle", "7-9": "lion", gt9: "cheetah" },
+    "2-4": { lt6: "bee", "6-7": "spirit", "7-9": "baobab", gt9: "palm" },
+    "0-1": { lt6: "owl", "6-7": "spirit", "7-9": "tortoise", gt9: "tortoise" },
+  };
+  return (typeof act === "string" && typeof sleep === "string" && grid[act]?.[sleep]) || "spirit";
 }
 
-/** The card image, and a small one for the dashboard. */
+/** A small, stable number from their answers, so ties go the same way every time but differ between people. */
+function seed(a: Answers): number {
+  const s = `${a.dob ?? ""}|${a.sex ?? ""}|${a.height ?? ""}`;
+  let h = 7;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+/** The flavour, from how they've been feeling (WHO-5) and whether they eat vegetables every day. */
+export function flavorFor(a: Answers): FlavorId {
+  const cheer = n(a.who1) ?? 0, calm = n(a.who2) ?? 0, interest = n(a.who5) ?? 0;
+  const scores: Record<FlavorId, number> = {
+    sunny: cheer,
+    cool: calm,
+    curious: interest,
+    jollof: cheer >= 4 && interest >= 4 ? 5.5 : (cheer + interest) / 2 - 0.5,
+    green: a.veg_daily === "yes" ? 3.5 : 0,
+  };
+  const best = Math.max(...Object.values(scores));
+  const tied = FLAVOR_IDS.filter((f) => scores[f] === best);
+  return tied[seed(a) % tied.length];
+}
+
+/** Their personality: flavour + character. Everyone lands on one of the 50, and each is a flattering one. */
+export function personalityFor(a: Answers): PersonalityId {
+  return `${flavorFor(a)}-${baseFor(a)}`;
+}
+
+/** The card image, and a small one for lists. */
 export const cardImage = (id: PersonalityId, small = false) => `/personality/${id}${small ? "-sm" : ""}.png`;
 
 /** The message that goes with the card when it's shared. */
