@@ -91,7 +91,7 @@ export default async function TermsPage() {
               <li>Each new paid check renews your plan for another {plan.months} months. Nothing renews automatically; we&apos;ll remind you before your plan ends.</li>
               <li>When you pay, we create a Poveon account for your email if you don&apos;t have one, so your results and plan are kept safe. You log in with a code sent to that email.</li>
               <li>Your plan gives general lifestyle guidance based on published guidelines. It is not medical treatment. If you have a heart condition, diabetes, are pregnant, or get chest pain, dizziness or unusual breathlessness when active, talk to a doctor before starting or stepping up.</li>
-              <li>You can ask for a <strong>full refund within 7 days</strong> of paying by emailing {mail}.</li>
+              <li>Because your results are shown as soon as you pay, <strong>health check payments are not refundable</strong>. If you were charged twice or a payment went wrong, email {mail} and we will put it right.</li>
               {perk && consultsOn && <li>While your plan is active, you get <strong>{perk}</strong> every doctor consultation, applied automatically when you book while logged in. We may change this perk for future bookings; it never changes a consult you have already paid for.</li>}
               {perk && !consultsOn && <li>While your plan is active, you get <strong>{perkText(perk)}</strong>. Mention that you&apos;re a plan member when you book on WhatsApp and we&apos;ll apply it. We may change this perk for future bookings; it never changes a test you have already paid for.</li>}
               <li>You can change your plan or switch off reminder emails at any time.</li>
