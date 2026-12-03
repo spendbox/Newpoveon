@@ -11,6 +11,7 @@ import Image from "next/image";
 import { PersonalityButtons } from "@/components/personality-card";
 import { cardImage, PERSONALITIES, personalityFor } from "@/lib/personality";
 import { AgeFace } from "./age-face";
+import { Walker } from "./walker";
 
 const LOOK: Record<ChapterKey, { bg: string; hex: string; ink: string; soft: string; chip: string; icon: IconName }> = {
   you: { bg: "bg-[#FFD166]", hex: "#FFD166", ink: "text-ink", soft: "text-ink/70", chip: "bg-ink/10", icon: "user" },
@@ -205,6 +206,10 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
           {showFace ? (
             <motion.div initial={reduce ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 220, damping: 16, delay: 0.25 }}>
               <AgeFace age={age!} female={answers.sex === "female"} />
+            </motion.div>
+          ) : key === "day" ? (
+            <motion.div initial={reduce ? false : { opacity: 0, x: -60 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.25, ease: [0.2, 0.8, 0.2, 1] }}>
+              <Walker brisk={f.active} />
             </motion.div>
           ) : (
           <motion.span className="block w-fit" initial={reduce ? false : { scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.25 }}>

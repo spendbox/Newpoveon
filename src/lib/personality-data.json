@@ -1,0 +1,21 @@
+{
+  "bases": {
+    "lion": { "name": "Lion", "tagline": "Born to lead the pack.", "traits": ["Strong routine", "Leads by example"], "power": "Strength others can follow", "bg": "#7A3E12", "ink": "#FFFFFF" },
+    "eagle": { "name": "Eagle", "tagline": "Up before the sun, already winning.", "traits": ["Early riser", "Sharp focus"], "power": "Mornings that set the pace", "bg": "#FF8A5B", "ink": "#10221D" },
+    "hustler": { "name": "Lagos Hustler", "tagline": "Big energy, big dreams. Sleep is for later.", "traits": ["Runs on purpose", "Always on the move"], "power": "Energy that never runs out", "bg": "#FFD166", "ink": "#10221D" },
+    "cheetah": { "name": "Cheetah", "tagline": "Fast when it counts, rests like a pro.", "traits": ["Quick off the mark", "Knows when to recharge"], "power": "Bursts of speed, then full recovery", "bg": "#264653", "ink": "#FFFFFF" },
+    "bee": { "name": "Bee", "tagline": "Busy, buzzing and getting it done.", "traits": ["Always on a mission", "Makes things happen"], "power": "Turning busy days into progress", "bg": "#2B2D42", "ink": "#FFFFFF" },
+    "baobab": { "name": "Baobab", "tagline": "Rooted, steady, built to last.", "traits": ["Calm in any storm", "Good habits, every day"], "power": "Consistency that grows into strength", "bg": "#136F58", "ink": "#FFFFFF" },
+    "palm": { "name": "Palm Tree", "tagline": "Tall, relaxed and always swaying.", "traits": ["Unbothered by the wind", "Rest is part of the plan"], "power": "Staying cool under pressure", "bg": "#BDE0FE", "ink": "#10221D" },
+    "owl": { "name": "Night Owl", "tagline": "The city sleeps. Your ideas don't.", "traits": ["Creative after dark", "Deep thinker"], "power": "Ideas that shine when others sleep", "bg": "#1D2A4D", "ink": "#FFFFFF" },
+    "spirit": { "name": "Free Spirit", "tagline": "Flexible, curious, always flowing.", "traits": ["Goes with the flow", "Every day is different"], "power": "Joy in every new day", "bg": "#EFEDFE", "ink": "#1D2A4D" },
+    "tortoise": { "name": "Tortoise", "tagline": "Slow and steady wins the race.", "traits": ["Never in a rush", "Sleeps like a champion"], "power": "Peace that keeps you going", "bg": "#8FD3BF", "ink": "#0E2A24" }
+  },
+  "flavors": {
+    "sunny": { "name": "Sunny", "trait": "Lights up every room", "weather": "Body weather: sunny all day, with warm spells of laughter.", "badge": "#FFD166" },
+    "cool": { "name": "Cool", "trait": "Calm under pressure", "weather": "Body weather: cool and clear, with a gentle breeze.", "badge": "#8ECAE6" },
+    "curious": { "name": "Curious", "trait": "Always learning something new", "weather": "Body weather: bright, with sudden ideas likely.", "badge": "#C9C1FA" },
+    "jollof": { "name": "Jollof", "trait": "Life of the party", "weather": "Body weather: warm, with a 100% chance of party jollof.", "badge": "#F0623E" },
+    "green": { "name": "Green", "trait": "Loves fresh food", "weather": "Body weather: fresh and green, with plenty of vitamins.", "badge": "#7BC47F" }
+  }
+}

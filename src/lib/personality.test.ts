@@ -1,33 +1,48 @@
 import { describe, expect, it } from "vitest";
-import { cardImage, PERSONALITIES, PERSONALITY_IDS, personalityFor, shareText } from "./personality";
+import { baseFor, cardImage, flavorFor, LEGACY_IDS, PERSONALITIES, PERSONALITY_IDS, personalityFor, shareText } from "./personality";
 
 describe("health personality", () => {
-  it("picks from lifestyle answers", () => {
-    expect(personalityFor({ active_days: "5+", sleep_hours: "7-9" })).toBe("lion");
-    expect(personalityFor({ active_days: "2-4", sleep_hours: "lt6" })).toBe("hustler");
-    expect(personalityFor({ active_days: "5+", sleep_hours: "6-7" })).toBe("eagle");
-    expect(personalityFor({ active_days: "2-4", sleep_hours: "7-9", veg_daily: "yes" })).toBe("baobab");
-    expect(personalityFor({ active_days: "0-1", sleep_hours: "lt6" })).toBe("owl");
-    expect(personalityFor({ active_days: "0-1", sleep_hours: "7-9", who1: "4", who5: "4" })).toBe("jollof");
-    expect(personalityFor({ active_days: "0-1", sleep_hours: "gt9", who2: "3" })).toBe("tortoise");
-    expect(personalityFor({ active_days: "2-4", sleep_hours: "6-7", veg_daily: "no" })).toBe("spirit");
+  it("has 50 personalities, each with a name, three traits and colours", () => {
+    expect(PERSONALITY_IDS).toHaveLength(50);
+    for (const p of Object.values(PERSONALITIES)) {
+      expect(p.name).toMatch(/^The /);
+      expect(p.traits).toHaveLength(3);
+      expect(p.bg).toMatch(/^#/);
+    }
+    expect(PERSONALITIES["sunny-lion"].name).toBe("The Sunny Lion");
+    expect(PERSONALITIES["green-owl"].name).toBe("The Green Night Owl");
   });
 
-  it("gives everyone a personality, even with no answers", () => {
-    expect(personalityFor({})).toBe("spirit");
-    const acts = ["0-1", "2-4", "5+", undefined], sleeps = ["lt6", "6-7", "7-9", "gt9", undefined], vegs = ["yes", "no", undefined];
-    const seen = new Set<string>();
-    for (const active_days of acts) for (const sleep_hours of sleeps) for (const veg_daily of vegs) for (const who1 of ["0", "5"]) for (const who2 of ["0", "5"]) {
-      const a: Record<string, string> = { who1, who5: who1, who2 };
-      if (active_days) a.active_days = active_days;
-      if (sleep_hours) a.sleep_hours = sleep_hours;
-      if (veg_daily) a.veg_daily = veg_daily;
-      const p = personalityFor(a);
-      expect(PERSONALITY_IDS).toContain(p);
-      seen.add(p);
-    }
-    // Every one of the 8 can come up.
-    expect(seen.size).toBe(8);
+  it("picks the character from activity and sleep", () => {
+    expect(baseFor({ active_days: "5+", sleep_hours: "7-9" })).toBe("lion");
+    expect(baseFor({ active_days: "5+", sleep_hours: "lt6" })).toBe("hustler");
+    expect(baseFor({ active_days: "2-4", sleep_hours: "lt6" })).toBe("bee");
+    expect(baseFor({ active_days: "0-1", sleep_hours: "lt6" })).toBe("owl");
+    expect(baseFor({ active_days: "2-4", sleep_hours: "gt9" })).toBe("palm");
+    expect(baseFor({})).toBe("spirit");
+  });
+
+  it("picks the flavour from feelings and food", () => {
+    expect(flavorFor({ who1: "5", who2: "2", who5: "2" })).toBe("sunny");
+    expect(flavorFor({ who1: "2", who2: "5", who5: "2" })).toBe("cool");
+    expect(flavorFor({ who1: "2", who2: "2", who5: "5" })).toBe("curious");
+    expect(flavorFor({ who1: "4", who2: "2", who5: "4" })).toBe("jollof");
+    expect(flavorFor({ who1: "1", who2: "1", who5: "1", veg_daily: "yes" })).toBe("green");
+  });
+
+  it("spreads people across many personalities, and every one of the 50 can come up", () => {
+    const seen = new Map<string, number>();
+    const acts = ["0-1", "2-4", "5+"], sleeps = ["lt6", "6-7", "7-9", "gt9"], scale = ["0", "1", "2", "3", "4", "5"];
+    let people = 0;
+    for (const active_days of acts) for (const sleep_hours of sleeps) for (const veg_daily of ["yes", "no"])
+      for (const who1 of scale) for (const who2 of scale) for (const who5 of scale) for (const dob of ["1980-01-01", "1995-06-30"]) {
+        const p = personalityFor({ active_days, sleep_hours, veg_daily, who1, who2, who5, dob });
+        seen.set(p, (seen.get(p) ?? 0) + 1);
+        people++;
+      }
+    expect(seen.size).toBe(50);
+    // No single personality takes more than 8% of the combinations.
+    expect(Math.max(...seen.values()) / people).toBeLessThan(0.08);
   });
 
   it("never mentions risk or numbers on the card", () => {
@@ -37,9 +52,13 @@ describe("health personality", () => {
     }
   });
 
+  it("old links still lead somewhere", () => {
+    for (const id of Object.values(LEGACY_IDS)) expect(PERSONALITY_IDS).toContain(id);
+  });
+
   it("links and images", () => {
-    expect(cardImage("owl")).toBe("/personality/owl.png");
-    expect(cardImage("owl", true)).toBe("/personality/owl-sm.png");
-    expect(shareText("lion", "https://poveon.com")).toContain("https://poveon.com/personality/lion?utm_source=personality");
+    expect(cardImage("cool-owl")).toBe("/personality/cool-owl.png");
+    expect(cardImage("cool-owl", true)).toBe("/personality/cool-owl-sm.png");
+    expect(shareText("sunny-lion", "https://poveon.com")).toContain("https://poveon.com/personality/sunny-lion?utm_source=personality");
   });
 });
