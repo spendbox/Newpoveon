@@ -1,4 +1,5 @@
 "use client";
+import { unlockSound } from "@/lib/sound";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HELP } from "@/lib/help";
 import Link from "next/link";
@@ -147,6 +148,7 @@ export function Questionnaire() {
 
   /** Move to a screen. Going forward into a new chapter first shows the chapter break. */
   function goTo(i: number, a: Answers = answers, { pause = true } = {}) {
+    unlockSound();
     const sc = buildScreens(visibleQuestions(a));
     const fromChapter = q ? chapterOf(q.topic) : 0;
     if (i >= sc.length) {
@@ -177,6 +179,7 @@ export function Questionnaire() {
   }
 
   function choose(question: Question, value: string, single: boolean) {
+    unlockSound();
     const a = pruneAnswers({ ...answers, [question.id]: value });
     if (Object.keys(answers).length === 0) track("started");
     update({ answers: a, currentId: q?.id ?? question.id });

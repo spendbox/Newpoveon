@@ -16,7 +16,7 @@ export function stageFor(age: number): number {
 const SKIN = "#A86B3C", SKIN_DARK = "#8A5530", HAIR = "#1E1410", GREY = "#B9BEC4", INK = "#10221D";
 
 /** A simple, friendly face for one life stage. Drawn, not a photo; the same every time. */
-function Face({ stage, female }: { stage: number; female: boolean }) {
+function Face({ stage, female, sleeping = false }: { stage: number; female: boolean; sleeping?: boolean }) {
   const baby = stage === 0, child = stage === 1, older = stage === 6, middle = stage === 5;
   // Babies and children have rounder, bigger heads with features lower down.
   const rx = baby ? 60 : child ? 56 : 50;
@@ -54,16 +54,27 @@ function Face({ stage, female }: { stage: number; female: boolean }) {
       {(middle || older) && <g stroke={SKIN_DARK} strokeWidth="2.5" fill="none" strokeLinecap="round"><path d={`M${70} ${eyeY + 24} q-4 10 0 18`} /><path d={`M${130} ${eyeY + 24} q4 10 0 18`} /></g>}
 
       {/* Eyes, cheeks, nose, smile */}
-      <circle cx={100 - 20} cy={eyeY} r={eyeR} fill={INK} /><circle cx={100 + 20} cy={eyeY} r={eyeR} fill={INK} />
-      <circle cx={100 - 18} cy={eyeY - 2} r={eyeR / 3} fill="#FFFFFF" /><circle cx={100 + 22} cy={eyeY - 2} r={eyeR / 3} fill="#FFFFFF" />
+      {sleeping ? (
+        // Closed, peaceful eyes: two soft downward curves.
+        <g stroke={INK} strokeWidth="4" fill="none" strokeLinecap="round">
+          <path d={`M${80 - 9} ${eyeY} q9 8 18 0`} /><path d={`M${120 - 9} ${eyeY} q9 8 18 0`} />
+        </g>
+      ) : (
+        <>
+          <circle cx={100 - 20} cy={eyeY} r={eyeR} fill={INK} /><circle cx={100 + 20} cy={eyeY} r={eyeR} fill={INK} />
+          <circle cx={100 - 18} cy={eyeY - 2} r={eyeR / 3} fill="#FFFFFF" /><circle cx={100 + 22} cy={eyeY - 2} r={eyeR / 3} fill="#FFFFFF" />
+        </>
+      )}
       {(baby || child) && <><circle cx="70" cy={eyeY + 20} r="8" fill="#E8836B" opacity="0.5" /><circle cx="130" cy={eyeY + 20} r="8" fill="#E8836B" opacity="0.5" /></>}
       {!baby && <path d={`M100 ${eyeY + 8} q-4 12 2 14`} stroke={SKIN_DARK} strokeWidth="3" fill="none" strokeLinecap="round" />}
-      {baby
+      {sleeping
+        ? <ellipse cx="100" cy={eyeY + 30} rx="5" ry="4" fill={INK} opacity="0.75" />
+        : baby
         ? <ellipse cx="100" cy={eyeY + 26} rx="6" ry="5" fill={INK} opacity="0.8" />
         : <path d={`M${100 - 16} ${eyeY + 32} q16 14 32 0`} stroke={INK} strokeWidth="4" fill="none" strokeLinecap="round" />}
 
       {/* Glasses for older faces */}
-      {older && <g fill="none" stroke={INK} strokeWidth="3"><circle cx="80" cy={eyeY} r="13" /><circle cx="120" cy={eyeY} r="13" /><path d={`M93 ${eyeY} h14`} /></g>}
+      {older && !sleeping && <g fill="none" stroke={INK} strokeWidth="3"><circle cx="80" cy={eyeY} r="13" /><circle cx="120" cy={eyeY} r="13" /><path d={`M93 ${eyeY} h14`} /></g>}
       {female && !baby && !older && <circle cx={100 + rx - 2} cy={eyeY + 22} r="4" fill="#FFD166" />}
     </svg>
   );
@@ -100,6 +111,34 @@ export function AgeFace({ age, female }: { age: number; female: boolean }) {
         initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
         {today ? `You today, age ${age}` : STAGES[stage]}
       </motion.span>
+    </div>
+  );
+}
+
+/**
+ * Their face today, fast asleep, with Zs floating up. With reduced motion the Zs stay still.
+ */
+export function SleepyFace({ age, female }: { age: number | null; female: boolean }) {
+  const reduce = useReducedMotion();
+  const stage = age === null ? 4 : stageFor(age);
+  const zs = [{ x: 0, size: 20, delay: 0 }, { x: 12, size: 26, delay: 0.7 }, { x: 26, size: 34, delay: 1.4 }, { x: 42, size: 42, delay: 2.1 }];
+  return (
+    <div className="relative h-36 w-52 md:h-40 md:w-56">
+      <motion.div className="absolute top-0 left-0 h-36 w-36 md:h-40 md:w-40"
+        animate={reduce ? undefined : { scale: [1, 1.03, 1], rotate: [-4, -2, -4] }}
+        transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}>
+        <Face stage={stage} female={female} sleeping />
+      </motion.div>
+      <div className="absolute top-2 left-[132px] md:left-[148px]" aria-hidden="true">
+        {zs.map((z, i) => (
+          <motion.span key={i} className="absolute font-display font-bold" style={{ left: z.x, fontSize: z.size, top: 40 - i * 4 }}
+            initial={reduce ? { opacity: 0.8 - i * 0.15, y: -i * 26 } : { opacity: 0, y: 10, x: 0 }}
+            animate={reduce ? undefined : { opacity: [0, 1, 1, 0], y: [10, -20, -50, -80], x: [0, 6, -4, 8] }}
+            transition={{ duration: 2.8, repeat: Infinity, delay: z.delay, ease: "easeOut" }}>
+            z
+          </motion.span>
+        ))}
+      </div>
     </div>
   );
 }

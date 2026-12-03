@@ -10,7 +10,9 @@ import { whatsappShareLink } from "@/lib/whatsapp";
 import Image from "next/image";
 import { PersonalityButtons } from "@/components/personality-card";
 import { cardImage, PERSONALITIES, personalityFor } from "@/lib/personality";
-import { AgeFace } from "./age-face";
+import { AgeFace, SleepyFace } from "./age-face";
+import { HeartPump } from "./heart-pump";
+import { celebrate, chime, footstep, lullaby, setSoundOn, soundOn } from "@/lib/sound";
 import { Walker } from "./walker";
 
 const LOOK: Record<ChapterKey, { bg: string; hex: string; ink: string; soft: string; chip: string; icon: IconName }> = {
@@ -139,6 +141,38 @@ function Drift() {
 }
 
 /**
+ * A soft sound for each break: a chime, footsteps in time with the walker, a quiet lullaby, a small
+ * celebration at the end. (The heart's sound comes from HeartPump, in time with each beat.)
+ */
+function useBreakSound(key: ChapterKey, final: boolean, on: boolean, stepMs: number) {
+  useEffect(() => {
+    if (!on) return;
+    if (final) { const t = setTimeout(celebrate, 700); return () => clearTimeout(t); }
+    if (key === "you") { const t = setTimeout(chime, 600); return () => clearTimeout(t); }
+    if (key === "nights") { const t = setTimeout(lullaby, 700); return () => clearTimeout(t); }
+    if (key === "day") {
+      let n = 0, iv: ReturnType<typeof setInterval> | undefined;
+      // A few footsteps, then quiet, so it never gets annoying.
+      const t = setTimeout(() => { iv = setInterval(() => { footstep(); if (++n >= 8) clearInterval(iv); }, stepMs); }, 900);
+      return () => { clearTimeout(t); if (iv) clearInterval(iv); };
+    }
+  }, [key, final, on, stepMs]);
+}
+
+/** A small speaker button to switch the sounds on or off. */
+function SoundToggle({ on, onChange, chip }: { on: boolean; onChange: (v: boolean) => void; chip: string }) {
+  return (
+    <button type="button" onClick={() => onChange(!on)} className={`flex h-9 w-9 items-center justify-center rounded-full ${chip}`}
+      aria-label={on ? "Turn sound off" : "Turn sound on"} aria-pressed={on}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" fillOpacity="0.2" />
+        {on ? <><path d="M16.5 8.5a5 5 0 0 1 0 7" /><path d="M19 6a8.5 8.5 0 0 1 0 12" /></> : <path d="M17 9l5 6M22 9l-5 6" />}
+      </svg>
+    </button>
+  );
+}
+
+/**
  * The pause between chapters: a cheerful screen with fun, personal numbers (never health risks), how
  * close we are to making their personal plan, and what's next. It stays until the person taps Continue.
  */
@@ -157,6 +191,10 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
   const persona = PERSONALITIES[personalityFor(answers)];
   const age = f.days ? Math.floor(f.days / 365.25) : null;
   const showFace = key === "you" && age !== null && (answers.sex === "female" || answers.sex === "male");
+  const female = answers.sex === "female";
+  const [sound, setSound] = useState(() => soundOn());
+  const toggleSound = (v: boolean) => { setSound(v); setSoundOn(v); };
+  useBreakSound(key, final, sound && !reduce, f.active ? 550 : 850);
   /** Each part rises into place, one after another. */
   const rise = (i: number, y = 24) => (reduce ? {} : { initial: { opacity: 0, y }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.2 + i * 0.12, duration: 0.5, ease: [0.2, 0.8, 0.2, 1] as const } });
 
@@ -193,11 +231,14 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[1040px] flex-col px-6 pt-6 md:px-10 md:pt-8 md:pb-10">
         <motion.div className="flex items-center justify-between" {...rise(0, -12)}>
           <span className={`rounded-full ${look.chip} px-3.5 py-1.5 text-[14px] font-semibold`}>Chapter {chapter + 1} of {CHAPTERS.length} done</span>
+          <span className="flex items-center gap-3">
+          <SoundToggle on={sound} onChange={toggleSound} chip={look.chip} />
           <span className="flex gap-2" aria-hidden="true">
             {CHAPTERS.map((c, i) => (
               <motion.span key={c.key} className={`h-3 w-3 rounded-full bg-current ${i <= chapter ? "" : "opacity-25"}`}
                 initial={reduce || i !== chapter ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 12, delay: 0.6 }} />
             ))}
+          </span>
           </span>
         </motion.div>
 
@@ -207,6 +248,14 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
             <motion.div initial={reduce ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 220, damping: 16, delay: 0.25 }}>
               <AgeFace age={age!} female={answers.sex === "female"} />
             </motion.div>
+          ) : key === "heart" ? (
+            <motion.div initial={reduce ? false : { opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 240, damping: 14, delay: 0.25 }}>
+              <HeartPump sound={sound} color="#FFFFFF" />
+            </motion.div>
+          ) : key === "nights" ? (
+            <motion.div initial={reduce ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.25, ease: [0.2, 0.8, 0.2, 1] }}>
+              <SleepyFace age={age} female={female} />
+            </motion.div>
           ) : key === "day" ? (
             <motion.div initial={reduce ? false : { opacity: 0, x: -60 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.25, ease: [0.2, 0.8, 0.2, 1] }}>
               <Walker brisk={f.active} />
@@ -214,8 +263,8 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
           ) : (
           <motion.span className="block w-fit" initial={reduce ? false : { scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.25 }}>
             <motion.span className={`flex h-24 w-24 items-center justify-center rounded-full md:h-28 md:w-28 ${look.chip}`}
-              animate={reduce ? undefined : key === "heart" ? { scale: [1, 1.12, 1, 1.08, 1] } : { y: [0, -8, 0] }}
-              transition={key === "heart" ? { duration: 0.86, repeat: Infinity, delay: 1 } : { duration: 2.2, repeat: Infinity, delay: 1 }}>
+              animate={reduce ? undefined : { y: [0, -8, 0] }}
+              transition={{ duration: 2.2, repeat: Infinity, delay: 1 }}>
               <Icon name={look.icon} size={48} strokeWidth={2} />
             </motion.span>
           </motion.span>
