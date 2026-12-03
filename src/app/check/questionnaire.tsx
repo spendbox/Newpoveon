@@ -16,6 +16,8 @@ import { type Answers, type AnswerValue, type BpValue, type Question, pruneAnswe
 import { loadProgress, saveProgress, type Progress } from "@/lib/storage";
 import { newCheckId, track, trackCheck } from "@/lib/track";
 import { ChapterBreak } from "./chapter-break";
+import { Guide } from "./guide";
+import { cleanName, GUIDE_NAME, leadIn, reaction } from "@/lib/chat";
 
 function cheerFor(f: number) {
   if (f <= 0) return "New chapter";
@@ -210,6 +212,20 @@ export function Questionnaire() {
     );
   }
 
+  const name = progress.name || undefined;
+
+  // First visit: the guide says hello and asks what to call them (optional).
+  if (progress.name === undefined && Object.keys(answers).length === 0) {
+    return <Hello shell={shell} onDone={(n) => { unlockSound(); update({ name: n }); }} onClose={() => router.push("/")} />;
+  }
+
+  // The guide replies to the last answer (when moving forward within a chapter), then leads into this one.
+  const prev = index > 0 ? screens[index - 1] : null;
+  const prevQ = prev ? [...prev].reverse().find(isAnswered) : undefined;
+  const reply = dir === 1 && prevQ && chapterOf(prevQ.topic) === chapter ? reaction(prevQ.id, answers[prevQ.id], name) : null;
+  const lead = leadIn(q.id, name);
+  const chat = <div className="mb-5"><Guide key={q.id} lines={[reply, lead].filter((l): l is string => !!l)} replyFirst={!!reply} /></div>;
+
   const single = screen.length === 1;
   const value = answers[q.id];
   const answered = screen.every(isAnswered);
@@ -250,6 +266,7 @@ export function Questionnaire() {
           aria-labelledby={`q-${q.id}`}
           className="mt-5"
         >
+          {chat}
           {single ? (
             <>
               <QuestionArt id={q.id} fallback={q.illustration} />
@@ -299,6 +316,31 @@ export function Questionnaire() {
         </motion.section>
       </AnimatePresence>
       <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-subtle"><Icon name="shield" size={14} strokeWidth={2} /> Saved privately on this phone as you go</p>
+    </div>
+  );
+}
+
+/** The guide says hello and asks for a first name. Skipping is fine; it's only used on this phone. */
+function Hello({ shell, onDone, onClose }: { shell: string; onDone: (name: string) => void; onClose: () => void }) {
+  const [raw, setRaw] = useState("");
+  const name = cleanName(raw);
+  return (
+    <div className={shell}>
+      <div className="flex h-11 items-center">
+        <button type="button" onClick={onClose} aria-label="Back to start" className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface hover:bg-surface-2">
+          <Icon name="close" size={18} strokeWidth={2} />
+        </button>
+      </div>
+      <div className="mt-8">
+        <Guide big lines={[`Hi! I'm ${GUIDE_NAME} 👋`, "I'll walk you through this. It's a quick chat about you, and there are no wrong answers.", "First, what should I call you?"]} />
+      </div>
+      <form className="mt-6 flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (name) onDone(name); }}>
+        <label htmlFor="first-name" className="text-[15px] font-semibold">Your first name</label>
+        <input id="first-name" autoComplete="given-name" autoCapitalize="words" maxLength={40} className={inputCls} value={raw} onChange={(e) => setRaw(e.target.value)} placeholder="e.g. Ada" />
+        <Button type="submit" className="w-full" disabled={!name} iconRight="arrowRight">{name ? `I'm ${name}` : "Continue"}</Button>
+        <button type="button" onClick={() => onDone("")} className="mx-auto min-h-[44px] px-4 text-[15px] font-medium text-muted hover:text-ink">Skip</button>
+      </form>
+      <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-xs text-subtle"><Icon name="shield" size={14} strokeWidth={2} /> Your name stays on this phone</p>
     </div>
   );
 }
