@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui";
 import { PersonalityButtons } from "@/components/personality-card";
-import { cardImage, PERSONALITIES, PERSONALITY_IDS } from "@/lib/personality";
+import { cardImage, PERSONALITIES } from "@/lib/personality";
 import { getAccount } from "../data";
 import { PageHead } from "../panels";
 import { myPersonality } from "./data";
@@ -47,16 +47,6 @@ export default async function MyPersonalityPage() {
         </div>
       </section>
 
-      <h2 className="mt-10 text-xl font-semibold">Collect them all</h2>
-      <p className="mt-1 text-[15px] text-muted">There are 50 health personalities: 10 characters, each in 5 flavours. Share yours and see which ones your friends and family get.</p>
-      <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-10">
-        {PERSONALITY_IDS.map((pid) => (
-          <li key={pid} className={`rounded-[var(--radius-lg)] p-2 ${pid === id ? "ring-2 ring-primary" : ""}`}>
-            <Image src={cardImage(pid, true)} alt={PERSONALITIES[pid].name} width={540} height={960} loading="lazy" className={`w-full rounded-xl ${pid === id ? "" : "opacity-80"}`} />
-            <p className="mt-1 text-center text-[11px] leading-tight font-semibold">{PERSONALITIES[pid].name}{pid === id ? " (you)" : ""}</p>
-          </li>
-        ))}
-      </ul>
     </>
   );
 }
