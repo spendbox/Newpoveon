@@ -10,7 +10,8 @@ import { Button, ButtonLink, Field, inputCls, Notice, ResultCard, StatusLabel } 
 import { SupportScreen } from "@/components/support-screen";
 import { BodyMap } from "@/components/body-map";
 import { WellbeingHero } from "@/components/score-widgets";
-import { ShareSection } from "./share-section";
+import { PersonalityReveal } from "@/components/personality-card";
+import { personalityFor } from "@/lib/personality";
 import { Paywall } from "./paywall";
 import { trackCheck } from "@/lib/track";
 import { consultsOn, HELP, perkText } from "@/lib/help";
@@ -99,7 +100,7 @@ export function ResultsView({ offer, signedInEmail = null }: { offer: Offer; sig
   if (!offline && saved && !saved.paid) {
     return <Paywall results={results} answers={progress.answers} saved={saved} offer={offer} confirming={confirming} onOffline={() => setOffline(true)} />;
   }
-  return <Reveal results={results} saved={offline ? null : saved} offer={offer} signedIn={!!signedInEmail} />;
+  return <Reveal results={results} answers={progress.answers} saved={offline ? null : saved} offer={offer} signedIn={!!signedInEmail} />;
 }
 
 /* ------------------------------------------------------------------ Email + consent */
@@ -183,7 +184,7 @@ function EmailGate({ progress, onDone }: { progress: Progress; onDone: (s: Saved
 
 /* ------------------------------------------------------------------ The reveal */
 
-function Reveal({ results, saved, offer, signedIn }: { results: Results; saved: SavedScreening | null; offer: Offer; signedIn: boolean }) {
+function Reveal({ results, answers, saved, offer, signedIn }: { results: Results; answers: Progress["answers"]; saved: SavedScreening | null; offer: Offer; signedIn: boolean }) {
   const reduce = useReducedMotion();
   const [support, setSupport] = useState(results.selfHarmFlag);
   const heart = results.heart;
@@ -212,6 +213,9 @@ function Reveal({ results, saved, offer, signedIn }: { results: Results; saved: 
         <span className="font-display text-xl font-semibold">Your results</span>
         <span className="w-[68px]" />
       </div>
+
+      {/* The shareable part: a personality, never a risk or a number. */}
+      <PersonalityReveal id={personalityFor(answers)} />
 
       {saved?.paid && signedIn && (
         <section className="mt-4 flex flex-col gap-3 rounded-[var(--radius-xl)] border border-primary/30 bg-primary-soft p-5" aria-label="Your plan">
@@ -389,8 +393,6 @@ function Reveal({ results, saved, offer, signedIn }: { results: Results; saved: 
           ))}
         </ul>
       </section>
-
-      <ShareSection results={results} saved={saved} />
 
       <section className="mt-8 rounded-[var(--radius-xl)] bg-primary-soft p-5">
         <h2 className="text-2xl font-semibold">Keep track over time</h2>
