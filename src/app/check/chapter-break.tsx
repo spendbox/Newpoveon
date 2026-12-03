@@ -6,7 +6,8 @@ import { Icon, type IconName } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { beatsAt, big, CHAPTERS, factsFor, minutesLeft, words, type ChapterKey } from "@/lib/chapters";
 import type { Answers } from "@/lib/questions";
-import { whatsappShareLink } from "@/lib/whatsapp";
+import { ShareRow } from "@/components/share-row";
+import { factMessage, factN, factUrl, type FactKind } from "@/lib/share/facts";
 import Image from "next/image";
 import { PersonalityButtons } from "@/components/personality-card";
 import { cardImage, PERSONALITIES, personalityFor } from "@/lib/personality";
@@ -198,26 +199,30 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
   /** Each part rises into place, one after another. */
   const rise = (i: number, y = 24) => (reduce ? {} : { initial: { opacity: 0, y }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.2 + i * 0.12, duration: 0.5, ease: [0.2, 0.8, 0.2, 1] as const } });
 
-  let head: React.ReactNode = null, lines: React.ReactNode[] = [], share: string | null = null;
+  let head: React.ReactNode = null, lines: React.ReactNode[] = [];
+  let fact: { kind: FactKind; n: number } | null = null;
   if (key === "you") {
     head = f.days ? <>You&apos;ve been alive for <span className="whitespace-nowrap"><CountUp to={f.days} /> days</span></> : <>Nice to meet you!</>;
     lines = [
       f.hours ? <>That&apos;s {big(f.hours)} hours, and about {big(f.moons ?? 0)} full moons.</> : "Let's find out how your body's doing.",
       f.birthdayIn === 0 ? "Happy birthday today!" : f.birthdayIn !== null ? `Your next birthday is in ${f.birthdayIn} ${f.birthdayIn === 1 ? "day" : "days"}.` : null,
     ];
+    if (f.days) fact = { kind: "days", n: f.days };
   } else if (key === "heart") {
     head = beats ? <>Your heart has beaten about <span className="block font-display text-[44px] leading-none md:text-[52px]"><HeartCount beats={beats} /></span> times</> : <>Your heart section is done</>;
     lines = ["It's never taken a day off. Let's look after it."];
-    if (beats) share = `My heart has beaten about ${words(beats)} times so far. How many times has yours? Find out on Poveon: ${site.siteUrl}/?utm_source=heartbeats`;
+    if (beats) fact = { kind: "beats", n: factN("beats", beats) };
   } else if (key === "day") {
     head = f.active ? <>Look at you go!</> : <>Small steps count</>;
     lines = [
       f.active ? `You move about ${f.moveHours} hours a year. That's like walking from ${f.place}!` : `Just 30 minutes, 5 days a week, adds up to about ${f.moveKm} km a year: ${f.place}!`,
       f.breaths ? `You've taken about ${words(f.breaths)} breaths so far.` : null,
     ];
+    if (f.breaths) fact = { kind: "breaths", n: factN("breaths", f.breaths) };
   } else if (key === "nights") {
     head = f.sleepYears ? <>You&apos;ve spent about <CountUp to={f.sleepYears} decimals={1} /> years of your life asleep</> : <>Sleep chapter done</>;
     lines = [f.days ? `That's ${big(f.days)} nights of dreams.` : null];
+    if (f.sleepYears) fact = { kind: "sleep", n: factN("sleep", f.sleepYears) };
   } else {
     head = <>That&apos;s everything!</>;
     lines = [f.days ? `You've seen ${big(f.days)} sunrises, and today's one counts.` : "Thank you for sharing all of that.", "Here's your health personality, free to share. Your full results and personal plan are ready to unlock."];
@@ -275,10 +280,10 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
             {lines.filter(Boolean).map((l, i) => <motion.p key={i} className={`text-[18px] leading-snug md:text-[20px] ${look.soft}`} {...rise(2 + i)}>{l}</motion.p>)}
           </div>
 
-          {share && (
-            <motion.a {...rise(4)} href={whatsappShareLink(share)} target="_blank" rel="noopener noreferrer" className={`mt-5 inline-flex min-h-[44px] w-fit items-center gap-2 rounded-full ${look.chip} px-5 text-[15px] font-semibold whitespace-nowrap`}>
-              <Icon name="whatsapp" size={18} /> Share this
-            </motion.a>
+          {fact && !final && (
+            <motion.div {...rise(4)} className="mt-6">
+              <ShareRow text={factMessage(fact.kind, fact.n)} url={factUrl(site.siteUrl, fact.kind, fact.n)} dark={look.ink === "text-white"} label="Share this" />
+            </motion.div>
           )}
 
           </div>

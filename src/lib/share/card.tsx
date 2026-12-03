@@ -6,7 +6,7 @@ import { site } from "@/config/site";
 import type { HeartAge } from "@/lib/scoring/who-cvd";
 
 let fonts: { name: string; data: Buffer; weight: 500 | 600 | 700; style: "normal" }[] | null = null;
-async function loadFonts() {
+export async function loadFonts() {
   if (fonts) return fonts;
   const dir = path.join(process.cwd(), "assets/fonts");
   const [display, i5, i6] = await Promise.all([
