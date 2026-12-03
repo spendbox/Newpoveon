@@ -19,7 +19,7 @@ export default async function MyPersonalityPage() {
   if (!id) {
     return (
       <>
-        <PageHead eyebrow="Just for fun" title="My health personality" />
+        <PageHead title="My health personality" />
         <div className="rounded-[var(--radius-xl)] border border-line bg-surface p-6">
           <p className="text-[16px]">Take the health check to find out your personality, and get a card to share with friends.</p>
           <ButtonLink href="/check" className="mt-4" iconRight="arrowRight">Take the health check</ButtonLink>
@@ -31,7 +31,7 @@ export default async function MyPersonalityPage() {
   const p = PERSONALITIES[id];
   return (
     <>
-      <PageHead eyebrow="Just for fun" title="My health personality" sub="Your card shows your personality only. Your health results stay private to you." />
+      <PageHead title="My health personality" sub="Your card shows your personality only. Your health results stay private to you." />
       <section className="grid items-start gap-6 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:grid-cols-[280px_1fr] md:p-7">
         <Image src={cardImage(id)} alt={`${p.name}: ${p.tagline}`} width={1080} height={1920} className="mx-auto w-[240px] rounded-[18px] shadow-[var(--shadow-lg)] md:w-[280px]" />
         <div>
