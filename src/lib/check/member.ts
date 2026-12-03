@@ -1,7 +1,5 @@
 import "server-only";
-import { emailConfigured, resultsEmail, sendEmail } from "@/lib/email";
 import { lagosDay } from "@/lib/plan/engine";
-import type { Results } from "@/lib/scoring/results";
 import { currentUser, supabaseAdmin } from "@/lib/supabase/server";
 
 /**
@@ -28,22 +26,19 @@ export async function unlockIfMember(screeningId: string): Promise<boolean> {
   const user = await currentUser().catch(() => null);
   if (!user?.email) return false;
   const sb = supabaseAdmin();
-  const { data: s } = await sb.from("screenings").select("id, email, paid, answers, results").eq("id", screeningId).maybeSingle();
+  const { data: s } = await sb.from("screenings").select("id, email, paid, answers").eq("id", screeningId).maybeSingle();
   if (!s) return false;
   if (s.paid) return true;
   if ((s.email as string).toLowerCase() !== user.email.toLowerCase()) return false;
   const member = await activePlanFor(user.email);
   if (!member || member.userId !== user.id) return false;
 
-  // Only one caller wins this update, so the email goes once.
+  // Only one caller wins this update.
   const { data: won } = await sb.from("screenings")
     .update({ paid: true, paid_at: new Date().toISOString(), user_id: user.id })
     .eq("id", s.id).eq("paid", false).select("id");
   if (!won?.length) return true;
+  // No results email for a free re-check: they see the results straight away and they're saved in their account.
   await sb.from("profiles").update({ latest_answers: s.answers, updated_at: new Date().toISOString() }).eq("id", user.id);
-  if (emailConfigured()) {
-    const m = resultsEmail(s.results as Results);
-    await sendEmail(s.email as string, m.subject, m.html, m.text).catch(() => {});
-  }
   return true;
 }
