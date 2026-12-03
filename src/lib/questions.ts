@@ -4,6 +4,7 @@
  * only the friendly screen headers around them are ours.
  */
 import type { IconName } from "@/components/icons";
+import { inChapterOrder } from "./chapters";
 import type { IllustrationName } from "@/components/illustrations";
 
 export type BpValue = { sbp: number; dbp: number };
@@ -38,6 +39,8 @@ interface Base {
   illustration: IllustrationName;
   /** Section gate: when this returns false the question is skipped. */
   showIf?: (a: Answers) => boolean;
+  /** Questions with the same group that come one after another share one screen. */
+  group?: string;
 }
 export interface ChoiceQuestion extends Base {
   kind: "choice";
@@ -133,7 +136,7 @@ const WHO5_STEM = "Over the last two weeks:";
 const PHQ_STEM = "Over the last 2 weeks, how often have you been bothered by:";
 const GAD_STEM = "Over the last 2 weeks, how often have you been bothered by:";
 
-export const QUESTIONS: Question[] = [
+const ALL_QUESTIONS: Question[] = [
   /* ---------------- About you ---------------- */
   {
     id: "dob", topic: "About you", kind: "dob", title: "What's your date of birth?", minAge: 18, maxAge: 100,
@@ -154,13 +157,13 @@ export const QUESTIONS: Question[] = [
       ["who4", "I woke up feeling fresh and rested"],
       ["who5", "My daily life has been filled with things that interest me"],
     ] as const
-  ).map(([id, title]): Question => ({ id, topic: "Wellbeing", kind: "choice", title, help: WHO5_STEM, illustration: "mood", options: WHO5_OPTIONS, layout: "rows" })),
+  ).map(([id, title]): Question => ({ id, topic: "Wellbeing", kind: "choice", title, help: WHO5_STEM, illustration: "mood", options: WHO5_OPTIONS, layout: "rows", group: "who5" })),
 
   /* ---------------- Your body ---------------- */
-  { id: "height", topic: "Your body", kind: "number", title: "How tall are you?", unit: "cm", min: 120, max: 220, placeholder: "e.g. 170", feetInches: true, illustration: "scale" },
-  { id: "weight", topic: "Your body", kind: "number", title: "How much do you weigh?", unit: "kg", min: 30, max: 250, placeholder: "e.g. 75", help: "A rough number is fine. Your best guess is better than nothing.", illustration: "scale" },
+  { id: "height", topic: "Your body", group: "body", kind: "number", title: "How tall are you?", unit: "cm", min: 120, max: 220, placeholder: "e.g. 170", feetInches: true, illustration: "scale" },
+  { id: "weight", topic: "Your body", group: "body", kind: "number", title: "How much do you weigh?", unit: "kg", min: 30, max: 250, placeholder: "e.g. 75", help: "A rough number is fine. Your best guess is better than nothing.", illustration: "scale" },
   {
-    id: "waist", topic: "Your body", kind: "number", title: "What's your waist size?", unit: "cm", min: 50, max: 200, placeholder: "e.g. 88",
+    id: "waist", topic: "Your body", group: "body", kind: "number", title: "What's your waist size?", unit: "cm", min: 50, max: 200, placeholder: "e.g. 88",
     help: "Measure around your belly, level with your belly button, after breathing out. A tape measure or a piece of string works.",
     skipLabel: "I can't measure it now", illustration: "tape",
   },
@@ -318,8 +321,8 @@ export const QUESTIONS: Question[] = [
   },
 
   /* ---------------- Mood (PHQ-2 → PHQ-9) ---------------- */
-  { id: "phq1", topic: "Mood", kind: "choice", title: "Little interest or pleasure in doing things", help: PHQ_STEM, illustration: "mood", options: FREQ_OPTIONS, layout: "rows" },
-  { id: "phq2", topic: "Mood", kind: "choice", title: "Feeling down, depressed, or hopeless", help: PHQ_STEM, illustration: "mood", options: FREQ_OPTIONS, layout: "rows" },
+  { id: "phq1", topic: "Mood", group: "freq", kind: "choice", title: "Little interest or pleasure in doing things", help: PHQ_STEM, illustration: "mood", options: FREQ_OPTIONS, layout: "rows" },
+  { id: "phq2", topic: "Mood", group: "freq", kind: "choice", title: "Feeling down, depressed, or hopeless", help: PHQ_STEM, illustration: "mood", options: FREQ_OPTIONS, layout: "rows" },
   ...(
     [
       ["phq3", "Trouble falling or staying asleep, or sleeping too much"],
@@ -331,13 +334,13 @@ export const QUESTIONS: Question[] = [
       ["phq9", "Thoughts that you would be better off dead, or of hurting yourself in some way"],
     ] as const
   ).map(([id, title]): Question => ({
-    id, topic: "Mood", kind: "choice", title, help: PHQ_STEM, illustration: "mood", options: FREQ_OPTIONS, layout: "rows",
+    id, topic: "Mood", kind: "choice", title, help: PHQ_STEM, illustration: "mood", options: FREQ_OPTIONS, layout: "rows", group: "phq",
     showIf: (a) => phq2Score(a) >= 3,
   })),
 
   /* ---------------- Worry (GAD-2 → GAD-7) ---------------- */
-  { id: "gad1", topic: "Worry", kind: "choice", title: "Feeling nervous, anxious, or on edge", help: GAD_STEM, illustration: "calm", options: FREQ_OPTIONS, layout: "rows" },
-  { id: "gad2", topic: "Worry", kind: "choice", title: "Not being able to stop or control worrying", help: GAD_STEM, illustration: "calm", options: FREQ_OPTIONS, layout: "rows" },
+  { id: "gad1", topic: "Worry", group: "freq", kind: "choice", title: "Feeling nervous, anxious, or on edge", help: GAD_STEM, illustration: "calm", options: FREQ_OPTIONS, layout: "rows" },
+  { id: "gad2", topic: "Worry", group: "freq", kind: "choice", title: "Not being able to stop or control worrying", help: GAD_STEM, illustration: "calm", options: FREQ_OPTIONS, layout: "rows" },
   ...(
     [
       ["gad3", "Worrying too much about different things"],
@@ -347,7 +350,7 @@ export const QUESTIONS: Question[] = [
       ["gad7", "Feeling afraid, as if something awful might happen"],
     ] as const
   ).map(([id, title]): Question => ({
-    id, topic: "Worry", kind: "choice", title, help: GAD_STEM, illustration: "calm", options: FREQ_OPTIONS, layout: "rows",
+    id, topic: "Worry", kind: "choice", title, help: GAD_STEM, illustration: "calm", options: FREQ_OPTIONS, layout: "rows", group: "gad",
     showIf: (a) => gad2Score(a) >= 3,
   })),
 
@@ -373,6 +376,9 @@ export const QUESTIONS: Question[] = [
     ],
   },
 ];
+
+/** In chapter order (About you, heart and health, your day, your nights, your mind). See chapters.ts. */
+export const QUESTIONS: Question[] = inChapterOrder(ALL_QUESTIONS);
 
 export const QUESTION_BY_ID = Object.fromEntries(QUESTIONS.map((q) => [q.id, q])) as Record<string, Question>;
 
