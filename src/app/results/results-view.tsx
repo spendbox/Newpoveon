@@ -358,7 +358,9 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
         {testCard && testCard.next.kind === "test" && (
           <ButtonLink href={`/home-tests?test=${testCard.next.testCode}`} variant="secondary" icon="home">{testCard.next.label}</ButtonLink>
         )}
-        {saved ? (
+        {saved?.covered ? (
+          <Notice tone="good">Saved to your account, so you can compare with your last check.</Notice>
+        ) : saved ? (
           <Notice tone="good">We&apos;ve emailed a copy to {saved.email}.</Notice>
         ) : (
           <Notice>Your results weren&apos;t saved this time, so no email was sent.</Notice>
