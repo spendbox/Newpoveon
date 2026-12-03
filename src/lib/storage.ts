@@ -13,6 +13,8 @@ export interface Progress {
   currentId: string | null;
   startedAt: string;
   finished: boolean;
+  /** First name for the guide to use (only kept on this phone). "" = they skipped it. */
+  name?: string;
   /** A random id for this attempt, for the anonymous drop-off report. */
   sessionId?: string;
 }
