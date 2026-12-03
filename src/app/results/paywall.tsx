@@ -9,8 +9,9 @@ import { AREA_INFO } from "@/lib/plan/options";
 import { memberPrice } from "@/lib/plan/perks";
 import type { Answers } from "@/lib/questions";
 import type { Results } from "@/lib/scoring/results";
-import { saveSaved, type SavedScreening } from "@/lib/storage";
+import type { SavedScreening } from "@/lib/storage";
 import type { Offer } from "./results-view";
+import { LoginForm } from "@/app/login/login-form";
 
 const ngn = (n: number) => `₦${n.toLocaleString("en-NG")}`;
 
@@ -33,8 +34,8 @@ type Perk = { icon: IconName; anim: string; tint: string; title: string; text: s
  * focus on, the value laid out clearly, a small daily price, and the button always
  * in reach. Anything urgent is shown free.
  */
-export function Paywall({ results, answers, saved, offer, confirming, onOffline }: {
-  results: Results; answers: Answers; saved: SavedScreening; offer: Offer; confirming: boolean; onOffline: () => void;
+export function Paywall({ results, answers, saved, offer, confirming, onOffline, onSaved }: {
+  results: Results; answers: Answers; saved: SavedScreening; offer: Offer; confirming: boolean; onOffline: () => void; onSaved: (s: SavedScreening) => void;
 }) {
   const reduce = !!useReducedMotion();
   const [support, setSupport] = useState(results.selfHarmFlag);
@@ -66,11 +67,26 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline 
     const r = await fetch("/api/check/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ screeningId: saved.screeningId, ownerToken: saved.ownerToken }) }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
     if (r?.ok && d.authorizationUrl) { window.location.assign(d.authorizationUrl); return; }
-    if (r?.ok && d.paid) { saveSaved({ ...saved, paid: true }); window.location.reload(); return; }
+    if (r?.ok && d.paid) { onSaved({ ...saved, paid: true, covered: !!d.covered }); return; }
+    if (r?.ok && d.memberUntil) { setBusy(false); onSaved({ ...saved, memberUntil: d.memberUntil, hasPassword: !!d.hasPassword }); return; }
     if (r?.status === 503) { onOffline(); return; }
     setBusy(false);
     setError(d.error ?? "We couldn't start the payment. Please try again.");
   }
+
+  /** Logged in as the email with an active plan: unlock this check for free. */
+  async function unlockMember() {
+    setBusy(true);
+    setError(null);
+    const r = await fetch("/api/check/confirm", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ screeningId: saved.screeningId, ownerToken: saved.ownerToken }) }).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    setBusy(false);
+    if (d.paid) { onSaved({ ...saved, paid: true, covered: true }); return; }
+    setError(`We couldn't unlock it. Please make sure you logged in as ${saved.email}.`);
+  }
+  const memberUntil = saved.memberUntil
+    ? new Date(`${saved.memberUntil}T00:00:00Z`).toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    : null;
 
   const rise = (i: number) => (reduce ? {} : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.15 + i * 0.07, duration: 0.5, ease: [0.2, 0.8, 0.2, 1] as const } });
   const cta = (
@@ -95,6 +111,19 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline 
 
       {urgent.map((c) => <div key={c.id} className="mt-4"><Notice tone="warn"><b>Please act on this now:</b> {c.summary}</Notice></div>)}
 
+      {/* Paid before and the plan is still running: no charge, they just log in to prove it's them. */}
+      {memberUntil && (
+        <motion.section {...rise(1)} className="mt-6 rounded-[var(--radius-xl)] border-2 border-primary bg-primary-soft p-5" aria-labelledby="pw-member">
+          <p className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.06em] text-primary uppercase"><Icon name="check" size={16} strokeWidth={3} /> No payment needed</p>
+          <h2 id="pw-member" className="mt-1 text-[22px] leading-tight font-semibold">Welcome back! This check is free</h2>
+          <p className="mt-1 text-[15px] text-ink/80">Your plan is active until <b className="whitespace-nowrap">{memberUntil}</b>. {saved.hasPassword ? "Enter your password" : <>Log in as <b className="break-all">{saved.email}</b></>} to unlock these results. We just need to check it&apos;s really you.</p>
+          {error && <div className="mt-3"><Notice tone="warn">{error}</Notice></div>}
+          {busy || confirming
+            ? <p className="mt-4 text-[15px] font-medium">Unlocking your results…</p>
+            : <div className="-mt-2"><LoginForm next="/results" presetEmail={saved.email} withPassword={saved.hasPassword} onDone={unlockMember} /></div>}
+        </motion.section>
+      )}
+
       {/* 2. A locked preview of their own results */}
       <section className="mt-6" aria-labelledby="pw-preview">
         <h2 id="pw-preview" className="text-xl font-semibold">Your results, waiting for you</h2>
@@ -113,6 +142,7 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline 
         </div>
       </section>
 
+      {!memberUntil && (<>
       {/* 3. What they get, as cards with gently moving icons */}
       <section className="mt-8" aria-labelledby="pw-get">
         <h2 id="pw-get" className="text-xl font-semibold">Unlock everything for {ngn(offer.price)}</h2>
@@ -144,13 +174,14 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline 
           </div>
         </div>
       </motion.section>
+      </>)}
 
       <p className="mt-5 text-center text-xs text-subtle">Every result is an estimate, not a diagnosis. If you feel unwell, talk to a doctor. In an emergency call 112.</p>
 
       {/* 5. The button stays in reach on phones */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ground/95 px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+      {!memberUntil && <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ground/95 px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
         <div className="mx-auto max-w-[520px]">{cta}</div>
-      </div>
+      </div>}
     </div>
   );
 }

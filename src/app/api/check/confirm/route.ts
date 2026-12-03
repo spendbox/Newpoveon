@@ -1,4 +1,5 @@
 import { confirmCheckPayment } from "@/lib/check/payment";
+import { unlockIfMember } from "@/lib/check/member";
 import { handleError, json, readJson } from "@/lib/http";
 import { paystackConfigured } from "@/lib/paystack";
 import { canManageScreening } from "@/lib/share/access";
@@ -20,7 +21,9 @@ export async function POST(req: Request) {
     const own = await canManageScreening(screeningId, typeof ownerToken === "string" ? ownerToken : null);
     if (!own) return json({ paid: false }, 404);
     const { data } = await supabaseAdmin().from("screenings").select("paid").eq("id", own.id).single();
-    return json({ paid: !!data?.paid, screeningId: own.id });
+    // Not paid yet, but logged in with an active plan for this email? Free.
+    const paid = !!data?.paid || (await unlockIfMember(own.id));
+    return json({ paid, screeningId: own.id, covered: paid && !data?.paid });
   } catch (e) {
     return handleError(e);
   }

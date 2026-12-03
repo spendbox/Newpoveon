@@ -51,6 +51,12 @@ export interface SavedScreening {
   savedAt: string;
   /** The check has been paid for (results unlocked). */
   paid?: boolean;
+  /** Free because their plan was still running (no new payment). */
+  covered?: boolean;
+  /** This email has a plan running until this date: they log in to unlock for free. */
+  memberUntil?: string;
+  /** That account has a password, so they log in with it (no emailed code). */
+  hasPassword?: boolean;
   /** An account was created for this email when they paid. */
   accountNew?: boolean;
 }
