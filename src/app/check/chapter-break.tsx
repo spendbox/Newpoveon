@@ -38,7 +38,7 @@ function Confetti() {
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       {Array.from({ length: 36 }, (_, i) => (
         <motion.span key={i} className="absolute top-0 block h-3 w-2 rounded-sm" style={{ left: `${(i * 37) % 100}%`, background: colours[i % colours.length] }}
-          initial={{ y: -40, rotate: 0, opacity: 1 }} animate={{ y: 900, rotate: (i % 2 ? 1 : -1) * 540, opacity: [1, 1, 0] }}
+          initial={{ y: -40, rotate: 0, opacity: 1 }} animate={{ y: 1400, rotate: (i % 2 ? 1 : -1) * 540, opacity: [1, 1, 0] }}
           transition={{ duration: 2.4 + (i % 5) * 0.35, delay: (i % 9) * 0.12, ease: "easeIn" }} />
       ))}
     </div>
@@ -47,8 +47,7 @@ function Confetti() {
 
 /**
  * The pause between chapters: a cheerful screen with fun, personal numbers (never health risks), a
- * glimpse of the personality taking shape, and what's next. Tap to continue; it also moves on by
- * itself after a few seconds, except at the end.
+ * glimpse of the personality taking shape, and what's next. It stays until the person taps Continue.
  */
 export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBack }: {
   chapter: number; answers: Answers; questionsLeft: number; onContinue: () => void; onBack: () => void;
@@ -62,13 +61,6 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
   const beats = useLiveBeats(answers.dob);
   const persona = personalityFor(answers);
   const next = CHAPTERS[chapter + 1];
-  const auto = !final;
-
-  useEffect(() => {
-    if (!auto) return;
-    const t = setTimeout(onContinue, 9000);
-    return () => clearTimeout(t);
-  }, [auto, onContinue]);
 
   let head: React.ReactNode = null, lines: React.ReactNode[] = [], share: string | null = null;
   if (key === "you") {
@@ -96,57 +88,59 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
   }
 
   return (
-    <section className={`relative overflow-hidden rounded-[var(--radius-xl)] ${look.bg} ${look.ink} p-6 md:p-8`} aria-labelledby="chapter-done" aria-live="polite">
+    <section className={`fixed inset-0 z-50 overflow-y-auto ${look.bg} ${look.ink}`} role="dialog" aria-modal="true" aria-labelledby="chapter-done" aria-live="polite">
       {final && !reduce && <Confetti />}
-      <div className="relative flex items-center justify-between">
-        <span className={`rounded-full ${look.chip} px-3 py-1 text-[13px] font-semibold`}>Chapter {chapter + 1} of {CHAPTERS.length} done</span>
-        <span className="flex gap-1.5" aria-hidden="true">
-          {CHAPTERS.map((c, i) => <span key={c.key} className={`h-2.5 w-2.5 rounded-full ${i <= chapter ? "bg-current" : "bg-current opacity-25"}`} />)}
-        </span>
-      </div>
-
-      <motion.span className={`relative mt-6 flex h-20 w-20 items-center justify-center rounded-full ${look.chip}`}
-        animate={reduce ? undefined : key === "heart" ? { scale: [1, 1.12, 1, 1.08, 1] } : { y: [0, -6, 0] }}
-        transition={key === "heart" ? { duration: 0.86, repeat: Infinity } : { duration: 2.2, repeat: Infinity }}>
-        <Icon name={look.icon} size={40} strokeWidth={2} />
-      </motion.span>
-
-      <h2 id="chapter-done" className={`relative mt-5 text-[30px] leading-[1.12] font-bold md:text-[34px] ${look.ink}`}>{head}</h2>
-      <div className="relative mt-3 flex flex-col gap-1.5">
-        {lines.filter(Boolean).map((l, i) => <p key={i} className={`text-[16px] leading-snug ${look.soft}`}>{l}</p>)}
-      </div>
-      <p className={`relative mt-2 text-[12px] ${look.soft}`}>Fun estimates, not measurements.</p>
-
-      {share && (
-        <a href={whatsappShareLink(share)} target="_blank" rel="noopener noreferrer" className={`relative mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-full ${look.chip} px-4 text-[14px] font-semibold whitespace-nowrap`}>
-          <Icon name="whatsapp" size={16} /> Share this
-        </a>
-      )}
-
-      {!final && (
-        <div className={`relative mt-6 flex items-center gap-4 rounded-[var(--radius-lg)] ${look.chip} p-3`}>
-          <span className="relative h-[86px] w-[48px] shrink-0 overflow-hidden rounded-lg">
-            <Image src={cardImage(persona, true)} alt="" width={540} height={960} className="h-full w-full object-cover" style={{ filter: `blur(${BLUR[chapter]}px)` }} />
-            <span className="absolute inset-0 flex items-center justify-center font-display text-2xl font-bold text-white drop-shadow">?</span>
-          </span>
-          <span className="text-[14px] leading-snug">
-            <b className="block">Your health personality is taking shape…</b>
-            <span className={look.soft}>Next: {next.title} · about {minutesLeft(questionsLeft)} min</span>
+      <div className={`relative mx-auto flex min-h-dvh w-full flex-col px-6 pt-6 pb-8 md:px-10 md:pt-8 md:pb-10 ${final ? "max-w-[680px]" : "max-w-[1040px]"}`}>
+        <div className="flex items-center justify-between">
+          <span className={`rounded-full ${look.chip} px-3.5 py-1.5 text-[14px] font-semibold`}>Chapter {chapter + 1} of {CHAPTERS.length} done</span>
+          <span className="flex gap-2" aria-hidden="true">
+            {CHAPTERS.map((c, i) => <span key={c.key} className={`h-3 w-3 rounded-full bg-current ${i <= chapter ? "" : "opacity-25"}`} />)}
           </span>
         </div>
-      )}
 
-      <div className="relative mt-6 flex gap-3">
-        <button type="button" onClick={onBack} className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${look.chip}`} aria-label="Back to the last question">
-          <Icon name="arrowLeft" size={18} strokeWidth={2} />
-        </button>
-        <Button className="flex-1" onClick={onContinue} iconRight="arrowRight">{final ? "Reveal my personality" : "Continue"}</Button>
+        <div className={`flex flex-1 flex-col justify-center py-10 md:py-8 ${final ? "" : "md:grid md:grid-cols-[1.5fr_1fr] md:items-center md:gap-14"}`}>
+          <div>
+          <motion.span className={`flex h-24 w-24 items-center justify-center rounded-full md:h-28 md:w-28 ${look.chip}`}
+            animate={reduce ? undefined : key === "heart" ? { scale: [1, 1.12, 1, 1.08, 1] } : { y: [0, -8, 0] }}
+            transition={key === "heart" ? { duration: 0.86, repeat: Infinity } : { duration: 2.2, repeat: Infinity }}>
+            <Icon name={look.icon} size={48} strokeWidth={2} />
+          </motion.span>
+
+          <h2 id="chapter-done" className={`mt-7 text-[34px] leading-[1.1] font-bold md:text-[48px] ${look.ink}`}>{head}</h2>
+          <div className="mt-4 flex flex-col gap-2">
+            {lines.filter(Boolean).map((l, i) => <p key={i} className={`text-[18px] leading-snug md:text-[20px] ${look.soft}`}>{l}</p>)}
+          </div>
+          <p className={`mt-3 text-[13px] ${look.soft}`}>Fun estimates, not measurements.</p>
+
+          {share && (
+            <a href={whatsappShareLink(share)} target="_blank" rel="noopener noreferrer" className={`mt-5 inline-flex min-h-[44px] w-fit items-center gap-2 rounded-full ${look.chip} px-5 text-[15px] font-semibold whitespace-nowrap`}>
+              <Icon name="whatsapp" size={18} /> Share this
+            </a>
+          )}
+
+          </div>
+
+          {!final && (
+            <div className={`mt-8 flex items-center gap-4 rounded-[var(--radius-xl)] ${look.chip} p-4 md:mt-0 md:flex-col md:items-center md:gap-5 md:p-7 md:text-center`}>
+              <span className="relative h-[104px] w-[58px] shrink-0 overflow-hidden rounded-lg md:h-[260px] md:w-[146px] md:rounded-2xl">
+                <Image src={cardImage(persona, true)} alt="" width={540} height={960} className="h-full w-full object-cover" style={{ filter: `blur(${BLUR[chapter]}px)` }} />
+                <span className="absolute inset-0 flex items-center justify-center font-display text-3xl font-bold text-white drop-shadow md:text-6xl">?</span>
+              </span>
+              <span className="text-[15px] leading-snug md:text-[16px]">
+                <b className="block">Your health personality is taking shape…</b>
+                <span className={look.soft}>Next: {next.title} · about {minutesLeft(questionsLeft)} min</span>
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className={`flex gap-3 ${final ? "" : "md:ml-auto md:w-[420px]"}`}>
+          <button type="button" onClick={onBack} className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${look.chip}`} aria-label="Back to the last question">
+            <Icon name="arrowLeft" size={20} strokeWidth={2} />
+          </button>
+          <Button className="min-h-[56px] flex-1 text-[17px]" onClick={onContinue} iconRight="arrowRight">{final ? "Reveal my personality" : "Continue"}</Button>
+        </div>
       </div>
-      {auto && !reduce && (
-        <span className="relative mt-3 block h-1 overflow-hidden rounded-full bg-current/15" aria-hidden="true">
-          <motion.span className="block h-full bg-current/60" initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: 9, ease: "linear" }} />
-        </span>
-      )}
     </section>
   );
 }
