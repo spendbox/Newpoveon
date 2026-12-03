@@ -10,9 +10,11 @@ import { DobInput } from "@/components/dob-input";
 import { Icon } from "@/components/icons";
 import { Button, inputCls } from "@/components/ui";
 import { SupportScreen } from "@/components/support-screen";
+import { buildScreens, chapterOf, CHAPTERS, minutesLeft } from "@/lib/chapters";
 import { type Answers, type AnswerValue, type BpValue, type Question, pruneAnswers, visibleQuestions } from "@/lib/questions";
 import { loadProgress, saveProgress, type Progress } from "@/lib/storage";
 import { newCheckId, track, trackCheck } from "@/lib/track";
+import { ChapterBreak } from "./chapter-break";
 
 function cheerFor(i: number, total: number) {
   if (i >= total - 1) return "Last one!";
@@ -24,12 +26,35 @@ function cheerFor(i: number, total: number) {
   return "Almost done";
 }
 
+/** Titles for screens that hold several questions. */
+const GROUP_TITLE: Record<string, string> = {
+  who5: "How have you been feeling?",
+  freq: "How often have these bothered you?",
+  phq: "A few more about your mood",
+  gad: "A few more about worry",
+  body: "About your body",
+};
+
+/** A simple face for the wellbeing scale: 5 = big smile, 0 = sad. */
+function Face({ level, on }: { level: number; on: boolean }) {
+  const mouth = ["M13 27 Q20 20 27 27", "M13 26 Q20 22 27 26", "M13 25 H27", "M13 24 Q20 27 27 24", "M13 23 Q20 29 27 23", "M12 22 Q20 32 28 22"][level];
+  const fill = ["#F6D3CB", "#FBE0C8", "#FFF1C9", "#E6F4D7", "#CDEBDD", "#B6E3CF"][level];
+  return (
+    <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+      <circle cx="20" cy="20" r="18" fill={on ? fill : "#FFFFFF"} stroke={on ? "#10221D" : "#C9D6D0"} strokeWidth={on ? 2.5 : 1.5} />
+      <circle cx="14" cy="16" r="2.2" fill="#10221D" /><circle cx="26" cy="16" r="2.2" fill="#10221D" />
+      <path d={mouth} fill="none" stroke="#10221D" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function Questionnaire() {
   const router = useRouter();
   const reduce = useReducedMotion();
   const [progress, setProgress] = useState<Progress | null>(null);
   const [dir, setDir] = useState(1);
   const [support, setSupport] = useState(false);
+  const [brk, setBrk] = useState<{ chapter: number; next: number } | null>(null);
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Load saved progress (after first render: browser storage isn't available on the server).
@@ -37,7 +62,6 @@ export function Questionnaire() {
     const p = loadProgress();
     const now = new Date().toISOString();
     // A finished check re-opens with the old answers filled in, so people can change just one thing.
-    // Reading browser storage has to happen after the first render.
     // Each new attempt gets a random id for the anonymous drop-off report (re-opening a finished check is a new attempt).
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setProgress(p ? (p.finished ? { ...p, finished: false, currentId: null, startedAt: now, sessionId: newCheckId() } : { ...p, sessionId: p.sessionId ?? newCheckId() })
@@ -49,14 +73,19 @@ export function Questionnaire() {
 
   const answers = useMemo(() => progress?.answers ?? {}, [progress]);
   const list = useMemo(() => visibleQuestions(answers), [answers]);
-  const index = Math.max(0, progress?.currentId ? list.findIndex((q) => q.id === progress.currentId) : 0);
-  const q = list[index];
+  const screens = useMemo(() => buildScreens(list), [list]);
+  const found = progress?.currentId ? screens.findIndex((s) => s.some((x) => x.id === progress.currentId)) : 0;
+  const index = Math.max(0, found);
+  const screen = screens[index];
+  const q = screen?.[0];
+  const chapter = q ? chapterOf(q.topic) : 0;
+  const questionsLeft = q ? list.length - list.indexOf(q) : 0;
 
   // Count how far this attempt gets: which question is on screen (no answers are sent).
   const sid = progress?.sessionId;
   useEffect(() => {
-    if (sid && q) trackCheck(sid, "question", { id: q.id, index: index + 1, total: list.length });
-  }, [sid, q, index, list.length]);
+    if (sid && q) trackCheck(sid, "question", { id: q.id, index: list.indexOf(q) + 1, total: list.length });
+  }, [sid, q, list]);
 
   function update(next: Partial<Progress>) {
     setProgress((prev) => {
@@ -71,36 +100,60 @@ export function Questionnaire() {
     if (v === undefined) delete a[id];
     else a[id] = v;
     if (Object.keys(answers).length === 0) track("started");
-    update({ answers: pruneAnswers(a), currentId: id });
+    update({ answers: pruneAnswers(a), currentId: q?.id ?? id });
   }
 
-  function goTo(i: number, a: Answers = answers) {
-    const l = visibleQuestions(a);
-    if (i >= l.length) {
-      update({ finished: true });
-      track("completed");
-      if (progress?.sessionId) trackCheck(progress.sessionId, "completed");
-      router.push("/results");
+  function finish() {
+    update({ finished: true });
+    track("completed");
+    if (progress?.sessionId) trackCheck(progress.sessionId, "completed");
+    router.push("/results");
+  }
+
+  /** Move to a screen. Going forward into a new chapter first shows the chapter break. */
+  function goTo(i: number, a: Answers = answers, { pause = true } = {}) {
+    const sc = buildScreens(visibleQuestions(a));
+    const fromChapter = q ? chapterOf(q.topic) : 0;
+    if (i >= sc.length) {
+      if (pause) setBrk({ chapter: fromChapter, next: i });
+      else finish();
       return;
     }
-    setDir(i > index ? 1 : -1);
-    update({ currentId: l[Math.max(0, i)].id });
+    const target = Math.max(0, i);
+    if (pause && target > index && chapterOf(sc[target][0].topic) !== fromChapter) {
+      setBrk({ chapter: fromChapter, next: target });
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      return;
+    }
+    setDir(target > index ? 1 : -1);
+    update({ currentId: sc[target][0].id });
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }
 
-  function choose(question: Question, value: string) {
+  function leaveBreak() {
+    if (!brk) return;
+    const sc = buildScreens(visibleQuestions(answers));
+    setBrk(null);
+    if (brk.next >= sc.length) return finish();
+    setDir(1);
+    update({ currentId: sc[brk.next][0].id });
+    window.scrollTo({ top: 0 });
+  }
+
+  function choose(question: Question, value: string, single: boolean) {
     const a = pruneAnswers({ ...answers, [question.id]: value });
     if (Object.keys(answers).length === 0) track("started");
-    update({ answers: a, currentId: question.id });
+    update({ answers: a, currentId: q?.id ?? question.id });
     // SAFETY RULE: PHQ-9 item 9 above "Not at all" → support screen straight away.
     if (question.id === "phq9" && value !== "0") {
       setSupport(true);
       return;
     }
+    if (!single) return;
     if (advanceTimer.current) clearTimeout(advanceTimer.current);
     advanceTimer.current = setTimeout(() => {
-      const l = visibleQuestions(a);
-      const i = l.findIndex((x) => x.id === question.id);
+      const sc = buildScreens(visibleQuestions(a));
+      const i = sc.findIndex((s) => s.some((x) => x.id === question.id));
       goTo(i + 1, a);
     }, reduce ? 150 : 420);
   }
@@ -109,32 +162,50 @@ export function Questionnaire() {
     return <div className="mx-auto min-h-[70vh] w-full max-w-[430px]" aria-busy="true" />;
   }
 
+  const shell = "mx-auto w-full max-w-[460px] px-5 pt-5 pb-8 md:my-10 md:rounded-[var(--radius-xl)] md:border md:border-line md:bg-surface md:px-8 md:pt-7 md:shadow-[var(--shadow-lg)]";
+
+  if (brk) {
+    const left = brk.next < screens.length ? list.length - list.indexOf(screens[brk.next][0]) : 0;
+    return (
+      <div className={shell}>
+        <ChapterBreak key={brk.chapter} chapter={brk.chapter} answers={answers} questionsLeft={left} onContinue={leaveBreak} onBack={() => setBrk(null)} />
+        <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-subtle"><Icon name="shield" size={14} strokeWidth={2} /> Saved privately on this phone as you go</p>
+      </div>
+    );
+  }
+
+  const isAnswered = (x: Question) => {
+    const v = answers[x.id];
+    return v !== undefined && !(Array.isArray(v) && v.length === 0);
+  };
+  const single = screen.length === 1;
   const value = answers[q.id];
-  const answered = value !== undefined && !(Array.isArray(value) && value.length === 0);
+  const answered = screen.every(isAnswered);
+  const last = index === screens.length - 1;
 
   return (
-    <div className="mx-auto w-full max-w-[460px] px-5 pt-5 pb-8 md:my-10 md:rounded-[var(--radius-xl)] md:border md:border-line md:bg-surface md:px-8 md:pt-7 md:shadow-[var(--shadow-lg)]">
-      {support && <SupportScreen onClose={() => { setSupport(false); goTo(index + 1); }} />}
+    <div className={shell}>
+      {support && <SupportScreen onClose={() => { setSupport(false); if (single) goTo(index + 1); }} />}
       <div className="flex h-11 items-center justify-between">
         {index === 0 ? (
           <button type="button" onClick={() => router.push("/")} aria-label="Back to start" className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface hover:bg-surface-2">
             <Icon name="close" size={18} strokeWidth={2} />
           </button>
         ) : (
-          <button type="button" onClick={() => goTo(index - 1)} aria-label="Previous question" className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface hover:bg-surface-2">
+          <button type="button" onClick={() => goTo(index - 1, answers, { pause: false })} aria-label="Previous question" className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface hover:bg-surface-2">
             <Icon name="arrowLeft" size={18} strokeWidth={2} />
           </button>
         )}
         <span className="text-center text-sm font-medium text-muted tabular">
-          <span className="block text-xs font-semibold tracking-[0.06em] text-primary uppercase">{q.topic}</span>
-          {index + 1} of {list.length}
+          <span className="block text-xs font-semibold tracking-[0.06em] text-primary uppercase">{CHAPTERS[chapter].title}</span>
+          Chapter {chapter + 1} of {CHAPTERS.length} · about {minutesLeft(questionsLeft)} min left
         </span>
         <Link href="/doctor" aria-label={HELP.label} className="flex h-11 items-center gap-1.5 rounded-full border border-line bg-surface pr-3.5 pl-1.5 text-[13px] font-medium hover:bg-surface-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white"><Icon name={HELP.icon} size={16} strokeWidth={2} /></span>{HELP.short}
         </Link>
       </div>
 
-      <ProgressWalker fraction={index / Math.max(1, list.length - 1)} cheer={cheerFor(index, list.length)} />
+      <ProgressWalker fraction={index / Math.max(1, screens.length - 1)} cheer={cheerFor(index, screens.length)} />
 
       <AnimatePresence mode="wait" initial={false} custom={dir}>
         <motion.section
@@ -147,48 +218,48 @@ export function Questionnaire() {
           aria-labelledby={`q-${q.id}`}
           className="mt-5"
         >
-          <QuestionArt id={q.id} fallback={q.illustration} />
-          {q.help && (q.topic === "Mood" || q.topic === "Worry" || q.topic === "Wellbeing") && <p className="mt-5 text-sm text-muted">{q.help}</p>}
-          <h1 id={`q-${q.id}`} className="mt-5 text-[26px] leading-[1.15] font-semibold">{q.title}</h1>
-          {q.help && q.topic !== "Mood" && q.topic !== "Worry" && q.topic !== "Wellbeing" && <p className="mt-2 text-[15px] leading-snug text-muted">{q.help}</p>}
-
-          <div className="mt-5">
-            {q.kind === "choice" && (
-              <div role="radiogroup" aria-labelledby={`q-${q.id}`} className={q.layout === "rows" || q.options.length > 4 ? "flex flex-col gap-2" : `grid gap-2.5 ${q.options.length === 2 || q.options.length === 4 ? "grid-cols-2" : "grid-cols-3"}`}>
-                {q.options.map((o) => (
-                  <AnswerTile key={o.value} label={o.label} icon={o.icon} selected={value === o.value} layout={q.layout === "rows" || q.options.length > 4 ? "rows" : "grid"} onClick={() => choose(q, o.value)} />
+          {single ? (
+            <>
+              <QuestionArt id={q.id} fallback={q.illustration} />
+              {q.help && (q.topic === "Mood" || q.topic === "Worry" || q.topic === "Wellbeing") && <p className="mt-5 text-sm text-muted">{q.help}</p>}
+              <h1 id={`q-${q.id}`} className="mt-5 text-[26px] leading-[1.15] font-semibold">{q.title}</h1>
+              {q.help && q.topic !== "Mood" && q.topic !== "Worry" && q.topic !== "Wellbeing" && <p className="mt-2 text-[15px] leading-snug text-muted">{q.help}</p>}
+              <div className="mt-5"><QuestionInput q={q} value={value} onChoose={(v) => choose(q, v, true)} onSet={(v) => setAnswer(q.id, v)} /></div>
+            </>
+          ) : (
+            <>
+              <h1 id={`q-${q.id}`} className="text-[26px] leading-[1.15] font-semibold">{GROUP_TITLE[q.group ?? ""] ?? q.title}</h1>
+              {q.help && q.kind === "choice" && <p className="mt-2 text-[15px] leading-snug text-muted">{q.help}</p>}
+              <div className="mt-5 flex flex-col gap-4">
+                {screen.map((x) => (
+                  <div key={x.id} className="rounded-[var(--radius-lg)] border border-line bg-surface p-4">
+                    <p id={`q-${x.id}`} className="text-[16px] leading-snug font-semibold">{x.title}</p>
+                    {x.help && x.kind !== "choice" && <p className="mt-1 text-[13px] leading-snug text-muted">{x.help}</p>}
+                    <div className="mt-3">
+                      {x.kind === "choice" && x.group === "who5" ? (
+                        <FaceScale q={x} value={answers[x.id]} onChoose={(v) => choose(x, v, false)} />
+                      ) : x.kind === "choice" ? (
+                        <div role="radiogroup" aria-labelledby={`q-${x.id}`} className="grid grid-cols-2 gap-2">
+                          {x.options.map((o) => (
+                            <button key={o.value} type="button" role="radio" aria-checked={answers[x.id] === o.value} onClick={() => choose(x, o.value, false)}
+                              className={`min-h-[44px] rounded-[var(--radius-md)] border px-3 py-2 text-left text-[14px] font-medium leading-tight ${answers[x.id] === o.value ? "border-ink bg-primary-soft" : "border-line bg-surface hover:bg-surface-2"}`}>
+                              {o.label}
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <QuestionInput q={x} value={answers[x.id]} onChoose={(v) => choose(x, v, false)} onSet={(v) => setAnswer(x.id, v)} />
+                      )}
+                    </div>
+                  </div>
                 ))}
               </div>
-            )}
+            </>
+          )}
 
-            {q.kind === "multi" && (
-              <div role="group" aria-labelledby={`q-${q.id}`} className="flex flex-col gap-2.5">
-                {q.options.map((o) => {
-                  const cur = Array.isArray(value) ? value : [];
-                  const on = cur.includes(o.value);
-                  return (
-                    <AnswerTile
-                      key={o.value} multi layout="rows" label={o.label} icon={o.icon} selected={on}
-                      onClick={() => {
-                        let nextV: string[];
-                        if (o.value === q.noneValue) nextV = on ? [] : [o.value];
-                        else nextV = on ? cur.filter((x) => x !== o.value) : [...cur.filter((x) => x !== q.noneValue), o.value];
-                        setAnswer(q.id, nextV.length ? nextV : undefined);
-                      }}
-                    />
-                  );
-                })}
-              </div>
-            )}
-
-            {q.kind === "number" && <NumberInput key={q.id} q={q} value={value} onChange={(v) => setAnswer(q.id, v)} />}
-            {q.kind === "bp" && <BpInput key={q.id} value={value as BpValue | undefined} onChange={(v) => setAnswer(q.id, v)} />}
-            {q.kind === "dob" && <DobInput key={q.id} value={value as string | undefined} minAge={q.minAge} maxAge={q.maxAge} onChange={(v) => setAnswer(q.id, v)} />}
-          </div>
-
-          {(q.kind !== "choice" || answered) && (
+          {(!single || q.kind !== "choice" || answered) && (
             <Button className="mt-6 w-full" disabled={!answered} onClick={() => goTo(index + 1)} iconRight="arrowRight">
-              {index === list.length - 1 ? "See my results" : "Continue"}
+              {last ? "Finish" : "Continue"}
             </Button>
           )}
         </motion.section>
@@ -196,6 +267,64 @@ export function Questionnaire() {
       <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-subtle"><Icon name="shield" size={14} strokeWidth={2} /> Saved privately on this phone as you go</p>
     </div>
   );
+}
+
+/** Faces from sad to big smile, with the chosen answer's words underneath. */
+function FaceScale({ q, value, onChoose }: { q: Extract<Question, { kind: "choice" }>; value: AnswerValue | undefined; onChoose: (v: string) => void }) {
+  const opts = [...q.options].sort((a, b) => Number(a.value) - Number(b.value)); // 0 (sad) to 5 (happy)
+  const chosen = q.options.find((o) => o.value === value);
+  return (
+    <div>
+      <div role="radiogroup" aria-labelledby={`q-${q.id}`} className="flex justify-between gap-1">
+        {opts.map((o) => (
+          <button key={o.value} type="button" role="radio" aria-checked={value === o.value} aria-label={o.label} onClick={() => onChoose(o.value)}
+            className={`flex h-12 w-12 items-center justify-center rounded-full transition-transform ${value === o.value ? "scale-110" : "hover:scale-105"}`}>
+            <Face level={Number(o.value)} on={value === o.value} />
+          </button>
+        ))}
+      </div>
+      <div className="mt-1 flex justify-between text-[11px] text-subtle" aria-hidden="true"><span>At no time</span><span>All of the time</span></div>
+      <p className="mt-1 min-h-[20px] text-center text-[14px] font-semibold text-primary" aria-live="polite">{chosen?.label ?? ""}</p>
+    </div>
+  );
+}
+
+/** One question's answer area: tiles, ticks, a number, a reading or a date. */
+function QuestionInput({ q, value, onChoose, onSet }: { q: Question; value: AnswerValue | undefined; onChoose: (v: string) => void; onSet: (v: AnswerValue | undefined) => void }) {
+  if (q.kind === "choice") {
+    const rows = q.layout === "rows" || q.options.length > 4;
+    return (
+      <div role="radiogroup" aria-labelledby={`q-${q.id}`} className={rows ? "flex flex-col gap-2" : `grid gap-2.5 ${q.options.length === 2 || q.options.length === 4 ? "grid-cols-2" : "grid-cols-3"}`}>
+        {q.options.map((o) => (
+          <AnswerTile key={o.value} label={o.label} icon={o.icon} selected={value === o.value} layout={rows ? "rows" : "grid"} onClick={() => onChoose(o.value)} />
+        ))}
+      </div>
+    );
+  }
+  if (q.kind === "multi") {
+    const cur = Array.isArray(value) ? value : [];
+    return (
+      <div role="group" aria-labelledby={`q-${q.id}`} className="flex flex-col gap-2.5">
+        {q.options.map((o) => {
+          const on = cur.includes(o.value);
+          return (
+            <AnswerTile
+              key={o.value} multi layout="rows" label={o.label} icon={o.icon} selected={on}
+              onClick={() => {
+                let nextV: string[];
+                if (o.value === q.noneValue) nextV = on ? [] : [o.value];
+                else nextV = on ? cur.filter((x) => x !== o.value) : [...cur.filter((x) => x !== q.noneValue), o.value];
+                onSet(nextV.length ? nextV : undefined);
+              }}
+            />
+          );
+        })}
+      </div>
+    );
+  }
+  if (q.kind === "number") return <NumberInput key={q.id} q={q} value={value} onChange={onSet} />;
+  if (q.kind === "bp") return <BpInput key={q.id} value={value as BpValue | undefined} onChange={onSet} />;
+  return <DobInput key={q.id} value={value as string | undefined} minAge={q.minAge} maxAge={q.maxAge} onChange={onSet} />;
 }
 
 function NumberInput({ q, value, onChange }: { q: Extract<Question, { kind: "number" }>; value: AnswerValue | undefined; onChange: (v: AnswerValue | undefined) => void }) {
