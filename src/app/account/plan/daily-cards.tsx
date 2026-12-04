@@ -1,0 +1,152 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/icons";
+import { DailyCard, type CardView } from "@/components/daily-card";
+
+type Store = { done: Record<string, string[]> };
+const KEY = (u: string) => `pv.cards.v1:${u}`;
+const load = (u: string): Store => {
+  try { return JSON.parse(localStorage.getItem(KEY(u)) ?? "") as Store; } catch { return { done: {} }; }
+};
+const save = (u: string, s: Store) => { try { localStorage.setItem(KEY(u), JSON.stringify(s)); } catch { /* private mode: ticks just won't be remembered */ } };
+const prevDay = (d: string) => new Date(Date.parse(`${d}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
+
+/** Days in a row with at least one card done, counting today if done, otherwise up to yesterday. */
+function streakOf(s: Store, today: string): number {
+  let d = s.done[today]?.length ? today : prevDay(today), n = 0;
+  while (s.done[d]?.length) { n++; d = prevDay(d); }
+  return n;
+}
+
+/** A row of big cards you swipe through sideways, with dots underneath. */
+function Swiper({ cards, render, label, fit = false }: { cards: CardView[]; render: (c: CardView, i: number) => React.ReactNode; label: string; /** On computers, show every card side by side. */ fit?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const onScroll = () => {
+    const el = ref.current;
+    if (!el) return;
+    const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? el.clientWidth;
+    setAt(Math.round(el.scrollLeft / (w + 12)));
+  };
+  const go = (i: number) => {
+    const el = ref.current, child = el?.children[i] as HTMLElement | undefined;
+    if (el && child) el.scrollTo({ left: child.offsetLeft - el.offsetLeft, behavior: "smooth" });
+  };
+  return (
+    <div className="w-full min-w-0">
+      <div ref={ref} onScroll={onScroll} role="region" aria-label={label} tabIndex={0}
+        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 pb-3 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+        {cards.map((c, i) => (
+          <div key={c.id} className={`w-[86%] max-w-[380px] shrink-0 snap-start ${fit ? "lg:w-[calc((100%-24px)/3)] lg:max-w-none" : "md:w-[320px]"}`}>{render(c, i)}</div>
+        ))}
+      </div>
+      {cards.length > 1 && (
+        <div className={`mt-1 flex items-center justify-center gap-1.5 ${fit ? "lg:hidden" : ""}`}>
+          {cards.map((c, i) => (
+            <button key={c.id} type="button" onClick={() => go(i)} aria-label={`Card ${i + 1} of ${cards.length}`}
+              className={`h-2 rounded-full transition-all ${i === at ? "w-6 bg-primary" : "w-2 bg-ink/20"}`} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The morning ritual: three cards picked for this person today, a tick for each, a streak,
+ * and more of their cards to browse. Ticks are kept on this device for now.
+ */
+export function DailyCards({ today, more, day, userKey, locked = false }: {
+  today: CardView[]; more: CardView[]; day: string; userKey: string;
+  /** Without an active plan, only the first card is open. */
+  locked?: boolean;
+}) {
+  const [store, setStore] = useState<Store>({ done: {} });
+  const [copied, setCopied] = useState<string | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- read this device's ticks after mount
+  useEffect(() => setStore(load(userKey)), [userKey]);
+
+  const doneToday = store.done[day] ?? [];
+  const toggle = (id: string) => {
+    const list = doneToday.includes(id) ? doneToday.filter((x) => x !== id) : [...doneToday, id];
+    const next = { done: { ...store.done, [day]: list } };
+    // Keep the last 60 days only.
+    const days = Object.keys(next.done).sort();
+    for (const d of days.slice(0, Math.max(0, days.length - 60))) delete next.done[d];
+    setStore(next);
+    save(userKey, next);
+  };
+  async function share(c: CardView) {
+    const url = `${location.origin}/card/${c.id}`;
+    const text = `${c.title}\n\n${c.body}\n\nWhy it works: ${c.why}`;
+    try {
+      if (navigator.share) { await navigator.share({ title: c.title, text, url }); return; }
+      await navigator.clipboard.writeText(`${text}\n\n${url}`);
+      setCopied(c.id);
+      setTimeout(() => setCopied(null), 2000);
+    } catch { /* closed the share sheet */ }
+  }
+
+  const streak = streakOf(store, day);
+  const allDone = today.length > 0 && today.every((c) => doneToday.includes(c.id));
+  const dateLabel = new Intl.DateTimeFormat("en-NG", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`));
+
+  const footer = (c: CardView, light: boolean) => {
+    const done = doneToday.includes(c.id);
+    return (
+      <div className="flex items-center gap-2">
+        <button type="button" onClick={() => toggle(c.id)} aria-pressed={done}
+          className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[15px] font-bold whitespace-nowrap transition-colors ${done ? "bg-[#10221D] text-white" : light ? "bg-white text-[#10221D]" : "bg-[#10221D] text-white"}`}>
+          <Icon name="check" size={18} strokeWidth={3} /> {done ? "Done today" : "I'll do it"}
+        </button>
+        <button type="button" onClick={() => share(c)} aria-label="Share this card"
+          className={`flex h-12 items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-semibold whitespace-nowrap ${light ? "bg-white/15 text-white" : "bg-[#10221D]/10 text-[#10221D]"}`}>
+          <Icon name="share" size={17} strokeWidth={2.2} /> {copied === c.id ? "Copied" : "Share"}
+        </button>
+      </div>
+    );
+  };
+  const isLight = (c: CardView) => c.kind === "win" || c.kind === "fact" || c.kind === "challenge";
+
+  return (
+    <section aria-labelledby="today-cards" className="mb-10">
+      <div className="mb-4 flex items-end justify-between gap-3">
+        <div>
+          <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">{dateLabel}</p>
+          <h2 id="today-cards" className="mt-1 text-[26px] leading-tight font-bold">Your 3 for today</h2>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-sun-soft px-3 py-1.5 text-[14px] font-bold whitespace-nowrap text-ink" title="Days in a row with at least one card done">
+          <Icon name="sun" size={16} strokeWidth={2.4} /> {streak} {streak === 1 ? "day" : "days"}
+        </div>
+      </div>
+
+      <Swiper label="Today's cards" cards={today} fit render={(c, i) => (
+        locked && i > 0 ? (
+          <div className="relative h-full">
+            <DailyCard card={c} className="h-full blur-[6px] select-none" showReason={false} />
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[28px] bg-white/60 p-6 text-center">
+              <Icon name="lock" size={28} strokeWidth={2} />
+              <p className="font-semibold">Your daily cards come with your plan</p>
+              <Link href="/account/retake" className="rounded-full bg-[#10221D] px-5 py-3 text-[15px] font-bold whitespace-nowrap text-white">Get my plan</Link>
+            </div>
+          </div>
+        ) : (
+          <DailyCard card={c} className="h-full" footer={footer(c, isLight(c))} />
+        )
+      )} />
+
+      <p className="mt-3 text-center text-[14px] font-medium text-muted" aria-live="polite">
+        {allDone ? "All three done. Lovely work. New cards tomorrow morning." : `${doneToday.filter((id) => today.some((c) => c.id === id)).length} of ${today.length} done today. New cards every morning.`}
+      </p>
+
+      {!locked && more.length > 0 && (
+        <div className="mt-10">
+          <h2 className="text-xl font-bold">More cards for you</h2>
+          <p className="mt-1 mb-4 text-[15px] text-muted">Picked from your check. Swipe through any time.</p>
+          <Swiper label="More cards for you" cards={more} render={(c) => <DailyCard card={c} className="h-full" footer={footer(c, isLight(c))} />} />
+        </div>
+      )}
+    </section>
+  );
+}
