@@ -38,11 +38,11 @@ export default async function AccountPage() {
   return (
     <>
       <PageHead eyebrow="Your health dashboard" title="Hello again" sub={latest ? `Last check ${fmt.format(new Date(latest.created_at))}` : undefined} />
-      {persona && <PersonalityTile id={persona} />}
       <OverviewPanel history={history} plan={planSummary} />
       <div className="-mx-1 mt-2">
         <BioAgePromo state={bio[0] ? { kind: "result", code, bio: bio[0].pheno_age, real: bio[0].age_years } : { kind: "member", code }} price={offer.price} memberPrice={offer.member} />
       </div>
+      {persona && <div className="mt-6"><PersonalityTile id={persona} /></div>}
       {code && <div className="mt-8"><MemberId code={code} compact /></div>}
     </>
   );

@@ -2,12 +2,20 @@ import { SideNav, type NavGroup } from "@/components/side-nav";
 import { consultsOn } from "@/lib/help";
 
 const GROUPS: NavGroup[] = [
-  { title: "", items: [["/account", "Overview", "home"], ["/account/plan", "My plan", "target"], ["/account/personality", "My personality", "share"]] },
-  { title: "My health", items: [["/account/results", "Results", "clipboard"], ["/account/progress", "Progress", "gauge"], ["/account/bio-age", "Biological age", "dna"], ["/account/checkups", "Check-ups", "shield"]] },
+  { title: "", items: [["/account", "Overview", "home"], ["/account/plan", "My plan", "target"]] },
+  { title: "My health", items: [["/account/results", "Results", "clipboard"], ["/account/progress", "Progress", "gauge"], ["/account/bio-age", "Biological age", "dna"], ["/account/checkups", "Check-ups", "shield"], ["/account/personality", "My personality", "share"]] },
   { title: "Care", items: [...(consultsOn ? [["/account/bookings", "Doctor bookings", "stethoscope"] as NavGroup["items"][number]] : []), ["/home-tests", "Lab tests", "flask"], ["/medication", "Medication", "box"], ...(!consultsOn ? [["/doctor", "Chat with our team", "chat"] as NavGroup["items"][number]] : [])] },
   { title: "Account", items: [["/account/edit", "My answers", "edit"], ["/account/settings", "Settings", "user"]] },
 ];
 
+/** The four places people go most, as a bar at the bottom of phone screens. "Menu" opens the rest. */
+const TABS: NavGroup["items"] = [
+  ["/account", "Home", "home"],
+  ["/account/plan", "Plan", "target"],
+  ["/account/results", "Results", "clipboard"],
+  consultsOn ? ["/account/bookings", "Doctor", "stethoscope"] : ["/doctor", "Get help", "chat"],
+];
+
 export function AccountNav({ email, appName }: { email: string; appName: string }) {
-  return <SideNav email={email} appName={appName} home="/account" groups={GROUPS} logoutAction="/auth/signout" />;
+  return <SideNav email={email} appName={appName} home="/account" groups={GROUPS} tabs={TABS} logoutAction="/auth/signout" />;
 }

@@ -12,8 +12,8 @@ export type NavGroup = { title: string; items: [href: string, label: string, ico
  * App menu: a sidebar on large screens, a hamburger with a slide-in drawer on phones.
  * Used by the admin area and by the signed-in dashboard.
  */
-export function SideNav({ email, appName, badge, home, groups, logoutAction, logoutLabel = "Log out" }: {
-  email: string; appName: string; badge?: string; home: string; groups: NavGroup[]; logoutAction: string; logoutLabel?: string;
+export function SideNav({ email, appName, badge, home, groups, tabs, logoutAction, logoutLabel = "Log out" }: {
+  email: string; appName: string; badge?: string; home: string; groups: NavGroup[]; tabs?: NavGroup["items"]; logoutAction: string; logoutLabel?: string;
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -75,6 +75,28 @@ export function SideNav({ email, appName, badge, home, groups, logoutAction, log
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
       </header>
+
+      {/* Phone bottom tabs: the main places one tap away, plus Menu for everything else */}
+      {tabs && (
+        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+          <ul className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}>
+            {tabs.map(([href, label, icon]) => (
+              <li key={href}>
+                <Link href={href} aria-current={isActive(href) ? "page" : undefined}
+                  className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold whitespace-nowrap ${isActive(href) ? "text-primary" : "text-ink/60"}`}>
+                  <Icon name={icon} size={22} strokeWidth={isActive(href) ? 2.4 : 2} />{label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <button type="button" onClick={() => setOpen(true)} aria-controls="side-drawer" aria-expanded={open}
+                className="flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold text-ink/60">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>Menu
+              </button>
+            </li>
+          </ul>
+        </nav>
+      )}
 
       {/* Phone drawer */}
       <div className={`fixed inset-0 z-50 md:hidden ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>

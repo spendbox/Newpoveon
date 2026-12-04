@@ -12,7 +12,7 @@ export default async function AccountLayout({ children }: LayoutProps<"/account"
     <div className="min-h-screen md:flex">
       <RememberMe email={user.email ?? ""} />
       <AccountNav email={user.email ?? ""} appName={site.appName} />
-      <main className="mx-auto w-full max-w-4xl min-w-0 flex-1 px-4 py-6 md:px-8 md:py-10">{children}</main>
+      <main className="mx-auto w-full max-w-4xl min-w-0 flex-1 px-4 pt-6 pb-28 md:px-8 md:py-10">{children}</main>
     </div>
   );
 }
