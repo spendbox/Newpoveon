@@ -11,7 +11,7 @@ import { PageView } from "@/components/page-view";
 export const metadata: Metadata = {
   metadataBase: new URL(site.siteUrl),
   title: { default: `${site.appName}: your health check in 10 minutes`, template: `%s · ${site.appName}` },
-  description: "Answer a few friendly questions and find out your heart age, diabetes risk, sleep, mood and more. Private, with a personal plan, and a doctor is a tap away.",
+  description: "Answer a few friendly questions and find out your heart age, diabetes risk, sleep, mood and more. Private, with a personal plan, and help is a tap away.",
 };
 
 export const viewport: Viewport = { themeColor: "#F6F8F7", width: "device-width", initialScale: 1 };
