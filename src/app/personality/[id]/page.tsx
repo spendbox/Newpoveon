@@ -36,10 +36,10 @@ export default async function PersonalityPage({ params }: PageProps<"/personalit
       <div className="bg-[#1D2A4D] text-white">
         <SiteHeader />
         <section className={`${WRAP} grid items-center gap-10 pt-4 pb-14 md:grid-cols-[minmax(0,340px)_1fr] md:gap-16 md:pt-10 md:pb-20`}>
-          <Image src={cardImage(id)} alt={`${p.name}: ${p.tagline}`} width={1080} height={1920} priority className="mx-auto w-[240px] rotate-[-3deg] rounded-[20px] shadow-[0_24px_50px_rgba(0,0,0,0.4)] md:w-[340px]" />
+          <Image src={cardImage(id)} alt={`${p.name}: ${p.tagline}`} width={1080} height={1920} priority className="pv-zoom mx-auto w-[240px] rotate-[-3deg] rounded-[20px] shadow-[0_24px_50px_rgba(0,0,0,0.4)] md:w-[340px]" />
           <div>
-            <p className={`${EYEBROW} text-[#FFD166]`}>A friend shared their health personality</p>
-            <h1 className="mt-4 text-[42px] leading-[0.98] font-bold tracking-[-0.03em] text-white md:text-[68px]">They&apos;re {p.name}. <span className="text-[#FFD166]">What are you?</span></h1>
+            <p className={`${EYEBROW} pv-rise text-[#FFD166]`}>A friend shared their health personality</p>
+            <h1 style={{ "--d": "100ms" } as React.CSSProperties} className="pv-rise mt-4 text-[42px] leading-[0.98] font-bold tracking-[-0.03em] text-white md:text-[68px]">They&apos;re {p.name}. <span className="text-[#FFD166]">What are you?</span></h1>
             <p className="mt-5 max-w-md text-[17px] text-white/75">There are 50 health personalities, from The Sunny Lion to The Green Night Owl. Answer a few friendly questions about how you live, and find out yours, plus your heart age, wellbeing and more, privately.</p>
             <div className="mt-8 max-w-sm"><ButtonLink href="/check" iconRight="arrowRight" className="w-full bg-[#FFD166]! text-[#10221D]! hover:bg-[#FFC23D]!">Find my health personality</ButtonLink></div>
             <p className="mt-3 text-[13px] text-white/55">About 10 minutes, on your phone. Your health results stay private.</p>

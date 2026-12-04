@@ -4,6 +4,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { withMemberId } from "@/lib/bioage/member";
 import { Icon, type IconName } from "./icons";
 import { H2, PageHero, WRAP } from "./page-hero";
+import { Reveal } from "./reveal";
 
 const WA_GREEN = "bg-[#1FA855] hover:bg-[#178F47] text-white";
 
@@ -49,10 +50,10 @@ export function WhatsAppCatalog({
       <section className="bg-[#FFD166] text-[#10221D]" aria-label="How it works">
         <ol className={`${WRAP} grid gap-8 py-12 md:grid-cols-3 md:py-16`}>
           {steps.map((s, i) => (
-            <li key={s} className="border-t-2 border-[#10221D] pt-4">
+            <Reveal as="li" key={s} delay={i * 120} className="border-t-2 border-[#10221D] pt-4">
               <span className="font-display text-[56px] leading-none font-bold md:text-[72px]">{i + 1}</span>
               <p className="mt-3 max-w-xs text-[18px] leading-snug font-semibold">{s}</p>
-            </li>
+            </Reveal>
           ))}
         </ol>
       </section>
@@ -68,7 +69,7 @@ export function WhatsAppCatalog({
         </p>
         <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {groups.map((g, i) => (
-            <article key={g.key} className="flex flex-col overflow-hidden rounded-[24px] border border-ink/10 bg-surface">
+            <Reveal key={g.key} delay={(i % 3) * 90} className="pv-lift flex flex-col overflow-hidden rounded-[24px] border border-ink/10 bg-surface">
               <span className={`h-2 ${CHIPS[i % CHIPS.length]}`} aria-hidden="true" />
               <div className="flex flex-1 flex-col p-6">
                 <h3 className="font-display text-[24px] leading-tight font-bold tracking-tight">{g.title}</h3>
@@ -78,7 +79,7 @@ export function WhatsAppCatalog({
                 </ul>
                 <WhatsAppButton size="sm" message={withMemberId(`Hello, I'd like to ask about a ${kind} (${g.title}).`, memberCode)} className="mt-6 self-start">Ask about this</WhatsAppButton>
               </div>
-            </article>
+            </Reveal>
           ))}
         </div>
       </div>
