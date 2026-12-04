@@ -1,4 +1,5 @@
 import "server-only";
+import { loadPlanSettings } from "./settings";
 import { site } from "@/config/site";
 import { button, layout, sendEmail } from "@/lib/email";
 import { verifyTransaction } from "@/lib/paystack";
@@ -55,9 +56,10 @@ export async function confirmPlanPayment(reference: string, source: "webhook" | 
 
   const today = lagosDay();
   const { data: plan } = await sb.from("plans").select("*").eq("id", purchase.plan_id).single();
-  const from = plan?.paid_until && plan.paid_until > today ? plan.paid_until : today;
-  const paidUntil = new Date(`${from}T00:00:00Z`);
-  paidUntil.setUTCFullYear(paidUntil.getUTCFullYear() + 1);
+  // Same length as a paid check's plan (Admin → Check price and plan), from today.
+  const { months } = await loadPlanSettings();
+  const paidUntil = new Date(`${today}T00:00:00Z`);
+  paidUntil.setUTCMonth(paidUntil.getUTCMonth() + months);
   await sb.from("plans").update({
     status: "active", starts_on: plan?.status === "active" && plan.starts_on ? plan.starts_on : mondayOf(today),
     paid_until: paidUntil.toISOString().slice(0, 10), updated_at: new Date().toISOString(),
