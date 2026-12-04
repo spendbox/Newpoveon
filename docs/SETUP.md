@@ -116,3 +116,7 @@ Tick everything before telling the public.
 ## Paid health check
 
 Answering is free; paying (default ₦1,500, set in Admin → Consults and fees) unlocks the results and gives a personal plan for 3 months. Payments use the same Paystack webhook (references start with `CK-`). Run SQL 16 before deploying.
+
+## Daily cards
+
+The plan page shows 3 cards a day, picked for each person from a library of 400 cards in the code (`src/lib/cards`). Admin → Daily cards lets you change a card's wording or hide it. Run SQL 20 (`20261204000000_daily_cards.sql`) to turn editing on; until then the default cards still show.

@@ -324,3 +324,27 @@ export async function savePlanPerks(f: FormData) {
   revalidatePath("/");
   revalidatePath("/results");
 }
+
+/* ---------------- Daily cards ---------------- */
+/** Saves new wording for a card, hides it, or resets it to the default. Only differences from the default are stored. */
+export async function saveCardOverride(f: FormData) {
+  await requireAdmin();
+  const { LIBRARY } = await import("@/lib/cards/library");
+  const id = str(f, "id", 40);
+  const card = LIBRARY.find((c) => c.id === id);
+  if (!card) throw new Error("Unknown card");
+  const sb = supabaseAdmin();
+  const keep = (k: "title" | "body" | "why", max: number) => {
+    const v = str(f, k, max).replace(/\s+/g, " ");
+    return v && v !== card[k] ? v : null;
+  };
+  const row = { id, title: keep("title", 80), body: keep("body", 400), why: keep("why", 400), hidden: f.get("hidden") === "on" };
+  const { error } = f.get("reset") === "1" || (!row.title && !row.body && !row.why && !row.hidden)
+    ? await sb.from("daily_card_overrides").delete().eq("id", id)
+    : await sb.from("daily_card_overrides").upsert({ ...row, updated_at: new Date().toISOString() });
+  if (error) throw new Error(/relation|does not exist/i.test(error.message) ? "Run SQL 20 (daily card edits) in Supabase first." : error.message);
+  revalidatePath("/admin/cards");
+  revalidatePath("/account/plan");
+  revalidatePath("/account");
+  revalidatePath(`/card/${id}`);
+}
