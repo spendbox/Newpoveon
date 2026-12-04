@@ -47,7 +47,7 @@ export function NoChecksYet() {
 
 /* ------------------------------------------------------------------ Overview */
 
-export type PlanSummary = { active: boolean; pct?: number; week?: number; perk?: string } | null;
+export type PlanSummary = { active: boolean; pct?: number; week?: number; perk?: string; until?: string | null } | null;
 
 export function OverviewPanel({ history, plan = null }: { history: Row[]; plan?: PlanSummary }) {
   const latest = history[0];
@@ -68,23 +68,24 @@ export function OverviewPanel({ history, plan = null }: { history: Row[]; plan?:
     if (c) tiles.push({ id, icon, label, value: c.value, tone: c.status });
   }
 
-  // We suggest a re-check every 3 months.
-  const nextDue = new Date(new Date(latest.created_at).getTime() + 91 * 864e5);
+  // The next full check is due when the plan ends; without an active plan, it's due now (it renews the plan).
+  const nextDue = plan?.active && plan.until ? new Date(`${plan.until}T12:00:00Z`) : new Date(0);
   // eslint-disable-next-line react-hooks/purity -- server render, fresh each request
   const isDue = nextDue.getTime() <= Date.now();
+  const ended = !plan?.active;
   return (
     <div className="flex flex-col gap-8">
       <section className={`flex flex-col gap-3 rounded-[var(--radius-xl)] border p-5 sm:flex-row sm:items-center sm:justify-between ${isDue ? "border-sun bg-sun-soft" : "border-line bg-surface"}`} aria-label="Your next check">
         <div className="flex items-center gap-3">
           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] ${isDue ? "bg-sun text-ink" : "bg-primary-soft text-primary"}`}><Icon name="calendar" size={20} strokeWidth={2} /></span>
           <div>
-            <p className="font-semibold">{isDue ? "It's time for your re-check" : `Next check: ${dateFmt.format(nextDue)}`}</p>
-            <p className="text-sm text-muted">Your last answers are filled in, so it only takes a few minutes.</p>
+            <p className="font-semibold">{ended ? "Renew your plan" : isDue ? "It's time for your re-check" : `Plan active until ${dateFmt.format(nextDue)}`}</p>
+            <p className="text-sm text-muted">{ended ? "Take a new check to keep your check-ins, daily cards and member perks. Your last answers are filled in." : "Your last answers are filled in, so a re-check only takes a few minutes."}</p>
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:items-end">
-          <ButtonLink href="/account/retake" icon="clipboard" variant={isDue ? "primary" : "secondary"}>Retake the check</ButtonLink>
-          <Link href="/account/edit" className="text-center text-sm font-semibold text-primary hover:underline">Or just update one answer</Link>
+          <ButtonLink href="/account/retake" icon="clipboard" variant={isDue ? "primary" : "secondary"}>{ended ? "Renew my plan" : "Retake the check"}</ButtonLink>
+          {!ended && <Link href="/account/checkin" className="text-center text-sm font-semibold text-primary hover:underline">Or just do a check-in</Link>}
         </div>
       </section>
 

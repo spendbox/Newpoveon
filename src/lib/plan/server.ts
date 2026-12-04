@@ -125,13 +125,13 @@ ${button(planUrl(), "Tick off today")}`);
 }
 
 /** 14 days before a plan year ends (plans don't renew automatically). */
-export function renewalEmail(paidUntil: string, name?: string | null) {
+export function renewalEmail(paidUntil: string, name?: string | null, daysLeft = 14) {
   const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${paidUntil}T12:00:00Z`));
   const html = layout("Your plan ends soon", `<p>${hi(name)}</p>
 <p>Your Poveon plan runs until <b>${when}</b>. Nothing renews automatically, so nothing will be charged.</p>
-<p>It's a good time for a new check: see how your scores have moved, and your plan carries on with your history and progress.</p>
-${button(`${site.siteUrl}/account/retake`, "Take a new check")}`);
-  return { subject: "Your Poveon plan ends in 2 weeks", html, text: `Your plan runs until ${when}. Take a new check: ${site.siteUrl}/account/retake` };
+<p>Renew to keep your check-ins, daily cards and member perks. Take a new check (your last answers are filled in), see how your scores have moved, and your plan carries on with your history.</p>
+${button(`${site.siteUrl}/account/retake`, "Renew my plan")}`);
+  return { subject: daysLeft === 14 ? "Your Poveon plan ends in 2 weeks" : `Your Poveon plan ends in ${daysLeft} days`, html, text: `Your plan runs until ${when}. Take a new check: ${site.siteUrl}/account/retake` };
 }
 
 /** Plans whose year has run out become "expired" (the person keeps their history). */

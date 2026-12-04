@@ -7,6 +7,8 @@ import { supabaseConfigured } from "@/lib/supabase/server";
 import { getAccount } from "../../data";
 import { NoChecksYet, PageHead } from "../../panels";
 import { CheckinForm } from "./checkin-form";
+import { RenewBox } from "../../renew-box";
+import { isActive, loadPlan } from "@/lib/plan/server";
 
 export const metadata: Metadata = { title: "Check-in", robots: { index: false } };
 
@@ -14,13 +16,14 @@ export default async function CheckinPage({ params }: PageProps<"/account/checki
   if (!supabaseConfigured()) redirect("/account");
   const { id } = await params;
   if (!isCheckinId(id)) notFound();
-  const { history } = await getAccount();
+  const { user, history } = await getAccount();
+  const active = isActive((await loadPlan(user.id).catch(() => null))?.plan);
   const latest = history[0];
   const c = CHECKINS[id];
   return (
     <div className="max-w-2xl">
       <PageHead eyebrow={`Check-in · about ${c.minutes} minute${c.minutes > 1 ? "s" : ""}`} title={c.title} sub={c.blurb} />
-      {latest ? <CheckinForm id={id} base={latest.answers as Answers} /> : <NoChecksYet />}
+      {!latest ? <NoChecksYet /> : active ? <CheckinForm id={id} base={latest.answers as Answers} /> : <div className="mt-6"><RenewBox /></div>}
     </div>
   );
 }

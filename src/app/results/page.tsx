@@ -18,5 +18,5 @@ export default async function ResultsPage() {
     consult = data?.price_naira ?? null;
   }
   const user = await currentUser().catch(() => null);
-  return <ResultsView signedInEmail={user?.email ?? null} offer={{ price: s?.price ?? 1500, months: s?.months ?? 3, perk: s ? discountLabel(s.discount) : "", discount: s?.discount ?? null, consult, bioAge: consultsOn ? null : await bioAgePrice() }} />;
+  return <ResultsView signedInEmail={user?.email ?? null} offer={{ price: s?.price ?? 1500, months: s?.months ?? 1, perk: s ? discountLabel(s.discount) : "", discount: s?.discount ?? null, consult, bioAge: consultsOn ? null : await bioAgePrice() }} />;
 }

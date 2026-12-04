@@ -8,7 +8,7 @@ export type PlanSettings = { price: number; months: number; discount: Discount }
 
 /** Plan price and member discount, from Admin → Consults and fees (safe defaults until SQL 14 is run). */
 export async function loadPlanSettings(): Promise<PlanSettings> {
-  const fallback: PlanSettings = { price: site.planPriceNaira, months: 3, discount: { type: "fixed", value: 2500 } };
+  const fallback: PlanSettings = { price: site.planPriceNaira, months: 1, discount: { type: "fixed", value: 2500 } };
   if (!supabaseConfigured()) return fallback;
   const sb = supabaseAdmin();
   let { data, error } = await sb.from("booking_settings").select("plan_price_naira, plan_discount_type, plan_discount_value, plan_months").eq("id", 1).maybeSingle();
@@ -16,7 +16,7 @@ export async function loadPlanSettings(): Promise<PlanSettings> {
   if (error || !data) return fallback;
   return {
     price: data.plan_price_naira ?? fallback.price,
-    months: (data as { plan_months?: number }).plan_months ?? 3,
+    months: (data as { plan_months?: number }).plan_months ?? 1,
     discount: { type: (data.plan_discount_type ?? "fixed") as Discount["type"], value: data.plan_discount_value ?? 2500 },
   };
 }

@@ -19,3 +19,6 @@ export function discountLabel(d: Discount): string {
   if (d.type === "none" || d.value <= 0) return "";
   return d.type === "percent" ? `${d.value}% off` : `₦${d.value.toLocaleString("en-NG")} off`;
 }
+
+/** "1 month", "3 months": the plan length in words (set in Admin → Check price and plan). */
+export const monthsText = (n: number) => (n === 1 ? "1 month" : `${n} months`);

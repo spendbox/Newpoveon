@@ -40,7 +40,7 @@ export default async function AccountPage() {
   const { user, history } = await getAccount();
   const loaded = await loadPlan(user.id).catch(() => null);
   const planSummary = loaded && isActive(loaded.plan)
-    ? { active: true, week: loaded.goals[0]?.progress.week ?? 1, pct: (() => { const s = weekScore(loaded.goals.map((g) => g.progress)); return s.needed ? Math.round((s.done / s.needed) * 100) : 0; })() }
+    ? { active: true, until: loaded.plan.paid_until, week: loaded.goals[0]?.progress.week ?? 1, pct: (() => { const s = weekScore(loaded.goals.map((g) => g.progress)); return s.needed ? Math.round((s.done / s.needed) * 100) : 0; })() }
     : { active: false, perk: discountLabel((await loadPlanSettings()).discount) };
   const [bio, code, offer, persona] = await Promise.all([myBioAges(), myMemberCode(user.id), bioAgeOffer(user.id).catch(() => ({ price: 125000, member: null })), myPersonality(history)]);
   const latest = history[0];

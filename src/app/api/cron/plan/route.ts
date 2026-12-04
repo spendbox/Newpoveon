@@ -3,6 +3,7 @@ import { addDays, lagosDay, weekdayOf } from "@/lib/plan/engine";
 import { expirePlans, loadPlan, nextWeekDay, nudgeEmail, renewalEmail, weeklyEmail, type PlanRow } from "@/lib/plan/server";
 import { supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 import { features } from "@/config/site";
+import { loadPlanSettings } from "@/lib/plan/settings";
 import { cardEmail, checkinEmail } from "@/lib/cards/email";
 import { CHECKINS, checkinStatus } from "@/lib/checkins";
 import { profileFrom } from "@/lib/cards/pick";
@@ -30,15 +31,17 @@ export async function GET(req: Request) {
   await expirePlans(today);
   const sb = supabaseAdmin();
 
-  // Renewal reminder, 14 days before the plan year ends (every day of the week).
+  // Renewal reminder before the plan ends: 14 days ahead for plans of 3 months or more, 5 days ahead for shorter ones.
   let sent = 0;
-  const { data: ending } = await sb.from("plans").select("user_id, paid_until").eq("status", "active").eq("paid_until", addDays(today, 14));
+  const { months } = await loadPlanSettings();
+  const ahead = months >= 3 ? 14 : 5;
+  const { data: ending } = await sb.from("plans").select("user_id, paid_until").eq("status", "active").eq("paid_until", addDays(today, ahead));
   if (ending?.length) {
     const { data: ppl } = await sb.from("profiles").select("id, email, full_name").in("id", ending.map((p) => p.user_id));
     for (const p of ending) {
       const person = ppl?.find((x) => x.id === p.user_id);
       if (!person?.email) continue;
-      const m = renewalEmail(p.paid_until, person.full_name);
+      const m = renewalEmail(p.paid_until, person.full_name, ahead);
       if (await sendEmail(person.email, m.subject, m.html, m.text)) sent++;
     }
   }
