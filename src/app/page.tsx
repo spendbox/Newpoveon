@@ -35,9 +35,9 @@ const STATS: { big: string; small: string; bg: string; ink: string }[] = [
 const SHOWCASE: PersonalityId[] = ["sunny-lion", "cool-owl", "jollof-baobab", "curious-cheetah"];
 
 const PARTNERS = [
-  { name: "SYNLAB", what: "Laboratory tests", style: "font-display font-extrabold tracking-[0.08em]" },
-  { name: "Cerba Lancet", what: "Laboratory tests", style: "font-display font-bold tracking-tight" },
-  { name: "Foremost Radiology", what: "Scans and imaging", style: "font-display font-semibold tracking-tight" },
+  { name: "SYNLAB", style: "font-display font-extrabold tracking-[0.08em]" },
+  { name: "Cerba Lancet", style: "font-display font-bold tracking-tight" },
+  { name: "Foremost Radiology", style: "font-display font-semibold tracking-tight" },
 ];
 
 const label = "text-[12px] font-semibold tracking-[0.18em] uppercase";
@@ -244,7 +244,6 @@ export default async function HomePage() {
           {PARTNERS.map((p) => (
             <Reveal as="li" key={p.name} delay={PARTNERS.indexOf(p) * 100} className="flex flex-col items-center text-center text-ink/70 transition-colors hover:text-ink">
               <span className={`text-[28px] leading-none whitespace-nowrap md:text-[34px] ${p.style}`}>{p.name}</span>
-              <span className="mt-2 text-[13px] text-subtle">{p.what}</span>
             </Reveal>
           ))}
         </ul>

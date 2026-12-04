@@ -86,6 +86,7 @@ export function ResultsView({ offer, signedInEmail = null }: { offer: Offer; sig
     return (
       <EmailGate
         progress={progress}
+        signedInEmail={signedInEmail}
         onDone={(s) => {
           if (s) {
             saveSaved(s);
@@ -106,32 +107,35 @@ export function ResultsView({ offer, signedInEmail = null }: { offer: Offer; sig
 
 /* ------------------------------------------------------------------ Email + consent */
 
-function EmailGate({ progress, onDone }: { progress: Progress; onDone: (s: SavedScreening | null) => void }) {
+/**
+ * Where to send the results. Logged-in people aren't asked again: their results go straight to their
+ * account email (they agreed to the privacy notice when they made the account).
+ */
+function EmailGate({ progress, onDone, signedInEmail }: { progress: Progress; onDone: (s: SavedScreening | null) => void; signedInEmail: string | null }) {
   const prior = typeof window !== "undefined" ? loadSaved() : null;
   const pre = typeof window !== "undefined" ? loadPrefill() : null;
   const me = typeof window !== "undefined" ? loadMe() : null;
   const [email, setEmail] = useState(pre?.email ?? prior?.email ?? me?.email ?? "");
-  const [phone, setPhone] = useState(pre?.phone ?? prior?.phone ?? me?.phone ?? "");
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
 
-  async function submit() {
-    if (!emailOk || !consent) return;
+  async function submit(to = email.trim(), agreed = consent) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to) || !agreed) return;
     setBusy(true);
     setError(null);
     try {
       const res = await fetch("/api/results", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), phone: phone.trim() || null, consent: true, answers: progress.answers }),
+        body: JSON.stringify({ email: to, consent: true, answers: progress.answers }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.screeningId) {
-        rememberMe({ email: email.trim(), phone: phone.trim() || undefined });
+        rememberMe({ email: to });
         onDone({
-          screeningId: data.screeningId, ownerToken: data.ownerToken, email: email.trim(), phone: phone.trim() || undefined, savedAt: new Date().toISOString(),
+          screeningId: data.screeningId, ownerToken: data.ownerToken, email: to, savedAt: new Date().toISOString(),
           ...(data.paid ? { paid: true, covered: true } : data.memberUntil ? { memberUntil: data.memberUntil as string, hasPassword: !!data.hasPassword } : {}),
         });
       } else if (res.status === 503) {
@@ -147,6 +151,32 @@ function EmailGate({ progress, onDone }: { progress: Progress; onDone: (s: Saved
     }
   }
 
+  // Logged in: save straight to the account, no questions.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- start saving once, for logged-in people
+    if (signedInEmail) submit(signedInEmail, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once
+  }, [signedInEmail]);
+  if (signedInEmail) {
+    return (
+      <div className="mx-auto flex min-h-[60vh] w-full max-w-[460px] flex-col items-center justify-center px-5 text-center">
+        {!error ? (
+          <>
+            <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-primary border-t-transparent" aria-hidden="true" />
+            <p className="mt-4 text-[17px] font-semibold">Saving to your account…</p>
+            <p className="mt-1 text-[15px] text-muted">Your results will be sent to {signedInEmail}.</p>
+          </>
+        ) : (
+          <>
+            <p className="text-[17px] font-semibold">{error}</p>
+            <Button className="mt-5 w-full" onClick={() => submit(signedInEmail, true)}>Try again</Button>
+            <Button variant="secondary" className="mt-3 w-full" onClick={() => onDone(null)}>Just show my results</Button>
+          </>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto w-full max-w-[460px] px-5 pt-6">
       <IllustrationCard name="checklist" compact />
@@ -157,15 +187,11 @@ function EmailGate({ progress, onDone }: { progress: Progress; onDone: (s: Saved
         busy={busy}
         error={error}
         submitLabel="Continue"
-        onSubmit={submit}
+        onSubmit={() => submit()}
         steps={[
           {
             key: "email", title: "Your email", valid: emailOk,
             content: <Field id="email" label="Email address"><input id="email" type="email" autoComplete="email" autoFocus className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" aria-invalid={email !== "" && !emailOk} /></Field>,
-          },
-          {
-            key: "phone", title: "Phone or WhatsApp (optional)", hint: "Only used if you ask us to contact you. You can skip this.", valid: true,
-            content: <Field id="phone" label="Number"><input id="phone" type="tel" autoComplete="tel" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0803 000 0000" /></Field>,
           },
           {
             key: "consent", title: "Your privacy", valid: consent,
@@ -210,16 +236,24 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
   return (
     <div className="mx-auto w-full max-w-[460px] px-5 pt-5 md:max-w-3xl">
       {support && <SupportScreen onClose={() => setSupport(false)} />}
-      <div className="flex h-11 items-center justify-between">
-        <Link href="/check" aria-label="Change my answers" className="flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm font-medium hover:bg-surface-2">
-          <Icon name="edit" size={16} strokeWidth={2} /> Edit
+      <div className="flex h-11 items-center justify-between gap-2">
+        <Link href={signedIn ? "/account" : "/"} className="flex h-10 items-center gap-1.5 rounded-full px-2 text-sm font-semibold whitespace-nowrap text-muted hover:text-ink">
+          <Icon name="arrowLeft" size={16} strokeWidth={2.2} /> {signedIn ? "Dashboard" : "Home"}
         </Link>
-        <span className="font-display text-xl font-semibold">Your results</span>
-        <span className="w-[68px]" />
+        <span className="hidden font-display text-lg font-semibold whitespace-nowrap sm:inline">Your results</span>
+        <Link href="/check" className="flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm font-medium whitespace-nowrap hover:bg-surface-2">
+          <Icon name="edit" size={15} strokeWidth={2} /> Change answers
+        </Link>
       </div>
 
-      {/* The shareable part: a personality, never a risk or a number. */}
-      <PersonalityReveal id={personalityFor(answers)} />
+      {/* Jump links, so the long page is easy to move around */}
+      <nav aria-label="On this page" className="-mx-5 mt-2 overflow-x-auto px-5 [scrollbar-width:none]">
+        <ul className="flex gap-2">
+          {[["#summary", "Summary"], ["#bodymap", "Body map"], ["#details", "Details"], ["#due", "Check-ups"], ["#persona-title", "Your type"]].map(([href, label]) => (
+            <li key={href}><a href={href} className="flex h-9 items-center rounded-full bg-surface-2 px-3.5 text-[13px] font-semibold whitespace-nowrap text-ink/80 hover:bg-primary-soft hover:text-primary">{label}</a></li>
+          ))}
+        </ul>
+      </nav>
 
       {saved?.paid && signedIn && (
         <section className="mt-4 flex flex-col gap-3 rounded-[var(--radius-xl)] border border-primary/30 bg-primary-soft p-5" aria-label="Your plan">
@@ -323,7 +357,7 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
       </motion.section>
 
       {/* Compact grid of cards */}
-      <section className="mt-3.5" aria-label="Summary">
+      <section id="summary" className="mt-3.5 scroll-mt-4" aria-label="Summary">
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
           {results.cards.map((c, i) => (
             <motion.a
@@ -344,7 +378,7 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
 
       {/* Body map */}
       <section className="mt-8 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-8" aria-labelledby="bodymap">
-        <h2 id="bodymap" className="text-2xl font-semibold">Your body map</h2>
+        <h2 id="bodymap" className="scroll-mt-4 text-2xl font-semibold">Your body map</h2>
         <p className="mt-1 text-[15px] text-muted">Tap a point to see your result there and how to improve it.</p>
         <div className="mt-6">
           <BodyMap mode="results"
@@ -369,7 +403,7 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
 
       {/* Details */}
       <section className="mt-8" aria-labelledby="details">
-        <h2 id="details" className="text-2xl font-semibold">Your results in detail</h2>
+        <h2 id="details" className="scroll-mt-4 text-2xl font-semibold">Your results in detail</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           {results.cards.map((c) => (
             <div key={c.id} id={`card-${c.id}`} className="scroll-mt-4">
@@ -381,7 +415,7 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
 
       {/* Prevention checklist */}
       <section className="mt-8" aria-labelledby="due">
-        <h2 id="due" className="text-2xl font-semibold">Check-ups you&apos;re due for</h2>
+        <h2 id="due" className="scroll-mt-4 text-2xl font-semibold">Check-ups you&apos;re due for</h2>
         <p className="mt-1 text-sm font-medium text-subtle">Based on your age and sex. No score, just reminders.</p>
         <ul className="mt-3 flex flex-col gap-2.5">
           {results.reminders.map((r) => (
@@ -401,6 +435,9 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
           ))}
         </ul>
       </section>
+
+      {/* The shareable part: a personality, never a risk or a number. */}
+      <div className="mt-4"><PersonalityReveal id={personalityFor(answers)} /></div>
 
       <section className="mt-8 rounded-[var(--radius-xl)] bg-primary-soft p-5">
         <h2 className="text-2xl font-semibold">Keep track over time</h2>
