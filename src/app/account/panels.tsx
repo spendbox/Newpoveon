@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { consultsOn, HELP, perkText } from "@/lib/help";
-import { EXTENDED_MIN_AGE, site } from "@/config/site";
+import { EXTENDED_MIN_AGE, features, site } from "@/config/site";
 import { Icon, type IconName } from "@/components/icons";
 import { BodyMap } from "@/components/body-map";
 import { Mannequin } from "@/components/mannequin";
@@ -103,17 +103,17 @@ export function OverviewPanel({ history, plan = null }: { history: Row[]; plan?:
         </section>
       )}
 
-      <Link href="/account/plan" className="group flex items-center gap-4 rounded-[var(--radius-xl)] border border-primary/30 bg-primary-soft p-5 transition-shadow hover:shadow-[var(--shadow-md)]">
+      {(features.planGoals || !plan?.active) && <Link href="/account/plan" className="group flex items-center gap-4 rounded-[var(--radius-xl)] border border-primary/30 bg-primary-soft p-5 transition-shadow hover:shadow-[var(--shadow-md)]">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary text-white"><Icon name="target" size={24} strokeWidth={2} /></span>
         <span className="min-w-0 flex-1">
           {plan?.active ? (
             <><span className="block font-semibold">My plan · week {plan.week}</span><span className="block text-sm text-ink/70">{plan.pct}% done this week. Tap to tick off today.</span></>
           ) : (
-            <><span className="block font-semibold">Turn your results into a plan</span><span className="block text-sm text-ink/70">Moving, sleep, weight or eating, with a daily check-off and a weekly review{plan?.perk ? `. Plus ${perkText(plan.perk)}.` : "."}</span></>
+            <><span className="block font-semibold">Turn your results into a plan</span><span className="block text-sm text-ink/70">{features.planGoals ? "Moving, sleep, weight or eating, with a daily check-off and a weekly review" : "Three cards picked for you every morning, from your own check"}{plan?.perk ? `. Plus ${perkText(plan.perk)}.` : "."}</span></>
           )}
         </span>
         <Icon name="arrowRight" size={18} strokeWidth={2} className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
-      </Link>
+      </Link>}
 
       <section aria-labelledby="scores">
         <div className="flex items-center justify-between">

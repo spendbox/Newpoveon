@@ -81,6 +81,11 @@ export function DailyCards({ today, more, day, userKey, locked = false }: {
     const url = `${location.origin}/card/${c.id}`;
     const text = `${c.title}\n\n${c.body}\n\nWhy it works: ${c.why}`;
     try {
+      // Share the picture where the phone allows it (WhatsApp, Instagram...), otherwise the link.
+      const res = await fetch(`/card/${c.id}/image`).catch(() => null);
+      const blob = res?.ok ? await res.blob() : null;
+      const file = blob ? new File([blob], `poveon-${c.id}.png`, { type: "image/png" }) : null;
+      if (file && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: c.title, text: `${c.title}\n\n${url}` }); return; }
       if (navigator.share) { await navigator.share({ title: c.title, text, url }); return; }
       await navigator.clipboard.writeText(`${text}\n\n${url}`);
       setCopied(c.id);
@@ -98,12 +103,16 @@ export function DailyCards({ today, more, day, userKey, locked = false }: {
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => toggle(c.id)} aria-pressed={done}
           className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[15px] font-bold whitespace-nowrap transition-colors ${done ? "bg-[#10221D] text-white" : light ? "bg-white text-[#10221D]" : "bg-[#10221D] text-white"}`}>
-          <Icon name="check" size={18} strokeWidth={3} /> {done ? "Done today" : "I'll do it"}
+          <Icon name="check" size={18} strokeWidth={3} /> {done ? "Done" : "I'll do it"}
         </button>
         <button type="button" onClick={() => share(c)} aria-label="Share this card"
           className={`flex h-12 items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-semibold whitespace-nowrap ${light ? "bg-white/15 text-white" : "bg-[#10221D]/10 text-[#10221D]"}`}>
           <Icon name="share" size={17} strokeWidth={2.2} /> {copied === c.id ? "Copied" : "Share"}
         </button>
+        <a href={`/card/${c.id}/image?download=1`} download={`poveon-${c.id}.png`} aria-label="Save as an image" title="Save as an image"
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${light ? "bg-white/15 text-white" : "bg-[#10221D]/10 text-[#10221D]"}`}>
+          <Icon name="download" size={18} strokeWidth={2.2} />
+        </a>
       </div>
     );
   };
