@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ButtonLink, Logo } from "@/components/ui";
+import { ButtonLink } from "@/components/ui";
+import { EYEBROW, SiteHeader, WRAP } from "@/components/page-hero";
+import { PatternStrip } from "@/components/pattern-strip";
 import { factWords, parseFact } from "@/lib/share/facts";
 
 export async function generateMetadata({ params }: PageProps<"/fact/[kind]/[n]">): Promise<Metadata> {
@@ -19,23 +20,31 @@ export default async function FactPage({ params }: PageProps<"/fact/[kind]/[n]">
   const f = parseFact(kind, n);
   if (!f) notFound();
   const w = factWords(f.kind, f.n);
+  const look = LOOK[f.kind];
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 md:px-8">
-      <header className="flex items-center justify-between py-5">
-        <Logo />
-        <Link href="/check" className="text-[15px] font-semibold text-primary hover:underline">Take the check</Link>
-      </header>
-      <section className="py-10 text-center md:py-16">
-        <p className="text-[13px] font-semibold tracking-[0.08em] text-primary uppercase">A friend shared this from Poveon</p>
-        <h1 className="mt-4 text-[26px] leading-tight font-semibold md:text-[32px]">
-          {w.before}
-          <span className="my-2 block font-display text-[48px] leading-none font-bold text-primary md:text-[72px]">{w.big}</span>
-          {w.after}
-        </h1>
-        <p className="mx-auto mt-6 max-w-md text-[17px] text-muted">{w.ask} Answer a few friendly questions to find out, plus your health personality, heart age, wellbeing and more, privately.</p>
-        <div className="mx-auto mt-7 max-w-sm"><ButtonLink href="/check?utm_source=fact" iconRight="arrowRight" className="w-full">Find out mine</ButtonLink></div>
-        <p className="mt-3 text-[13px] text-subtle">On your phone, in a few minutes. Your health results stay private.</p>
-      </section>
+    <main className="w-full">
+      <div className={`${look.bg} ${look.ink}`}>
+        <div className="bg-[#0E2A24]"><SiteHeader /></div>
+        <section className={`${WRAP} py-14 text-center md:py-24`}>
+          <p className={`${EYEBROW} opacity-75`}>A friend shared this from Poveon</p>
+          <h1 className={`mt-5 text-[26px] leading-tight font-semibold md:text-[34px] ${look.ink}`}>
+            {w.before}
+            <span className={`my-3 block font-display leading-[0.95] font-bold tracking-[-0.03em] md:text-[110px] ${w.big.length > 10 ? "text-[40px]" : "text-[60px]"}`}>{w.big}</span>
+            {w.after}
+          </h1>
+          <p className="mx-auto mt-6 max-w-md text-[17px] opacity-80">{w.ask} Answer a few friendly questions to find out, plus your health personality, heart age, wellbeing and more, privately.</p>
+          <div className="mx-auto mt-8 max-w-sm"><ButtonLink href="/check?utm_source=fact" iconRight="arrowRight" className={`w-full ${look.btn}`}>Find out mine</ButtonLink></div>
+          <p className="mt-3 text-[13px] opacity-65">On your phone, in a few minutes. Your health results stay private.</p>
+        </section>
+      </div>
+      <PatternStrip />
     </main>
   );
 }
+
+const LOOK = {
+  days: { bg: "bg-[#FFD166]", ink: "text-[#10221D]", btn: "bg-[#10221D]! text-white! hover:bg-[#1D3A32]!" },
+  beats: { bg: "bg-[#D9452B]", ink: "text-white", btn: "bg-white! text-[#10221D]! hover:bg-white/90!" },
+  sleep: { bg: "bg-[#1D2A4D]", ink: "text-white", btn: "bg-[#FFD166]! text-[#10221D]! hover:bg-[#FFC23D]!" },
+  breaths: { bg: "bg-[#8FD3BF]", ink: "text-[#10221D]", btn: "bg-[#10221D]! text-white! hover:bg-[#1D3A32]!" },
+} as const;

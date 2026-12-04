@@ -4,13 +4,12 @@ import { consultsOn, HELP, helpLabel } from "@/lib/help";
 import { notFound } from "next/navigation";
 import { LEARN, LEARN_ORDER, type LearnSlug } from "@/content/learn";
 import { Icon } from "@/components/icons";
-import { Mannequin } from "@/components/mannequin";
-import { ButtonLink, Logo } from "@/components/ui";
+import { ButtonLink } from "@/components/ui";
+import { PageHero, WRAP } from "@/components/page-hero";
 import { WhatsAppButton } from "@/components/whatsapp-catalog";
 import { STATUS_LABEL, type ResultCard, type Results } from "@/lib/scoring/results";
 import { currentUser, supabaseConfigured, supabaseUser } from "@/lib/supabase/server";
 import { YourResult } from "./your-result";
-import { AccountLink } from "@/components/account-link";
 
 export function generateStaticParams() {
   return LEARN_ORDER.map((slug) => ({ slug }));
@@ -41,27 +40,16 @@ export default async function LearnPage({ params }: PageProps<"/learn/[slug]">) 
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-5 pt-6 pb-20">
-      <div className="flex items-center justify-between">
-        <Logo />
-        <div className="flex items-center gap-3"><Link href="/learn" className="hidden text-sm font-medium text-muted hover:text-ink sm:inline">All topics</Link><AccountLink /></div>
-      </div>
-
-      {/* Hero */}
-      <section className="mt-6 grid items-center gap-6 overflow-hidden rounded-[var(--radius-xl)] bg-surface p-6 md:grid-cols-[1fr_220px] md:p-10">
-        <div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-[13px] font-semibold text-primary"><Icon name={t.icon} size={16} strokeWidth={2} /> Health guide</span>
-          <h1 className="mt-4 text-[36px] leading-[1.05] font-bold md:text-5xl">{t.title}</h1>
-          <p className="mt-3 max-w-xl text-[18px] text-muted">{t.tagline}</p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href={`/doctor?type=${t.consult}`} icon={HELP.icon}>{helpLabel(t.consultLabel)}</ButtonLink>
-            {t.test && <WhatsAppButton message={`Hello, I'd like to request a test: ${t.test.name}.`} className="sm:w-auto">Request a test</WhatsAppButton>}
-          </div>
+    <main className="w-full pb-20">
+      <PageHero size="md" eyebrow="Health guide" title={t.title} intro={t.tagline}>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <ButtonLink href={`/doctor?type=${t.consult}`} icon={HELP.icon} className="bg-[#FFD166]! text-[#10221D]! hover:bg-[#FFC23D]!">{helpLabel(t.consultLabel)}</ButtonLink>
+          {t.test && <WhatsAppButton message={`Hello, I'd like to request a test: ${t.test.name}.`} className="sm:w-auto">Request a test</WhatsAppButton>}
         </div>
-        <div className="mx-auto hidden w-[200px] md:block"><Mannequin highlight={t.area} className="h-auto w-full" /></div>
-      </section>
+        <Link href="/learn" className="mt-5 inline-flex items-center gap-1.5 text-[15px] font-medium text-white/70 hover:text-white"><Icon name="arrowLeft" size={16} strokeWidth={2} /> All health guides</Link>
+      </PageHero>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-[1fr_320px]">
+      <div className={`${WRAP} mt-10 grid gap-6 md:mt-14 md:grid-cols-[1fr_320px]`}>
         <div className="flex flex-col gap-6">
           <section className="md:hidden"><YourResult slug={t.slug} saved={saved} /></section>
 
@@ -91,11 +79,11 @@ export default async function LearnPage({ params }: PageProps<"/learn/[slug]">) 
           </section>
 
           <section aria-labelledby="improve">
-            <h2 id="improve" className="text-2xl font-semibold md:text-3xl">How to improve it</h2>
+            <h2 id="improve" className="font-display text-[30px] leading-tight font-bold tracking-tight md:text-[40px]">How to improve it</h2>
             <ol className="mt-4 grid gap-3 sm:grid-cols-2">
               {t.improve.map((x, i) => (
                 <li key={x.title} className="rounded-[var(--radius-xl)] border border-line bg-surface p-5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">{i + 1}</span>
+                  <span className="font-display text-[44px] leading-none font-bold text-[#D9452B]">{i + 1}</span>
                   <h3 className="mt-3 text-lg font-semibold">{x.title}</h3>
                   <p className="mt-1 text-[15px] leading-snug text-muted">{x.text}</p>
                 </li>
@@ -103,7 +91,7 @@ export default async function LearnPage({ params }: PageProps<"/learn/[slug]">) 
             </ol>
           </section>
 
-          <section className="rounded-[var(--radius-xl)] bg-ink p-6 text-white" aria-labelledby="doctor">
+          <section className="rounded-[24px] bg-[#1D2A4D] p-6 text-white md:p-8" aria-labelledby="doctor">
             <h2 id="doctor" className="text-2xl font-semibold text-white">When to see a doctor</h2>
             <ul className="mt-3 grid gap-2">
               {t.seeDoctor.map((x) => <li key={x} className="flex gap-2.5 text-[15px] text-white/85"><Icon name="arrowRight" size={18} strokeWidth={2} className="mt-0.5 shrink-0 text-sun" />{x}</li>)}

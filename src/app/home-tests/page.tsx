@@ -23,6 +23,7 @@ export default async function LabTestsPage({ searchParams }: PageProps<"/home-te
       title="Lab tests, collected at home"
       intro="Tell us what you need on WhatsApp. A trained phlebotomist collects your sample at home or you visit a partner lab, and an accredited lab runs the test."
       icon="flask"
+      photo={{ src: "/photos/women-group.jpg", alt: "Four women laughing together in sportswear" }}
       kind="lab test"
       groups={LAB_GROUPS}
       highlight={highlight}
@@ -35,7 +36,7 @@ export default async function LabTestsPage({ searchParams }: PageProps<"/home-te
           <BioAgePackage memberCode={memberCode} price={offer.price} member={offer.member} />
           <BioAgeStudy id="bio-study" className="mt-8" />
         </>
-      ) : <BioAgeTeaser id="biological-age" loggedIn={false} className="mt-10" />}
+      ) : <BioAgeTeaser id="biological-age" loggedIn={false} className="mt-16 md:mt-24" photo={{ src: "/photos/women-flex.jpg", alt: "Two women flexing their arms and smiling" }} />}
     </WhatsAppCatalog>
   );
 }
@@ -43,12 +44,12 @@ export default async function LabTestsPage({ searchParams }: PageProps<"/home-te
 /** The Biological Age Check: featured at the top of the lab tests page. */
 function BioAgePackage({ memberCode, price, member }: { memberCode: string | null; price: number; member: number | null }) {
   return (
-    <section id="biological-age" className="mt-10 scroll-mt-6 overflow-hidden rounded-[var(--radius-xl)] border-2 border-lavender/40 bg-surface" aria-labelledby="bio-title">
-      <div className="bg-lavender-soft px-5 py-5 md:px-8 md:py-7">
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-[13px] font-semibold text-lavender"><span className="h-2 w-2 rounded-full bg-lavender" aria-hidden="true" /> New</p>
+    <section id="biological-age" className="mt-16 scroll-mt-6 overflow-hidden rounded-[24px] border border-ink/10 bg-surface md:mt-24" aria-labelledby="bio-title">
+      <div className="bg-[#1D2A4D] px-5 py-6 text-white md:px-8 md:py-9 [&_h2]:text-white">
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-[#FFD166] px-3 py-1 text-[13px] font-semibold text-[#10221D]"><span className="h-2 w-2 rounded-full bg-[#D9452B]" aria-hidden="true" /> New</p>
         <h2 id="bio-title" className="mt-3 text-[28px] leading-tight font-bold md:text-4xl">Biological Age Check</h2>
-        <p className="mt-1 max-w-2xl text-[16px] text-ink/75">Are you a <span className="whitespace-nowrap">30-year-old</span> in a <span className="whitespace-nowrap">50-year-old&apos;s</span> body? Nine routine blood results, turned into one number, with what&apos;s adding years and what&apos;s taking them off.</p>
-        <p className="mt-4 flex flex-wrap items-baseline gap-x-2">{member != null ? <><span className="font-display text-[32px] leading-none font-bold">₦{member.toLocaleString("en-NG")}</span><span className="text-[16px] text-ink/50 line-through">₦{price.toLocaleString("en-NG")}</span><span className="rounded-full bg-good-bg px-2.5 py-0.5 text-[13px] font-semibold text-good-text">Your member price</span></> : <span className="font-display text-[32px] leading-none font-bold">₦{price.toLocaleString("en-NG")}</span>}<span className="text-[14px] text-ink/70">all nine results and your biological age · pay when we confirm on WhatsApp</span></p>
+        <p className="mt-2 max-w-2xl text-[16px] text-white/75">Are you a <span className="whitespace-nowrap">30-year-old</span> in a <span className="whitespace-nowrap">50-year-old&apos;s</span> body? Nine routine blood results, turned into one number, with what&apos;s adding years and what&apos;s taking them off.</p>
+        <p className="mt-4 flex flex-wrap items-baseline gap-x-2">{member != null ? <><span className="font-display text-[32px] leading-none font-bold">₦{member.toLocaleString("en-NG")}</span><span className="text-[16px] text-white/50 line-through">₦{price.toLocaleString("en-NG")}</span><span className="rounded-full bg-good-bg px-2.5 py-0.5 text-[13px] font-semibold text-good-text">Your member price</span></> : <span className="font-display text-[32px] leading-none font-bold">₦{price.toLocaleString("en-NG")}</span>}<span className="text-[14px] text-white/70">all nine results and your biological age · pay when we confirm on WhatsApp</span></p>
       </div>
       <ol className="grid gap-3 border-b border-line px-5 py-5 md:grid-cols-3 md:px-8">
         {[
