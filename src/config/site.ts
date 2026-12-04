@@ -56,6 +56,11 @@ export const features = {
    * Everything is kept, so switching this on brings consults straight back.
    */
   consults: process.env.NEXT_PUBLIC_FEATURE_CONSULTS === "true",
+  /**
+   * Weekly goals with daily logging (move, sleep, weight, eat, calm) and their Sunday / midweek emails.
+   * Off: the daily cards replace them. Everything is kept, so switching this on brings them back.
+   */
+  planGoals: process.env.NEXT_PUBLIC_FEATURE_PLAN_GOALS === "true",
 };
 
 /** Comma-separated admin emails (env: ADMIN_EMAILS). Server only. */

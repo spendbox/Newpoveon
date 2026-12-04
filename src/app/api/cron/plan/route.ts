@@ -2,14 +2,21 @@ import { sendEmail } from "@/lib/email";
 import { addDays, lagosDay, weekdayOf } from "@/lib/plan/engine";
 import { expirePlans, loadPlan, nextWeekDay, nudgeEmail, renewalEmail, weeklyEmail, type PlanRow } from "@/lib/plan/server";
 import { supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
+import { features } from "@/config/site";
+import { cardEmail } from "@/lib/cards/email";
+import { liveLibrary } from "@/lib/cards/overrides";
+import { dayNumber } from "@/lib/cards/pick";
+import { cardsFor } from "@/lib/cards/view";
+import type { Answers } from "@/lib/questions";
+import type { Results } from "@/lib/scoring/results";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 /**
  * Runs once a day at 6pm Lagos time (Vercel Cron, see vercel.json).
- * Sunday: each member's week in review, with next week's adjusted targets.
- * Wednesday: a gentle nudge, only for people who haven't ticked anything off since Monday.
+ * Every day: one daily card by email to members whose plan started a multiple of 5 days ago.
+ * Only with weekly goals switched on (features.planGoals): Sunday week in review and Wednesday nudge.
  * Vercel sends "Authorization: Bearer CRON_SECRET"; anything else is refused.
  */
 export async function GET(req: Request) {
@@ -32,6 +39,10 @@ export async function GET(req: Request) {
       const m = renewalEmail(p.paid_until, person.full_name);
       if (await sendEmail(person.email, m.subject, m.html, m.text)) sent++;
     }
+  }
+  if (!features.planGoals) {
+    sent += await sendCardEmails(today);
+    return Response.json({ ok: true, sent });
   }
   if (wd !== 0 && wd !== 3) return Response.json({ ok: true, sent });
 
@@ -60,4 +71,35 @@ export async function GET(req: Request) {
     }
   }
   return Response.json({ ok: true, sent });
+}
+
+/** One card every 5 days, counted from the day the plan started. The card is that day's first card on their plan page. */
+async function sendCardEmails(today: string): Promise<number> {
+  const sb = supabaseAdmin();
+  const { data: plans } = await sb.from("plans").select("user_id, starts_on").eq("status", "active").eq("reminders", true).gte("paid_until", today);
+  const due = (plans ?? []).filter((p) => {
+    if (!p.starts_on) return false;
+    const n = dayNumber(today) - dayNumber(p.starts_on);
+    return n > 0 && n % 5 === 0;
+  });
+  if (!due.length) return 0;
+  const library = await liveLibrary();
+  const { data: people } = await sb.from("profiles").select("id, email, full_name").in("id", due.map((p) => p.user_id));
+  let sent = 0;
+  for (const p of due) {
+    const person = people?.find((x) => x.id === p.user_id);
+    if (!person?.email) continue;
+    try {
+      const { data: rows } = await sb.from("screenings").select("answers, results").eq("user_id", p.user_id).order("created_at", { ascending: false }).limit(1);
+      const latest = rows?.[0];
+      if (!latest) continue;
+      const card = cardsFor(latest.answers as Answers, latest.results as Results, p.user_id, today, library).today[0];
+      if (!card) continue;
+      const m = cardEmail(card, person.full_name);
+      if (await sendEmail(person.email, m.subject, m.html, m.text)) sent++;
+    } catch (e) {
+      console.error("[cron cards]", p.user_id, (e as Error).message);
+    }
+  }
+  return sent;
 }

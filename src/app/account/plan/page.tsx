@@ -2,7 +2,8 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import { perkText } from "@/lib/help";
 import { redirect } from "next/navigation";
-import { site } from "@/config/site";
+import { features, site } from "@/config/site";
+import { CardEmailToggle } from "./card-email-toggle";
 import { Icon } from "@/components/icons";
 import { ButtonLink, Notice } from "@/components/ui";
 import type { Answers } from "@/lib/questions";
@@ -55,6 +56,22 @@ export default async function PlanPage({ searchParams }: PageProps<"/account/pla
   const cards = latest ? cardsFor((latest.answers ?? null) as Answers | null, (latest.results ?? null) as Results | null, user.id, today, await liveLibrary()) : null;
   const recheckDue = !!latest && Date.now() - new Date(latest.created_at).getTime() > 84 * 864e5; // eslint-disable-line react-hooks/purity
 
+  if (active && loaded && !features.planGoals) {
+    const until = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${loaded.plan.paid_until}T12:00:00Z`));
+    return (
+      <>
+        <PageHead eyebrow="My plan" title={greeting()} sub="Three cards picked for you every morning, from your own check." />
+        {justPaid && <div className="mb-4"><Notice tone="good">You&apos;re all set. Your plan has started, and we&apos;ve emailed you the details.</Notice></div>}
+        {cards ? <DailyCards today={cards.today} more={cards.more} day={today} userKey={user.id} /> : <Notice>Take the check to get cards made for you.</Notice>}
+        <section className="mt-2 flex flex-col gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-5">
+          <CardEmailToggle on={loaded.plan.reminders} />
+          {recheckDue && <ButtonLink href="/account/retake" variant="secondary" icon="clipboard">Time for a new check: see how you&apos;ve changed</ButtonLink>}
+          <p className="text-sm text-muted">Your plan runs until {until}. Until then, taking the check again is free, and your cards update from your newest check. It doesn&apos;t renew automatically.</p>
+        </section>
+      </>
+    );
+  }
+
   if (active && loaded && sp.edit !== "1") {
     const answers = (latest?.answers ?? {}) as Answers;
     const personal = {
@@ -98,7 +115,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/account/pla
           {ended ? `Take a new check to see how your scores have moved and renew your plan for another ${settings.months} months. Your history is kept.` : `Your plan comes with your health check. For ${ngn} you get your full results and a personal plan for ${settings.months} months, made from them.`}
         </p>
         <ul className="mt-4 flex flex-col gap-2 text-[15px]">
-          {["Three new cards every morning, picked from your own check", "Move more, sleep better, lose weight, eat better or feel calmer: up to 3 at a time", "A daily check-off and a weekly review that adjusts your targets", "Sunday summaries and a midweek nudge by email", ...(perkLabel ? [`${perkText(perkLabel)} while your plan is active`] : [])].map((x) => (
+          {[...(features.planGoals ? ["Three new cards every morning, picked from your own check", "Move more, sleep better, lose weight, eat better or feel calmer: up to 3 at a time", "A daily check-off and a weekly review that adjusts your targets", "Sunday summaries and a midweek nudge by email"] : ["Three new cards every morning, picked from your own check", "New habits, food swaps, quick wins and 7-day challenges to tick off", "One of your cards by email every 5 days", "Cards you can share or save as pictures"]), ...(perkLabel ? [`${perkText(perkLabel)} while your plan is active`] : [])].map((x) => (
             <li key={x} className="flex gap-2"><Icon name="check" size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-primary" />{x}</li>
           ))}
         </ul>
