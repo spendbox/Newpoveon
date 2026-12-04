@@ -76,7 +76,7 @@ export function resultsEmail(r: Results) {
       : "";
   const wb = r.wellbeing
     ? `<div style="background:#E3F2EC;border-radius:20px;padding:18px;text-align:center;margin-bottom:14px">
-<div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#136F58;text-transform:uppercase">Your wellbeing score</div>
+<div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#136F58;text-transform:uppercase">Your wellbeing (last 2 weeks)</div>
 <div style="font-size:48px;font-weight:800;color:#10221D;line-height:56px">${r.wellbeing.score}<span style="font-size:20px;color:#5E706A"> / 100</span></div>
 <div style="font-size:12px;color:#5E706A;margin-top:4px">WHO-5 Well-Being Index, over the last two weeks. Not a diagnosis.</div></div>`
     : "";
@@ -102,7 +102,7 @@ ${button(`${site.siteUrl}/doctor`, consultsOn ? "Get help from a doctor" : "Chat
   );
   const text = [
     `Your ${site.appName} results`,
-    r.wellbeing ? `Wellbeing score: ${r.wellbeing.score}/100 (WHO-5).` : "",
+    r.wellbeing ? `Wellbeing (last 2 weeks): ${r.wellbeing.score}/100 (WHO-5).` : "",
     r.heart ? `Heart age: ${r.heart.heartAge.value} (you're ${r.age}). 10-year risk: ${r.heart.riskPercent}%.` : r.heartNote ?? "",
     ...r.cards.map((c) => `- ${c.topic}: ${STATUS_LABEL[c.status]} — ${displayValue(c)}. ${c.summary} (${c.basis}) Next: ${helpLabel(c.next.label)}`),
     "Every result is an estimate, not a diagnosis.",

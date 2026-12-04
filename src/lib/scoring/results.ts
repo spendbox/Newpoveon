@@ -101,7 +101,7 @@ export function computeResults(a: Answers): Results {
       wellbeing = { score: w.score, band: w.band };
       const status: Status = w.band === "good" ? "good" : w.band === "low" ? "check" : "act";
       cards.push({
-        id: "wellbeing", topic: "Wellbeing", status, sensitive: true,
+        id: "wellbeing", topic: "Wellbeing (last 2 weeks)", status, sensitive: true,
         value: `${w.score} / 100`,
         summary:
           w.band === "good" ? "You've been feeling well most of the time over the last two weeks. Keep doing what works for you."

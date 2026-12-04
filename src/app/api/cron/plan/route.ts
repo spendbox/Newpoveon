@@ -3,7 +3,9 @@ import { addDays, lagosDay, weekdayOf } from "@/lib/plan/engine";
 import { expirePlans, loadPlan, nextWeekDay, nudgeEmail, renewalEmail, weeklyEmail, type PlanRow } from "@/lib/plan/server";
 import { supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 import { features } from "@/config/site";
-import { cardEmail } from "@/lib/cards/email";
+import { cardEmail, checkinEmail } from "@/lib/cards/email";
+import { CHECKINS, checkinStatus } from "@/lib/checkins";
+import { profileFrom } from "@/lib/cards/pick";
 import { liveLibrary } from "@/lib/cards/overrides";
 import { dayNumber } from "@/lib/cards/pick";
 import { cardsFor } from "@/lib/cards/view";
@@ -40,6 +42,7 @@ export async function GET(req: Request) {
       if (await sendEmail(person.email, m.subject, m.html, m.text)) sent++;
     }
   }
+  sent += await sendCheckinReminders();
   if (!features.planGoals) {
     sent += await sendCardEmails(today);
     return Response.json({ ok: true, sent });
@@ -99,6 +102,32 @@ async function sendCardEmails(today: string): Promise<number> {
       if (await sendEmail(person.email, m.subject, m.html, m.text)) sent++;
     } catch (e) {
       console.error("[cron cards]", p.user_id, (e as Error).message);
+    }
+  }
+  return sent;
+}
+
+/** On the day a check-in becomes due (e.g. 14 days after the last wellbeing answers), one short email. */
+async function sendCheckinReminders(): Promise<number> {
+  const sb = supabaseAdmin();
+  const today = lagosDay();
+  const { data: plans } = await sb.from("plans").select("user_id").eq("status", "active").eq("reminders", true).gte("paid_until", today);
+  if (!plans?.length) return 0;
+  const { data: people } = await sb.from("profiles").select("id, email, full_name").in("id", plans.map((p) => p.user_id));
+  let sent = 0;
+  for (const p of plans) {
+    const person = people?.find((x) => x.id === p.user_id);
+    if (!person?.email) continue;
+    try {
+      const { data: rows } = await sb.from("screenings").select("created_at, consent_text, answers, results").eq("user_id", p.user_id).order("created_at", { ascending: false }).limit(30);
+      if (!rows?.length) continue;
+      const status = checkinStatus(rows, profileFrom(rows[0].answers as Answers, rows[0].results as Results));
+      const dueToday = status.filter((x) => x.daysAgo === x.every);
+      if (!dueToday.length) continue;
+      const m = checkinEmail(dueToday.map((x) => CHECKINS[x.id].title), person.full_name);
+      if (await sendEmail(person.email, m.subject, m.html, m.text)) sent++;
+    } catch (e) {
+      console.error("[cron checkins]", p.user_id, (e as Error).message);
     }
   }
   return sent;

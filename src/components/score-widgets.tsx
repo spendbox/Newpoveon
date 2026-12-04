@@ -35,7 +35,7 @@ export function WellbeingHero({ w, date, children }: { w: WellbeingResult; date?
           <span className="mt-1 text-xs font-semibold text-white/60">out of 100</span>
         </ScoreRing>
         <div className="flex-1">
-          <h2 id="wb-title" className="font-body text-[13px] font-semibold tracking-[0.08em] text-white/65 uppercase">Your wellbeing score{date ? ` · ${date}` : ""}</h2>
+          <h2 id="wb-title" className="font-body text-[13px] font-semibold tracking-[0.08em] text-white/65 uppercase">Your wellbeing · last 2 weeks{date ? ` · ${date}` : ""}</h2>
           <p className="mt-1 font-display text-[30px] leading-tight font-semibold text-white">{BAND_TEXT[w.band]}</p>
           <p className="mt-1 text-[15px] text-white/75">{BAND_NOTE[w.band]}</p>
           <p className="mt-2 text-xs text-white/55">WHO-5 Well-Being Index, last two weeks. Not a diagnosis.</p>
