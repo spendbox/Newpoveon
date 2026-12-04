@@ -38,13 +38,13 @@ export function PageHero({ eyebrow, title, intro, children, photo, accent = "#8F
         <SiteHeader />
         <section className={`${WRAP} grid items-center gap-10 pt-6 pb-12 md:pt-12 md:pb-20 ${photo ? "md:grid-cols-[1.15fr_1fr] md:gap-14" : ""}`}>
           <div>
-            <p className={EYEBROW} style={{ color: accent }}>{eyebrow}</p>
-            <h1 className={`mt-4 font-bold tracking-[-0.03em] text-white ${size === "lg" ? "text-[42px] leading-[0.98] md:text-[72px]" : "text-[36px] leading-[1.02] md:text-[56px]"}`}>{title}</h1>
-            {intro && <div className="mt-5 max-w-xl text-[17px] leading-relaxed text-white/75 md:text-[19px]">{intro}</div>}
-            {children && <div className="mt-8">{children}</div>}
+            <p className={`${EYEBROW} pv-rise`} style={{ color: accent }}>{eyebrow}</p>
+            <h1 style={{ "--d": "80ms" } as React.CSSProperties} className={`pv-rise mt-4 font-bold tracking-[-0.03em] text-white ${size === "lg" ? "text-[42px] leading-[0.98] md:text-[72px]" : "text-[36px] leading-[1.02] md:text-[56px]"}`}>{title}</h1>
+            {intro && <div style={{ "--d": "180ms" } as React.CSSProperties} className="pv-rise mt-5 max-w-xl text-[17px] leading-relaxed text-white/75 md:text-[19px]">{intro}</div>}
+            {children && <div style={{ "--d": "280ms" } as React.CSSProperties} className="pv-rise mt-8">{children}</div>}
           </div>
           {photo && (
-            <div className="relative aspect-[5/4] overflow-hidden rounded-[28px] bg-black/20">
+            <div style={{ "--d": "200ms" } as React.CSSProperties} className="pv-zoom relative aspect-[5/4] overflow-hidden rounded-[28px] bg-black/20">
               <Image src={photo.src} alt={photo.alt} fill priority sizes="(min-width: 768px) 45vw, 100vw" className={`object-cover ${photo.position ?? ""}`} />
             </div>
           )}

@@ -1,12 +1,13 @@
 /**
  * A band of simple shapes inspired by adire and Ankara cloth: diamonds, dots, half-suns and zigzags
  * in Poveon's colours. Drawn once as an SVG tile and repeated, so it stays crisp and light.
+ * It drifts slowly sideways (one tile, then loops), and stays still for reduced motion.
  */
 export function PatternStrip({ className = "", height = 40 }: { className?: string; height?: number }) {
   const id = "pv-adire";
   return (
     <div className={`w-full overflow-hidden ${className}`} aria-hidden="true">
-      <svg width="100%" height={height} xmlns="http://www.w3.org/2000/svg">
+      <svg width="100%" height={height} xmlns="http://www.w3.org/2000/svg" className="pv-drift block" style={{ width: "calc(100% + 160px)" }}>
         <defs>
           <pattern id={id} width="160" height="40" patternUnits="userSpaceOnUse">
             <rect width="160" height="40" fill="#0E2A24" />

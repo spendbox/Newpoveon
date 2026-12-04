@@ -6,6 +6,7 @@ import { LEARN, LEARN_ORDER, type LearnSlug } from "@/content/learn";
 import { Icon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui";
 import { PageHero, WRAP } from "@/components/page-hero";
+import { Reveal } from "@/components/reveal";
 import { WhatsAppButton } from "@/components/whatsapp-catalog";
 import { STATUS_LABEL, type ResultCard, type Results } from "@/lib/scoring/results";
 import { currentUser, supabaseConfigured, supabaseUser } from "@/lib/supabase/server";
@@ -82,11 +83,11 @@ export default async function LearnPage({ params }: PageProps<"/learn/[slug]">) 
             <h2 id="improve" className="font-display text-[30px] leading-tight font-bold tracking-tight md:text-[40px]">How to improve it</h2>
             <ol className="mt-4 grid gap-3 sm:grid-cols-2">
               {t.improve.map((x, i) => (
-                <li key={x.title} className="rounded-[var(--radius-xl)] border border-line bg-surface p-5">
+                <Reveal as="li" key={x.title} delay={(i % 2) * 90} className="pv-lift rounded-[var(--radius-xl)] border border-line bg-surface p-5">
                   <span className="font-display text-[44px] leading-none font-bold text-[#D9452B]">{i + 1}</span>
                   <h3 className="mt-3 text-lg font-semibold">{x.title}</h3>
                   <p className="mt-1 text-[15px] leading-snug text-muted">{x.text}</p>
-                </li>
+                </Reveal>
               ))}
             </ol>
           </section>
