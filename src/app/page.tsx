@@ -89,24 +89,20 @@ export default async function HomePage() {
             </nav>
           </div>
 
-          {/* Fun facts people find out along the way */}
-          <div className="grid grid-cols-2 gap-3 md:gap-4" aria-label="Things you'll find out along the way">
-            <div className="flex flex-col justify-between rounded-[22px] bg-[#FFD166] p-5 text-[#10221D] md:p-6">
-              <p className="text-[13px] font-semibold opacity-75">Days you&apos;ve been alive</p>
-              <p className="mt-6 font-display text-[34px] leading-none font-bold tracking-tight md:text-[46px]">11,688</p>
+          {/* A real person, with fun facts people find out along the way */}
+          <div className="relative pb-8 md:pb-0" aria-label="Things you'll find out along the way">
+            <div className="relative aspect-[5/4] overflow-hidden rounded-[28px] bg-black">
+              <Image src="/photos/celebrate.jpg" alt="A smiling man celebrating" fill priority sizes="(min-width: 768px) 45vw, 100vw" className="object-cover object-[60%_40%]" />
             </div>
-            <div className="row-span-2 overflow-hidden rounded-[22px] bg-[#1D2A4D]">
-              <Image src={cardImage("sunny-lion", true)} alt={`Health personality card: ${PERSONALITIES["sunny-lion"].name}`} width={540} height={960} className="h-full w-full object-cover" priority />
+            <div className="absolute top-4 -left-2 rotate-[-4deg] rounded-[18px] bg-[#FFD166] px-4 py-3 text-[#10221D] shadow-[0_14px_30px_rgba(0,0,0,0.35)] md:top-8 md:-left-10 md:px-5 md:py-4">
+              <p className="text-[12px] font-semibold opacity-75">Days you&apos;ve been alive</p>
+              <p className="mt-1 font-display text-[26px] leading-none font-bold tracking-tight md:text-[34px]">11,688</p>
             </div>
-            <div className="flex flex-col justify-between rounded-[22px] bg-[#D9452B] p-5 text-white md:p-6">
-              <p className="text-[13px] font-semibold opacity-80">Times your heart has beaten</p>
-              <p className="mt-6 font-display text-[34px] leading-none font-bold tracking-tight md:text-[46px]">1.2 billion</p>
+            <div className="absolute right-[-6px] bottom-0 rotate-[3deg] rounded-[18px] bg-[#D9452B] px-4 py-3 text-white shadow-[0_14px_30px_rgba(0,0,0,0.35)] md:right-[-28px] md:-bottom-6 md:px-5 md:py-4">
+              <p className="text-[12px] font-semibold opacity-85">Heartbeats so far</p>
+              <p className="mt-1 font-display text-[26px] leading-none font-bold tracking-tight whitespace-nowrap md:text-[34px]">1.2 billion</p>
             </div>
-            <div className="col-span-2 flex items-end justify-between gap-4 rounded-[22px] bg-[#1D2A4D] p-5 text-white md:p-6">
-              <p className="text-[13px] font-semibold text-white/70">Years spent asleep</p>
-              <p className="font-display text-[34px] leading-none font-bold tracking-tight text-[#8FD3BF] md:text-[46px]">10 years</p>
-            </div>
-            <p className="col-span-2 text-[12px] text-white/45">Example for a 32-year-old. You&apos;ll see your own.</p>
+            <p className="mt-12 text-[12px] text-white/45 md:mt-10">Example for a 32-year-old. You&apos;ll see your own.</p>
           </div>
         </section>
       </div>
@@ -122,6 +118,25 @@ export default async function HomePage() {
         ))}
       </section>
 
+      {/* ---------------- Real people ---------------- */}
+      <section className={`${wrap} pt-16 md:pt-28`} aria-labelledby="for-you">
+        <div className="grid items-end gap-6 md:grid-cols-[1.2fr_1fr] md:gap-16">
+          <h2 id="for-you" className="text-[38px] leading-[1.02] font-bold tracking-[-0.02em] md:text-[56px]">Health checks for real life.</h2>
+          <p className="max-w-md text-[17px] text-muted">Busy parents, young professionals, the gym crew and the gym-shy. Ten minutes tells you where you stand, and what to do next.</p>
+        </div>
+        <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-[2fr_1fr_1fr] md:gap-4">
+          <div className="relative col-span-2 aspect-[3/2] overflow-hidden rounded-[24px] md:col-span-1 md:aspect-auto md:h-[420px]">
+            <Image src="/photos/women-group.jpg" alt="Four women laughing together in sportswear" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+          </div>
+          <div className="relative aspect-[3/4] overflow-hidden rounded-[24px] md:aspect-auto md:h-[420px]">
+            <Image src="/photos/man-glasses.jpg" alt="A smiling man in glasses with his arms folded" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-[62%_50%]" />
+          </div>
+          <div className="relative aspect-[3/4] overflow-hidden rounded-[24px] bg-white ring-1 ring-ink/10 md:aspect-auto md:h-[420px]">
+            <Image src="/photos/man-smile.jpg" alt="A smiling man in a black top" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-top" />
+          </div>
+        </div>
+      </section>
+
       {/* ---------------- What you'll find out: an editorial list ---------------- */}
       <section className={`${wrap} py-16 md:py-28`} aria-labelledby="find-out">
         <div className="grid gap-10 md:grid-cols-[1fr_1.6fr] md:gap-16">
@@ -129,6 +144,9 @@ export default async function HomePage() {
             <p className={`${label} text-primary`}>What you&apos;ll find out</p>
             <h2 id="find-out" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] md:text-[56px]">Eight things worth knowing.</h2>
             <p className="mt-4 max-w-sm text-[17px] text-muted">Each result in plain words, with what to do next. No jargon, no scare tactics.</p>
+            <div className="relative mt-8 hidden aspect-[4/3] overflow-hidden rounded-[24px] md:block">
+              <Image src="/photos/food.jpg" alt="Water, greens, kiwi, banana and an apple on a green table" fill sizes="30vw" className="object-cover" />
+            </div>
           </div>
           <ol className="grid border-t border-ink/15 sm:grid-cols-2 sm:gap-x-10">
             {FINDINGS.map(([t, d], i) => (
@@ -173,8 +191,15 @@ export default async function HomePage() {
       {/* ---------------- How it works ---------------- */}
       <section className="bg-[#0E2A24] text-white" aria-labelledby="how">
         <div className={`${wrap} py-16 md:py-24`}>
-          <p className={`${label} text-[#8FD3BF]`}>How it works</p>
-          <h2 id="how" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] text-white md:text-[56px]">Three steps. That&apos;s it.</h2>
+          <div className="grid items-center gap-8 md:grid-cols-[1fr_1fr] md:gap-16">
+            <div>
+            <p className={`${label} text-[#8FD3BF]`}>How it works</p>
+            <h2 id="how" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] text-white md:text-[56px]">Three steps. That&apos;s it.</h2>
+            </div>
+            <div className="relative aspect-[3/2] overflow-hidden rounded-[24px]">
+              <Image src="/photos/phone-woman.jpg" alt="A woman smiling at her phone on a sofa" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
+            </div>
+          </div>
           <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
             {[
               ["Chat", "Answer friendly questions, one at a time. Most are a single tap."],
@@ -192,7 +217,7 @@ export default async function HomePage() {
       </section>
 
       <div className={wrap}>
-        <BioAgeTeaser loggedIn={loggedIn} className="pt-16 md:pt-24" />
+        <BioAgeTeaser loggedIn={loggedIn} className="pt-16 md:pt-24" photo={{ src: "/photos/women-flex.jpg", alt: "Two women flexing their arms and smiling" }} />
       </div>
 
       {/* ---------------- Services: big rows ---------------- */}
@@ -244,7 +269,12 @@ export default async function HomePage() {
               <Link href="/privacy" className="font-semibold underline underline-offset-2">Privacy notice</Link>
             </p>
           </div>
-          <div className="w-full md:max-w-sm md:justify-self-end"><StartButton compact tone="ink" /></div>
+          <div className="w-full md:max-w-sm md:justify-self-end">
+            <div className="relative mb-6 aspect-[3/2] overflow-hidden rounded-[24px] ring-4 ring-[#10221D]">
+              <Image src="/photos/stretch.jpg" alt="A smiling woman stretching" fill sizes="(min-width: 768px) 30vw, 100vw" className="object-cover object-[55%_30%]" />
+            </div>
+            <StartButton compact tone="ink" />
+          </div>
         </div>
       </section>
     </main>
