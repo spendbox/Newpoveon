@@ -33,6 +33,12 @@ const STATS: { big: string; small: string; bg: string; ink: string }[] = [
 
 const SHOWCASE: PersonalityId[] = ["sunny-lion", "cool-owl", "jollof-baobab", "curious-cheetah"];
 
+const PARTNERS = [
+  { name: "SYNLAB", what: "Laboratory tests", style: "font-display font-extrabold tracking-[0.08em]" },
+  { name: "Cerba Lancet", what: "Laboratory tests", style: "font-display font-bold tracking-tight" },
+  { name: "Foremost Radiology", what: "Scans and imaging", style: "font-display font-semibold tracking-tight" },
+];
+
 const label = "text-[12px] font-semibold tracking-[0.18em] uppercase";
 const wrap = "mx-auto w-full max-w-6xl px-5 md:px-8";
 
@@ -206,6 +212,19 @@ export default async function HomePage() {
                   <Icon name="arrowRight" size={20} strokeWidth={2} />
                 </span>
               </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* ---------------- Lab partners (names as text, not their official logos) ---------------- */}
+      <section className={`${wrap} pb-16 md:pb-24`} aria-labelledby="partners">
+        <p id="partners" className={`${label} text-center text-muted`}>Tests done with trusted labs</p>
+        <ul className="mt-8 grid grid-cols-1 items-center gap-6 sm:grid-cols-3 sm:gap-4">
+          {PARTNERS.map((p) => (
+            <li key={p.name} className="flex flex-col items-center text-center text-ink/70">
+              <span className={`text-[28px] leading-none whitespace-nowrap md:text-[34px] ${p.style}`}>{p.name}</span>
+              <span className="mt-2 text-[13px] text-subtle">{p.what}</span>
             </li>
           ))}
         </ul>
