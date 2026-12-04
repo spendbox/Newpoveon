@@ -66,12 +66,13 @@ async function grantPlan(userId: string, months: number, answers: Answers, resul
   if (!plan) plan = (await sb.from("plans").insert({ user_id: userId, status: "draft" }).select("*").single()).data;
   if (!plan) throw new Error("Couldn't create the plan");
   const stillActive = plan.status === "active" && plan.paid_until && plan.paid_until >= today;
-  const from = stillActive ? plan.paid_until : today;
-  const until = new Date(`${from}T00:00:00Z`);
+  // The plan runs for `months` from the day of payment. Paying again doesn't stack time on top.
+  const until = new Date(`${today}T00:00:00Z`);
   until.setUTCMonth(until.getUTCMonth() + months);
+  const newUntil = until.toISOString().slice(0, 10);
   await sb.from("plans").update({
     status: "active", starts_on: stillActive && plan.starts_on ? plan.starts_on : mondayOf(today),
-    paid_until: until.toISOString().slice(0, 10), updated_at: new Date().toISOString(),
+    paid_until: stillActive && plan.paid_until > newUntil ? plan.paid_until : newUntil, updated_at: new Date().toISOString(),
   }).eq("id", plan.id);
 
   const { data: goals } = await sb.from("plan_goals").select("id, area").eq("plan_id", plan.id).eq("active", true);
