@@ -113,7 +113,7 @@ export default async function HomePage() {
       <section className={`${wrap} pt-16 md:pt-28`} aria-labelledby="for-you">
         <Reveal className="grid items-end gap-6 md:grid-cols-[1.2fr_1fr] md:gap-16">
           <h2 id="for-you" className="text-[38px] leading-[1.02] font-bold tracking-[-0.02em] md:text-[56px]">Health checks for real life.</h2>
-          <p className="max-w-md text-[17px] text-muted">Busy parents, young professionals, the gym crew and the gym-shy. Ten minutes tells you where you stand, and what to do next.</p>
+          <p className="max-w-md text-[17px] text-muted">Busy parents, grandparents, young professionals, the gym crew and the gym-shy. Ten minutes tells you where you stand, and what to do next.</p>
         </Reveal>
         <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-[2fr_1fr_1fr] md:gap-4">
           <Reveal className="pv-photo relative col-span-2 aspect-[3/2] overflow-hidden rounded-[24px] md:col-span-1 md:aspect-auto md:h-[420px]">
@@ -122,8 +122,8 @@ export default async function HomePage() {
           <Reveal delay={120} className="pv-photo relative aspect-[3/4] overflow-hidden rounded-[24px] md:aspect-auto md:h-[420px]">
             <Image src="/photos/man-glasses.jpg" alt="A smiling man in glasses with his arms folded" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-[62%_50%]" />
           </Reveal>
-          <Reveal delay={240} className="pv-photo relative aspect-[3/4] overflow-hidden rounded-[24px] bg-white ring-1 ring-ink/10 md:aspect-auto md:h-[420px]">
-            <Image src="/photos/man-smile.jpg" alt="A smiling man in a black top" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-top" />
+          <Reveal delay={240} className="pv-photo relative aspect-[3/4] overflow-hidden rounded-[24px] md:aspect-auto md:h-[420px]">
+            <Image src="/photos/elder-woman.jpg" alt="An older woman in a blue and yellow wrapper and headtie, laughing" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-[50%_30%]" />
           </Reveal>
         </div>
       </section>
