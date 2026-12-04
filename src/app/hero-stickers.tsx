@@ -11,7 +11,7 @@ const EXAMPLES: { label: string; big: string; small?: string; bg: string; ink: s
   { label: "Diabetes risk", big: "About 1 in 100", small: "chance of diabetes in 10 years", bg: "bg-[#8FD3BF]", ink: "text-[#10221D]" },
   { label: "Heart age", big: "30", small: "2 years younger than you", bg: "bg-[#FFD166]", ink: "text-[#10221D]" },
   { label: "Heart attack or stroke risk", big: "0.6%", small: "in the next 10 years", bg: "bg-[#1D2A4D]", ink: "text-white" },
-  { label: "Wellbeing score", big: "76 / 100", small: "Looking good", bg: "bg-[#D9452B]", ink: "text-white" },
+  { label: "Wellbeing (last 2 weeks)", big: "76 / 100", small: "Looking good", bg: "bg-[#D9452B]", ink: "text-white" },
 ];
 
 export function HeroStickers() {

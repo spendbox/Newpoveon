@@ -1,4 +1,5 @@
 "use client";
+import { monthsText } from "@/lib/plan/perks";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { animate, motion, useReducedMotion } from "framer-motion";
@@ -441,7 +442,7 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
 
       <section className="mt-8 rounded-[var(--radius-xl)] bg-primary-soft p-5">
         <h2 className="text-2xl font-semibold">Keep track over time</h2>
-        <p className="mt-1 text-[15px] text-muted">Your results are saved to your account. Check again in {offer.months} months to see how your scores change.</p>
+        <p className="mt-1 text-[15px] text-muted">Your results are saved to your account. Check again in {monthsText(offer.months)} to see how your scores change.</p>
         <ButtonLink href="/account" variant="secondary" icon="user" className="mt-4 w-full">Go to my dashboard</ButtonLink>
       </section>
 

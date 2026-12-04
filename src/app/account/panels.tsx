@@ -11,7 +11,7 @@ import { ButtonLink, Notice, ResultCard } from "@/components/ui";
 import { formatWhen } from "@/lib/email";
 import { displayValue, type ResultCard as ResultCardData, type Results, type Status } from "@/lib/scoring/results";
 
-export type Row = { id: string; created_at: string; heart_age: number | null; risk_percent: number | null; results: Results; answers: Record<string, unknown> };
+export type Row = { id: string; created_at: string; heart_age: number | null; risk_percent: number | null; results: Results; answers: Record<string, unknown>; consent_text?: string | null };
 export type Booking = { id: string; slot_starts_at: string | null; status: string; consult_type_name?: string | null };
 
 const dateFmt = new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeZone: site.timeZone });
@@ -37,7 +37,7 @@ export function NoChecksYet() {
     <section className="grid items-center gap-6 rounded-[var(--radius-xl)] border border-line bg-surface p-6 md:grid-cols-[1fr_200px] md:p-10">
       <div>
         <h2 className="text-3xl font-semibold">Let&apos;s get your first scores</h2>
-        <p className="mt-2 text-[17px] text-muted">Take the 10-minute check. Your wellbeing score, heart age, diabetes risk and more will live here, so you can watch them improve.</p>
+        <p className="mt-2 text-[17px] text-muted">Take the 10-minute check. Your wellbeing, heart age, diabetes risk and more will live here, so you can watch them improve.</p>
         <ButtonLink href="/check" className="mt-6" iconRight="arrowRight">Start my check</ButtonLink>
       </div>
       <div className="mx-auto w-[180px]"><Mannequin crop="upper" className="h-auto w-full" /></div>
@@ -47,7 +47,7 @@ export function NoChecksYet() {
 
 /* ------------------------------------------------------------------ Overview */
 
-export type PlanSummary = { active: boolean; pct?: number; week?: number; perk?: string } | null;
+export type PlanSummary = { active: boolean; pct?: number; week?: number; perk?: string; until?: string | null } | null;
 
 export function OverviewPanel({ history, plan = null }: { history: Row[]; plan?: PlanSummary }) {
   const latest = history[0];
@@ -68,23 +68,24 @@ export function OverviewPanel({ history, plan = null }: { history: Row[]; plan?:
     if (c) tiles.push({ id, icon, label, value: c.value, tone: c.status });
   }
 
-  // We suggest a re-check every 3 months.
-  const nextDue = new Date(new Date(latest.created_at).getTime() + 91 * 864e5);
+  // The next full check is due when the plan ends; without an active plan, it's due now (it renews the plan).
+  const nextDue = plan?.active && plan.until ? new Date(`${plan.until}T12:00:00Z`) : new Date(0);
   // eslint-disable-next-line react-hooks/purity -- server render, fresh each request
   const isDue = nextDue.getTime() <= Date.now();
+  const ended = !plan?.active;
   return (
     <div className="flex flex-col gap-8">
       <section className={`flex flex-col gap-3 rounded-[var(--radius-xl)] border p-5 sm:flex-row sm:items-center sm:justify-between ${isDue ? "border-sun bg-sun-soft" : "border-line bg-surface"}`} aria-label="Your next check">
         <div className="flex items-center gap-3">
           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] ${isDue ? "bg-sun text-ink" : "bg-primary-soft text-primary"}`}><Icon name="calendar" size={20} strokeWidth={2} /></span>
           <div>
-            <p className="font-semibold">{isDue ? "It's time for your re-check" : `Next check: ${dateFmt.format(nextDue)}`}</p>
-            <p className="text-sm text-muted">Your last answers are filled in, so it only takes a few minutes.</p>
+            <p className="font-semibold">{ended ? "Renew your plan" : isDue ? "It's time for your re-check" : `Plan active until ${dateFmt.format(nextDue)}`}</p>
+            <p className="text-sm text-muted">{ended ? "Take a new check to keep your check-ins, daily cards and member perks. Your last answers are filled in." : "Your last answers are filled in, so a re-check only takes a few minutes."}</p>
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:items-end">
-          <ButtonLink href="/account/retake" icon="clipboard" variant={isDue ? "primary" : "secondary"}>Retake the check</ButtonLink>
-          <Link href="/account/edit" className="text-center text-sm font-semibold text-primary hover:underline">Or just update one answer</Link>
+          <ButtonLink href="/account/retake" icon="clipboard" variant={isDue ? "primary" : "secondary"}>{ended ? "Renew my plan" : "Retake the check"}</ButtonLink>
+          {!ended && <Link href="/account/checkin" className="text-center text-sm font-semibold text-primary hover:underline">Or just do a check-in</Link>}
         </div>
       </section>
 
@@ -95,7 +96,7 @@ export function OverviewPanel({ history, plan = null }: { history: Row[]; plan?:
       ) : (
         <section className="flex flex-col gap-4 rounded-[var(--radius-xl)] bg-ink p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
           <div>
-            <p className="text-[13px] font-semibold tracking-[0.08em] text-white/65 uppercase">New: your wellbeing score</p>
+            <p className="text-[13px] font-semibold tracking-[0.08em] text-white/65 uppercase">New: wellbeing (last 2 weeks)</p>
             <p className="mt-1 font-display text-2xl font-semibold text-white">Add it in 1 minute</p>
             <p className="mt-1 text-[15px] text-white/75">Five quick questions about the last two weeks.</p>
           </div>
@@ -175,39 +176,72 @@ export function ResultsPanel({ history }: { history: Row[] }) {
 
 /* ------------------------------------------------------------------ Progress */
 
-export function ProgressPanel({ history }: { history: Row[] }) {
-  if (!history.length) return <NoChecksYet />;
+type Series = { key: string; title: string; sub: string; unit: string; min: number; max: number; better: "up" | "down"; checkin: string | null; points: { date: string; value: number }[] };
+
+function seriesFor(history: Row[]): Series[] {
   const chrono = [...history].reverse();
-  const wb = chrono.filter((h) => h.results.wellbeing).map((h) => ({ date: short.format(new Date(h.created_at)), value: h.results.wellbeing!.score }));
-  const ha = chrono.filter((h) => h.heart_age).map((h) => ({ date: short.format(new Date(h.created_at)), value: h.heart_age! }));
+  const at = (h: Row) => short.format(new Date(h.created_at));
+  const pts = (f: (h: Row) => number | null | undefined) => chrono.flatMap((h) => { const v = f(h); return typeof v === "number" && Number.isFinite(v) ? [{ date: at(h), value: v }] : []; });
+  const bp = (h: Row) => { const a = h.answers as Record<string, unknown>; const v = a.bp as { sbp?: number } | undefined; return a.bp_known === "yes" ? v?.sbp : null; };
+  const kg = pts((h) => { const w = (h.answers as Record<string, unknown>).weight; return typeof w === "number" ? w : null; });
+  const span = (xs: number[], pad: number) => [Math.floor(Math.min(...xs) - pad), Math.ceil(Math.max(...xs) + pad)];
+  const [kmin, kmax] = kg.length ? span(kg.map((p) => p.value), 5) : [0, 100];
+  return [
+    { key: "wellbeing", title: "Wellbeing (last 2 weeks)", sub: "Out of 100. Higher is better.", unit: "", min: 0, max: 100, better: "up", checkin: "wellbeing", points: pts((h) => h.results.wellbeing?.score) },
+    { key: "bp", title: "Blood pressure (top number)", sub: "In mmHg. Below 120 is ideal; 140 or more is high.", unit: "", min: 90, max: 180, better: "down", checkin: "bp", points: pts(bp) },
+    { key: "weight", title: "Weight", sub: "In kg.", unit: " kg", min: kmin, max: kmax, better: "down", checkin: "weight", points: kg },
+    { key: "heart", title: "Heart age", sub: "In years. Lower is better.", unit: "", min: 20, max: 100, better: "down", checkin: null, points: pts((h) => h.heart_age) },
+  ];
+}
+
+const KIND_OF_ENTRY: Record<string, string> = { wellbeing: "Check-in: wellbeing", bp: "Check-in: blood pressure", weight: "Check-in: weight", mood: "Check-in: mood and worry" };
+const entryLabel = (consent?: string | null) => {
+  const m = consent?.match(/\[check-in:(\w+)\]/);
+  if (m) return KIND_OF_ENTRY[m[1]] ?? "Check-in";
+  return consent?.includes("(updated from account)") ? "Updated answers" : "Full check";
+};
+
+export function ProgressPanel({ history, saved = null }: { history: Row[]; saved?: string | null }) {
+  if (!history.length) return <NoChecksYet />;
+  const all = seriesFor(history);
+  // The section just answered goes first, so people see their new point straight away.
+  const series = [...all.filter((x) => x.key === saved), ...all.filter((x) => x.key !== saved)].filter((x) => x.points.length || x.checkin);
   return (
     <div className="flex flex-col gap-8">
-      {wb.length >= 2 || ha.length >= 2 ? (
-        <div className="grid gap-3 md:grid-cols-2">
-          {wb.length >= 2 && (
-            <div className="rounded-[var(--radius-xl)] border border-line bg-surface p-5">
-              <p className="font-semibold">Wellbeing score</p>
-              <p className="text-[13px] text-muted">Out of 100. Higher is better.</p>
-              <div className="mt-3"><TrendLine points={wb} label="Wellbeing score over time" /></div>
-            </div>
-          )}
-          {ha.length >= 2 && (
-            <div className="rounded-[var(--radius-xl)] border border-line bg-surface p-5">
-              <p className="font-semibold">Heart age</p>
-              <p className="text-[13px] text-muted">In years. Lower is better.</p>
-              <div className="mt-3"><TrendLine points={ha} label="Heart age over time" max={100} /></div>
-            </div>
-          )}
-        </div>
-      ) : (
-        <Notice>Your charts appear after your second check. We suggest checking again every 3 months.</Notice>
-      )}
+      {saved && <Notice tone="good">Saved. Your scores have been recalculated, and your new answer is on the chart below.</Notice>}
+      <div className="grid gap-3 md:grid-cols-2">
+        {series.map((x) => {
+          const last = x.points.at(-1), prev = x.points.at(-2);
+          const diff = last && prev ? Math.round((last.value - prev.value) * 10) / 10 : null;
+          const good = diff === null || diff === 0 ? null : (diff > 0) === (x.better === "up");
+          return (
+            <section key={x.key} className={`flex flex-col rounded-[var(--radius-xl)] border bg-surface p-5 ${x.key === saved ? "border-primary ring-2 ring-primary/20" : "border-line"}`} aria-labelledby={`tr-${x.key}`}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 id={`tr-${x.key}`} className="font-semibold">{x.title}</h3>
+                  <p className="text-[13px] text-muted">{x.sub}</p>
+                </div>
+                {last && <p className="font-display text-2xl font-bold whitespace-nowrap tabular">{last.value}{x.unit}</p>}
+              </div>
+              {diff !== null && diff !== 0 && (
+                <p className={`mt-1 text-sm font-semibold ${good ? "text-good-text" : "text-act-text"}`}>{diff > 0 ? "Up" : "Down"} {Math.abs(diff)}{x.unit} since last time</p>
+              )}
+              {diff === 0 && <p className="mt-1 text-sm font-semibold text-muted">Same as last time</p>}
+              <div className="mt-3 flex-1">
+                {x.points.length >= 2 ? <TrendLine points={x.points} label={`${x.title} over time`} min={x.min} max={x.max} unit={x.unit} />
+                  : <p className="rounded-[var(--radius-md)] bg-ground px-3 py-3 text-sm text-muted">{last ? "Your trend line starts with your next check-in." : "No reading yet. Add one to start your trend."}</p>}
+              </div>
+              {x.checkin && <Link href={`/account/checkin/${x.checkin}`} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">Add a new reading <Icon name="arrowRight" size={14} /></Link>}
+            </section>
+          );
+        })}
+      </div>
       <section aria-labelledby="history">
-        <h2 id="history" className="text-xl font-semibold">Your checks</h2>
+        <h2 id="history" className="text-xl font-semibold">Your history</h2>
         <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[var(--radius-xl)] border border-line bg-surface">
           {history.map((h) => (
             <li key={h.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-4">
-              <span className="font-semibold">{dateFmt.format(new Date(h.created_at))}</span>
+              <span><span className="block font-semibold">{dateFmt.format(new Date(h.created_at))}</span><span className="block text-[13px] text-muted">{entryLabel(h.consent_text)}</span></span>
               <span className="flex flex-wrap gap-1.5 text-[13px]">
                 {h.results.wellbeing && <span className="rounded-full bg-primary-soft px-2.5 py-1 font-semibold text-primary">Wellbeing {h.results.wellbeing.score}</span>}
                 {h.heart_age && <span className="rounded-full bg-coral-soft px-2.5 py-1 font-semibold text-act-text">Heart age {h.heart_age}</span>}

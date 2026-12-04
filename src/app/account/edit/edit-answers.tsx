@@ -80,7 +80,7 @@ export function EditAnswers({ initial }: { initial: Answers }) {
   );
 }
 
-function Editor({ q, value, onChange }: { q: Question; value: AnswerValue | undefined; onChange: (v: AnswerValue | undefined) => void }) {
+export function Editor({ q, value, onChange }: { q: Question; value: AnswerValue | undefined; onChange: (v: AnswerValue | undefined) => void }) {
   const [text, setText] = useState(typeof value === "number" ? String(value) : "");
   const [bp, setBp] = useState(value && typeof value === "object" && !Array.isArray(value) ? value : { sbp: 0, dbp: 0 });
   if (q.kind === "choice") {

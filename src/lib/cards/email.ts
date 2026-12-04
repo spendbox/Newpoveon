@@ -20,3 +20,16 @@ ${c.reason ? `<p style="margin:16px 0 0;background:#E3F2EC;border-radius:12px;pa
 <p style="font-size:13px;color:#5E706A">Want to share it? <a href="${site.siteUrl}/card/${c.id}" style="color:#136F58">Open the card</a>. To stop these emails, untick "Email me one of my cards every 5 days" on your <a href="${plan}" style="color:#5E706A">plan page</a>.</p>`);
   return { subject: `Your card: ${c.title}`, html, text: `${c.title}\n\n${c.body}\n\nWhy it works: ${c.why}\n\nSee today's 3 cards: ${plan}` };
 }
+
+/** When a check-in becomes due: which sections, and one tap to answer them. */
+export function checkinEmail(titles: string[], name?: string | null) {
+  const url = `${site.siteUrl}/account/checkin`;
+  const hi = name ? `Hi ${esc(name.split(" ")[0])},` : "Hi,";
+  const list = titles.map((t) => `<li style="margin:4px 0">${esc(t)}</li>`).join("");
+  const html = layout("Time for a quick check-in", `<p>${hi} it's time to update ${titles.length > 1 ? "these" : "this"}:</p>
+<ul style="padding-left:18px">${list}</ul>
+<p>It takes a minute or two. Your scores are recalculated straight away, and you'll see your trend.</p>
+<p style="margin:22px 0">${button(url, "Check in now")}</p>
+<p style="font-size:13px;color:#5E706A">To stop these emails, untick "Email me one of my cards every 5 days" on your <a href="${site.siteUrl}/account/plan" style="color:#5E706A">plan page</a>.</p>`);
+  return { subject: titles.length > 1 ? "Time for your check-ins" : `Time to check in: ${titles[0]}`, html, text: `Time to update: ${titles.join(", ")}. ${url}` };
+}

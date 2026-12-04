@@ -15,7 +15,7 @@ import { SiteHeader } from "@/components/page-hero";
 import { cardImage, PERSONALITIES, type PersonalityId } from "@/lib/personality";
 
 const FINDINGS: [string, string][] = [
-  ["Wellbeing score", "How you've really been feeling, out of 100."],
+  ["Wellbeing (last 2 weeks)", "How you've really been feeling, out of 100."],
   ["Heart age", "And your 10-year risk of heart attack or stroke."],
   ["Diabetes risk", "Whether a sugar test is a good idea."],
   ["Kidney risk", "Whether you might have hidden kidney disease."],
@@ -68,7 +68,7 @@ export default async function HomePage() {
               How healthy are you, <span className="text-[#FFD166]">really?</span>
             </h1>
             <p style={{ "--d": "180ms" } as React.CSSProperties} className="pv-rise mt-6 max-w-md text-[18px] leading-relaxed text-white/75 md:text-[20px]">
-              Your wellbeing score, heart age, diabetes and kidney risk, and more. Ten minutes, on your phone.
+              Your wellbeing, heart age, diabetes and kidney risk, and more. Ten minutes, on your phone.
             </p>
             <div style={{ "--d": "280ms" } as React.CSSProperties} className="pv-rise mt-8 max-w-md"><StartButton tone="sun" /></div>
             <p style={{ "--d": "360ms" } as React.CSSProperties} className="pv-rise mt-5 flex items-center gap-2 text-[13px] text-white/55">

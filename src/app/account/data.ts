@@ -10,7 +10,7 @@ export const getAccount = cache(async () => {
   if (!user) redirect("/login?next=/account");
   const sb = await supabaseUser();
   // Only unlocked (paid) checks count; falls back gracefully on a database without SQL 16.
-  const cols = "id, created_at, heart_age, risk_percent, results, answers";
+  const cols = "id, created_at, heart_age, risk_percent, results, answers, consent_text";
   const paidOnly = sb.from("screenings").select(cols).eq("paid", true).order("created_at", { ascending: false }).limit(50).then(async (r) => (r.error ? await sb.from("screenings").select(cols).order("created_at", { ascending: false }).limit(50) : r));
   const [{ data: rows }, { data: bookings }] = await Promise.all([
     paidOnly,

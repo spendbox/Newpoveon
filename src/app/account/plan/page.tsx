@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic";
+import { monthsText } from "@/lib/plan/perks";
 import type { Metadata } from "next";
 import { perkText } from "@/lib/help";
 import { redirect } from "next/navigation";
@@ -7,7 +8,7 @@ import { CardEmailToggle } from "./card-email-toggle";
 import { Icon } from "@/components/icons";
 import { ButtonLink, Notice } from "@/components/ui";
 import type { Answers } from "@/lib/questions";
-import { lagosDay } from "@/lib/plan/engine";
+import { addDays, lagosDay } from "@/lib/plan/engine";
 import { confirmPlanPayment, isActive, loadPlan, planHints } from "@/lib/plan/server";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getAccount } from "../data";
@@ -54,7 +55,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/account/pla
   const latest = history[0];
   const hints = planHints((latest?.answers ?? null) as Answers | null, latest?.results ?? null);
   const cards = latest ? cardsFor((latest.answers ?? null) as Answers | null, (latest.results ?? null) as Results | null, user.id, today, await liveLibrary()) : null;
-  const recheckDue = !!latest && Date.now() - new Date(latest.created_at).getTime() > 84 * 864e5; // eslint-disable-line react-hooks/purity
+  const recheckDue = !!loaded?.plan.paid_until && loaded.plan.paid_until <= addDays(today, 5); // the last few days of the plan
 
   if (active && loaded && !features.planGoals) {
     const until = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${loaded.plan.paid_until}T12:00:00Z`));
@@ -112,7 +113,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/account/pla
       {cards && <DailyCards today={cards.today} more={[]} day={today} userKey={user.id} locked />}
       <section className="max-w-2xl rounded-[var(--radius-xl)] border border-line bg-surface p-6">
         <p className="text-[17px] text-ink/85">
-          {ended ? `Take a new check to see how your scores have moved and renew your plan for another ${settings.months} months. Your history is kept.` : `Your plan comes with your health check. For ${ngn} you get your full results and a personal plan for ${settings.months} months, made from them.`}
+          {ended ? `Take a new check to see how your scores have moved and renew your plan for another ${monthsText(settings.months)}. Your history is kept.` : `Your plan comes with your health check. For ${ngn} you get your full results and a personal plan for ${monthsText(settings.months)}, made from them.`}
         </p>
         <ul className="mt-4 flex flex-col gap-2 text-[15px]">
           {[...(features.planGoals ? ["Three new cards every morning, picked from your own check", "Move more, sleep better, lose weight, eat better or feel calmer: up to 3 at a time", "A daily check-off and a weekly review that adjusts your targets", "Sunday summaries and a midweek nudge by email"] : ["Three new cards every morning, picked from your own check", "New habits, food swaps, quick wins and 7-day challenges to tick off", "One of your cards by email every 5 days", "Cards you can share or save as pictures"]), ...(perkLabel ? [`${perkText(perkLabel)} while your plan is active`] : [])].map((x) => (

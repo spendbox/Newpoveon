@@ -1,4 +1,5 @@
 "use client";
+import { monthsText } from "@/lib/plan/perks";
 import { useEffect, useState } from "react";
 import { animate, motion, useReducedMotion } from "framer-motion";
 import { Icon, type IconName } from "@/components/icons";
@@ -55,8 +56,8 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline,
     { icon: "target", anim: "pw-pulse", tint: "bg-coral-soft text-act-text", title: `A ${offer.months}-month plan for you`, text: focus.length ? `Starting with ${focus.map((a) => AREA_INFO[a].title.toLowerCase()).join(" and ")}, made from your answers.` : "Made from your answers, around your day." },
     { icon: "check", anim: "pw-pop", tint: "bg-sun-soft text-check-text", title: "Daily check-ins that work", text: "Tick off each day. Targets step up as you keep going, and ease back when life gets busy." },
     // Member perk: money off the Biological Age Check while doctor consults are paused (features.consults).
-    ...(offer.perk && offer.bioAge ? [{ icon: "dna" as IconName, anim: "pw-wiggle", tint: "bg-lavender-soft text-lavender", title: `${offer.perk} your body age test`, text: `Members get money off our Biological Age Check, a home blood test that shows your body's real age, for ${offer.months} months.` }] : []),
-    ...(offer.perk && !offer.bioAge ? [{ icon: "stethoscope" as IconName, anim: "pw-wiggle", tint: "bg-lavender-soft text-lavender", title: `${offer.perk} consultations`, text: member && offer.consult ? `Talk to a doctor for ${ngn(member)} instead of ${ngn(offer.consult)}, for ${offer.months} months.` : `On every doctor consultation for ${offer.months} months.` }] : []),
+    ...(offer.perk && offer.bioAge ? [{ icon: "dna" as IconName, anim: "pw-wiggle", tint: "bg-lavender-soft text-lavender", title: `${offer.perk} your body age test`, text: `Members get money off our Biological Age Check, a home blood test that shows your body's real age, for ${monthsText(offer.months)}.` }] : []),
+    ...(offer.perk && !offer.bioAge ? [{ icon: "stethoscope" as IconName, anim: "pw-wiggle", tint: "bg-lavender-soft text-lavender", title: `${offer.perk} consultations`, text: member && offer.consult ? `Talk to a doctor for ${ngn(member)} instead of ${ngn(offer.consult)}, for ${monthsText(offer.months)}.` : `On every doctor consultation for ${monthsText(offer.months)}.` }] : []),
     { icon: "leaf", anim: "pw-swing", tint: "bg-primary-soft text-primary", title: "How to improve each one", text: "Plain-English guides for every result, with what to do this week." },
     { icon: "shield", anim: "pw-float", tint: "bg-surface-2 text-ink", title: "Saved and emailed to you", text: "Kept privately in your account, so you can watch your scores move." },
   ];
@@ -161,7 +162,7 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline,
 
       {/* 4. The price, made easy to say yes to */}
       <motion.section {...rise(9)} className="mt-8 overflow-hidden rounded-[var(--radius-xl)] border-2 border-primary bg-surface" aria-labelledby="pw-price">
-        <div className="bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-white">One payment · {offer.months} months of support · nothing renews automatically</div>
+        <div className="bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-white">One payment · {monthsText(offer.months)} of support · nothing renews automatically</div>
         <div className="p-5 text-center">
           <p id="pw-price" className="font-display text-[44px] leading-none font-bold">{ngn(offer.price)}</p>
           <p className="mt-1.5 text-[15px] text-muted">That&apos;s less than <b className="text-ink">{ngn(perDay)} a day</b></p>
