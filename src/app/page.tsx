@@ -6,11 +6,11 @@ import { currentUser } from "@/lib/supabase/server";
 import { consultsOn } from "@/lib/help";
 import { features } from "@/config/site";
 import { Icon } from "@/components/icons";
-import { Logo } from "@/components/ui";
 import { StartButton } from "./start-button";
-import { AccountLink } from "@/components/account-link";
+import { HeroStickers } from "./hero-stickers";
 import { BodyMap } from "@/components/body-map";
 import { PatternStrip } from "@/components/pattern-strip";
+import { SiteHeader } from "@/components/page-hero";
 import { cardImage, PERSONALITIES, type PersonalityId } from "@/lib/personality";
 
 const FINDINGS: [string, string][] = [
@@ -58,14 +58,7 @@ export default async function HomePage() {
     <main className="w-full">
       {/* ---------------- Hero: dark, big and confident ---------------- */}
       <div className="bg-[#0E2A24] text-white">
-        <header className={`${wrap} flex items-center justify-between gap-3 py-5`}>
-          <span className="text-white"><Logo animate /></span>
-          <nav className="flex items-center gap-1" aria-label="Main">
-            <Link href="/doctor" className="hidden rounded-full px-3 py-2 text-[15px] font-medium text-white/70 hover:text-white md:inline-block">Get help</Link>
-            <Link href="/home-tests" className="hidden rounded-full px-3 py-2 text-[15px] font-medium text-white/70 hover:text-white md:inline-block">Lab tests</Link>
-            <AccountLink className="border-transparent! text-[#10221D]" />
-          </nav>
-        </header>
+        <SiteHeader />
 
         <section className={`${wrap} grid items-center gap-10 pt-8 pb-14 md:grid-cols-[1.15fr_1fr] md:gap-14 md:pt-16 md:pb-24`}>
           <div>
@@ -91,18 +84,15 @@ export default async function HomePage() {
 
           {/* A real person, with fun facts people find out along the way */}
           <div className="relative pb-8 md:pb-0" aria-label="Things you'll find out along the way">
+            <p className="mb-3 text-right text-[12px] text-white/45">Example results for a 32-year-old man. You&apos;ll see your own.</p>
             <div className="relative aspect-[5/4] overflow-hidden rounded-[28px] bg-black">
               <Image src="/photos/celebrate.jpg" alt="A smiling man celebrating" fill priority sizes="(min-width: 768px) 45vw, 100vw" className="object-cover object-[60%_40%]" />
             </div>
-            <div className="absolute top-4 -left-2 rotate-[-4deg] rounded-[18px] bg-[#FFD166] px-4 py-3 text-[#10221D] shadow-[0_14px_30px_rgba(0,0,0,0.35)] md:top-8 md:-left-10 md:px-5 md:py-4">
+            <div className="absolute top-12 -left-2 rotate-[-4deg] rounded-[18px] bg-[#FFD166] px-4 py-3 text-[#10221D] shadow-[0_14px_30px_rgba(0,0,0,0.35)] md:top-16 md:-left-10 md:px-5 md:py-4">
               <p className="text-[12px] font-semibold opacity-75">Days you&apos;ve been alive</p>
               <p className="mt-1 font-display text-[26px] leading-none font-bold tracking-tight md:text-[34px]">11,688</p>
             </div>
-            <div className="absolute right-[-6px] bottom-0 rotate-[3deg] rounded-[18px] bg-[#D9452B] px-4 py-3 text-white shadow-[0_14px_30px_rgba(0,0,0,0.35)] md:right-[-28px] md:-bottom-6 md:px-5 md:py-4">
-              <p className="text-[12px] font-semibold opacity-85">Heartbeats so far</p>
-              <p className="mt-1 font-display text-[26px] leading-none font-bold tracking-tight whitespace-nowrap md:text-[34px]">1.2 billion</p>
-            </div>
-            <p className="mt-12 text-[12px] text-white/45 md:mt-10">Example for a 32-year-old. You&apos;ll see your own.</p>
+            <HeroStickers />
           </div>
         </section>
       </div>
