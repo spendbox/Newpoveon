@@ -18,6 +18,7 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { KIND_LOOK } from "@/components/daily-card";
 import { cardsFor } from "@/lib/cards/view";
+import { liveLibrary } from "@/lib/cards/overrides";
 import { lagosDay } from "@/lib/plan/engine";
 import type { Answers } from "@/lib/questions";
 
@@ -44,7 +45,7 @@ export default async function AccountPage() {
   return (
     <>
       <PageHead eyebrow="Your health dashboard" title="Hello again" sub={latest ? `Last check ${fmt.format(new Date(latest.created_at))}` : undefined} />
-      {latest && <TodayTeaser card={cardsFor(latest.answers as Answers, latest.results, user.id, lagosDay()).today[0]} />}
+      {latest && <TodayTeaser card={cardsFor(latest.answers as Answers, latest.results, user.id, lagosDay(), await liveLibrary()).today[0]} />}
       <OverviewPanel history={history} plan={planSummary} />
       <div className="-mx-1 mt-2">
         <BioAgePromo state={bio[0] ? { kind: "result", code, bio: bio[0].pheno_age, real: bio[0].age_years } : { kind: "member", code }} price={offer.price} memberPrice={offer.member} />

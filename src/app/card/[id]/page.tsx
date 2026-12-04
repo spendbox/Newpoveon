@@ -6,19 +6,22 @@ import { SiteHeader, WRAP } from "@/components/page-hero";
 import { PatternStrip } from "@/components/pattern-strip";
 import { LIBRARY } from "@/lib/cards/library";
 import { cardById } from "@/lib/cards/pick";
+import { liveLibrary } from "@/lib/cards/overrides";
+
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return LIBRARY.map((c) => ({ id: c.id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/card/[id]">): Promise<Metadata> {
-  const c = cardById((await params).id);
+  const c = cardById((await params).id, await liveLibrary());
   return c ? { title: c.title, description: c.body } : {};
 }
 
 /** A shared card. Shows the tip and why it works, never anything about the person who shared it. */
 export default async function CardPage({ params }: PageProps<"/card/[id]">) {
-  const c = cardById((await params).id);
+  const c = cardById((await params).id, await liveLibrary());
   if (!c) notFound();
   return (
     <main className="min-h-screen bg-[#0E2A24] text-white">

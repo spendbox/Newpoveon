@@ -77,8 +77,8 @@ function roundRobin<T>(groups: T[][]): T[] {
 export type Pick = { card: Card; flag: Flag | null; reason: string | null };
 
 /** All the cards for this person, most personal first, topics mixed. */
-export function deck(p: Profile, seed: string): Pick[] {
-  const picks = LIBRARY.filter((c) => eligible(c, p)).map((card) => {
+export function deck(p: Profile, seed: string, library: Card[] = LIBRARY): Pick[] {
+  const picks = library.filter((c) => eligible(c, p)).map((card) => {
     const flag = matchOf(card, p);
     return { card, flag, reason: flag ? FLAG_WHY[flag] : null };
   });
@@ -97,8 +97,8 @@ export function dayNumber(day: string): number {
  * Today's three: a new habit, one card about their own results, and one more to keep things varied
  * (a quick win, a fact, a swap, a challenge or a check-up). Each slot moves one step a day through its list.
  */
-export function todaysCards(p: Profile, seed: string, day: string): Pick[] {
-  const all = deck(p, seed);
+export function todaysCards(p: Profile, seed: string, day: string, library: Card[] = LIBRARY): Pick[] {
+  const all = deck(p, seed, library);
   const d = Math.max(0, dayNumber(day));
   const habits = all.filter((x) => x.card.kind === "habit");
   const personal = all.filter((x) => x.card.kind !== "habit" && x.flag);
@@ -121,4 +121,4 @@ export function todaysCards(p: Profile, seed: string, day: string): Pick[] {
   return out;
 }
 
-export const cardById = (id: string): Card | undefined => LIBRARY.find((c) => c.id === id);
+export const cardById = (id: string, library: Card[] = LIBRARY): Card | undefined => library.find((c) => c.id === id);

@@ -17,6 +17,7 @@ import { PlanBuilder } from "./plan-builder";
 import { PlanHome } from "./plan-home";
 import { DailyCards } from "./daily-cards";
 import { cardsFor } from "@/lib/cards/view";
+import { liveLibrary } from "@/lib/cards/overrides";
 import type { Results } from "@/lib/scoring/results";
 import { personalAim, personalExtras, personalWhy, planFocus } from "@/lib/plan/personal";
 
@@ -51,7 +52,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/account/pla
   const active = isActive(loaded?.plan, today);
   const latest = history[0];
   const hints = planHints((latest?.answers ?? null) as Answers | null, latest?.results ?? null);
-  const cards = latest ? cardsFor((latest.answers ?? null) as Answers | null, (latest.results ?? null) as Results | null, user.id, today) : null;
+  const cards = latest ? cardsFor((latest.answers ?? null) as Answers | null, (latest.results ?? null) as Results | null, user.id, today, await liveLibrary()) : null;
   const recheckDue = !!latest && Date.now() - new Date(latest.created_at).getTime() > 84 * 864e5; // eslint-disable-line react-hooks/purity
 
   if (active && loaded && sp.edit !== "1") {
