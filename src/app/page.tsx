@@ -63,8 +63,7 @@ export default async function HomePage() {
 
         <section className={`${wrap} grid items-center gap-10 pt-8 pb-14 md:grid-cols-[1.15fr_1fr] md:gap-14 md:pt-16 md:pb-24`}>
           <div>
-            <p className={`${label} pv-rise text-[#8FD3BF]`}>The Poveon Health Check</p>
-            <h1 style={{ "--d": "80ms" } as React.CSSProperties} className="pv-rise mt-4 text-[52px] leading-[0.95] font-bold tracking-[-0.03em] text-white md:text-[88px]">
+            <h1 style={{ "--d": "80ms" } as React.CSSProperties} className="pv-rise text-[52px] leading-[0.95] font-bold tracking-[-0.03em] text-white md:text-[88px]">
               How healthy are you, <span className="text-[#FFD166]">really?</span>
             </h1>
             <p style={{ "--d": "180ms" } as React.CSSProperties} className="pv-rise mt-6 max-w-md text-[18px] leading-relaxed text-white/75 md:text-[20px]">
