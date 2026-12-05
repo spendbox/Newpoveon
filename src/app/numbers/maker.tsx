@@ -49,6 +49,8 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
   const [shape, setShape] = useState<"story" | "feed">("story");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Once numbers are showing, the form folds into a one-line summary until they want to change something.
+  const [editing, setEditing] = useState(!initial.dob);
   const results = useRef<HTMLDivElement>(null);
 
   const thisYear = Number(today.slice(0, 4));
@@ -70,6 +72,7 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
     if (height && !(h >= 120 && h <= 220)) { setError("Height should be in centimetres, between 120 and 220."); return; }
     setError("");
     setShown({ dob, name: cleanName(name), steps, sleep, height: height ? h : null });
+    setEditing(false);
     setTimeout(() => results.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
 
@@ -91,6 +94,20 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
   return (
     <>
       <div className={`${wrap} -mt-16 md:-mt-20`}>
+        {!editing && shown ? (
+          <div className="flex flex-col gap-3 rounded-[28px] bg-white p-5 shadow-[0_20px_50px_rgba(16,34,29,0.14)] sm:flex-row sm:items-center sm:justify-between md:px-8">
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold text-muted">Your details</p>
+              <p className="mt-0.5 text-[15px] font-semibold">
+                {[`Born ${Number(shown.dob.slice(8))} ${MONTHS[Number(shown.dob.slice(5, 7)) - 1]} ${shown.dob.slice(0, 4)}`, `${shown.sleep === 9 ? "9+" : shown.sleep} h sleep`, `${STEPS[shown.steps].label} steps`, shown.height ? `${shown.height} cm` : null, shown.name].filter(Boolean).join(" · ")}
+              </p>
+            </div>
+            <button type="button" onClick={() => setEditing(true)} aria-expanded={false}
+              className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#10221D]/8 px-5 text-[15px] font-semibold whitespace-nowrap text-[#10221D]">
+              <Icon name="edit" size={16} strokeWidth={2.2} /> Change my details
+            </button>
+          </div>
+        ) : (
         <form onSubmit={make} className="grid gap-6 rounded-[28px] bg-white p-5 shadow-[0_20px_50px_rgba(16,34,29,0.14)] md:grid-cols-2 md:gap-x-10 md:p-8">
           <fieldset className="min-w-0">
             <legend className="text-[17px] font-semibold">1. Your date of birth</legend>
@@ -147,6 +164,7 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
             </button>
           </div>
         </form>
+        )}
       </div>
 
       <div ref={results} className="scroll-mt-4" aria-live="polite">
