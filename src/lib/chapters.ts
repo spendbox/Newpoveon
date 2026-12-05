@@ -8,7 +8,7 @@ import type { Answers, Question, Topic } from "./questions";
 export type ChapterKey = "you" | "heart" | "day" | "nights" | "mind";
 export const CHAPTERS: { key: ChapterKey; title: string; topics: Topic[] }[] = [
   { key: "you", title: "About you", topics: ["About you", "Your body"] },
-  { key: "heart", title: "Your heart and health", topics: ["Your heart", "Blood sugar", "Kidneys", "Check-ups"] },
+  { key: "heart", title: "Your heart and health", topics: ["Your heart", "Blood sugar", "Kidneys", "Check-ups", "Cancer checks"] },
   { key: "day", title: "Your day", topics: ["Moving", "Alcohol"] },
   { key: "nights", title: "Your nights", topics: ["Sleep"] },
   { key: "mind", title: "Your mind", topics: ["Wellbeing", "Mood", "Worry"] },

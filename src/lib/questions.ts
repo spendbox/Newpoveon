@@ -23,7 +23,8 @@ export type Topic =
   | "Alcohol"
   | "Mood"
   | "Worry"
-  | "Check-ups";
+  | "Check-ups"
+  | "Cancer checks";
 
 export interface Option {
   value: string;
@@ -117,6 +118,9 @@ export function ageOf(a: Answers, today?: Date): number | null {
 }
 
 const female = (a: Answers) => a.sex === "female";
+const ageBetween = (a: Answers, lo: number, hi: number) => { const g = ageOf(a); return g !== null && g >= lo && g <= hi; };
+/** Lung cancer screening only applies from 50 to 80, to people who have smoked. */
+const lungAge = (a: Answers) => (a.smoking === "current" || a.smoking === "former") && ageBetween(a, 50, 80);
 const phq2Score = (a: Answers) => Number(a.phq1 ?? 0) + Number(a.phq2 ?? 0);
 const gad2Score = (a: Answers) => Number(a.gad1 ?? 0) + Number(a.gad2 ?? 0);
 const snores = (a: Answers) => a.snore === "yes" || a.snore === "unsure";
@@ -372,6 +376,105 @@ const ALL_QUESTIONS: Question[] = [
     options: [
       { value: "cervical", label: "Cervical screening (HPV test, VIA or Pap smear) in the last 5 years", icon: "shield" },
       { value: "mammogram", label: "Mammogram in the last 2 years", icon: "heart" },
+      { value: "none", label: "None of these", icon: "question" },
+    ],
+  },
+  /* ---------------- Cancer checks (screening reminders; no score) ---------------- */
+  {
+    id: "signs", topic: "Cancer checks", kind: "multi", title: "In the last month, have you noticed any of these?",
+    help: "Tap any that apply. Most have everyday causes, but they're worth getting checked.", illustration: "doctor", noneValue: "none",
+    showIf: (a) => !female(a),
+    options: [
+      { value: "lump", label: "A new lump or swelling anywhere, such as the breast, armpit, neck or testicle", icon: "alert" },
+      { value: "stool_blood", label: "Blood in your poo, or black, tarry poo", icon: "drop" },
+      { value: "urine_blood", label: "Blood in your urine", icon: "drop" },
+      { value: "weight_loss", label: "Losing weight without trying", icon: "scale" },
+      { value: "cough", label: "A cough or hoarse voice for more than 3 weeks, or coughing up blood", icon: "lungs" },
+      { value: "swallow", label: "Trouble swallowing, or food sticking on the way down", icon: "alert" },
+      { value: "skin", label: "A sore that won't heal, or a mole that's changing", icon: "eye" },
+      { value: "urine_flow", label: "Trouble passing urine, a weak flow, or getting up at night to pass urine a lot", icon: "drop" },
+      { value: "none", label: "None of these", icon: "check" },
+    ],
+  },
+  {
+    id: "signs_women", topic: "Cancer checks", kind: "multi", title: "In the last month, have you noticed any of these?",
+    help: "Tap any that apply. Most have everyday causes, but they're worth getting checked.", illustration: "doctor", noneValue: "none",
+    showIf: female,
+    options: [
+      { value: "lump", label: "A new lump or swelling anywhere, such as the breast, armpit, neck or testicle", icon: "alert" },
+      { value: "stool_blood", label: "Blood in your poo, or black, tarry poo", icon: "drop" },
+      { value: "urine_blood", label: "Blood in your urine", icon: "drop" },
+      { value: "weight_loss", label: "Losing weight without trying", icon: "scale" },
+      { value: "cough", label: "A cough or hoarse voice for more than 3 weeks, or coughing up blood", icon: "lungs" },
+      { value: "swallow", label: "Trouble swallowing, or food sticking on the way down", icon: "alert" },
+      { value: "skin", label: "A sore that won't heal, or a mole that's changing", icon: "eye" },
+      { value: "bleeding", label: "Bleeding between periods, after sex, or after your periods have stopped", icon: "drop" },
+      { value: "none", label: "None of these", icon: "check" },
+    ],
+  },
+  {
+    // FHS-7 (Ashton-Prolla et al., BMC Cancer 2009): the seven items keep their published wording.
+    // The last two (bowel and prostate cancer in a close relative) are ours, for when screening should start.
+    id: "family_cancer", topic: "Cancer checks", kind: "multi", title: "Which of these are true for your family?",
+    help: "Tap all that apply. First-degree relatives are your parents, brothers, sisters and children.", illustration: "family", noneValue: "none",
+    options: [
+      { value: "fhs1", label: "Did any of your first-degree relatives have breast or ovarian cancer?", icon: "family" },
+      { value: "fhs2", label: "Did any of your relatives have bilateral breast cancer?", icon: "family" },
+      { value: "fhs3", label: "Did any man in your family have breast cancer?", icon: "male" },
+      { value: "fhs4", label: "Did any woman in your family have breast and ovarian cancer?", icon: "female" },
+      { value: "fhs5", label: "Did any woman in your family have breast cancer before age 50?", icon: "female" },
+      { value: "fhs6", label: "Do you have two or more relatives with breast and/or ovarian cancer?", icon: "family" },
+      { value: "fhs7", label: "Do you have two or more relatives with breast and/or bowel cancer?", icon: "family" },
+      { value: "bowel_first", label: "A parent, brother, sister or child had bowel cancer", icon: "family" },
+      { value: "prostate_first", label: "A father or brother had prostate cancer", icon: "male" },
+      { value: "none", label: "None of these, as far as I know", icon: "check" },
+    ],
+  },
+  {
+    id: "hepb_result", topic: "Cancer checks", kind: "choice", title: "What did your hepatitis B test show?",
+    help: "Long-term hepatitis B raises the risk of liver cancer, so it changes which checks you need.", illustration: "checklist",
+    showIf: (a) => Array.isArray(a.checks) && a.checks.includes("hepb"),
+    options: [
+      { value: "negative", label: "Negative: I don't have hepatitis B", icon: "check" },
+      { value: "positive", label: "Positive: I have hepatitis B", icon: "shield" },
+      { value: "unsure", label: "I'm not sure", icon: "question" },
+    ],
+  },
+  {
+    id: "cigs_day", topic: "Cancer checks", kind: "choice", title: "When you smoked the most, about how many cigarettes a day?",
+    help: "This tells us if a lung check is worth asking about.", illustration: "lungs", showIf: lungAge,
+    options: [
+      { value: "lt10", label: "Fewer than 10", icon: "smoke" },
+      { value: "10-19", label: "10 to 19", icon: "smoke" },
+      { value: "20plus", label: "20 (a pack) or more", icon: "smoke" },
+    ],
+  },
+  {
+    id: "smoke_years", topic: "Cancer checks", kind: "choice", title: "For how many years in total have you smoked?", illustration: "lungs", showIf: lungAge,
+    options: [
+      { value: "lt10", label: "Fewer than 10", icon: "clock" },
+      { value: "10-19", label: "10 to 19", icon: "clock" },
+      { value: "20-29", label: "20 to 29", icon: "clock" },
+      { value: "30plus", label: "30 or more", icon: "clock" },
+    ],
+  },
+  {
+    id: "quit_ago", topic: "Cancer checks", kind: "choice", title: "How long ago did you quit?", illustration: "lungs",
+    showIf: (a) => lungAge(a) && a.smoking === "former",
+    options: [
+      { value: "lt15", label: "Less than 15 years ago", icon: "clock" },
+      { value: "15plus", label: "15 years ago or more", icon: "trophy" },
+    ],
+  },
+  {
+    id: "checks_cancer", topic: "Cancer checks", kind: "multi", title: "Which of these cancer checks have you had?", help: "Tap all that apply.",
+    illustration: "checklist", noneValue: "none",
+    showIf: (a) => ageBetween(a, 40, 100) || a.hepb_result === "positive",
+    options: [
+      { value: "bowel", label: "Bowel check: a stool test (FIT) in the last 2 years, or a colonoscopy in the last 10 years", icon: "shield" },
+      { value: "psa", label: "PSA blood test for the prostate in the last 2 years", icon: "male" },
+      { value: "lung_ct", label: "Low-dose CT scan of the chest in the last year", icon: "lungs" },
+      { value: "liver_us", label: "Liver ultrasound in the last 6 months", icon: "flask" },
       { value: "none", label: "None of these", icon: "question" },
     ],
   },

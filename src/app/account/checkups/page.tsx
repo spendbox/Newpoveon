@@ -12,7 +12,7 @@ export default async function Page() {
   const { history } = await getAccount();
   return (
     <>
-      <PageHead eyebrow="My health" title="Check-ups" sub="Screenings worth booking, based on your age and sex." />
+      <PageHead eyebrow="My health" title="Check-ups" sub="Screenings worth booking, including cancer checks, based on your age, sex and family history." />
       <CheckupsPanel history={history} />
     </>
   );

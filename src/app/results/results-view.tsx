@@ -418,10 +418,10 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
       {/* Prevention checklist */}
       <section className="mt-8" aria-labelledby="due">
         <h2 id="due" className="scroll-mt-4 text-2xl font-semibold">Check-ups you&apos;re due for</h2>
-        <p className="mt-1 text-sm font-medium text-subtle">Based on your age and sex. No score, just reminders.</p>
+        <p className="mt-1 text-sm font-medium text-subtle">Based on your age, sex and family history. No score, just reminders.</p>
         <ul className="mt-3 flex flex-col gap-2.5">
           {results.reminders.map((r) => (
-            <li key={r.id} className="flex items-start gap-3 rounded-[var(--radius-lg)] border border-line bg-surface p-4">
+            <li key={r.id} className={`flex items-start gap-3 rounded-[var(--radius-lg)] border p-4 ${r.urgent ? "border-act-text/40 bg-act-bg" : "border-line bg-surface"}`}>
               <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${r.done ? "bg-primary text-white" : "border border-line-strong"}`}>
                 {r.done ? <Icon name="check" size={16} strokeWidth={3.2} /> : <span className="sr-only">Not done</span>}
               </span>
@@ -431,6 +431,9 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
                 <p className="text-xs font-medium text-subtle">Source: {r.source}</p>
                 {!r.done && r.testCode && (
                   <Link href={`/home-tests?test=${r.testCode}`} className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">Arrange it at home <Icon name="arrowRight" size={14} /></Link>
+                )}
+                {!r.done && !r.testCode && r.href && (
+                  <Link href={r.href} className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">Talk to our team <Icon name="arrowRight" size={14} /></Link>
                 )}
               </div>
             </li>

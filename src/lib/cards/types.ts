@@ -55,6 +55,26 @@ export const TOPIC_LABEL: Record<Topic, string> = {
   sleep: "Sleep", mind: "Mind", smoke: "Tobacco", alcohol: "Alcohol", kidney: "Kidneys", checks: "Check-ups", daily: "Everyday health",
 };
 
+/**
+ * What you get back soon, in ways you can feel. People act on near rewards far more than on
+ * "less disease in 20 years", so every card says what's in it for them now. General and safe to show.
+ */
+export const TOPIC_PAYOFF: Record<Topic, string> = {
+  move: "More energy and better sleep, often within 2 weeks.",
+  eat: "Steadier energy after meals and fewer slumps, within days.",
+  weight: "Clothes fitting better and easier stairs, within a few weeks.",
+  bp: "Less salt can lower blood pressure within 2 to 4 weeks.",
+  sugar: "Fewer afternoon crashes and less thirst, often within a week.",
+  heart: "More breath on the stairs and a stronger heart, within weeks.",
+  sleep: "Sharper mornings and a better mood, within a week.",
+  mind: "A calmer head, often from the first few days.",
+  smoke: "Easier breathing and more money in your pocket, as soon as you cut down.",
+  alcohol: "Better sleep and clearer mornings, from the very next night.",
+  kidney: "Fewer headaches and less puffiness, within days.",
+  checks: "Peace of mind, and catching things early while they're easy to fix.",
+  daily: "Fewer trips to the clinic, more time for your life.",
+};
+
 /** The private "why this is for you" line. Shown only to the person, never in anything shared. */
 export const FLAG_WHY: Record<Flag, string> = {
   bp: "Your check showed your blood pressure needs attention.",
