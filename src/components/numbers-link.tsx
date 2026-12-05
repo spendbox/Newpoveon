@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 
-/** A nudge to the shareable "body in numbers" card, with their personality (and birthday, if we have it) filled in. */
-export function NumbersLink({ personality, dob }: { personality: string | null; dob?: unknown }) {
+/** A nudge to the shareable "body in numbers" card, with their birthday filled in when we have it. */
+export function NumbersLink({ dob }: { dob?: unknown }) {
   const q = new URLSearchParams();
-  if (personality) q.set("p", personality);
   if (typeof dob === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dob)) q.set("d", dob);
   return (
     <Link href={`/numbers${q.size ? `?${q}` : ""}`} className="group flex items-center gap-4 rounded-[var(--radius-xl)] bg-[#0E2A24] p-5 text-white">

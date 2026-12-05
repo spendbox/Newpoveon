@@ -183,7 +183,7 @@ export default async function HomePage() {
           </Reveal>
           <Reveal delay={150} className="flex justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element -- a generated example card */}
-            <img src="/numbers/image?d=1994-07-21&a=some&p=sunny-lion&f=story" alt="An example body in numbers card: 1.2 billion heartbeats, breaths, distance walked and more" width={1080} height={1920} loading="lazy"
+            <img src="/numbers/image?d=1994-07-21&s=some&z=7&f=story" alt="An example body in numbers card: 1.2 billion heartbeats, breaths, distance walked and more" width={1080} height={1920} loading="lazy"
               className="w-[230px] rotate-[3deg] rounded-[20px] shadow-[0_24px_50px_rgba(16,34,29,0.3)] md:w-[300px]" />
           </Reveal>
         </div>

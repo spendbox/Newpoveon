@@ -44,7 +44,7 @@ export default async function MyPersonalityPage() {
           <p className="mt-4 text-[15px]">Your superpower: <b>{p.power}</b></p>
           <p className="mt-1 text-[14px] text-muted italic">{p.weather}</p>
           <div className="mt-6"><PersonalityButtons id={id} /></div>
-          <div className="mt-6"><NumbersLink personality={id} dob={(history[0]?.answers as { dob?: unknown } | undefined)?.dob} /></div>
+          <div className="mt-6"><NumbersLink dob={(history[0]?.answers as { dob?: unknown } | undefined)?.dob} /></div>
           <p className="mt-4 text-[13px] text-subtle">Your personality comes from your latest answers. <Link href="/check" className="font-semibold text-primary hover:underline">Take the check again</Link> and it may change.</p>
         </div>
       </section>
