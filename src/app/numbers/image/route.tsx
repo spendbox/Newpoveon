@@ -3,7 +3,7 @@ import { numbersImage } from "@/lib/numbers/image";
 import { isPersonalityId, PERSONALITIES } from "@/lib/personality";
 import { lagosDay } from "@/lib/plan/engine";
 
-/** /numbers/image?d=YYYY-MM-DD&n=Ada&a=some&p=sunny-lion&f=story|square[&download=1] */
+/** /numbers/image?d=YYYY-MM-DD&n=Ada&a=some&p=sunny-lion&f=story|feed[&download=1] */
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   const today = lagosDay();
@@ -14,7 +14,7 @@ export async function GET(req: Request) {
     n: bodyNumbers(dob, today, isActivity(a) ? a : "some"),
     name: cleanName(q.get("n")),
     personality: isPersonalityId(p) ? PERSONALITIES[p] : null,
-    shape: q.get("f") === "square" ? "square" : "story",
+    shape: q.get("f") === "feed" || q.get("f") === "square" ? "feed" : "story",
   });
   if (q.get("download")) res.headers.set("content-disposition", `attachment; filename="poveon-my-numbers.png"`);
   return res;

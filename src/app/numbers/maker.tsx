@@ -18,13 +18,13 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
   const [activity, setActivity] = useState<Activity>(initial.activity);
   type Shown = { dob: string; name: string | null; activity: Activity };
   const [shown, setShown] = useState<Shown | null>(initial.dob ? { dob: initial.dob, name: cleanName(initial.name), activity: initial.activity } : null);
-  const [shape, setShape] = useState<"story" | "square">("story");
+  const [shape, setShape] = useState<"story" | "feed">("story");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const thisYear = Number(today.slice(0, 4));
   const dob = year && month && day ? `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}` : "";
-  const src = (s: "story" | "square", extra = "") => {
+  const src = (s: "story" | "feed", extra = "") => {
     const q = new URLSearchParams({ d: shown?.dob ?? "", a: shown?.activity ?? "some", f: s });
     if (shown?.name) q.set("n", shown.name);
     if (initial.personality) q.set("p", initial.personality);
@@ -93,14 +93,14 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
         {shown ? (
           <>
             <div className="flex rounded-full bg-[#10221D]/8 p-1" role="group" aria-label="Card size">
-              {(["story", "square"] as const).map((s) => (
+              {(["story", "feed"] as const).map((s) => (
                 <button key={s} type="button" aria-pressed={shape === s} onClick={() => setShape(s)}
-                  className={`rounded-full px-4 py-2 text-[14px] font-semibold whitespace-nowrap ${shape === s ? "bg-white text-[#10221D] shadow-sm" : "text-[#10221D]/70"}`}>{s === "story" ? "For Status" : "Square"}</button>
+                  className={`rounded-full px-4 py-2 text-[14px] font-semibold whitespace-nowrap ${shape === s ? "bg-white text-[#10221D] shadow-sm" : "text-[#10221D]/70"}`}>{s === "story" ? "For Status" : "For feed"}</button>
               ))}
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element -- a generated PNG */}
-            <img key={src(shape)} src={src(shape)} alt="Your body in numbers card" width={1080} height={shape === "story" ? 1920 : 1080}
-              className={`w-full rounded-[24px] bg-[#0E2A24] shadow-[0_20px_40px_rgba(16,34,29,0.25)] ${shape === "story" ? "max-w-[340px]" : "max-w-[420px]"}`} />
+            <img key={src(shape)} src={src(shape)} alt="Your body in numbers card" width={1080} height={shape === "story" ? 1920 : 1350}
+              className={`w-full rounded-[24px] bg-[#0E2A24] shadow-[0_20px_40px_rgba(16,34,29,0.25)] ${shape === "story" ? "max-w-[340px]" : "max-w-[400px]"}`} />
             <div className="flex w-full max-w-[420px] gap-2">
               <button type="button" onClick={share} disabled={busy} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#10221D] text-[15px] font-bold whitespace-nowrap text-white disabled:opacity-60">
                 <Icon name="share" size={18} strokeWidth={2.2} /> Share my card
