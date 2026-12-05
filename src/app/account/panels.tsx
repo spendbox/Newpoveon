@@ -180,11 +180,12 @@ export function CheckupsPanel({ history }: { history: Row[] }) {
         {due.length === 0 ? <div className="mt-3"><Notice tone="good">You&apos;re up to date with every check-up we track.</Notice></div> : (
           <ul className="mt-3 grid gap-3 md:grid-cols-2">
             {due.map((r) => (
-              <li key={r.id} className="rounded-[var(--radius-lg)] border border-line bg-surface p-4">
+              <li key={r.id} className={`rounded-[var(--radius-lg)] border p-4 ${r.urgent ? "border-act-text/40 bg-act-bg" : "border-line bg-surface"}`}>
                 <p className="font-semibold">{r.title}</p>
                 <p className="mt-0.5 text-sm text-muted">{r.detail}</p>
                 <p className="mt-1 text-xs text-subtle">Source: {r.source}</p>
                 {r.testCode && <Link href={`/home-tests?test=${r.testCode}`} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">Arrange it <Icon name="arrowRight" size={14} /></Link>}
+                {!r.testCode && r.href && <Link href={r.href} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">Talk to our team <Icon name="arrowRight" size={14} /></Link>}
               </li>
             ))}
           </ul>

@@ -9,6 +9,7 @@ import {
   auditC, bmi as calcBmi, bmiClass, bpClass, FINDRISC_BAND_RISK, findrisc, gad2Positive, gad7, meetsSleepGuideline,
   meetsWhoActivity, phq2Positive, phq9, scored, stopBang, waistToHeight, whtrClass, who5, type Who5Band,
 } from "./tools";
+import { cancerReminders } from "./cancer";
 
 export const RESULTS_VERSION = 1;
 
@@ -42,6 +43,10 @@ export interface Reminder {
   done: boolean;
   source: string;
   testCode?: string;
+  /** A page to go to instead of arranging a test (for example, a doctor). */
+  href?: string;
+  /** Warning signs: shown first and highlighted. */
+  urgent?: boolean;
 }
 
 export interface HeartResult {
@@ -402,8 +407,10 @@ export function prevention(a: Answers, age: number, sex: Sex, bmi: number | null
     r.push({ id: "breast", title: "Know your breasts", done: false, detail: "Get to know how your breasts normally look and feel, and see a doctor about any lump or change.", source: "WHO breast cancer early diagnosis guidance" });
   }
   r.push({ id: "hepb", title: "Hepatitis B test", done: had.has("hepb"), testCode: "hepatitis-b", detail: "At least once as an adult. Hepatitis B is common in Nigeria and often has no symptoms.", source: "WHO 2024 hepatitis B guidelines" });
+  r.push(...cancerReminders(a, age, sex));
   r.push({ id: "genotype", title: "Know your genotype", done: had.has("genotype"), testCode: "genotype", detail: "Know if you're AA, AS or SS, especially before starting a family.", source: "Nigeria FMoH National Guideline for Sickle Cell Disease" });
-  return r;
+  // Warning signs go to the top.
+  return [...r.filter((x) => x.urgent), ...r.filter((x) => !x.urgent)];
 }
 
 /** The only details allowed on share cards and share pages (no mood, worry or alcohol). */

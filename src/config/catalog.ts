@@ -12,6 +12,7 @@ export const LAB_GROUPS: CatalogGroup[] = [
   { key: "diabetes", icon: "drop", title: "Diabetes", text: "Catch high sugar early.", items: ["Fasting blood sugar", "HbA1c (3-month average)", "Diabetes follow-up panel"] },
   { key: "women", icon: "female", title: "Women's health", text: "Screening and hormones.", items: ["Cervical screening (Pap / HPV)", "Breast check referral", "Hormone panel", "Fertility hormones (AMH, FSH, LH)"] },
   { key: "men", icon: "male", title: "Men's health", text: "Checks most men skip.", items: ["Prostate (PSA)", "Testosterone", "Semen analysis"] },
+  { key: "cancer", icon: "shield", title: "Cancer screening", text: "Catch it early, when it's most treatable.", items: ["Bowel cancer stool test (FIT)", "Prostate (PSA)", "Cervical screening (Pap / HPV)", "Breast check referral", "Liver ultrasound"] },
   { key: "sexual", icon: "shield", title: "Sexual health", text: "Private and judgement-free.", items: ["HIV test", "Hepatitis B and C", "Syphilis (VDRL)", "Full STI screen"] },
   { key: "premarital", icon: "dna", title: "Pre-marital and pregnancy", text: "Plan ahead with confidence.", items: ["Genotype", "Blood group", "Pregnancy test", "Antenatal panel"] },
   { key: "organs", icon: "flask", title: "Kidney, liver and thyroid", text: "How your organs are working.", items: ["Kidney function (E/U/Cr)", "Urine albumin (ACR, early kidney damage)", "Liver function (LFT)", "Thyroid (TSH, T3, T4)"] },
@@ -38,4 +39,7 @@ export const TEST_NAMES: Record<string, string> = {
   "hepatitis-b": "Hepatitis B test",
   genotype: "Genotype test",
   "kidney-check": "Kidney check (creatinine blood test and urine albumin)",
+  "bowel-fit": "Bowel cancer stool test (FIT)",
+  psa: "Prostate (PSA) blood test",
+  "liver-ultrasound": "Liver ultrasound",
 };
