@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
-import { KIND_LOOK, type CardView } from "@/components/daily-card";
+import { DailyCard, KIND_LOOK, type CardView } from "@/components/daily-card";
 import { KIND_LABEL } from "@/lib/cards/types";
 import { GOALS, type GoalKey } from "@/lib/rules";
 import { load, save, streakOf, type Store } from "./plan/daily-cards";
@@ -13,8 +13,17 @@ import { load, save, streakOf, type Store } from "./plan/daily-cards";
  */
 export function TodayChecklist({ cards, day, userKey, goals }: { cards: CardView[]; day: string; userKey: string; goals: GoalKey[] }) {
   const [store, setStore] = useState<Store>({ done: {} });
+  /** The card open in the pop-up. They read it first, then tick it off there. */
+  const [open, setOpen] = useState<CardView | null>(null);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- read this device's ticks after mount
   useEffect(() => setStore(load(userKey)), [userKey]);
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    document.addEventListener("keydown", esc);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
+  }, [open]);
   const done = store.done[day] ?? [];
   const count = cards.filter((c) => done.includes(c.id)).length;
   const streak = streakOf(store, day);
@@ -53,7 +62,7 @@ export function TodayChecklist({ cards, day, userKey, goals }: { cards: CardView
           const on = done.includes(c.id);
           return (
             <li key={c.id}>
-              <button type="button" onClick={() => toggle(c.id)} aria-pressed={on}
+              <button type="button" onClick={() => setOpen(c)} aria-haspopup="dialog" aria-label={`${c.title}${on ? ", done" : ""}. Open to see how`}
                 className={`flex w-full items-center gap-3 rounded-2xl p-3.5 text-left transition-colors ${on ? "bg-white/5" : "bg-white/10 hover:bg-white/15"}`}>
                 <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-[#FFD166] bg-[#FFD166] text-[#10221D]" : "border-white/40"}`}>
                   {on && <Icon name="check" size={16} strokeWidth={3.2} />}
@@ -62,11 +71,35 @@ export function TodayChecklist({ cards, day, userKey, goals }: { cards: CardView
                   <span className="flex items-center gap-1.5 text-[12px] font-semibold text-white/60"><Icon name={KIND_LOOK[c.kind].icon} size={12} strokeWidth={2.4} />{KIND_LABEL[c.kind]}</span>
                   <span className={`block text-[16px] leading-snug font-semibold ${on ? "text-white/50 line-through" : ""}`}>{c.title}</span>
                 </span>
+                <Icon name="arrowRight" size={18} strokeWidth={2.2} className="shrink-0 text-white/50" />
               </button>
             </li>
           );
         })}
       </ul>
+      {open && (() => {
+        const on = done.includes(open.id);
+        return (
+          <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={open.title}>
+            <button type="button" className="absolute inset-0 bg-[#10221D]/60" onClick={() => setOpen(null)} aria-label="Close" />
+            <div className="relative max-h-[92dvh] w-full max-w-[420px] overflow-y-auto p-3 sm:p-0">
+              <div className="mb-2 flex justify-end">
+                <button type="button" onClick={() => setOpen(null)} aria-label="Close"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#10221D] shadow-md"><Icon name="close" size={18} strokeWidth={2.4} /></button>
+              </div>
+              <DailyCard card={open} footer={
+                <div className="flex flex-col gap-2">
+                  <button type="button" onClick={() => { toggle(open.id); setOpen(null); }}
+                    className={`flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold whitespace-nowrap ${on ? "bg-black/10" : "bg-[#10221D] text-white"}`}>
+                    <Icon name={on ? "close" : "check"} size={18} strokeWidth={3} /> {on ? "Not done yet" : "Mark as done"}
+                  </button>
+                  <button type="button" onClick={() => setOpen(null)} className="h-11 text-[15px] font-semibold whitespace-nowrap opacity-75">Maybe later</button>
+                </div>
+              } />
+            </div>
+          </div>
+        );
+      })()}
       <div className="mt-4 flex flex-wrap gap-2">
         <Link href="/account/plan" className="flex h-11 items-center gap-1.5 rounded-full bg-[#FFD166] px-5 text-[15px] font-bold whitespace-nowrap text-[#10221D]">See how to do them <Icon name="arrowRight" size={16} strokeWidth={2.4} /></Link>
         <Link href="/account/plan#your-rules" className="flex h-11 items-center rounded-full px-4 text-[14px] font-semibold whitespace-nowrap text-white/70 hover:text-white">Change goals</Link>
