@@ -1,15 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { consultsOn, HELP, perkText } from "@/lib/help";
-import { EXTENDED_MIN_AGE, features, site } from "@/config/site";
-import { Icon, type IconName } from "@/components/icons";
+import { site } from "@/config/site";
+import { Icon } from "@/components/icons";
 import { BodyMap } from "@/components/body-map";
 import { Mannequin } from "@/components/mannequin";
-import { ScoreTile, WellbeingHero } from "@/components/score-widgets";
 import { TrendLine } from "@/components/trend-line";
 import { ButtonLink, Notice, ResultCard } from "@/components/ui";
 import { formatWhen } from "@/lib/email";
-import { displayValue, type ResultCard as ResultCardData, type Results, type Status } from "@/lib/scoring/results";
+import { displayValue, type ResultCard as ResultCardData, type Results } from "@/lib/scoring/results";
 
 export type Row = { id: string; created_at: string; heart_age: number | null; risk_percent: number | null; results: Results; answers: Record<string, unknown>; consent_text?: string | null };
 export type Booking = { id: string; slot_starts_at: string | null; status: string; consult_type_name?: string | null };
@@ -49,108 +47,21 @@ export function NoChecksYet() {
 
 export type PlanSummary = { active: boolean; pct?: number; week?: number; perk?: string; until?: string | null } | null;
 
-export function OverviewPanel({ history, plan = null }: { history: Row[]; plan?: PlanSummary }) {
-  const latest = history[0];
-  if (!latest) return <NoChecksYet />;
-  const r = latest.results;
-  const chrono = [...history].reverse();
-  const wb = chrono.filter((h) => h.results.wellbeing).map((h) => h.results.wellbeing!.score);
+/** The results that need attention most, for the dashboard home. */
+export function FocusSection({ results: r }: { results: Results }) {
   const focus = r.cards.filter((c) => c.status !== "good").sort((a, b) => (b.status === "act" ? 1 : 0) - (a.status === "act" ? 1 : 0)).slice(0, 3);
-  const due = r.reminders.filter((x) => !x.done).length;
-
-  const tiles: { id: ResultCardData["id"]; icon: IconName; label: string; value: string; note?: string; tone: Status | "neutral" }[] = [];
-  const h = card(r, "heart");
-  tiles.push(r.heart
-    ? { id: "heart", icon: "heart", label: "Heart age", value: `${r.heart.heartAge.kind === "below" ? "Under " : r.heart.heartAge.kind === "above" ? "Over " : ""}${r.heart.heartAge.value} years`, note: `${r.heart.riskPercent}% 10-year risk`, tone: h?.status ?? "neutral" }
-    : { id: "heart", icon: "heart", label: "Heart age", value: r.age < EXTENDED_MIN_AGE ? `From ${EXTENDED_MIN_AGE}` : h?.value ?? "Not yet", note: r.age < EXTENDED_MIN_AGE ? "Not calculated under 30" : undefined, tone: h?.status ?? "neutral" });
-  for (const [id, icon, label] of [["diabetes", "drop", "Diabetes risk"], ["bp", "gauge", "Blood pressure"]] as const) {
-    const c = card(r, id);
-    if (c) tiles.push({ id, icon, label, value: c.value, tone: c.status });
-  }
-
-  // The next full check is due when the plan ends; without an active plan, it's due now (it renews the plan).
-  const nextDue = plan?.active && plan.until ? new Date(`${plan.until}T12:00:00Z`) : new Date(0);
-  // eslint-disable-next-line react-hooks/purity -- server render, fresh each request
-  const isDue = nextDue.getTime() <= Date.now();
-  const ended = !plan?.active;
   return (
-    <div className="flex flex-col gap-8">
-      <section className={`flex flex-col gap-3 rounded-[var(--radius-xl)] border p-5 sm:flex-row sm:items-center sm:justify-between ${isDue ? "border-sun bg-sun-soft" : "border-line bg-surface"}`} aria-label="Your next check">
-        <div className="flex items-center gap-3">
-          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] ${isDue ? "bg-sun text-ink" : "bg-primary-soft text-primary"}`}><Icon name="calendar" size={20} strokeWidth={2} /></span>
-          <div>
-            <p className="font-semibold">{ended ? "Renew your plan" : isDue ? "It's time for your re-check" : `Plan active until ${dateFmt.format(nextDue)}`}</p>
-            <p className="text-sm text-muted">{ended ? "Take a new check to keep your check-ins, daily cards and member perks. Your last answers are filled in." : "Your last answers are filled in, so a re-check only takes a few minutes."}</p>
-          </div>
-        </div>
-        <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:items-end">
-          <ButtonLink href="/account/retake" icon="clipboard" variant={isDue ? "primary" : "secondary"}>{ended ? "Renew my plan" : "Retake the check"}</ButtonLink>
-          {!ended && <Link href="/account/checkin" className="text-center text-sm font-semibold text-primary hover:underline">Or just do a check-in</Link>}
-        </div>
-      </section>
-
-      {r.wellbeing ? (
-        <WellbeingHero w={r.wellbeing} date={short.format(new Date(latest.created_at))}>
-          {wb.length >= 2 && <p className="mt-3 text-sm text-white/70">{wb.at(-1)! - wb.at(-2)! >= 0 ? "Up" : "Down"} {Math.abs(wb.at(-1)! - wb.at(-2)!)} points since your last check.</p>}
-        </WellbeingHero>
-      ) : (
-        <section className="flex flex-col gap-4 rounded-[var(--radius-xl)] bg-ink p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
-          <div>
-            <p className="text-[13px] font-semibold tracking-[0.08em] text-white/65 uppercase">New: wellbeing (last 2 weeks)</p>
-            <p className="mt-1 font-display text-2xl font-semibold text-white">Add it in 1 minute</p>
-            <p className="mt-1 text-[15px] text-white/75">Five quick questions about the last two weeks.</p>
-          </div>
-          <ButtonLink href="/account/retake" variant="secondary" icon="sun" className="shrink-0">Add it now</ButtonLink>
-        </section>
-      )}
-
-      {(features.planGoals || !plan?.active) && <Link href="/account/plan" className="group flex items-center gap-4 rounded-[var(--radius-xl)] border border-primary/30 bg-primary-soft p-5 transition-shadow hover:shadow-[var(--shadow-md)]">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary text-white"><Icon name="target" size={24} strokeWidth={2} /></span>
-        <span className="min-w-0 flex-1">
-          {plan?.active ? (
-            <><span className="block font-semibold">My plan · week {plan.week}</span><span className="block text-sm text-ink/70">{plan.pct}% done this week. Tap to tick off today.</span></>
-          ) : (
-            <><span className="block font-semibold">Turn your results into a plan</span><span className="block text-sm text-ink/70">{features.planGoals ? "Moving, sleep, weight or eating, with a daily check-off and a weekly review" : "Three cards picked for you every morning, from your own check"}{plan?.perk ? `. Plus ${perkText(plan.perk)}.` : "."}</span></>
-          )}
-        </span>
-        <Icon name="arrowRight" size={18} strokeWidth={2} className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
-      </Link>}
-
-      <section aria-labelledby="scores">
-        <div className="flex items-center justify-between">
-          <h2 id="scores" className="text-xl font-semibold">Key scores</h2>
-          <Link href="/account/results" className="text-sm font-semibold text-primary hover:underline">All results</Link>
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
-          {tiles.map((t) => <ScoreTile key={t.id} href={`/learn/${t.id}`} icon={t.icon} label={t.label} value={t.value} note={t.note} tone={t.tone} />)}
-        </div>
-      </section>
-
-      <section aria-labelledby="focus">
+    <section aria-labelledby="focus">
+      <div className="flex items-center justify-between gap-3">
         <h2 id="focus" className="text-xl font-semibold">Where to focus</h2>
-        {focus.length === 0 ? (
-          <div className="mt-3"><Notice tone="good">Everything is looking good. Check again in a few months to keep it that way.</Notice></div>
-        ) : (
-          <div className="mt-3 grid gap-3 md:grid-cols-3">{focus.map((c) => <ResultCard key={c.id} card={c} />)}</div>
-        )}
-      </section>
-
-      <section className="grid gap-3 sm:grid-cols-3" aria-label="Shortcuts">
-        <Shortcut href="/account/progress" icon="gauge" title="My progress" text={`${history.length} check${history.length === 1 ? "" : "s"} so far`} />
-        <Shortcut href="/account/checkups" icon="shield" title="Check-ups" text={due ? `${due} due` : "All up to date"} />
-        <Shortcut href="/doctor" icon={HELP.icon} title={HELP.label} text={consultsOn ? "Private, from your phone" : "Questions about your results"} />
-      </section>
-    </div>
-  );
-}
-
-function Shortcut({ href, icon, title, text }: { href: string; icon: IconName; title: string; text: string }) {
-  return (
-    <Link href={href} className="group flex items-center gap-3 rounded-[var(--radius-lg)] border border-line bg-surface p-4 transition-shadow hover:shadow-[var(--shadow-md)]">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary-soft text-primary"><Icon name={icon} size={20} strokeWidth={2} /></span>
-      <span className="min-w-0 flex-1"><span className="block font-semibold">{title}</span><span className="block text-sm text-muted">{text}</span></span>
-      <Icon name="arrowRight" size={16} strokeWidth={2} className="text-subtle transition-transform group-hover:translate-x-0.5" />
-    </Link>
+        <Link href="/account/results" className="text-sm font-semibold whitespace-nowrap text-primary hover:underline">All results</Link>
+      </div>
+      {focus.length === 0 ? (
+        <div className="mt-3"><Notice tone="good">Everything is looking good. Check again in a few months to keep it that way.</Notice></div>
+      ) : (
+        <div className="mt-3 grid gap-3 md:grid-cols-3">{focus.map((c) => <ResultCard key={c.id} card={c} />)}</div>
+      )}
+    </section>
   );
 }
 

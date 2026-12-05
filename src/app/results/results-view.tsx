@@ -440,7 +440,7 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
 
       {/* The shareable part: a personality, never a risk or a number. */}
       <div className="mt-4"><PersonalityReveal id={personalityFor(answers)} /></div>
-      <div className="mt-4"><NumbersLink personality={personalityFor(answers)} dob={answers.dob} /></div>
+      <div className="mt-4"><NumbersLink dob={answers.dob} /></div>
 
       <section className="mt-8 rounded-[var(--radius-xl)] bg-primary-soft p-5">
         <h2 className="text-2xl font-semibold">Keep track over time</h2>
