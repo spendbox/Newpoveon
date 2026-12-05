@@ -13,6 +13,7 @@ import { BodyMap } from "@/components/body-map";
 import { WellbeingHero } from "@/components/score-widgets";
 import { PersonalityReveal } from "@/components/personality-card";
 import { personalityFor } from "@/lib/personality";
+import { NumbersLink } from "@/components/numbers-link";
 import { Paywall } from "./paywall";
 import { trackCheck } from "@/lib/track";
 import { consultsOn, HELP, perkText } from "@/lib/help";
@@ -439,6 +440,7 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
 
       {/* The shareable part: a personality, never a risk or a number. */}
       <div className="mt-4"><PersonalityReveal id={personalityFor(answers)} /></div>
+      <div className="mt-4"><NumbersLink personality={personalityFor(answers)} dob={answers.dob} /></div>
 
       <section className="mt-8 rounded-[var(--radius-xl)] bg-primary-soft p-5">
         <h2 className="text-2xl font-semibold">Keep track over time</h2>
