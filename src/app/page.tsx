@@ -170,6 +170,25 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ---------------- Body in numbers: the 30-second shareable card ---------------- */}
+      <section className="overflow-hidden bg-[#F4EFE6]" aria-labelledby="numbers">
+        <div className={`${wrap} grid items-center gap-10 py-16 md:grid-cols-[1.2fr_1fr] md:py-24`}>
+          <Reveal>
+            <p className={`${label} text-[#D9452B]`}>30 seconds, no sign-up</p>
+            <h2 id="numbers" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] text-[#10221D] md:text-[56px]">How many times has your heart beaten?</h2>
+            <p className="mt-4 max-w-md text-[17px] text-[#10221D]/70">Breaths, blinks, how far you&apos;ve walked and more, worked out from your birthday. Get a card to share. Your age never shows.</p>
+            <Link href="/numbers" className="mt-8 inline-flex h-13 items-center gap-2 rounded-full bg-[#10221D] px-7 py-3.5 text-[16px] font-bold whitespace-nowrap text-white transition-transform hover:-translate-y-0.5">
+              Show my numbers <Icon name="arrowRight" size={18} strokeWidth={2.4} />
+            </Link>
+          </Reveal>
+          <Reveal delay={150} className="flex justify-center">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a generated example card */}
+            <img src="/numbers/image?d=1994-07-21&a=some&p=sunny-lion&f=story" alt="An example body in numbers card: 1.2 billion heartbeats, breaths, distance walked and more" width={1080} height={1920} loading="lazy"
+              className="w-[230px] rotate-[3deg] rounded-[20px] shadow-[0_24px_50px_rgba(16,34,29,0.3)] md:w-[300px]" />
+          </Reveal>
+        </div>
+      </section>
+
       {/* ---------------- Body map ---------------- */}
       <section className={`${wrap} py-16 md:py-24`} aria-labelledby="explore">
         <Reveal>

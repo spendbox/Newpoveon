@@ -10,6 +10,7 @@ import { discountLabel } from "@/lib/plan/perks";
 import { loadPlanSettings } from "@/lib/plan/settings";
 import { MemberId } from "@/components/member-id";
 import { BioAgePromo } from "@/components/bio-age-promo";
+import { NumbersLink } from "@/components/numbers-link";
 import { bioAgeOffer, myBioAges, myMemberCode } from "@/lib/bioage/server";
 import { OverviewPanel, PageHead } from "./panels";
 import { PersonalityTile } from "@/components/personality-card";
@@ -63,6 +64,7 @@ export default async function AccountPage() {
         <BioAgePromo state={bio[0] ? { kind: "result", code, bio: bio[0].pheno_age, real: bio[0].age_years } : { kind: "member", code }} price={offer.price} memberPrice={offer.member} />
       </div>
       {persona && <div className="mt-6"><PersonalityTile id={persona} /></div>}
+      <div className="mt-4"><NumbersLink personality={persona} dob={(latest?.answers as { dob?: unknown } | undefined)?.dob} /></div>
       {code && <div className="mt-8"><MemberId code={code} compact /></div>}
     </>
   );
