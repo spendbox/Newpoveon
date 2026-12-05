@@ -208,7 +208,7 @@ export function Questionnaire() {
   if (brk) {
     const left = brk.next < screens.length ? list.length - list.indexOf(screens[brk.next][0]) : 0;
     return (
-      <ChapterBreak key={brk.chapter} chapter={brk.chapter} answers={answers} questionsLeft={left} onContinue={leaveBreak} onBack={() => setBrk(null)} />
+      <ChapterBreak key={brk.chapter} chapter={brk.chapter} answers={answers} questionsLeft={left} onContinue={leaveBreak} onBack={() => setBrk(null)} name={progress.name ?? ""} />
     );
   }
 

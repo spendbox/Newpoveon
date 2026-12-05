@@ -8,9 +8,7 @@ import { beatsAt, big, CHAPTERS, factsFor, minutesLeft, words, type ChapterKey }
 import type { Answers } from "@/lib/questions";
 import { ShareRow } from "@/components/share-row";
 import { factMessage, factN, factUrl, type FactKind } from "@/lib/share/facts";
-import Image from "next/image";
-import { PersonalityButtons } from "@/components/personality-card";
-import { cardImage, PERSONALITIES, personalityFor } from "@/lib/personality";
+import { NumbersMini } from "@/components/numbers-share";
 import { AgeFace, SleepyFace } from "./age-face";
 import { HeartPump } from "./heart-pump";
 import { celebrate, chime, footstep, lullaby, setSoundOn, soundOn } from "@/lib/sound";
@@ -34,7 +32,7 @@ function planLine(chapter: number, a: Answers): string {
     case "heart": return "Your plan can now include steps to look after your heart and health.";
     case "day": return a.active_days === "5+" || a.active_days === "2-4" ? "We'll build on how active you already are." : "We'll start with small, easy steps you can actually keep.";
     case "nights": return a.sleep_hours === "lt6" ? "We'll help you get more rest, without slowing your hustle." : a.sleep_hours === "7-9" ? "We'll protect the good sleep you already get." : "We'll fit your plan around your sleep.";
-    default: return "Next: meet your health personality, then see your results.";
+    default: return "Next: your body in numbers, then your results.";
   }
 }
 
@@ -177,8 +175,8 @@ function SoundToggle({ on, onChange, chip }: { on: boolean; onChange: (v: boolea
  * The pause between chapters: a cheerful screen with fun, personal numbers (never health risks), how
  * close we are to making their personal plan, and what's next. It stays until the person taps Continue.
  */
-export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBack }: {
-  chapter: number; answers: Answers; questionsLeft: number; onContinue: () => void; onBack: () => void;
+export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBack, name = "" }: {
+  chapter: number; answers: Answers; questionsLeft: number; onContinue: () => void; onBack: () => void; name?: string;
 }) {
   const reduce = useReducedMotion();
   const key = CHAPTERS[chapter].key;
@@ -189,7 +187,6 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
   const beats = useLiveBeats(answers.dob);
   const next = CHAPTERS[chapter + 1];
   const [leaving, setLeaving] = useState(false);
-  const persona = PERSONALITIES[personalityFor(answers)];
   const age = f.days ? Math.floor(f.days / 365.25) : null;
   const showFace = key === "you" && age !== null && (answers.sex === "female" || answers.sex === "male");
   const female = answers.sex === "female";
@@ -225,7 +222,7 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
     if (f.sleepYears) fact = { kind: "sleep", n: factN("sleep", f.sleepYears) };
   } else {
     head = <>That&apos;s everything!</>;
-    lines = [f.days ? `You've seen ${big(f.days)} sunrises, and today's one counts.` : "Thank you for sharing all of that.", "Here's your health personality, free to share. Your full results and personal plan are ready to unlock."];
+    lines = [f.days ? `You've seen ${big(f.days)} sunrises, and today's one counts.` : "Thank you for sharing all of that.", "Here's your body in numbers, free to share. Your results are ready on the next screen."];
   }
 
   return (
@@ -291,13 +288,11 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
           <motion.div initial={reduce ? false : { opacity: 0, x: 40, scale: 0.96 }} animate={{ opacity: 1, x: 0, scale: 1 }} transition={{ duration: 0.6, delay: 0.75, ease: [0.2, 0.8, 0.2, 1] }}>
           {final ? (
             <div className={`mt-8 flex flex-col items-center rounded-[var(--radius-xl)] ${look.chip} p-5 text-center md:mt-0 md:p-7`}>
-              <p className="text-[13px] font-semibold tracking-[0.08em] uppercase opacity-80">Your health personality</p>
-              <motion.div className="mt-3" initial={reduce ? false : { opacity: 0, scale: 0.6, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 140, damping: 13, delay: 1 }}>
-                <Image src={cardImage(persona.id)} alt={`${persona.name}: ${persona.tagline}`} width={1080} height={1920} className="w-[150px] rounded-[14px] shadow-[0_18px_40px_rgba(0,0,0,0.35)] md:w-[180px]" />
+              <p className="text-[13px] font-semibold tracking-[0.08em] uppercase opacity-80">Your body in numbers</p>
+              <motion.div className="mt-3 w-full" initial={reduce ? false : { opacity: 0, scale: 0.6, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 140, damping: 13, delay: 1 }}>
+                <NumbersMini answers={answers} name={name} />
               </motion.div>
-              <p className="mt-4 text-[22px] leading-tight font-bold">You&apos;re {persona.name}!</p>
-              <p className={`mt-1 text-[15px] ${look.soft}`}>{persona.tagline}</p>
-              <div className="mt-4"><PersonalityButtons id={persona.id} dark /></div>
+              <p className={`mt-3 text-[14px] ${look.soft}`}>Post it to your Status. It never shows your age or health.</p>
             </div>
           ) : (
           <PlanProgress chapter={chapter} answers={answers} chip={look.chip} soft={look.soft} tick={look.hex} next={next ? `${next.title} · about ${minutesLeft(questionsLeft)} min` : null} />
@@ -311,7 +306,7 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
           </button>
           <Button className="min-h-[56px] flex-1 text-[17px]" disabled={leaving} iconRight="arrowRight"
             onClick={() => { if (final) setLeaving(true); onContinue(); }}>
-            {final ? (leaving ? "Opening…" : "Unlock my results") : "Continue"}
+            {final ? (leaving ? "Opening…" : "See my results") : "Continue"}
           </Button>
         </motion.div>
       </div>

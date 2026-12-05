@@ -24,7 +24,7 @@ export default async function FactPage({ params }: PageProps<"/fact/[kind]/[n]">
   return (
     <main className="w-full">
       <div className={`${look.bg} ${look.ink}`}>
-        <div className="bg-[#0E2A24]"><SiteHeader /></div>
+        <div className="bg-[#0E2A24]"><SiteHeader back /></div>
         <section className={`${WRAP} py-14 text-center md:py-24`}>
           <p className={`${EYEBROW} opacity-75`}>A friend shared this from Poveon</p>
           <h1 className={`mt-5 text-[26px] leading-tight font-semibold md:text-[34px] ${look.ink}`}>

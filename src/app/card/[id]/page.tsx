@@ -25,7 +25,7 @@ export default async function CardPage({ params }: PageProps<"/card/[id]">) {
   if (!c) notFound();
   return (
     <main className="min-h-screen bg-[#0E2A24] text-white">
-      <SiteHeader />
+      <SiteHeader back />
       <section className={`${WRAP} grid items-center gap-10 pt-4 pb-14 md:grid-cols-[1fr_400px] md:pt-10 md:pb-20`}>
         <div className="order-2 md:order-1">
           <p className="text-[12px] font-semibold tracking-[0.18em] text-[#8FD3BF] uppercase">Shared from Poveon</p>
