@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import { SiteHeader, WRAP } from "@/components/page-hero";
+import { isActivity, validDob } from "@/lib/numbers";
+import { isPersonalityId } from "@/lib/personality";
+import { lagosDay } from "@/lib/plan/engine";
+import { NumbersMaker } from "./maker";
+
+export const metadata: Metadata = {
+  title: "My body in numbers",
+  description: "How many times has your heart beaten? How far have you walked? Find out in 30 seconds and get a card to share.",
+};
+
+/** Public: a 30-second, no-sign-up card of fun lifetime numbers. Never shows age, risk or scores. */
+export default async function NumbersPage({ searchParams }: PageProps<"/numbers">) {
+  const q = await searchParams;
+  const one = (k: string) => (typeof q[k] === "string" ? (q[k] as string) : "");
+  const today = lagosDay();
+  const dob = validDob(one("d"), today) ? one("d") : "";
+  const p = one("p"), a = one("a");
+  return (
+    <main className="w-full min-w-0">
+      <div className="bg-[#0E2A24] text-white">
+        <SiteHeader />
+        <section className={`${WRAP} pt-4 pb-10 md:pt-10 md:pb-14`}>
+          <h1 className="max-w-3xl text-[40px] leading-[1] font-bold tracking-[-0.03em] md:text-[64px]">
+            How many times has your heart <span className="text-[#FFD166]">beaten?</span>
+          </h1>
+          <p className="mt-4 max-w-xl text-[17px] text-white/75 md:text-[19px]">Heartbeats, breaths, how far you&apos;ve walked and more, worked out from your birthday. 30 seconds, no sign-up, and a card to share.</p>
+        </section>
+      </div>
+      <section className={`${WRAP} py-8 md:py-12`}>
+        <NumbersMaker today={today} initial={{ dob, name: one("n").slice(0, 16), activity: isActivity(a) ? a : "some", personality: isPersonalityId(p) ? p : "" }} />
+      </section>
+    </main>
+  );
+}
