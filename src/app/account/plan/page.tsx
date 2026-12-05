@@ -20,7 +20,8 @@ import { PlanHome } from "./plan-home";
 import { DailyCards } from "./daily-cards";
 import { cardsFor } from "@/lib/cards/view";
 import { loadPrefs } from "@/lib/rules-server";
-import { respectKeeps } from "@/lib/rules";
+import { goalTopics, respectKeeps, suggestGoals } from "@/lib/rules";
+import { profileFrom } from "@/lib/cards/pick";
 import { PlanRules } from "./plan-rules";
 import { liveLibrary } from "@/lib/cards/overrides";
 import type { Results } from "@/lib/scoring/results";
@@ -58,7 +59,8 @@ export default async function PlanPage({ searchParams }: PageProps<"/account/pla
   const latest = history[0];
   const hints = planHints((latest?.answers ?? null) as Answers | null, latest?.results ?? null);
   const prefs = await loadPrefs(user.id);
-  const cards = latest ? cardsFor((latest.answers ?? null) as Answers | null, (latest.results ?? null) as Results | null, user.id, today, respectKeeps(await liveLibrary(), prefs?.keep)) : null;
+  const suggested = suggestGoals(profileFrom((latest?.answers ?? null) as Answers | null, (latest?.results ?? null) as Results | null).flags);
+  const cards = latest ? cardsFor((latest.answers ?? null) as Answers | null, (latest.results ?? null) as Results | null, user.id, today, respectKeeps(await liveLibrary(), prefs?.keep), goalTopics(prefs?.goals)) : null;
   const recheckDue = !!loaded?.plan.paid_until && loaded.plan.paid_until <= addDays(today, 5); // the last few days of the plan
 
   if (active && loaded && !features.planGoals) {
@@ -67,7 +69,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/account/pla
       <>
         <PageHead eyebrow="My plan" title={greeting()} sub="Three cards picked for you every morning, from your own check." />
         {justPaid && <div className="mb-4"><Notice tone="good">You&apos;re all set. Your plan has started, and we&apos;ve emailed you the details.</Notice></div>}
-        <PlanRules prefs={prefs} />
+        <PlanRules prefs={prefs} suggested={suggested} />
         {cards ? <DailyCards today={cards.today} more={cards.more} day={today} userKey={user.id} /> : <Notice>Take the check to get cards made for you.</Notice>}
         <section className="mt-2 flex flex-col gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-5">
           <CardEmailToggle on={loaded.plan.reminders} />
@@ -90,7 +92,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/account/pla
       <>
         <PageHead eyebrow="My plan" title={greeting()} sub="Three cards picked for you every day, plus your weekly goals." />
         {justPaid && <div className="mb-4"><Notice tone="good">You&apos;re all set. Your plan starts this week, and we&apos;ve emailed you the details.</Notice></div>}
-        <PlanRules prefs={prefs} />
+        <PlanRules prefs={prefs} suggested={suggested} />
         {cards && <DailyCards today={cards.today} more={cards.more} day={today} userKey={user.id} />}
         <h2 className="mb-4 text-[26px] leading-tight font-bold">Your weekly goals</h2>
         <PlanHome personal={personal} perkLabel={perkLabel} goals={loaded.goals} today={today} paidUntil={loaded.plan.paid_until!} startsOn={loaded.plan.starts_on ?? today} reminders={loaded.plan.reminders} recheckDue={recheckDue} />

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
-import { hasPrefs, KEEP_ORDER, KEEPS, whyLabel, WHYS, type Keep, type Prefs, type WhyKey } from "@/lib/rules";
+import { GOAL_ORDER, GOALS, hasPrefs, KEEP_ORDER, KEEPS, MAX_GOALS, whyLabel, WHYS, type GoalKey, type Keep, type Prefs, type WhyKey } from "@/lib/rules";
 
 const chip = (on: boolean) =>
   `inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 text-left text-[15px] font-semibold transition-colors ${on ? "border-[#10221D] bg-[#10221D] text-white" : "border-[#10221D]/15 bg-white text-[#10221D] hover:border-[#10221D]/40"}`;
@@ -11,22 +11,23 @@ const chip = (on: boolean) =>
  * "Your plan, your rules". People pick what they're keeping (we never ask them to give it up)
  * and their own reason for looking after their health, which we show back to them.
  */
-export function PlanRules({ prefs }: { prefs: Prefs | null }) {
+export function PlanRules({ prefs, suggested = [] }: { prefs: Prefs | null; /** Goals that match their check. */ suggested?: GoalKey[] }) {
   const router = useRouter();
   const set = hasPrefs(prefs);
   const [editing, setEditing] = useState(!set);
+  const [goals, setGoals] = useState<GoalKey[]>(prefs?.goals.length ? prefs.goals : suggested.slice(0, MAX_GOALS));
   const [keep, setKeep] = useState<Keep[]>(prefs?.keep ?? []);
   const [why, setWhy] = useState<Prefs["why"]>(prefs?.why ?? null);
   const [own, setOwn] = useState(prefs?.whyText ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const valid = why !== null && (why !== "own" || own.trim().length > 1);
+  const valid = goals.length > 0 && why !== null && (why !== "own" || own.trim().length > 1);
 
   async function save() {
     setBusy(true);
     setError(null);
-    const r = await fetch("/api/prefs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ keep, why, whyText: why === "own" ? own : null }) }).catch(() => null);
+    const r = await fetch("/api/prefs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ goals, keep, why, whyText: why === "own" ? own : null }) }).catch(() => null);
     setBusy(false);
     if (!r?.ok) { setError((await r?.json().catch(() => null))?.error ?? "That didn't save. Please try again."); return; }
     setEditing(false);
@@ -47,6 +48,14 @@ export function PlanRules({ prefs }: { prefs: Prefs | null }) {
             <p className="font-display text-[26px] leading-tight font-bold">{reason}</p>
           </>
         )}
+        {prefs!.goals.length > 0 && (
+          <div className="mt-4">
+            <p className="text-[14px] text-white/70">Working on</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {prefs!.goals.map((g) => <li key={g} className="flex items-center gap-1.5 rounded-full bg-[#FFD166] px-3 py-1.5 text-[14px] font-bold text-[#10221D]"><Icon name={GOALS[g].icon} size={15} strokeWidth={2.4} />{GOALS[g].label}</li>)}
+            </ul>
+          </div>
+        )}
         {prefs!.keep.length > 0 ? (
           <div className="mt-4">
             <p className="text-[14px] text-white/70">You&apos;re keeping these, and we&apos;ll never ask you to give them up:</p>
@@ -65,9 +74,23 @@ export function PlanRules({ prefs }: { prefs: Prefs | null }) {
     <section aria-labelledby="your-rules" className="mb-8 rounded-[28px] bg-[#F4EFE6] p-5 text-[#10221D] sm:p-7">
       <p id="your-rules" className="text-[12px] font-bold tracking-[0.08em] text-[#D9452B] uppercase">Your plan, your rules</p>
       <h2 className="mt-2 font-display text-[28px] leading-[1.1] font-bold">Keep the life you enjoy.</h2>
-      <p className="mt-2 max-w-xl text-[16px] leading-relaxed text-[#10221D]/80">Nobody wants a plan that takes the fun out of life. Tell us what you&apos;re keeping, and we&apos;ll never ask you to give it up. We&apos;ll find small swaps around it instead.</p>
+      <p className="mt-2 max-w-xl text-[16px] leading-relaxed text-[#10221D]/80">Nobody wants a plan that takes the fun out of life. Pick what you want to work on, tell us what you&apos;re keeping, and we&apos;ll never ask you to give it up. We&apos;ll find small swaps around it instead.</p>
 
-      <h3 className="mt-6 text-[17px] font-bold">1. What are you keeping?</h3>
+      <h3 className="mt-6 text-[17px] font-bold">1. What do you want to work on?</h3>
+      <p className="text-[14px] text-[#10221D]/65">Pick up to {MAX_GOALS}. Your daily cards will come from these.</p>
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Your goals">
+        {GOAL_ORDER.map((g) => {
+          const on = goals.includes(g), full = !on && goals.length >= MAX_GOALS;
+          return (
+            <button key={g} type="button" aria-pressed={on} disabled={full} onClick={() => setGoals(on ? goals.filter((x) => x !== g) : [...goals, g])} className={`${chip(on)} disabled:opacity-40`}>
+              <Icon name={on ? "check" : GOALS[g].icon} size={15} strokeWidth={on ? 3 : 2.2} />{GOALS[g].label}
+              {suggested.includes(g) && <span className={`ml-1 rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ${on ? "bg-[#FFD166] text-[#10221D]" : "bg-[#D9452B]/10 text-[#D9452B]"}`}>From your check</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      <h3 className="mt-7 text-[17px] font-bold">2. What are you keeping?</h3>
       <p className="text-[14px] text-[#10221D]/65">Tap any. You can change this later.</p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="What you're keeping">
         {KEEP_ORDER.map((k) => {
@@ -80,7 +103,7 @@ export function PlanRules({ prefs }: { prefs: Prefs | null }) {
         })}
       </div>
 
-      <h3 className="mt-7 text-[17px] font-bold">2. What do you want to be around for?</h3>
+      <h3 className="mt-7 text-[17px] font-bold">3. What do you want to be around for?</h3>
       <p className="text-[14px] text-[#10221D]/65">Pick the one that matters most. We&apos;ll keep it in front of you.</p>
       <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Your reason">
         {(Object.keys(WHYS) as WhyKey[]).map((k) => (

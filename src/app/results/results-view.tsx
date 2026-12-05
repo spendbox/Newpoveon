@@ -7,13 +7,11 @@ import { EXTENDED_MIN_AGE } from "@/config/site";
 import { CONSENT_TEXT } from "@/lib/consent";
 import { Icon } from "@/components/icons";
 import { IllustrationCard } from "@/components/illustrations";
-import { Button, ButtonLink, Field, inputCls, Notice, ResultCard, StatusLabel } from "@/components/ui";
+import { Button, ButtonLink, Field, inputCls, Notice, ResultCard, STATUS_STYLE, StatusLabel } from "@/components/ui";
 import { SupportScreen } from "@/components/support-screen";
 import { BodyMap } from "@/components/body-map";
 import { WellbeingHero } from "@/components/score-widgets";
-import { PersonalityReveal } from "@/components/personality-card";
-import { personalityFor } from "@/lib/personality";
-import { NumbersLink } from "@/components/numbers-link";
+import { NumbersShare } from "@/components/numbers-share";
 import { Paywall } from "./paywall";
 import { trackCheck } from "@/lib/track";
 import { consultsOn, HELP, perkText } from "@/lib/help";
@@ -33,6 +31,9 @@ export function ResultsView({ offer, signedInEmail = null }: { offer: Offer; sig
   /** No database or payments in this copy of the site: show results without saving or paying. */
   const [offline, setOffline] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  /** Tapped "Unlock" on the locked preview: now ask for their email and agreement. */
+  const [gate, setGate] = useState(false);
+  const [autoPay, setAutoPay] = useState(false);
 
   useEffect(() => {
     const p = loadProgress();
@@ -85,15 +86,22 @@ export function ResultsView({ offer, signedInEmail = null }: { offer: Offer; sig
   }
 
   if (!emailed && !offline) {
+    // Locked results first. Email and agreement come only once they choose to unlock.
+    if (!signedInEmail && !gate) {
+      return <Paywall results={results} answers={progress.answers} saved={null} offer={offer} confirming={false} onOffline={() => setOffline(true)}
+        onSaved={() => {}} onUnlock={() => { setGate(true); window.scrollTo({ top: 0 }); }} />;
+    }
     return (
       <EmailGate
         progress={progress}
         signedInEmail={signedInEmail}
+        onBack={() => { setGate(false); window.scrollTo({ top: 0 }); }}
         onDone={(s) => {
           if (s) {
             saveSaved(s);
             setSaved(s);
             setEmailed(true);
+            if (!signedInEmail) setAutoPay(true);
           } else setOffline(true);
           window.scrollTo({ top: 0 });
         }}
@@ -101,10 +109,10 @@ export function ResultsView({ offer, signedInEmail = null }: { offer: Offer; sig
     );
   }
   if (!offline && saved && !saved.paid) {
-    return <Paywall results={results} answers={progress.answers} saved={saved} offer={offer} confirming={confirming} onOffline={() => setOffline(true)}
+    return <Paywall results={results} answers={progress.answers} saved={saved} offer={offer} confirming={confirming} autoPay={autoPay} onOffline={() => setOffline(true)}
       onSaved={(s) => { saveSaved(s); setSaved(s); window.scrollTo({ top: 0 }); }} />;
   }
-  return <Reveal results={results} answers={progress.answers} saved={offline ? null : saved} offer={offer} signedIn={!!signedInEmail} />;
+  return <Reveal results={results} answers={progress.answers} name={progress.name ?? ""} saved={offline ? null : saved} offer={offer} signedIn={!!signedInEmail} />;
 }
 
 /* ------------------------------------------------------------------ Email + consent */
@@ -113,7 +121,7 @@ export function ResultsView({ offer, signedInEmail = null }: { offer: Offer; sig
  * Where to send the results. Logged-in people aren't asked again: their results go straight to their
  * account email (they agreed to the privacy notice when they made the account).
  */
-function EmailGate({ progress, onDone, signedInEmail }: { progress: Progress; onDone: (s: SavedScreening | null) => void; signedInEmail: string | null }) {
+function EmailGate({ progress, onDone, onBack, signedInEmail }: { progress: Progress; onDone: (s: SavedScreening | null) => void; onBack: () => void; signedInEmail: string | null }) {
   const prior = typeof window !== "undefined" ? loadSaved() : null;
   const pre = typeof window !== "undefined" ? loadPrefill() : null;
   const me = typeof window !== "undefined" ? loadMe() : null;
@@ -180,15 +188,18 @@ function EmailGate({ progress, onDone, signedInEmail }: { progress: Progress; on
   }
 
   return (
-    <div className="mx-auto w-full max-w-[460px] px-5 pt-6">
+    <div className="mx-auto w-full max-w-[460px] px-5 pt-4">
+      <button type="button" onClick={onBack} className="-ml-2 flex h-10 items-center gap-1.5 rounded-full px-2 text-sm font-semibold whitespace-nowrap text-muted hover:text-ink">
+        <Icon name="arrowLeft" size={16} strokeWidth={2.2} /> Back to my results
+      </button>
       <IllustrationCard name="checklist" compact />
-      <h1 className="mt-5 text-[26px] leading-[1.15] font-semibold">All done. Where should we send your results?</h1>
-      <p className="mt-2 text-[15px] text-muted">We&apos;ll show them on the next screen and email you a copy to keep.</p>
+      <h1 className="mt-5 text-[26px] leading-[1.15] font-semibold">Where should we send your results?</h1>
+      <p className="mt-2 text-[15px] text-muted">We&apos;ll email you a copy to keep and save them to your account. Then it&apos;s on to secure payment with Paystack.</p>
       <Steps
         className="mt-5"
         busy={busy}
         error={error}
-        submitLabel="Continue"
+        submitLabel="Continue to payment"
         onSubmit={() => submit()}
         steps={[
           {
@@ -216,7 +227,7 @@ function EmailGate({ progress, onDone, signedInEmail }: { progress: Progress; on
 
 /* ------------------------------------------------------------------ The reveal */
 
-function Reveal({ results, answers, saved, offer, signedIn }: { results: Results; answers: Progress["answers"]; saved: SavedScreening | null; offer: Offer; signedIn: boolean }) {
+function Reveal({ results, answers, name, saved, offer, signedIn }: { results: Results; answers: Progress["answers"]; name: string; saved: SavedScreening | null; offer: Offer; signedIn: boolean }) {
   const reduce = useReducedMotion();
   const [support, setSupport] = useState(results.selfHarmFlag);
   const heart = results.heart;
@@ -236,34 +247,18 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
   results.cards.forEach((c) => counts[c.status]++);
 
   return (
-    <div className="mx-auto w-full max-w-[460px] px-5 pt-5 md:max-w-3xl">
+    <div className="mx-auto w-full max-w-[460px] px-5 pt-1 md:max-w-3xl">
       {support && <SupportScreen onClose={() => setSupport(false)} />}
-      <div className="flex h-11 items-center justify-between gap-2">
-        <Link href={signedIn ? "/account" : "/"} className="flex h-10 items-center gap-1.5 rounded-full px-2 text-sm font-semibold whitespace-nowrap text-muted hover:text-ink">
-          <Icon name="arrowLeft" size={16} strokeWidth={2.2} /> {signedIn ? "Dashboard" : "Home"}
-        </Link>
-        <span className="hidden font-display text-lg font-semibold whitespace-nowrap sm:inline">Your results</span>
-        <Link href="/check" className="flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm font-medium whitespace-nowrap hover:bg-surface-2">
-          <Icon name="edit" size={15} strokeWidth={2} /> Change answers
-        </Link>
-      </div>
-
-      {/* Jump links, so the long page is easy to move around */}
-      <nav aria-label="On this page" className="-mx-5 mt-2 overflow-x-auto px-5 [scrollbar-width:none]">
-        <ul className="flex gap-2">
-          {[["#summary", "Summary"], ["#bodymap", "Body map"], ["#details", "Details"], ["#due", "Check-ups"], ["#persona-title", "Your type"]].map(([href, label]) => (
-            <li key={href}><a href={href} className="flex h-9 items-center rounded-full bg-surface-2 px-3.5 text-[13px] font-semibold whitespace-nowrap text-ink/80 hover:bg-primary-soft hover:text-primary">{label}</a></li>
-          ))}
-        </ul>
-      </nav>
+      <ResultsMenu results={results} signedIn={signedIn} paidNotSignedIn={!!saved?.paid && !signedIn} />
 
       {saved?.paid && signedIn && (
-        <section className="mt-4 flex flex-col gap-3 rounded-[var(--radius-xl)] border border-primary/30 bg-primary-soft p-5" aria-label="Your plan">
-          <p className="flex items-center gap-2 font-semibold"><Icon name="target" size={20} strokeWidth={2} className="text-primary" /> {saved.covered ? "Free with your plan" : `Your ${offer.months}-month plan is ready`}</p>
-          <p className="text-[15px] text-ink/80">{saved.covered
-            ? "Your plan is still running, so this check cost nothing. These results are saved to your account, so you can see how you've changed."
-            : <>We&apos;ve made a plan from these results{offer.perk ? `, and you get ${perkText(offer.perk)} while it's active` : ""}. Open it to see today&apos;s cards.</>}</p>
-          <ButtonLink href="/account/plan" icon="target">Open my plan</ButtonLink>
+        <section className="mt-4 flex flex-col gap-3 rounded-[var(--radius-xl)] bg-[#FFD166] p-5 text-[#10221D]" aria-label="Your plan">
+          <p className="flex items-center gap-2 text-[13px] font-bold tracking-[0.06em] uppercase"><Icon name="check" size={16} strokeWidth={3} /> {saved.covered ? "Free with your plan" : "Payment received"}</p>
+          <h2 className="font-display text-[24px] leading-tight font-bold">{saved.covered ? "Your results are saved" : "Next: set up your plan"}</h2>
+          <p className="text-[15px] text-[#10221D]/80">{saved.covered
+            ? "Your plan is still running, so this check cost nothing. Have a look at your results, then see today's cards."
+            : <>Pick what you want to work on and what you&apos;re keeping, and we&apos;ll make your daily cards around it{offer.perk ? `. You also get ${perkText(offer.perk)} while it's active` : ""}.</>}</p>
+          <ButtonLink href="/account/plan" icon="target">{saved.covered ? "Open my plan" : "Choose my goals"}</ButtonLink>
         </section>
       )}
       {saved?.paid && !signedIn && (
@@ -271,9 +266,9 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
           <p className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.06em] text-primary uppercase"><Icon name="check" size={16} strokeWidth={3} /> Payment received</p>
           <h2 id="setup-login" className="mt-1 text-[22px] leading-tight font-semibold">Set up your login</h2>
           <p className="mt-1 text-[15px] text-ink/80">
-            Your results and {offer.months}-month plan are saved to your account{offer.perk ? `, with ${perkText(offer.perk)}` : ""}. We&apos;ll email you a code, then you choose a password, so you can come back any time.
+            Your results and {offer.months}-month plan are saved to your account{offer.perk ? `, with ${perkText(offer.perk)}` : ""}. We&apos;ll email you a code, then you choose a password. Next, you&apos;ll choose your goals.
           </p>
-          <div className="-mt-2"><LoginForm next="/account" presetEmail={saved.email} /></div>
+          <div className="-mt-2"><LoginForm next="/account/plan" presetEmail={saved.email} /></div>
         </section>
       )}
 
@@ -441,9 +436,8 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
         </ul>
       </section>
 
-      {/* The shareable part: a personality, never a risk or a number. */}
-      <div className="mt-4"><PersonalityReveal id={personalityFor(answers)} /></div>
-      <div className="mt-4"><NumbersLink dob={answers.dob} /></div>
+      {/* The shareable part: their body in numbers. Never age, a risk or a result. */}
+      <div className="mt-8"><NumbersShare answers={answers} name={name} /></div>
 
       <section className="mt-8 rounded-[var(--radius-xl)] bg-primary-soft p-5">
         <h2 className="text-2xl font-semibold">Keep track over time</h2>
@@ -455,5 +449,70 @@ function Reveal({ results, answers, saved, offer, signedIn }: { results: Results
         Every result is an estimate, not a diagnosis. Each card names the tool it&apos;s based on. If you feel unwell, talk to a doctor.
       </p>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ Menu */
+
+/**
+ * A sticky bar with a menu button, so the long results page is easy to move around, including
+ * for people who've paid but aren't logged in yet (they have no dashboard menu).
+ */
+function ResultsMenu({ results, signedIn, paidNotSignedIn }: { results: Results; signedIn: boolean; paidNotSignedIn: boolean }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", esc);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
+  }, [open]);
+  const sections: [string, string][] = [["#summary", "Summary"], ["#bodymap", "Body map"], ["#details", "Your results in detail"], ["#due", "Check-ups you're due for"], ["#share", "Share your numbers"]];
+  const go = () => setOpen(false);
+  const row = "flex min-h-[48px] items-center justify-between gap-3 rounded-2xl px-4 text-[16px] font-semibold hover:bg-surface-2";
+  return (
+    <>
+      <div className="sticky top-0 z-30 -mx-5 flex h-14 items-center justify-between gap-2 bg-ground/95 px-5 backdrop-blur">
+        <Link href={signedIn ? "/account" : "/"} className="-ml-2 flex h-10 items-center gap-1.5 rounded-full px-2 text-sm font-semibold whitespace-nowrap text-muted hover:text-ink">
+          <Icon name="arrowLeft" size={16} strokeWidth={2.2} /> {signedIn ? "Dashboard" : "Home"}
+        </Link>
+        <span className="font-display text-lg font-semibold whitespace-nowrap">Your results</span>
+        <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="results-menu" aria-label="Menu"
+          className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-semibold whitespace-nowrap hover:bg-surface-2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          Menu
+        </button>
+      </div>
+      {open && (
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Results menu">
+          <button type="button" className="absolute inset-0 bg-ink/40" onClick={go} aria-label="Close menu" />
+          <nav id="results-menu" className="absolute top-0 right-0 flex h-full w-[86%] max-w-[360px] flex-col overflow-y-auto bg-surface p-4 shadow-[var(--shadow-lg)]">
+            <div className="flex items-center justify-between px-2 pb-2">
+              <p className="font-display text-xl font-bold">Your results</p>
+              <button type="button" onClick={go} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-surface-2" aria-label="Close menu"><Icon name="close" size={20} strokeWidth={2.2} /></button>
+            </div>
+            <ul className="flex flex-col">
+              {sections.map(([href, label]) => <li key={href}><a href={href} onClick={go} className={row}>{label}<Icon name="arrowRight" size={16} strokeWidth={2.2} className="text-subtle" /></a></li>)}
+            </ul>
+            <p className="mt-4 px-4 text-[12px] font-bold tracking-[0.08em] text-subtle uppercase">Each result</p>
+            <ul className="mt-1 flex flex-col">
+              {results.cards.map((c) => (
+                <li key={c.id}><a href={`#card-${c.id}`} onClick={go} className={`${row} text-[15px] font-medium`}>
+                  <span className="flex min-w-0 items-center gap-2.5"><span className={`h-2.5 w-2.5 shrink-0 rounded-full ${STATUS_STYLE[c.status].dot}`} aria-hidden="true" />{c.topic}</span>
+                  <span className="shrink-0 text-[13px] whitespace-nowrap text-muted">{displayValue(c)}</span>
+                </a></li>
+              ))}
+            </ul>
+            <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
+              {paidNotSignedIn && <a href="#setup-login" onClick={go} className={`${row} bg-primary-soft text-primary`}>Set up your login<Icon name="arrowRight" size={16} strokeWidth={2.2} /></a>}
+              {signedIn && <Link href="/account/plan" className={row}>My plan<Icon name="target" size={18} strokeWidth={2.2} className="text-primary" /></Link>}
+              <Link href="/check" className={row}>Change my answers<Icon name="edit" size={18} strokeWidth={2.2} className="text-primary" /></Link>
+              <Link href="/doctor?type=results-review" className={row}>{HELP.label}<Icon name={HELP.icon} size={18} strokeWidth={2.2} className="text-primary" /></Link>
+              <Link href={signedIn ? "/account" : "/"} className={row}>{signedIn ? "My dashboard" : "Poveon home"}<Icon name="home" size={18} strokeWidth={2.2} className="text-primary" /></Link>
+            </div>
+          </nav>
+        </div>
+      )}
+    </>
   );
 }

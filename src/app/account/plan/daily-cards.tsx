@@ -4,16 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { DailyCard, type CardView } from "@/components/daily-card";
 
-type Store = { done: Record<string, string[]> };
+/** Ticks are kept on this device, shared by the plan page and the dashboard checklist. */
+export type Store = { done: Record<string, string[]> };
 const KEY = (u: string) => `pv.cards.v1:${u}`;
-const load = (u: string): Store => {
+export const load = (u: string): Store => {
   try { return JSON.parse(localStorage.getItem(KEY(u)) ?? "") as Store; } catch { return { done: {} }; }
 };
-const save = (u: string, s: Store) => { try { localStorage.setItem(KEY(u), JSON.stringify(s)); } catch { /* private mode: ticks just won't be remembered */ } };
+export const save = (u: string, s: Store) => { try { localStorage.setItem(KEY(u), JSON.stringify(s)); } catch { /* private mode: ticks just won't be remembered */ } };
 const prevDay = (d: string) => new Date(Date.parse(`${d}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
 
 /** Days in a row with at least one card done, counting today if done, otherwise up to yesterday. */
-function streakOf(s: Store, today: string): number {
+export function streakOf(s: Store, today: string): number {
   let d = s.done[today]?.length ? today : prevDay(today), n = 0;
   while (s.done[d]?.length) { n++; d = prevDay(d); }
   return n;

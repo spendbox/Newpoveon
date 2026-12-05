@@ -35,12 +35,17 @@ type Perk = { icon: IconName; anim: string; tint: string; title: string; text: s
  * focus on, the value laid out clearly, a small daily price, and the button always
  * in reach. Anything urgent is shown free.
  */
-export function Paywall({ results, answers, saved, offer, confirming, onOffline, onSaved }: {
-  results: Results; answers: Answers; saved: SavedScreening; offer: Offer; confirming: boolean; onOffline: () => void; onSaved: (s: SavedScreening) => void;
+export function Paywall({ results, answers, saved, offer, confirming, onOffline, onSaved, onUnlock, autoPay = false }: {
+  results: Results; answers: Answers;
+  /** Null before they've given an email: the locked preview comes first, and "Unlock" asks for it. */
+  saved: SavedScreening | null; offer: Offer; confirming: boolean; onOffline: () => void; onSaved: (s: SavedScreening) => void;
+  onUnlock?: () => void;
+  /** Just gave their email after tapping "Unlock": go straight on to payment. */
+  autoPay?: boolean;
 }) {
   const reduce = !!useReducedMotion();
   const [support, setSupport] = useState(results.selfHarmFlag);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(autoPay && !!saved && !saved.paid && !saved.memberUntil);
   const [error, setError] = useState<string | null>(null);
 
   const good = results.cards.filter((c) => c.status === "good").length;
@@ -63,6 +68,7 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline,
   ];
 
   async function pay() {
+    if (!saved) { onUnlock?.(); return; }
     setBusy(true);
     setError(null);
     const r = await fetch("/api/check/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ screeningId: saved.screeningId, ownerToken: saved.ownerToken }) }).catch(() => null);
@@ -75,24 +81,31 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline,
     setError(d.error ?? "We couldn't start the payment. Please try again.");
   }
 
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- start the payment once, straight after the email step
+    if (autoPay && saved && !saved.paid && !saved.memberUntil) pay();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once
+  }, []);
+
   /** Logged in as the email with an active plan: unlock this check for free. */
   async function unlockMember() {
+    if (!saved) return;
     setBusy(true);
     setError(null);
     const r = await fetch("/api/check/confirm", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ screeningId: saved.screeningId, ownerToken: saved.ownerToken }) }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);
     if (d.paid) { onSaved({ ...saved, paid: true, covered: true }); return; }
-    setError(`We couldn't unlock it. Please make sure you logged in as ${saved.email}.`);
+    setError(`We couldn't unlock it. Please make sure you logged in as ${saved?.email}.`);
   }
-  const memberUntil = saved.memberUntil
+  const memberUntil = saved?.memberUntil
     ? new Date(`${saved.memberUntil}T00:00:00Z`).toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     : null;
 
   const rise = (i: number) => (reduce ? {} : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.15 + i * 0.07, duration: 0.5, ease: [0.2, 0.8, 0.2, 1] as const } });
   const cta = (
     <Button className="w-full" loading={busy || confirming} onClick={pay} iconRight="arrowRight">
-      {confirming ? "Checking your payment…" : `Unlock for ${ngn(offer.price)}`}
+      {confirming ? "Checking your payment…" : busy && saved ? "Taking you to payment…" : `Unlock for ${ngn(offer.price)}`}
     </Button>
   );
 
@@ -117,11 +130,11 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline,
         <motion.section {...rise(1)} className="mt-6 rounded-[var(--radius-xl)] border-2 border-primary bg-primary-soft p-5" aria-labelledby="pw-member">
           <p className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.06em] text-primary uppercase"><Icon name="check" size={16} strokeWidth={3} /> No payment needed</p>
           <h2 id="pw-member" className="mt-1 text-[22px] leading-tight font-semibold">Welcome back! This check is free</h2>
-          <p className="mt-1 text-[15px] text-ink/80">Your plan is active until <b className="whitespace-nowrap">{memberUntil}</b>. {saved.hasPassword ? "Enter your password" : <>Log in as <b className="break-all">{saved.email}</b></>} to unlock these results. We just need to check it&apos;s really you.</p>
+          <p className="mt-1 text-[15px] text-ink/80">Your plan is active until <b className="whitespace-nowrap">{memberUntil}</b>. {saved?.hasPassword ? "Enter your password" : <>Log in as <b className="break-all">{saved?.email}</b></>} to unlock these results. We just need to check it&apos;s really you.</p>
           {error && <div className="mt-3"><Notice tone="warn">{error}</Notice></div>}
           {busy || confirming
             ? <p className="mt-4 text-[15px] font-medium">Unlocking your results…</p>
-            : <div className="-mt-2"><LoginForm next="/results" presetEmail={saved.email} withPassword={saved.hasPassword} onDone={unlockMember} /></div>}
+            : <div className="-mt-2"><LoginForm next="/results" presetEmail={saved?.email} withPassword={saved?.hasPassword} onDone={unlockMember} /></div>}
         </motion.section>
       )}
 

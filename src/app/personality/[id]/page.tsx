@@ -34,7 +34,7 @@ export default async function PersonalityPage({ params }: PageProps<"/personalit
   return (
     <main className="w-full">
       <div className="bg-[#1D2A4D] text-white">
-        <SiteHeader />
+        <SiteHeader back />
         <section className={`${WRAP} grid items-center gap-10 pt-4 pb-14 md:grid-cols-[minmax(0,340px)_1fr] md:gap-16 md:pt-10 md:pb-20`}>
           <Image src={cardImage(id)} alt={`${p.name}: ${p.tagline}`} width={1080} height={1920} priority className="pv-zoom mx-auto w-[240px] rotate-[-3deg] rounded-[20px] shadow-[0_24px_50px_rgba(0,0,0,0.4)] md:w-[340px]" />
           <div>

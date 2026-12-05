@@ -107,3 +107,16 @@ export function cleanName(x: unknown): string | null {
   const n = x.trim().replace(/[^\p{L}\p{M}' -]/gu, "").slice(0, 16).trim();
   return n || null;
 }
+
+/**
+ * Body-in-numbers settings from health-check answers, so the results page can show a ready-made card.
+ * Sleep and steps are rough matches to the check's answer bands; height is their own.
+ */
+export function numbersFromAnswers(a: Record<string, unknown>, name = ""): { dob: string; steps: Steps; sleep: number; heightCm: number | null; name: string } | null {
+  const dob = typeof a.dob === "string" ? a.dob : "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) return null;
+  const sleep = ({ lt6: 5, "6-7": 6, "7-9": 8, gt9: 9 } as Record<string, number>)[String(a.sleep_hours)] ?? 7;
+  const steps: Steps = a.active_days === "5+" || a.active_daily === "yes" ? "active" : a.active_days === "2-4" ? "some" : a.active_days === "0-1" ? "low" : "some";
+  const h = Number(a.height);
+  return { dob, steps, sleep, heightCm: h >= 120 && h <= 220 ? Math.round(h) : null, name: cleanName(name) ?? "" };
+}
