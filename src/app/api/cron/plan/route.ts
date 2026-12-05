@@ -10,6 +10,8 @@ import { profileFrom } from "@/lib/cards/pick";
 import { liveLibrary } from "@/lib/cards/overrides";
 import { dayNumber } from "@/lib/cards/pick";
 import { cardsFor } from "@/lib/cards/view";
+import { loadPrefsFor } from "@/lib/rules-server";
+import { respectKeeps } from "@/lib/rules";
 import type { Answers } from "@/lib/questions";
 import type { Results } from "@/lib/scoring/results";
 
@@ -91,6 +93,7 @@ async function sendCardEmails(today: string): Promise<number> {
   if (!due.length) return 0;
   const library = await liveLibrary();
   const { data: people } = await sb.from("profiles").select("id, email, full_name").in("id", due.map((p) => p.user_id));
+  const prefs = await loadPrefsFor(due.map((p) => p.user_id));
   let sent = 0;
   for (const p of due) {
     const person = people?.find((x) => x.id === p.user_id);
@@ -99,7 +102,7 @@ async function sendCardEmails(today: string): Promise<number> {
       const { data: rows } = await sb.from("screenings").select("answers, results").eq("user_id", p.user_id).order("created_at", { ascending: false }).limit(1);
       const latest = rows?.[0];
       if (!latest) continue;
-      const card = cardsFor(latest.answers as Answers, latest.results as Results, p.user_id, today, library).today[0];
+      const card = cardsFor(latest.answers as Answers, latest.results as Results, p.user_id, today, respectKeeps(library, prefs.get(p.user_id)?.keep)).today[0];
       if (!card) continue;
       const m = cardEmail(card, person.full_name);
       if (await sendEmail(person.email, m.subject, m.html, m.text)) sent++;

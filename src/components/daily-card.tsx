@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons";
-import { KIND_LABEL, TOPIC_LABEL, type Card, type Kind } from "@/lib/cards/types";
+import { KIND_LABEL, TOPIC_LABEL, TOPIC_PAYOFF, type Card, type Kind } from "@/lib/cards/types";
 
 /** A card as it travels to the browser: the card, plus the private reason it was picked (if any). */
 export type CardView = Pick<Card, "id" | "kind" | "topic" | "title" | "body" | "why"> & { reason: string | null };
@@ -33,6 +33,8 @@ export function DailyCard({ card, footer, showReason = true, className = "" }: {
       <div className="mt-5 border-t border-current/15 pt-4">
         <p className="text-[12px] font-bold tracking-[0.08em] uppercase opacity-60">Why it works</p>
         <p className="mt-1 text-[15px] leading-snug opacity-90">{card.why}</p>
+        <p className="mt-3 text-[12px] font-bold tracking-[0.08em] uppercase opacity-60">What you get back</p>
+        <p className="mt-1 text-[15px] leading-snug font-semibold">{TOPIC_PAYOFF[card.topic]}</p>
       </div>
       {showReason && card.reason && (
         <p className={`mt-4 flex items-start gap-2 rounded-2xl px-3.5 py-2.5 text-[14px] leading-snug font-semibold ${look.soft}`}>

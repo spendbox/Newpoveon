@@ -18,6 +18,8 @@ import { displayValue } from "@/lib/scoring/results";
 import { myPersonality } from "./personality/data";
 import { KIND_LOOK } from "@/components/daily-card";
 import { cardsFor } from "@/lib/cards/view";
+import { loadPrefs } from "@/lib/rules-server";
+import { respectKeeps, whyLabel } from "@/lib/rules";
 import { liveLibrary } from "@/lib/cards/overrides";
 import { lagosDay } from "@/lib/plan/engine";
 import type { Answers } from "@/lib/questions";
@@ -66,7 +68,8 @@ export default async function AccountPage() {
 
   const r = latest.results;
   const status = (id: string) => r.cards.find((c) => c.id === id);
-  const todayCard = cardsFor(answers, r, user.id, today, await liveLibrary()).today[0];
+  const prefs = await loadPrefs(user.id);
+  const todayCard = cardsFor(answers, r, user.id, today, respectKeeps(await liveLibrary(), prefs?.keep)).today[0];
   const due = checkinStatus(history, profileFrom(answers, r)).filter((x) => x.due).length;
   const attention = r.cards.filter((c) => c.status !== "good").length;
   const checkupsDue = r.reminders.filter((x) => !x.done).length;
@@ -107,7 +110,7 @@ export default async function AccountPage() {
 
   return (
     <>
-      <PageHead eyebrow="Your health dashboard" title="Hello again" sub={`Last check ${fmt.format(new Date(latest.created_at))}`} />
+      <PageHead eyebrow="Your health dashboard" title="Hello again" sub={<>Last check {fmt.format(new Date(latest.created_at))}{whyLabel(prefs) && <><br /><span className="font-semibold text-ink">You&apos;re doing this to: {whyLabel(prefs)}</span></>}</>} />
       <HomeBoxes boxes={boxes} />
       <div className="mt-10"><FocusSection results={r} /></div>
       {!bio[0] && (
