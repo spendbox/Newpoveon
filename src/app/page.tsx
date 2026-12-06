@@ -244,7 +244,7 @@ export default async function HomePage() {
               <Image src="/photos/open-arms.jpg" alt="A smiling young man in glasses holding his arms out" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-[50%_20%]" />
             </Reveal>
             <Reveal delay={240} className="pv-photo relative mt-10 aspect-[3/4] overflow-hidden rounded-[24px] md:mt-16">
-              <Image src="/photos/elder-man.jpg" alt="An older man in a blue embroidered kaftan, sitting in a garden" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-[50%_25%]" />
+              <Image src="/photos/elder-man.jpg" alt="An older man in glasses and a hat, smiling" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
             </Reveal>
           </div>
         </div>
