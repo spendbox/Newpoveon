@@ -4,7 +4,8 @@ import { TrustedTools } from "@/components/trusted-tools";
 import { BioAgeTeaser } from "@/components/bio-age-teaser";
 import { currentUser } from "@/lib/supabase/server";
 import { consultsOn } from "@/lib/help";
-import { features } from "@/config/site";
+import { features, site } from "@/config/site";
+import { whatsappShareLink } from "@/lib/whatsapp";
 import { Icon } from "@/components/icons";
 import { StartButton } from "./start-button";
 import { HeroStickers } from "./hero-stickers";
@@ -224,6 +225,28 @@ export default async function HomePage() {
               </Reveal>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {/* ---------------- For the family ---------------- */}
+      <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="family">
+        <div className="grid items-center gap-10 md:grid-cols-[1fr_1.15fr] md:gap-16">
+          <Reveal>
+            <p className={`${label} text-primary`}>For the people you love</p>
+            <h2 id="family" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] md:text-[56px]">Do it for you. Then send it to Mama and Papa.</h2>
+            <p className="mt-4 max-w-md text-[17px] leading-relaxed text-muted">The people who raised you deserve to walk into their next check-up knowing what to ask. Ten minutes, no needles, and the questions are simple enough to answer together.</p>
+            <a href={whatsappShareLink(`I just checked my health on ${site.appName}. Ten minutes, no needles. Do yours too: ${site.siteUrl}`)} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#10221D] px-6 py-3.5 text-[16px] font-semibold text-white transition hover:bg-[#136F58]">
+              <Icon name="whatsapp" className="h-5 w-5" /> Send it on WhatsApp
+            </a>
+          </Reveal>
+          <div className="grid grid-cols-2 gap-3 md:gap-4">
+            <Reveal delay={120} className="pv-photo relative aspect-[3/4] overflow-hidden rounded-[24px]">
+              <Image src="/photos/open-arms.jpg" alt="A smiling young man in glasses holding his arms out" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-[50%_20%]" />
+            </Reveal>
+            <Reveal delay={240} className="pv-photo relative mt-10 aspect-[3/4] overflow-hidden rounded-[24px] md:mt-16">
+              <Image src="/photos/elder-man.jpg" alt="An older man in a blue embroidered kaftan, sitting in a garden" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-[50%_25%]" />
+            </Reveal>
+          </div>
         </div>
       </section>
 
