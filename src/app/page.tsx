@@ -239,12 +239,15 @@ export default async function HomePage() {
               <Icon name="whatsapp" className="h-5 w-5" /> Send it on WhatsApp
             </a>
           </Reveal>
-          <div className="grid grid-cols-2 gap-3 md:gap-4">
-            <Reveal delay={120} className="pv-photo relative aspect-[3/4] overflow-hidden rounded-[24px]">
+          <div className="grid grid-cols-2 grid-rows-2 gap-3 md:gap-4">
+            <Reveal delay={120} className="pv-photo relative row-span-2 overflow-hidden rounded-[24px]">
               <Image src="/photos/open-arms.jpg" alt="A smiling young man in glasses holding his arms out" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-[50%_20%]" />
             </Reveal>
-            <Reveal delay={240} className="pv-photo relative mt-10 aspect-[3/4] overflow-hidden rounded-[24px] md:mt-16">
-              <Image src="/photos/elder-man.jpg" alt="An older man in glasses and a hat, smiling" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
+            <Reveal delay={240} className="pv-photo relative aspect-[4/5] overflow-hidden rounded-[24px]">
+              <Image src="/photos/mama-blue.jpg" alt="An older woman in a blue blouse, smiling" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-[50%_30%]" />
+            </Reveal>
+            <Reveal delay={360} className="pv-photo relative aspect-[4/5] overflow-hidden rounded-[24px]">
+              <Image src="/photos/papa-hat.jpg" alt="An older man in glasses and a hat, smiling" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-top" />
             </Reveal>
           </div>
         </div>
