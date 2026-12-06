@@ -233,7 +233,7 @@ export default async function HomePage() {
         <div className="grid items-center gap-10 md:grid-cols-[1fr_1.15fr] md:gap-16">
           <Reveal>
             <p className={`${label} text-primary`}>For the people you love</p>
-            <h2 id="family" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] md:text-[56px]">Do it for yourself and send it to Mama and Papa.</h2>
+            <h2 id="family" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] md:text-[56px]">Do it for yourself. Then send it to Mama and Papa.</h2>
             <p className="mt-4 max-w-md text-[17px] leading-relaxed text-muted">The people who raised you deserve to walk into their next check-up knowing what to ask. Ten minutes, no needles, and the questions are simple enough to answer together.</p>
             <a href={whatsappShareLink(`I just checked my health on ${site.appName}. Ten minutes, no needles. Do yours too: ${site.siteUrl}`)} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#10221D] px-6 py-3.5 text-[16px] font-semibold text-white transition hover:bg-[#136F58]">
               <Icon name="whatsapp" className="h-5 w-5" /> Send it on WhatsApp
