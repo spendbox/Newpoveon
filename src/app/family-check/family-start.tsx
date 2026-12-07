@@ -6,6 +6,7 @@ import { Button, Notice, ResultCard, StatusLabel, inputCls } from "@/components/
 import { Icon } from "@/components/icons";
 import { MemberForm } from "@/components/family/member-form";
 import { AdultRunner } from "@/components/family/adult-runner";
+import { ChildSteps, type ChildEntry } from "@/components/family/child-steps";
 import { ElderForm, GrowthForm, HabitsForm, MilestoneForm, PscForm, VaccineForm } from "@/components/family/tools";
 import { scoreAdult } from "@/lib/family/adult";
 import { computeEntry } from "@/lib/family/entries";
@@ -27,11 +28,14 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
   const [kind, setKind] = useState<EntryKind | null>(null);
   const [mode, setMode] = useState<EntryMode>("proxy");
   const [data, setData] = useState<unknown>(null);
+  const [more, setMore] = useState<ChildEntry[]>([]);
   const [email, setEmail] = useState("");
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const m = member ? { ...member, id: "" } : null;
   const n = member?.name ?? "";
+  // A child gets every section in one stepped check, paid for once.
+  const kid = !!member && toolsFor(member)[0] !== "adult";
 
   function go(s: Step) {
     setStep(s);
@@ -46,7 +50,7 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
   }
   async function pay() {
     setError(null);
-    const r = await fetch("/api/family/start", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ draft: { member, kind, mode, data }, email, consent: agree }) }).catch(() => null);
+    const r = await fetch("/api/family/start", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ draft: { member, kind, mode, data, ...(more.length ? { more } : {}) }, email, consent: agree }) }).catch(() => null);
     const j = await r?.json().catch(() => null);
     if (r?.ok && j?.authorizationUrl) return window.location.assign(j.authorizationUrl);
     setError(j?.error ?? "We couldn't start the payment. Please try again.");
@@ -81,9 +85,21 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
         </ul>
         <section className="mt-6 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-6">
           <h2 className="mb-5 text-2xl font-semibold">Who are you checking on?</h2>
-          <MemberForm onDraft={(d) => { setMember(d); setKind(null); setData(null); go("tool"); }} />
+          <MemberForm onDraft={(d) => { setMember(d); setKind(null); setData(null); setMore([]); go(toolsFor(d)[0] === "adult" ? "tool" : "answer"); }} />
         </section>
         <p className="mt-6 text-center text-sm text-muted">Checking on yourself? <Link href="/check" className="font-semibold text-primary hover:underline">Take your own check</Link></p>
+      </>
+    );
+  }
+
+  if (kid && step === "answer") {
+    return (
+      <>
+        {back("who", `Change ${n}'s details`)}
+        <h1 className="mb-1 text-[30px] leading-[1.1] font-bold">{n}&apos;s check</h1>
+        <p className="mb-5 text-[15px] text-muted">{n} is {ageText(member.dob)}. Go through each section in turn. Everything is checked together at the end.</p>
+        <ChildSteps member={m} kinds={toolsFor(member)} months={ageInMonths(member.dob)} today={today} finishLabel="See results"
+          onFinish={async (entries) => { const [first, ...rest] = entries; setKind(first.kind); setMode(first.mode); setData(first.data); setMore(rest); go("save"); return null; }} />
       </>
     );
   }
@@ -151,7 +167,10 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
     ? adult.savedResults.cards.map((x) => ({ title: x.topic, status: x.status }))
     : kind === "elder" && c?.result
       ? (c.result.parts as { title: string; status: "good" | "check" | "act" }[]).map((p) => ({ title: p.title, status: p.status }))
-      : c?.status ? [{ title: TOOLS[kind].title, status: c.status }] : [];
+      : [{ kind, mode, data }, ...more].flatMap((e) => {
+          const r = computeEntry(e.kind, e.data, { ...member, id: "draft" }, e.mode);
+          return r?.status ? [{ title: TOOLS[e.kind].title, status: r.status }] : [];
+        });
   // Feelings results are never saved, so they're shown here, free, to the person who answered them.
   const feelings = adult ? adult.results.cards.filter((x) => x.id === "wellbeing" || x.id === "mood" || x.id === "anxiety") : [];
   return (

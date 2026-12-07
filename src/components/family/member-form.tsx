@@ -93,7 +93,8 @@ export function MemberForm({ member, onDone, onDraft }: {
       return;
     }
     // New person: nothing is charged yet. Their page opens, a check is filled in, then the pay screen.
-    router.push(`/account/family/${r.id}`);
+    // A child goes straight into their full check; a grown-up to their page to pick a check.
+    router.push(child ? `/account/family/${r.id}/check` : `/account/family/${r.id}`);
     router.refresh();
   }
 

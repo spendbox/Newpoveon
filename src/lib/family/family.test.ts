@@ -190,4 +190,12 @@ describe("paying per family member", () => {
     expect(cleanDraft({ member: papa, kind: "adult", mode: "proxy", data: {} })).toBeNull();
     expect(cleanDraft({ member: papa, kind: "growth", mode: "proxy", data: { date: "2026-12-01", weight: 70 } })).toBeNull(); // not for adults
   });
+  it("keeps every section of a child's full check, paid for once", () => {
+    const kid = { name: "Tolu", relation: "child", dob: "2020-06-01", sex: "female" };
+    const psc = { kind: "psc", mode: "proxy", data: { answers: Object.fromEntries(PSC_ITEMS.map((i) => [i.id, 0])) } };
+    const growth = { kind: "growth", mode: "proxy", data: { date: "2026-12-01", weight: 20 } };
+    expect(cleanDraft({ member: kid, ...growth, more: [psc] })?.more?.map((e) => e.kind)).toEqual(["psc"]);
+    expect(cleanDraft({ member: kid, ...growth, more: [growth] })).toBeNull(); // the same section twice
+    expect(cleanDraft({ member: kid, ...growth, more: [{ kind: "psc", mode: "proxy", data: { answers: {} } }] })).toBeNull(); // unfinished section
+  });
 });

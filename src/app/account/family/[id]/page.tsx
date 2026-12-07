@@ -23,7 +23,7 @@ const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", 
 export default async function MemberPage({ params, searchParams }: PageProps<"/account/family/[id]">) {
   if (!supabaseConfigured()) redirect("/account");
   const { id } = await params;
-  const { reference } = await searchParams;
+  const { reference, saved } = await searchParams;
   const { user } = await getAccount();
   // Back from Paystack: confirm the payment straight away (the webhook may not have arrived yet).
   const justPaid = isFamilyReference(reference) && paystackConfigured() ? (await confirmFamilyPayment(reference, "verify").catch(() => null))?.paid : undefined;
@@ -31,6 +31,7 @@ export default async function MemberPage({ params, searchParams }: PageProps<"/a
   if (!member) notFound();
   const latest = await latestByKind(user.id, member.id).catch(() => ({}) as Awaited<ReturnType<typeof latestByKind>>);
   const tools = toolsFor(member);
+  const child = tools[0] !== "adult";
   const paid = isPaid(member);
   const price = paid ? 0 : (await loadPlanSettings()).familyPrice;
   return (
@@ -39,7 +40,19 @@ export default async function MemberPage({ params, searchParams }: PageProps<"/a
       <PageHead eyebrow={`${RELATION_LABEL[member.relation]} · ${ageText(member.dob)}`} title={member.name} />
       {justPaid && paid && <div className="mb-5"><Notice tone="good">Paid. {member.name}&apos;s checks are open until {when.format(new Date(`${member.paid_until}T12:00:00Z`))}.</Notice></div>}
       {justPaid === false && <div className="mb-5"><Notice tone="warn">We couldn&apos;t confirm that payment yet. If money left your account, it will show here within a few minutes.</Notice></div>}
-      {!paid && !member.paid_until && (
+      {saved === "all" && !justPaid && <div className="mb-5"><Notice tone="good">Saved. {member.name}&apos;s results are below.</Notice></div>}
+      {child && (
+        <Link href={`/account/family/${member.id}/check`} className="group relative mb-6 flex items-center gap-4 overflow-hidden rounded-[var(--radius-xl)] bg-ink p-5 text-white md:p-6">
+          <span aria-hidden="true" className="pointer-events-none absolute -top-20 -right-16 h-52 w-52 rounded-full bg-primary/40" />
+          <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-sun text-ink"><Icon name="clipboard" size={22} strokeWidth={2} /></span>
+          <span className="relative min-w-0 flex-1">
+            <span className="block text-[19px] font-bold">{Object.keys(latest).length ? `Do ${member.name}'s full check again` : `Start ${member.name}'s full check`}</span>
+            <span className="mt-0.5 block text-[15px] text-white/75">{tools.map((k) => TOOLS[k].title).join(", ")}. One section at a time, about {tools.reduce((n, k) => n + TOOLS[k].minutes, 0)} minutes.{!paid ? " Pay once at the end." : ""}</span>
+          </span>
+          <Icon name="arrowRight" size={20} strokeWidth={2} className="relative shrink-0 transition group-hover:translate-x-0.5" />
+        </Link>
+      )}
+      {!paid && !member.paid_until && !child && (
         <div className="mb-6 flex items-start gap-3 rounded-[var(--radius-lg)] border border-line bg-surface-2 p-4 text-[15px]">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sun text-ink"><Icon name="arrowRight" size={18} strokeWidth={2.4} /></span>
           <span><b className="font-semibold">Pick a check to start.</b> Filling it in is free. You pay ₦{price.toLocaleString("en-NG")} only when you&apos;re ready to see {member.name}&apos;s results, and that opens every check for a month.</span>
@@ -47,7 +60,7 @@ export default async function MemberPage({ params, searchParams }: PageProps<"/a
       )}
       {!paid && member.paid_until && <div className="mb-6"><PayBox memberId={member.id} name={member.name} price={price} renew ended={when.format(new Date(`${member.paid_until}T12:00:00Z`))} /></div>}
       {paid && !justPaid && <p className="-mt-3 mb-5 text-sm text-muted">Checks open until {when.format(new Date(`${member.paid_until}T12:00:00Z`))}.</p>}
-      <GenotypeNote genotype={member.genotype} name={member.name} child={tools[0] !== "adult"} />
+      <GenotypeNote genotype={member.genotype} name={member.name} child={child} />
       <ul className="grid gap-3 sm:grid-cols-2">
         {tools.map((k) => {
           const t = TOOLS[k];

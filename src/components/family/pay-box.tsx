@@ -5,11 +5,11 @@ import { Icon } from "@/components/icons";
 
 /** Answers filled in before paying. They go with the payment and are saved once it's confirmed. */
 export type PendingAnswers = { kind: string; mode: string; data: unknown };
-export type Wall = { price: number; renew: boolean; entry: PendingAnswers };
+export type Wall = { price: number; renew: boolean; entries: PendingAnswers[] };
 
 /** Start paying for a family member's month on Paystack. */
-export async function payForMember(memberId: string, entry?: PendingAnswers): Promise<string | null> {
-  const r = await fetch("/api/family/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ memberId, entry }) }).catch(() => null);
+export async function payForMember(memberId: string, entries?: PendingAnswers[]): Promise<string | null> {
+  const r = await fetch("/api/family/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ memberId, entries }) }).catch(() => null);
   const j = await r?.json().catch(() => null);
   if (r?.ok && j?.authorizationUrl) {
     window.location.assign(j.authorizationUrl);
@@ -58,7 +58,7 @@ export function Paywall({ memberId, name, wall, onBack }: { memberId: string; na
       </ul>
       {error && <div className="relative mt-4"><Notice tone="warn">{error}</Notice></div>}
       <div className="relative mt-6 flex flex-wrap items-center gap-3">
-        <Button variant="secondary" disabled={busy} iconRight="arrowRight" onClick={async () => { setBusy(true); const e = await payForMember(memberId, wall.entry); setError(e); if (e) setBusy(false); }}>
+        <Button variant="secondary" disabled={busy} iconRight="arrowRight" onClick={async () => { setBusy(true); const e = await payForMember(memberId, wall.entries); setError(e); if (e) setBusy(false); }}>
           {`Pay ${price} and see results`}
         </Button>
         {onBack && <button type="button" onClick={onBack} className="min-h-[44px] px-2 text-sm font-semibold whitespace-nowrap text-white/70 hover:text-white">Change answers</button>}
