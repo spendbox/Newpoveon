@@ -39,7 +39,13 @@ export default async function MemberPage({ params, searchParams }: PageProps<"/a
       <PageHead eyebrow={`${RELATION_LABEL[member.relation]} · ${ageText(member.dob)}`} title={member.name} />
       {justPaid && paid && <div className="mb-5"><Notice tone="good">Paid. {member.name}&apos;s checks are open until {when.format(new Date(`${member.paid_until}T12:00:00Z`))}.</Notice></div>}
       {justPaid === false && <div className="mb-5"><Notice tone="warn">We couldn&apos;t confirm that payment yet. If money left your account, it will show here within a few minutes.</Notice></div>}
-      {!paid && <div className="mb-6"><PayBox memberId={member.id} name={member.name} price={price} renew={!!member.paid_until} ended={member.paid_until ? when.format(new Date(`${member.paid_until}T12:00:00Z`)) : null} /></div>}
+      {!paid && !member.paid_until && (
+        <div className="mb-6 flex items-start gap-3 rounded-[var(--radius-lg)] border border-line bg-surface-2 p-4 text-[15px]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sun text-ink"><Icon name="arrowRight" size={18} strokeWidth={2.4} /></span>
+          <span><b className="font-semibold">Pick a check to start.</b> Filling it in is free. You pay ₦{price.toLocaleString("en-NG")} only when you&apos;re ready to see {member.name}&apos;s results, and that opens every check for a month.</span>
+        </div>
+      )}
+      {!paid && member.paid_until && <div className="mb-6"><PayBox memberId={member.id} name={member.name} price={price} renew ended={when.format(new Date(`${member.paid_until}T12:00:00Z`))} /></div>}
       {paid && !justPaid && <p className="-mt-3 mb-5 text-sm text-muted">Checks open until {when.format(new Date(`${member.paid_until}T12:00:00Z`))}.</p>}
       <GenotypeNote genotype={member.genotype} name={member.name} child={tools[0] !== "adult"} />
       <ul className="grid gap-3 sm:grid-cols-2">
