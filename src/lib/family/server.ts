@@ -1,18 +1,16 @@
 import "server-only";
-import { isActive, loadPlan } from "@/lib/plan/server";
+import { lagosDay } from "@/lib/plan/engine";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken, sha256 } from "@/lib/tokens";
-import type { EntryKind, EntryMode, Member } from "./members";
+import { memberActive, type EntryKind, type EntryMode, type Member } from "./members";
 
-const MEMBER_COLS = "id, name, relation, dob, sex, genotype, created_at";
+const MEMBER_COLS = "id, name, relation, dob, sex, genotype, paid_until, created_at";
 export const INVITE_DAYS = 14;
 
 export interface Entry { id: string; member_id: string; kind: EntryKind; mode: EntryMode; data: Record<string, unknown>; result: Record<string, unknown> | null; created_at: string }
 
-/** Adding people and running checks come with an active plan. Looking at what's saved is always allowed. */
-export async function hasActivePlan(userId: string) {
-  return isActive((await loadPlan(userId).catch(() => null))?.plan);
-}
+/** Checks can be run for someone while their month is paid. Looking at what's saved is always allowed. */
+export const isPaid = (m: Pick<Member, "paid_until">) => memberActive(m, lagosDay());
 
 export async function listMembers(ownerId: string): Promise<Member[]> {
   const { data } = await supabaseAdmin().from("family_members").select(MEMBER_COLS).eq("owner_id", ownerId).order("created_at");

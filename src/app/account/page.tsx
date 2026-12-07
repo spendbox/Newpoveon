@@ -24,6 +24,8 @@ import { lagosDay } from "@/lib/plan/engine";
 import type { Answers } from "@/lib/questions";
 import { profileFrom } from "@/lib/cards/pick";
 import { checkinStatus } from "@/lib/checkins";
+import { listMembers } from "@/lib/family/server";
+import { FamilyBoxes } from "./family-boxes";
 
 export const metadata: Metadata = { title: "My dashboard", robots: { index: false } };
 
@@ -40,10 +42,12 @@ export default async function AccountPage() {
   const { user, history } = await getAccount();
   const loaded = await loadPlan(user.id).catch(() => null);
   const active = !!loaded && isActive(loaded.plan);
-  const [bio, code, offer, perk] = await Promise.all([
+  const [bio, code, offer, settings, family] = await Promise.all([
     myBioAges(), myMemberCode(user.id), bioAgeOffer(user.id).catch(() => ({ price: 125000, member: null })),
-    active ? null : loadPlanSettings().then((x) => discountLabel(x.discount)).catch(() => null),
+    loadPlanSettings().catch(() => null), listMembers(user.id).catch(() => []),
   ]);
+  const perk = active || !settings ? null : discountLabel(settings.discount);
+  const familyPrice = settings?.familyPrice ?? 750;
   const latest = history[0];
   const fmt = new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeZone: site.timeZone });
   const today = lagosDay();
@@ -56,11 +60,22 @@ export default async function AccountPage() {
   };
 
   if (!latest) {
-    return (
+    // No check of their own yet. Someone who came to look after family sees their family first.
+    return family.length ? (
+      <>
+        <PageHead eyebrow="Your dashboard" title="Hello" sub="Your family's checks live here. Your own check is waiting whenever you're ready." />
+        <h2 className="mb-3 text-[22px] font-bold">Your family</h2>
+        <FamilyBoxes members={family} today={lagosDay()} price={familyPrice} />
+        <h2 className="mt-10 mb-3 text-[22px] font-bold">You</h2>
+        <NoChecksYet />
+      </>
+    ) : (
       <>
         <PageHead eyebrow="Your health dashboard" title="Hello" />
         <div className="mb-6"><HomeBoxes boxes={[numbersBox]} /></div>
         <NoChecksYet />
+        <h2 className="mt-10 mb-3 text-[22px] font-bold">Looking after someone else?</h2>
+        <FamilyBoxes members={family} today={lagosDay()} price={familyPrice} />
       </>
     );
   }
@@ -118,6 +133,8 @@ export default async function AccountPage() {
       <div className={active ? "mt-4" : ""}><HomeBoxes boxes={now} /></div>
       <h2 className="mt-10 mb-3 text-[22px] font-bold">Your health at a glance</h2>
       <HomeBoxes boxes={health} />
+      <h2 className="mt-10 mb-3 text-[22px] font-bold">Your family</h2>
+      <FamilyBoxes members={family} today={today} price={familyPrice} />
       <div className="mt-10"><FocusSection results={r} /></div>
       <h2 className="mt-10 mb-3 text-[22px] font-bold">Your plan and services</h2>
       <HomeBoxes boxes={more} />

@@ -1,0 +1,195 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { Button, Notice, ResultCard, StatusLabel, inputCls } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { MemberForm } from "@/components/family/member-form";
+import { AdultRunner } from "@/components/family/adult-runner";
+import { ElderForm, GrowthForm, HabitsForm, MilestoneForm, PscForm, VaccineForm } from "@/components/family/tools";
+import { scoreAdult } from "@/lib/family/adult";
+import { computeEntry } from "@/lib/family/entries";
+import { ageInMonths, ageText, toolsFor, TOOLS, type EntryKind, type EntryMode, type Member } from "@/lib/family/members";
+import type { Answers } from "@/lib/questions";
+
+type Draft = Omit<Member, "id">;
+type Step = "who" | "tool" | "mode" | "answer" | "save";
+const ngn = (n: number) => `₦${n.toLocaleString("en-NG")}`;
+const STATUS_WORD = { good: "Looking good", check: "Worth a look", act: "Needs action" } as const;
+
+/**
+ * Check on a family member without an account:
+ * who they are → which check → answers → a locked preview → email and pay → saved to a new account.
+ */
+export function FamilyStart({ price, signedInEmail, today }: { price: number; signedInEmail: string | null; today: string }) {
+  const [step, setStep] = useState<Step>("who");
+  const [member, setMember] = useState<Draft | null>(null);
+  const [kind, setKind] = useState<EntryKind | null>(null);
+  const [mode, setMode] = useState<EntryMode>("proxy");
+  const [data, setData] = useState<unknown>(null);
+  const [email, setEmail] = useState("");
+  const [agree, setAgree] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const m = member ? { ...member, id: "" } : null;
+  const n = member?.name ?? "";
+
+  function go(s: Step) {
+    setStep(s);
+    setError(null);
+    window.scrollTo({ top: 0 });
+  }
+  async function answered(d: unknown, md: EntryMode) {
+    setData(d);
+    setMode(md);
+    go("save");
+    return null;
+  }
+  async function pay() {
+    setError(null);
+    const r = await fetch("/api/family/start", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ draft: { member, kind, mode, data }, email, consent: agree }) }).catch(() => null);
+    const j = await r?.json().catch(() => null);
+    if (r?.ok && j?.authorizationUrl) return window.location.assign(j.authorizationUrl);
+    setError(j?.error ?? "We couldn't start the payment. Please try again.");
+  }
+
+  const back = (to: Step, label = "Back") => (
+    <button type="button" onClick={() => go(to)} className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> {label}</button>
+  );
+
+  if (step === "who" || !member || !m) {
+    return (
+      <>
+        <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">For the people you love</p>
+        <h1 className="mt-2 text-[34px] leading-[1.05] font-bold md:text-[44px]">Check on someone you love</h1>
+        <p className="mt-3 text-[17px] text-muted">Mama, Papa, your partner or your child. Answer together or for them. Start now, no account needed.</p>
+        <ul className="mt-5 grid gap-2 text-[15px] sm:grid-cols-3">
+          {[["clipboard", "Grown-ups", "Heart, blood pressure, sugar and more"], ["walk", "Parents 60+", "Strength, falls, medicines, eyes and ears"], ["ruler", "Children", "Growth, vaccines, milestones, habits"]].map(([icon, t, d]) => (
+            <li key={t} className="rounded-[var(--radius-lg)] border border-line bg-surface p-3.5">
+              <Icon name={icon as "walk"} size={20} strokeWidth={2} className="text-primary" />
+              <span className="mt-1.5 block font-semibold">{t}</span><span className="block text-sm text-muted">{d}</span>
+            </li>
+          ))}
+        </ul>
+        <section className="mt-6 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-6">
+          <h2 className="mb-5 text-2xl font-semibold">Who are you checking on?</h2>
+          <MemberForm onDraft={(d) => { setMember(d); setKind(null); setData(null); go("tool"); }} />
+        </section>
+        <p className="mt-6 text-center text-sm text-muted">Checking on yourself? <Link href="/check" className="font-semibold text-primary hover:underline">Take your own check</Link></p>
+      </>
+    );
+  }
+
+  if (step === "tool" || !kind) {
+    const tools = toolsFor(member);
+    return (
+      <>
+        {back("who", `Change ${n}'s details`)}
+        <h1 className="text-[30px] leading-[1.1] font-bold">What would you like to check for {n}?</h1>
+        <p className="mt-2 text-[15px] text-muted">{n} is {ageText(member.dob)}. These checks fit that age. Pick one to start: once saved, you can do the others any time this month.</p>
+        <div className="mt-5 grid gap-3">
+          {tools.map((k) => (
+            <button key={k} type="button" onClick={() => { setKind(k); go(k === "adult" ? "mode" : "answer"); }}
+              className="flex items-center gap-4 rounded-[var(--radius-lg)] border border-line bg-surface p-4 text-left hover:border-primary hover:shadow-[var(--shadow-sm)]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary-soft text-primary"><Icon name={TOOLS[k].icon} size={22} strokeWidth={2} /></span>
+              <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold">{TOOLS[k].title}</span><span className="block text-sm text-muted">{TOOLS[k].blurb} · about {TOOLS[k].minutes} min</span></span>
+              <Icon name="arrowRight" size={18} strokeWidth={2} />
+            </button>
+          ))}
+        </div>
+      </>
+    );
+  }
+
+  if (step === "mode") {
+    return (
+      <>
+        {back("tool")}
+        <h1 className="text-[30px] leading-[1.1] font-bold">Who is answering?</h1>
+        <div className="mt-5 grid gap-3">
+          {([["together", `${n} and me, together`, `Sit with ${n} and go through it on this phone. ${n} answers the questions about feelings too.`], ["proxy", `Me, for ${n}`, `You answer what you know. Questions about feelings are left out, since only ${n} can answer those.`]] as const).map(([md, t, d]) => (
+            <button key={md} type="button" onClick={() => { setMode(md); go("answer"); }} className="flex flex-col gap-1 rounded-[var(--radius-lg)] border border-line bg-surface p-4 text-left hover:border-primary hover:shadow-[var(--shadow-sm)]">
+              <span className="text-[17px] font-semibold">{t}</span><span className="text-[15px] text-muted">{d}</span>
+            </button>
+          ))}
+        </div>
+      </>
+    );
+  }
+
+  if (step === "answer") {
+    const months = ageInMonths(member.dob);
+    const label = "See results";
+    return (
+      <>
+        {back(kind === "adult" ? "mode" : "tool")}
+        <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">{n}</p>
+        <h1 className="mt-1 mb-5 text-[30px] leading-[1.1] font-bold">{TOOLS[kind].title}</h1>
+        {kind === "adult" && <AdultRunner member={member} mode={mode} submitLabel={label} submit={async (a: Answers) => { await answered(a, mode); return {}; }} />}
+        {kind === "elder" && <ElderForm member={m} submit={answered} saveLabel={label} />}
+        {kind === "growth" && <GrowthForm member={m} today={today} submit={answered} saveLabel={label} />}
+        {kind === "vaccines" && <VaccineForm member={m} today={today} given={[]} submit={answered} saveLabel={label} />}
+        {kind === "milestones" && <MilestoneForm member={m} months={months} submit={answered} saveLabel={label} />}
+        {kind === "psc" && <PscForm member={m} submit={answered} saveLabel={label} />}
+        {kind === "habits" && <HabitsForm member={m} months={months} submit={answered} saveLabel={label} />}
+      </>
+    );
+  }
+
+  // step === "save": a locked preview, then email and pay.
+  const c = computeEntry(kind, data, { ...member, id: "draft" }, mode);
+  const adult = kind === "adult" ? scoreAdult(data, member, mode) : null;
+  const items: { title: string; status: "good" | "check" | "act" }[] = adult
+    ? adult.savedResults.cards.map((x) => ({ title: x.topic, status: x.status }))
+    : kind === "elder" && c?.result
+      ? (c.result.parts as { title: string; status: "good" | "check" | "act" }[]).map((p) => ({ title: p.title, status: p.status }))
+      : c?.status ? [{ title: TOOLS[kind].title, status: c.status }] : [];
+  // Feelings results are never saved, so they're shown here, free, to the person who answered them.
+  const feelings = adult ? adult.results.cards.filter((x) => x.id === "wellbeing" || x.id === "mood" || x.id === "anxiety") : [];
+  return (
+    <>
+      {back("answer", "Change answers")}
+      <section className="rounded-[var(--radius-xl)] bg-ink px-6 pt-6 pb-7 text-center text-white">
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold whitespace-nowrap"><Icon name="check" size={14} strokeWidth={3} /> Hard part done</p>
+        <h1 className="mt-4 text-[28px] leading-tight font-bold text-white">{n}&apos;s results are ready</h1>
+        <p className="mt-2 text-[15px] text-white/75">Save them to see everything, with what to do next.</p>
+      </section>
+      <div className="mt-5 grid grid-cols-2 gap-2.5">
+        {items.map((x) => (
+          <div key={x.title} className="relative rounded-[var(--radius-lg)] border border-line bg-surface p-3.5">
+            <p className="pr-5 text-[13px] font-medium text-muted">{x.title}</p>
+            <p className="mt-1 h-5 w-20 rounded-md bg-gradient-to-r from-line via-surface-2 to-line blur-[3px]" aria-label="Locked" />
+            <p className="mt-2"><StatusLabel status={x.status} /></p>
+            <span className="absolute top-3 right-3 text-subtle" aria-hidden="true"><Icon name="lock" size={16} strokeWidth={2.2} /></span>
+            <span className="sr-only">{STATUS_WORD[x.status]}</span>
+          </div>
+        ))}
+      </div>
+      {feelings.length > 0 && (
+        <section className="mt-6">
+          <h2 className="text-lg font-semibold">How {n} has been feeling</h2>
+          <p className="mb-3 text-sm text-muted">Shown only now, on this phone. Feelings answers are never saved.</p>
+          <div className="grid gap-3">{feelings.map((x) => <ResultCard key={x.id} card={x} />)}</div>
+        </section>
+      )}
+      <section className="mt-6 rounded-[var(--radius-xl)] border-2 border-primary bg-surface p-5">
+        <h2 className="text-xl font-semibold">Save {n}&apos;s results</h2>
+        <p className="mt-1 text-[15px] text-muted">{ngn(price)} covers {n} for a month: these results in full, plus every other check that fits {n}&apos;s age, as often as you like. Nothing renews automatically.</p>
+        <div className="mt-4 flex flex-col gap-3">
+          {signedInEmail ? (
+            <p className="text-[15px]">Saving to your account: <b className="break-all">{signedInEmail}</b></p>
+          ) : (
+            <label className="text-sm font-semibold">Your email<input type="email" autoComplete="email" inputMode="email" className={`${inputCls} mt-1`} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+              <span className="mt-1 block text-xs font-normal text-subtle">We make your account with this email, so you can log in and see {n}&apos;s results any time.</span>
+            </label>
+          )}
+          <label className="flex cursor-pointer items-start gap-3 text-[15px] leading-snug">
+            <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+            <span>I agree to the <Link href="/terms" className="underline" target="_blank">terms</Link> and <Link href="/privacy" className="underline" target="_blank">privacy notice</Link>, and to {n}&apos;s answers being kept in my account.</span>
+          </label>
+          {error && <Notice tone="warn">{error}</Notice>}
+          <Button disabled={!agree || (!signedInEmail && !/^\S+@\S+\.\S{2,}$/.test(email))} onClick={pay} iconRight="arrowRight">Save for {ngn(price)}</Button>
+          <p className="flex items-center justify-center gap-1.5 text-xs text-subtle"><Icon name="shield" size={14} strokeWidth={2} /> Paid securely with Paystack</p>
+        </div>
+      </section>
+    </>
+  );
+}

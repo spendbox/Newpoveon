@@ -41,9 +41,9 @@ export default async function ConsultsPage() {
   return (
     <>
       <Card className="mb-6">
-        <h2 className="text-lg font-semibold">Health check and plan</h2>
-        <p className="mt-1 text-sm text-muted">What one health check costs (answering is free; paying unlocks the results), how long the personal plan that comes with it lasts, and the members&apos; discount while a plan is active ({consultsOn ? "on doctor consults" : "on the Biological Age Check"}).</p>
-        <form action={savePlanPerks} className="mt-3 grid gap-3 md:grid-cols-[1fr_0.8fr_1.4fr_1fr_auto] md:items-end">
+        <h2 className="text-lg font-semibold">Health check, plan and family</h2>
+        <p className="mt-1 text-sm text-muted">What one health check costs (answering is free; paying unlocks the results), how long the personal plan that comes with it lasts, and the members&apos; discount while a plan is active ({consultsOn ? "on doctor consults" : "on the Biological Age Check"}), and what each family member costs per month in My family.</p>
+        <form action={savePlanPerks} className="mt-3 grid gap-3 md:grid-cols-[1fr_0.8fr_1.4fr_1fr_1fr_auto] md:items-end">
           <label className="text-sm font-semibold">Health check price (₦)<input name="plan_price_naira" inputMode="numeric" required defaultValue={perks.price} className={aInput} /></label>
           <label className="text-sm font-semibold">Plan length (months)<input name="plan_months" type="number" min={1} max={24} required defaultValue={perks.months} className={aInput} /></label>
           <fieldset className="text-sm font-semibold">
@@ -55,6 +55,7 @@ export default async function ConsultsPage() {
             </div>
           </fieldset>
           <label className="text-sm font-semibold">Discount value<input name="plan_discount_value" inputMode="numeric" defaultValue={perks.discount.value} className={aInput} /></label>
+          <label className="text-sm font-semibold">Family member, per month (₦)<input name="family_price_naira" inputMode="numeric" required defaultValue={perks.familyPrice} className={aInput} /></label>
           <SubmitButton className={aBtn}>Save</SubmitButton>
         </form>
         <p className="mt-3 text-sm text-muted">

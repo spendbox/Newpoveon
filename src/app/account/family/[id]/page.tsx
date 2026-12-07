@@ -4,11 +4,15 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { site } from "@/config/site";
 import { Icon } from "@/components/icons";
-import { StatusLabel } from "@/components/ui";
+import { Notice, StatusLabel } from "@/components/ui";
 import { MemberSettings } from "@/components/family/member-form";
 import { entryStatus } from "@/components/family/results";
+import { PayBox } from "@/components/family/pay-box";
 import { ageText, RELATION_LABEL, toolsFor, TOOLS } from "@/lib/family/members";
-import { getMember, latestByKind } from "@/lib/family/server";
+import { confirmFamilyPayment, isFamilyReference } from "@/lib/family/payment";
+import { getMember, isPaid, latestByKind } from "@/lib/family/server";
+import { paystackConfigured } from "@/lib/paystack";
+import { loadPlanSettings } from "@/lib/plan/settings";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getAccount } from "../../data";
 import { PageHead } from "../../panels";
@@ -16,18 +20,27 @@ import { PageHead } from "../../panels";
 export const metadata: Metadata = { title: "Family", robots: { index: false } };
 const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", year: "numeric", timeZone: site.timeZone });
 
-export default async function MemberPage({ params }: PageProps<"/account/family/[id]">) {
+export default async function MemberPage({ params, searchParams }: PageProps<"/account/family/[id]">) {
   if (!supabaseConfigured()) redirect("/account");
   const { id } = await params;
+  const { reference } = await searchParams;
   const { user } = await getAccount();
+  // Back from Paystack: confirm the payment straight away (the webhook may not have arrived yet).
+  const justPaid = isFamilyReference(reference) && paystackConfigured() ? (await confirmFamilyPayment(reference, "verify").catch(() => null))?.paid : undefined;
   const member = await getMember(user.id, id);
   if (!member) notFound();
   const latest = await latestByKind(user.id, member.id).catch(() => ({}) as Awaited<ReturnType<typeof latestByKind>>);
   const tools = toolsFor(member);
+  const paid = isPaid(member);
+  const price = paid ? 0 : (await loadPlanSettings()).familyPrice;
   return (
     <div className="max-w-3xl">
       <Link href="/account/family" className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> My family</Link>
       <PageHead eyebrow={`${RELATION_LABEL[member.relation]} · ${ageText(member.dob)}`} title={member.name} />
+      {justPaid && paid && <div className="mb-5"><Notice tone="good">Paid. {member.name}&apos;s checks are open until {when.format(new Date(`${member.paid_until}T12:00:00Z`))}.</Notice></div>}
+      {justPaid === false && <div className="mb-5"><Notice tone="warn">We couldn&apos;t confirm that payment yet. If money left your account, it will show here within a few minutes.</Notice></div>}
+      {!paid && <div className="mb-6"><PayBox memberId={member.id} name={member.name} price={price} renew={!!member.paid_until} ended={member.paid_until ? when.format(new Date(`${member.paid_until}T12:00:00Z`)) : null} /></div>}
+      {paid && !justPaid && <p className="-mt-3 mb-5 text-sm text-muted">Checks open until {when.format(new Date(`${member.paid_until}T12:00:00Z`))}.</p>}
       <GenotypeNote genotype={member.genotype} name={member.name} child={tools[0] !== "adult"} />
       <ul className="grid gap-3 sm:grid-cols-2">
         {tools.map((k) => {

@@ -10,11 +10,12 @@ import { EntryResult } from "@/components/family/results";
 import { AdultCheck, ElderForm, GrowthForm, HabitsForm, MilestoneForm, PscForm, VaccineForm } from "@/components/family/tools";
 import type { GrowthInput, GrowthResult, Measure } from "@/lib/family/growth";
 import { ageInMonths, ENTRY_KINDS, exactAgeInMonths, toolsFor, TOOLS, type EntryKind } from "@/lib/family/members";
-import { getMember, hasActivePlan, listEntries } from "@/lib/family/server";
+import { getMember, isPaid, listEntries } from "@/lib/family/server";
+import { PayBox } from "@/components/family/pay-box";
+import { loadPlanSettings } from "@/lib/plan/settings";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getAccount } from "../../../data";
 import { PageHead } from "../../../panels";
-import { RenewBox } from "../../../renew-box";
 
 export const metadata: Metadata = { title: "Family", robots: { index: false } };
 const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", year: "numeric", timeZone: site.timeZone });
@@ -29,7 +30,8 @@ export default async function ToolPage({ params, searchParams }: PageProps<"/acc
   const { user } = await getAccount();
   const member = await getMember(user.id, id);
   if (!member || !toolsFor(member).includes(kind)) notFound();
-  const [entries, active] = await Promise.all([listEntries(user.id, member.id, kind).catch(() => []), hasActivePlan(user.id)]);
+  const entries = await listEntries(user.id, member.id, kind).catch(() => []);
+  const active = isPaid(member);
   const t = TOOLS[kind];
   const today = lagosToday();
   const months = ageInMonths(member.dob);
@@ -38,7 +40,7 @@ export default async function ToolPage({ params, searchParams }: PageProps<"/acc
   const again = sp.new === "1" || !latest || kind === "growth" || kind === "vaccines";
 
   let form: React.ReactNode = null;
-  if (!active) form = <RenewBox what="Family checks" />;
+  if (!active) form = <PayBox memberId={member.id} name={member.name} price={(await loadPlanSettings()).familyPrice} renew={!!member.paid_until} />;
   else if (kind === "adult") form = <AdultCheck member={member} />;
   else if (kind === "elder") form = <ElderForm member={member} />;
   else if (kind === "growth") form = <GrowthForm member={member} today={today} />;

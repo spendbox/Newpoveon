@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Notice, inputCls } from "@/components/ui";
 import { DobInput } from "@/components/dob-input";
+import { payForMember } from "./pay-box";
 import { ageText, consentText, GENOTYPES, isChild, RELATION_LABEL, RELATIONS, type Member, type Relation, type Sex, type Genotype } from "@/lib/family/members";
 
 async function send(method: "POST" | "PATCH" | "DELETE", body: unknown): Promise<{ ok: boolean; id?: string; error?: string }> {
@@ -28,7 +29,11 @@ function Pills<T extends string>({ label, options, value, onChange }: { label: s
 }
 
 /** Add someone, or change their details. */
-export function MemberForm({ member, onDone }: { member?: Member; onDone?: () => void }) {
+export function MemberForm({ member, onDone, price, onDraft }: {
+  member?: Member; onDone?: () => void; price?: number;
+  /** Before having an account: hand the details back instead of saving them. */
+  onDraft?: (m: Omit<Member, "id">) => void;
+}) {
   const router = useRouter();
   const [name, setName] = useState(member?.name ?? "");
   const [relation, setRelation] = useState<Relation | null>(member?.relation ?? null);
@@ -43,13 +48,18 @@ export function MemberForm({ member, onDone }: { member?: Member; onDone?: () =>
 
   async function save() {
     setError(null);
+    if (onDraft && relation && dob && sex) return onDraft({ name: clean, relation, dob, sex, genotype });
     const body = { id: member?.id, name: clean, relation, dob, sex, genotype: genotype ?? undefined, consent };
     const r = await send(member ? "PATCH" : "POST", body);
     if (!r.ok) return setError(r.error ?? null);
     if (member) {
       onDone?.();
       router.refresh();
-    } else router.push(`/account/family/${r.id}`);
+      return;
+    }
+    // New person: straight on to paying for their first month. If payments are off, show their page.
+    const payError = r.id ? await payForMember(r.id) : "x";
+    if (payError) router.push(`/account/family/${r.id}`);
   }
 
   return (
@@ -73,7 +83,7 @@ export function MemberForm({ member, onDone }: { member?: Member; onDone?: () =>
         </label>
       )}
       {error && <Notice tone="warn">{error}</Notice>}
-      <Button disabled={!ready} onClick={save} iconRight={member ? "check" : "arrowRight"}>{member ? "Save changes" : `Add ${clean || "them"}`}</Button>
+      <Button disabled={!ready} onClick={save} iconRight={member ? "check" : "arrowRight"}>{member ? "Save changes" : onDraft ? "Continue" : `Add ${clean || "them"}${price ? ` · ₦${price.toLocaleString("en-NG")} a month` : ""}`}</Button>
     </div>
   );
 }

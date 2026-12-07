@@ -4,7 +4,8 @@ import { cleanElder, scoreElder, STEADI } from "./elder";
 import { computeEntry } from "./entries";
 import { lms, percentile, scoreGrowth, valueAtZ, zScore } from "./growth";
 import { habitsFor, scoreHabits, sleepRange } from "./habits";
-import { ageInMonths, cleanMember, toolsFor, type Member } from "./members";
+import { ageInMonths, cleanMember, extendPaidUntil, memberActive, toolsFor, type Member } from "./members";
+import { cleanDraft } from "./payment";
 import { checkpointFor, CHECKPOINTS, scoreMilestones } from "./milestones";
 import { PSC_ITEMS, scorePsc } from "./psc17";
 import { vaccineStatus, vaccineSummary } from "./vaccines";
@@ -167,5 +168,26 @@ describe("adult check for a family member", () => {
     const child: Member = { id: "x", name: "Tolu", relation: "child", dob: "2020-01-01", sex: "male", genotype: null };
     expect(computeEntry("adult", fill("proxy", mama), child, "proxy", today)).toBeNull();
     expect(computeEntry("growth", { date: "2026-12-01", weight: 20, height: 110 }, child, "proxy", today)?.status).toBeDefined();
+  });
+});
+
+describe("paying per family member", () => {
+  it("adds a month, on top of any time left", () => {
+    expect(extendPaidUntil(null, "2026-12-07")).toBe("2027-01-07");
+    expect(extendPaidUntil("2026-11-01", "2026-12-07")).toBe("2027-01-07"); // ended: from today
+    expect(extendPaidUntil("2026-12-20", "2026-12-07")).toBe("2027-01-20"); // early renewal keeps the days
+    expect(extendPaidUntil(null, "2027-01-31")).toBe("2027-02-28"); // short months
+  });
+  it("knows when checks are open", () => {
+    expect(memberActive({ paid_until: "2026-12-07" }, "2026-12-07")).toBe(true);
+    expect(memberActive({ paid_until: "2026-12-06" }, "2026-12-07")).toBe(false);
+    expect(memberActive({ paid_until: null }, "2026-12-07")).toBe(false);
+  });
+  it("only accepts a complete draft started without an account", () => {
+    const papa = { name: "Papa", relation: "father", dob: "1955-02-02", sex: "male" };
+    const ok = cleanDraft({ member: papa, kind: "adult", mode: "proxy", data: fill("proxy", { dob: "1955-02-02", sex: "male" }) });
+    expect(ok?.member.name).toBe("Papa");
+    expect(cleanDraft({ member: papa, kind: "adult", mode: "proxy", data: {} })).toBeNull();
+    expect(cleanDraft({ member: papa, kind: "growth", mode: "proxy", data: { date: "2026-12-01", weight: 70 } })).toBeNull(); // not for adults
   });
 });

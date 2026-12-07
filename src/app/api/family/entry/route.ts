@@ -2,7 +2,7 @@ import { handleError, json, readJson } from "@/lib/http";
 import { scoreAdult } from "@/lib/family/adult";
 import { computeEntry } from "@/lib/family/entries";
 import { ENTRY_KINDS, type EntryKind, type EntryMode } from "@/lib/family/members";
-import { getMember, hasActivePlan } from "@/lib/family/server";
+import { getMember, isPaid } from "@/lib/family/server";
 import { currentUser, supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 
 /** Save a check for a family member. The server works out the results itself. */
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     const mode: EntryMode = body.mode === "together" ? "together" : "proxy";
     const member = typeof body.memberId === "string" ? await getMember(user.id, body.memberId) : null;
     if (!kind || !member) return json({ error: "Something went wrong. Please try again." }, 400);
-    if (!(await hasActivePlan(user.id))) return json({ error: "Family checks come with an active plan." }, 402);
+    if (!isPaid(member)) return json({ error: `${member.name}'s month has ended. Renew to run new checks.` }, 402);
     const c = computeEntry(kind, body.data, member, mode);
     if (!c) return json({ error: "Some answers are missing. Please check and try again." }, 400);
     const { data, error } = await supabaseAdmin().from("family_entries")

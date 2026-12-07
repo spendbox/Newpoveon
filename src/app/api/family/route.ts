@@ -1,6 +1,5 @@
 import { handleError, json, readJson } from "@/lib/http";
-import { cleanMember, consentText, FAMILY_LIMIT, isChild } from "@/lib/family/members";
-import { hasActivePlan } from "@/lib/family/server";
+import { cleanMember, consentText, isChild } from "@/lib/family/members";
 import { currentUser, supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 
 const isId = (s: unknown): s is string => typeof s === "string" && /^[0-9a-f-]{36}$/i.test(s);
@@ -12,7 +11,7 @@ async function owner() {
   return { user };
 }
 
-/** Add someone to "My family". Needs an active plan and the consent box ticked. */
+/** Add someone to "My family". Needs the consent box ticked. Checks start once their month is paid. */
 export async function POST(req: Request) {
   try {
     const o = await owner();
@@ -21,11 +20,7 @@ export async function POST(req: Request) {
     const m = cleanMember(body);
     if (!m) return json({ error: "Please check the name, date of birth and other details." }, 400);
     if (body.consent !== true) return json({ error: "Please tick the box to confirm." }, 400);
-    if (!(await hasActivePlan(o.user.id))) return json({ error: "Adding family comes with an active plan." }, 402);
-    const sb = supabaseAdmin();
-    const { count } = await sb.from("family_members").select("id", { count: "exact", head: true }).eq("owner_id", o.user.id);
-    if ((count ?? 0) >= FAMILY_LIMIT) return json({ error: `You can add up to ${FAMILY_LIMIT} people.` }, 400);
-    const { data, error } = await sb.from("family_members")
+    const { data, error } = await supabaseAdmin().from("family_members")
       .insert({ ...m, owner_id: o.user.id, consent: consentText(m.name, isChild(m.dob)), consent_at: new Date().toISOString() })
       .select("id").single();
     if (error) {

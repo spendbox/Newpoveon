@@ -2,8 +2,6 @@
  * "My family": the people someone looks after. Pure helpers shared by the browser and the server.
  */
 
-export const FAMILY_LIMIT = 8;
-
 export const RELATIONS = ["mother", "father", "child", "spouse", "grandparent", "sibling", "other"] as const;
 export type Relation = (typeof RELATIONS)[number];
 export const RELATION_LABEL: Record<Relation, string> = {
@@ -22,7 +20,24 @@ export interface Member {
   dob: string; // YYYY-MM-DD
   sex: Sex;
   genotype: Genotype | null;
+  /** Last day checks can be run for them (YYYY-MM-DD). Null until first paid. */
+  paid_until?: string | null;
   created_at?: string;
+}
+
+/** Checks can be run while their month is paid. What's saved can always be viewed. */
+export const memberActive = (m: Pick<Member, "paid_until">, today: string) => !!m.paid_until && m.paid_until >= today;
+
+/** Paying again adds a month on top of any time left, so nobody loses days by renewing early. */
+export function extendPaidUntil(current: string | null | undefined, today: string, months = 1): string {
+  const from = current && current >= today ? current : today;
+  const d = new Date(`${from}T00:00:00Z`);
+  const day = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, last));
+  return d.toISOString().slice(0, 10);
 }
 
 export const ENTRY_KINDS = ["adult", "elder", "growth", "vaccines", "milestones", "psc", "habits"] as const;

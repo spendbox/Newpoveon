@@ -32,6 +32,9 @@ export async function GET(req: Request) {
   const wd = weekdayOf(today);
   await expirePlans(today);
   const sb = supabaseAdmin();
+  // Family checks started without paying: forget the answers after 7 days.
+  await sb.from("plan_purchases").update({ pending: null }).eq("kind", "family").eq("status", "pending").not("pending", "is", null)
+    .lt("created_at", new Date(Date.now() - 7 * 86_400_000).toISOString()).then(() => null, () => null);
 
   // Renewal reminder before the plan ends: 14 days ahead for plans of 3 months or more, 5 days ahead for shorter ones.
   let sent = 0;

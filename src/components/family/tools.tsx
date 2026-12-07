@@ -12,12 +12,20 @@ import type { Answers } from "@/lib/questions";
 import type { Results } from "@/lib/scoring/results";
 import { AdultRunner } from "./adult-runner";
 
+/** Instead of saving to the account: hand the answers back (used before someone has an account). Returns an error, or null. */
+export type Submit = (data: unknown, mode: EntryMode) => Promise<string | null>;
+
 /** Save an entry, then show it on the tool page. */
-function useSave(memberId: string, kind: EntryKind) {
+function useSave(memberId: string, kind: EntryKind, submit?: Submit) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   async function save(data: unknown, mode: EntryMode = "proxy") {
     setError(null);
+    if (submit) {
+      const e = await submit(data, mode);
+      setError(e);
+      return !e;
+    }
     const r = await fetch("/api/family/entry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ memberId, kind, mode, data }) }).catch(() => null);
     if (r?.ok) {
       router.push(`/account/family/${memberId}/${kind}?saved=1`);
@@ -75,8 +83,8 @@ function ModePicker({ mode, setMode, name }: { mode: EntryMode; setMode: (m: Ent
 
 /* ---------------------------------------------------------------- Elder */
 
-export function ElderForm({ member }: { member: Member }) {
-  const { save, error } = useSave(member.id, "elder");
+export function ElderForm({ member, submit, saveLabel }: { member: Member; submit?: Submit; saveLabel?: string }) {
+  const { save, error } = useSave(member.id, "elder", submit);
   const [mode, setMode] = useState<EntryMode>("together");
   const [fatigue, setFatigue] = useState<string>();
   const [stairs, setStairs] = useState<YN>();
@@ -142,7 +150,7 @@ export function ElderForm({ member }: { member: Member }) {
       <Q title={`Does ${n} have trouble hearing, like asking people to repeat things or turning the TV up loud?`}>
         <Seg label="Hearing" options={YES_NO} value={hearing} onChange={setHearing} />
       </Q>
-      <Footer error={error} disabled={!ready} label="Save and see results" onSave={() => save({
+      <Footer error={error} disabled={!ready} label={saveLabel ?? "Save and see results"} onSave={() => save({
         fatigue, stairs: stairs === "yes", walk: walk === "yes", illnesses: ill, weightNow: wNow || undefined, weightYearAgo: wAgo || undefined,
         steadi: Object.fromEntries(STEADI.map(([id]) => [id, steadi[id] === "yes"])), meds, seeing: seeing === "yes", hearing: hearing === "yes",
       }, mode)} />
@@ -152,8 +160,8 @@ export function ElderForm({ member }: { member: Member }) {
 
 /* ---------------------------------------------------------------- Growth */
 
-export function GrowthForm({ member, today }: { member: Member; today: string }) {
-  const { save, error } = useSave(member.id, "growth");
+export function GrowthForm({ member, today, submit, saveLabel }: { member: Member; today: string; submit?: Submit; saveLabel?: string }) {
+  const { save, error } = useSave(member.id, "growth", submit);
   const [date, setDate] = useState(today);
   const [weight, setWeight] = useState("");
   const [height, setHeight] = useState("");
@@ -170,15 +178,15 @@ export function GrowthForm({ member, today }: { member: Member; today: string })
       </div>
       <p className="text-xs text-subtle">{under2 ? "Under 2 years, measure length lying down." : "Measure standing, without shoes."} The clinic card&apos;s numbers work well.</p>
       {(!okW || !okH) && <Notice tone="warn">Please check the numbers: weight 1 to 150 kg, height 40 to 210 cm.</Notice>}
-      <Footer error={error} disabled={!date || (!weight && !height) || !okW || !okH} label="Add to chart" onSave={() => save({ date, weight: weight || undefined, height: height || undefined })} />
+      <Footer error={error} disabled={!date || (!weight && !height) || !okW || !okH} label={saveLabel ?? "Add to chart"} onSave={() => save({ date, weight: weight || undefined, height: height || undefined })} />
     </div>
   );
 }
 
 /* ---------------------------------------------------------------- Vaccines */
 
-export function VaccineForm({ member, given, today }: { member: Member; given: string[]; today: string }) {
-  const { save, error } = useSave(member.id, "vaccines");
+export function VaccineForm({ member, given, today, submit, saveLabel }: { member: Member; given: string[]; today: string; submit?: Submit; saveLabel?: string }) {
+  const { save, error } = useSave(member.id, "vaccines", submit);
   const [have, setHave] = useState<string[]>(given);
   const rows = vaccineStatus(member.dob, member.sex, have, today);
   const STATE = { done: ["Done", "bg-good-bg text-good-text"], due: ["Due now", "bg-check-bg text-check-text"], overdue: ["Catch up", "bg-act-bg text-act-text"], later: ["Later", "bg-surface-2 text-muted"] } as const;
@@ -202,15 +210,15 @@ export function VaccineForm({ member, given, today }: { member: Member; given: s
           </div>
         </section>
       ))}
-      <Footer error={error} disabled={false} label="Save vaccine card" onSave={() => save({ given: have })} />
+      <Footer error={error} disabled={false} label={saveLabel ?? "Save vaccine card"} onSave={() => save({ given: have })} />
     </div>
   );
 }
 
 /* ---------------------------------------------------------------- Milestones */
 
-export function MilestoneForm({ member, months }: { member: Member; months: number }) {
-  const { save, error } = useSave(member.id, "milestones");
+export function MilestoneForm({ member, months, submit, saveLabel }: { member: Member; months: number; submit?: Submit; saveLabel?: string }) {
+  const { save, error } = useSave(member.id, "milestones", submit);
   const [early, setEarly] = useState("0");
   const cp = checkpointFor(months, Number(early)) ?? CHECKPOINTS[0];
   const [answers, setAnswers] = useState<Record<string, MilestoneAnswer>>({});
@@ -238,15 +246,15 @@ export function MilestoneForm({ member, months }: { member: Member; months: numb
       <Q title={`Has ${member.name} lost any skills they once had, like words they used to say?`}>
         <Seg label="Lost skills" options={YES_NO} value={lost} onChange={setLost} />
       </Q>
-      <Footer error={error} disabled={!ready} label="Save and see results" onSave={() => save({ checkpoint: cp.months, answers, lostSkills: lost === "yes", weeksEarly: Number(early) })} />
+      <Footer error={error} disabled={!ready} label={saveLabel ?? "Save and see results"} onSave={() => save({ checkpoint: cp.months, answers, lostSkills: lost === "yes", weeksEarly: Number(early) })} />
     </div>
   );
 }
 
 /* ---------------------------------------------------------------- PSC-17 */
 
-export function PscForm({ member }: { member: Member }) {
-  const { save, error } = useSave(member.id, "psc");
+export function PscForm({ member, submit, saveLabel }: { member: Member; submit?: Submit; saveLabel?: string }) {
+  const { save, error } = useSave(member.id, "psc", submit);
   const [a, setA] = useState<Record<string, number>>({});
   return (
     <div className="flex flex-col gap-3 pb-10">
@@ -256,15 +264,15 @@ export function PscForm({ member }: { member: Member }) {
           <Seg label={i.text} options={PSC_OPTIONS} value={a[i.id]} onChange={(v) => setA({ ...a, [i.id]: v })} />
         </Q>
       ))}
-      <Footer error={error} disabled={PSC_ITEMS.some((i) => a[i.id] === undefined)} label="Save and see results" onSave={() => save({ answers: a })} />
+      <Footer error={error} disabled={PSC_ITEMS.some((i) => a[i.id] === undefined)} label={saveLabel ?? "Save and see results"} onSave={() => save({ answers: a })} />
     </div>
   );
 }
 
 /* ---------------------------------------------------------------- Habits */
 
-export function HabitsForm({ member, months }: { member: Member; months: number }) {
-  const { save, error } = useSave(member.id, "habits");
+export function HabitsForm({ member, months, submit, saveLabel }: { member: Member; months: number; submit?: Submit; saveLabel?: string }) {
+  const { save, error } = useSave(member.id, "habits", submit);
   const list = habitsFor(months);
   const range = sleepRange(months);
   const [a, setA] = useState<Record<string, YN>>({});
@@ -286,7 +294,7 @@ export function HabitsForm({ member, months }: { member: Member; months: number 
           <Seg label={h.question} options={YES_NO} value={a[h.id]} onChange={(v) => setA({ ...a, [h.id]: v })} />
         </Q>
       ))}
-      <Footer error={error} disabled={!ready} label="Save and see results" onSave={() => save({ answers: a, sleep: range ? s : undefined })} />
+      <Footer error={error} disabled={!ready} label={saveLabel ?? "Save and see results"} onSave={() => save({ answers: a, sleep: range ? s : undefined })} />
     </div>
   );
 }

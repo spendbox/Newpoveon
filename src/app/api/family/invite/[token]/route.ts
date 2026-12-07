@@ -1,7 +1,7 @@
 import { handleError, json, readJson } from "@/lib/http";
 import { computeEntry } from "@/lib/family/entries";
 import { scoreAdult } from "@/lib/family/adult";
-import { hasActivePlan, memberForInvite, spendInvite } from "@/lib/family/server";
+import { isPaid, memberForInvite, spendInvite } from "@/lib/family/server";
 import { supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 
 /**
@@ -14,7 +14,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/family/invite/[
     const { token } = await ctx.params;
     const member = await memberForInvite(token);
     if (!member) return json({ error: "This link has expired or was already used. Ask for a new one." }, 404);
-    if (!(await hasActivePlan(member.owner_id))) return json({ error: "This link isn't active any more. Ask for a new one." }, 402);
+    if (!isPaid(member)) return json({ error: "This link isn't active any more. Ask for a new one." }, 402);
     const body = await readJson(req, 30_000);
     if (body.consent !== true) return json({ error: "Please tick the box to confirm." }, 400);
     const c = computeEntry("adult", body.answers, member, "link");

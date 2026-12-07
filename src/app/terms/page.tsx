@@ -50,7 +50,8 @@ export default async function TermsPage() {
           id: "family", title: "Adding family members",
           body: (
             <ul>
-              <li>With an active plan you can add up to 8 family members in <Link href="/account/family">My family</Link> and use checks that fit their age.</li>
+              <li>You can add as many family members as you like in <Link href="/account/family">My family</Link> and use checks that fit their age. Each person is paid for one month at a time, at the price shown before you pay. Nothing renews automatically. When a month ends, what&apos;s saved stays viewable; renew to run new checks.</li>
+              <li>You can <Link href="/family-check">start a check for a family member</Link> before you have an account. Paying saves it and creates your account with the email you give.</li>
               <li>You may add a grown-up (18 or over) only if they know and agree. You may add a child only if you are their parent or legal guardian. We record the confirmation you give when you add someone.</li>
               <li>If you answer for someone, give your honest best answers. Results are only as good as the answers, and questions about feelings are left out because only the person can answer those.</li>
               <li>If you send a family member a private link, they choose whether to answer. What they answer is saved to your family record, except their wellbeing, mood and worry answers, which are shown only to them.</li>

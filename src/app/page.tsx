@@ -71,6 +71,9 @@ export default async function HomePage() {
               Your wellbeing, heart age, diabetes and kidney risk, and more. Ten minutes, on your phone.
             </p>
             <div style={{ "--d": "280ms" } as React.CSSProperties} className="pv-rise mt-8 max-w-md"><StartButton tone="sun" /></div>
+            <Link href="/family-check" style={{ "--d": "320ms" } as React.CSSProperties} className="pv-rise mt-3 flex max-w-md min-h-[54px] items-center justify-center gap-2 rounded-[var(--radius-md)] px-6 text-[16px] font-semibold whitespace-nowrap text-white ring-1 ring-white/30 transition hover:bg-white/10">
+              <Icon name="family" size={20} strokeWidth={2} /> Check on Mama, Papa or a child
+            </Link>
             <p style={{ "--d": "360ms" } as React.CSSProperties} className="pv-rise mt-5 flex items-center gap-2 text-[13px] text-white/55">
               <Icon name="shield" size={16} strokeWidth={2} /> Built on WHO screening tools. Private. Not a diagnosis.
             </p>
@@ -235,11 +238,16 @@ export default async function HomePage() {
             <p className={`${label} text-primary`}>For the people you love</p>
             <h2 id="family" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] md:text-[56px]">Do it for yourself. Then send it to Mama and Papa.</h2>
             <p className="mt-4 max-w-md text-[17px] leading-relaxed text-muted">The people who raised you deserve to walk into their next check-up knowing what to ask. Ten minutes, no needles, and the questions are simple enough to answer together.</p>
-            <a href={whatsappShareLink(`I just checked my health on ${site.appName}. Ten minutes, no needles. Do yours too: ${site.siteUrl}`)} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#10221D] px-6 py-3.5 text-[16px] font-semibold text-white transition hover:bg-[#136F58]">
-              <Icon name="whatsapp" className="h-5 w-5" /> Send it on WhatsApp
-            </a>
-            <p className="mt-6 max-w-md text-[15px] leading-relaxed text-muted">
-              Looking after children or older parents? <Link href="/account/family" className="font-semibold text-ink underline decoration-primary/40 underline-offset-4 hover:decoration-primary">My family</Link> keeps their checks in one place: growth charts and vaccines for children, strength and falls checks for parents.
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/family-check" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#136F58] px-6 py-3.5 text-[16px] font-semibold text-white transition hover:bg-[#10221D]">
+                <Icon name="family" size={20} strokeWidth={2} /> Check on someone you love
+              </Link>
+              <a href={whatsappShareLink(`I just checked my health on ${site.appName}. Ten minutes, no needles. Do yours too: ${site.siteUrl}`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#10221D] px-6 py-3.5 text-[16px] font-semibold text-white transition hover:bg-[#136F58]">
+                <Icon name="whatsapp" className="h-5 w-5" /> Send it on WhatsApp
+              </a>
+            </div>
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted">
+              Answer together or for them. Health checks for parents, plus strength and falls checks after 60. Growth charts, vaccines and milestones for children.
             </p>
           </Reveal>
           <div className="grid grid-cols-2 grid-rows-2 gap-3 md:gap-4">
