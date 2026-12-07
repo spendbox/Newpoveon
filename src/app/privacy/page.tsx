@@ -39,6 +39,7 @@ export default function PrivacyPage() {
                 <li><strong>Lab results</strong> for a test you ask us to arrange, such as the Biological Age Check: the results our team enters from the lab report, the lab&apos;s name and reference, the date of the test and the biological age we work out from them. Each entry records which staff member made it, so results can be checked.</li>
                 <li><strong>Your Poveon ID</strong>: a short code (like PV-7K3M9Q) given to every account, so we can match your WhatsApp messages and lab results to the right account. It contains no personal information.</li>
                 <li><strong>Your plan</strong>, if you have one: the areas you chose, your settings (such as your wake-up time or starting weight), the days you tick off and the weights you log.</li>
+                <li><strong>Family members you add</strong>: their name or nickname, how they are related to you, date of birth, sex and (if you give it) genotype, the confirmation you gave when adding them, and the checks done for them (health check answers, falls and frailty checks, children&apos;s growth measurements, vaccines ticked, milestones, PSC-17 and habits answers) with their results. Only you can see them. If a family member answers from a private link you sent, their answers are saved to your record, except wellbeing, mood and worry, which are shown only to them and never stored. If you start a check for a family member before paying, the answers are kept with your payment for up to 7 days, and deleted if you don&apos;t pay.</li>
                 <li><strong>Messages</strong> you send us by email or WhatsApp, for example to request a lab test or medicine.</li>
               </ul>
               <p><strong>Information from others:</strong> Paystack tells us whether your payment succeeded, the amount and a reference. <strong>We never see or store your card or bank details.</strong></p>
@@ -63,6 +64,7 @@ export default function PrivacyPage() {
               <ul>
                 <li><strong>To show and email your results, and keep your history:</strong> based on your <strong>explicit consent</strong>, which you give when you tick the consent box. You can withdraw it at any time (see section 9).</li>
                 <li><strong>To provide a doctor consult you book</strong>, including sharing your voice note, note, attachments and (if you choose) your latest results with the doctor: to perform our <strong>contract</strong> with you, and with your <strong>explicit consent</strong> for the health information involved.</li>
+                <li><strong>To keep checks for family members you add:</strong> based on <strong>explicit consent</strong>. For a grown-up, you confirm they know and agree, or they agree themselves when they answer from a private link. For a child, you consent as their parent or guardian. Remove a family member at any time to delete their information.</li>
                 <li><strong>To take payments and keep accounting records:</strong> to perform our contract with you, and to meet our <strong>legal obligations</strong> under Nigerian tax and company law.</li>
                 <li><strong>To send you emails you need</strong>, such as your results, login codes and booking confirmations: to perform our contract with you.</li>
                 <li><strong>To run your plan</strong>, including working out each week&apos;s targets and sending your Sunday summary and midweek nudge: to perform our contract with you. You can switch the emails off at any time on your plan page.</li>
@@ -77,7 +79,7 @@ export default function PrivacyPage() {
           id: "automated", title: "How your scores are worked out",
           body: (
             <>
-              <p>Your results are calculated automatically from your answers using published, validated screening tools (such as the WHO cardiovascular risk charts, FINDRISC, PHQ-9, GAD-7, AUDIT-C, STOP-Bang and the WHO-5 Well-Being Index). They are <strong>estimates, not a diagnosis</strong>, and they are not used to make any decision about you that has legal or similarly significant effects.</p>
+              <p>Your results are calculated automatically from your answers using published, validated screening tools (such as the WHO cardiovascular risk charts, FINDRISC, PHQ-9, GAD-7, AUDIT-C, STOP-Bang and the WHO-5 Well-Being Index; for family members also the FRAIL scale, the CDC STEADI falls checklist, the WHO growth charts, CDC milestone checklists and the PSC-17). They are <strong>estimates, not a diagnosis</strong>, and they are not used to make any decision about you that has legal or similarly significant effects.</p>
               <p>You can always ask one of our doctors to review your results with you.</p>
             </>
           ),

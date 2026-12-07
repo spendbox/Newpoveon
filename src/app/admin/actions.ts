@@ -316,8 +316,15 @@ export async function savePlanPerks(f: FormData) {
   value = Math.min(1_000_000, value);
   const months = Math.round(Number(f.get("plan_months") || 1));
   if (!Number.isFinite(months) || months < 1 || months > 24) throw new Error("The plan length must be between 1 and 24 months.");
-  const { error } = await supabaseAdmin().from("booking_settings").upsert({ id: 1, plan_price_naira: price, plan_months: months, plan_discount_type: type, plan_discount_value: value, updated_at: new Date().toISOString() });
+  const family = Math.round(Number(f.get("family_price_naira") || 750));
+  if (!Number.isFinite(family) || family < 100 || family > 1_000_000) throw new Error("The family member price must be between ₦100 and ₦1,000,000.");
+  const row = { id: 1, plan_price_naira: price, plan_months: months, plan_discount_type: type, plan_discount_value: value, updated_at: new Date().toISOString() };
+  let { error } = await supabaseAdmin().from("booking_settings").upsert({ ...row, family_price_naira: family });
+  // Before SQL 25 there's no family price column: save the rest.
+  if (error) ({ error } = await supabaseAdmin().from("booking_settings").upsert(row));
   if (error) throw new Error("Couldn't save. Have SQL 14 and SQL 16 been run?");
+  revalidatePath("/account/family");
+  revalidatePath("/family-check");
   revalidatePath("/admin/consults");
   revalidatePath("/doctor");
   revalidatePath("/account/plan");

@@ -27,7 +27,7 @@ export async function startCheckCheckout(screening: { id: string; email: string;
 }
 
 /** Find the account for an email, or create one (they set a password later with an emailed code). */
-async function accountFor(email: string): Promise<{ id: string; created: boolean }> {
+export async function accountFor(email: string): Promise<{ id: string; created: boolean }> {
   const sb = supabaseAdmin();
   const { data: p } = await sb.from("profiles").select("id").ilike("email", email).maybeSingle();
   if (p) return { id: p.id, created: false };

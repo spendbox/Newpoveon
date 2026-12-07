@@ -55,7 +55,7 @@ export async function loadPayments(): Promise<{ payments: Payment[]; needsSql: b
     ...pp.rows.map((r): Payment => ({
       id: r.id, table: "plan_purchases", source: r.kind === "check" ? "check" : "plan", amountKobo: r.amount_kobo,
       paidAt: r.paid_at ?? r.created_at, name: who(r)?.full_name ?? null, email: r.email ?? who(r)?.email ?? null, phone: who(r)?.phone ?? null,
-      memberCode: who(r)?.member_code ?? null, reference: r.reference, via: "paystack", description: r.kind === "check" ? "Health check (online)" : "Poveon plan (online)",
+      memberCode: who(r)?.member_code ?? null, reference: r.reference, via: "paystack", description: r.kind === "check" ? "Health check (online)" : r.kind === "family" ? "Family member, 1 month (online)" : "Poveon plan (online)",
       refundedAt: r.refunded_at ?? null, refundNote: r.refund_note ?? null, enteredBy: null, status: null,
     })),
     ...bk.rows.map((r): Payment => ({

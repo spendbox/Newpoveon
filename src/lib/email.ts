@@ -7,7 +7,7 @@ import { clockTime } from "@/lib/time";
 
 export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY);
 
-const esc = (s: unknown) =>
+export const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** Sends an email. Never throws: a failed email must not break saving results or a booking. */

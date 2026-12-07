@@ -10,8 +10,10 @@ const pad = (n: string | number) => String(n).padStart(2, "0");
  * Date of birth as three simple boxes (day, month, year): quicker on a phone than scrolling a calendar back decades.
  * Shows the age it works out, so people can check it at a glance.
  */
-export function DobInput({ value, onChange, minAge = 18, maxAge = 100, idPrefix = "dob" }: {
+export function DobInput({ value, onChange, minAge = 18, maxAge = 100, idPrefix = "dob", describe }: {
   value: string | undefined; onChange: (v: string | undefined) => void; minAge?: number; maxAge?: number; idPrefix?: string;
+  /** Words shown under a valid date, instead of "You're 36." */
+  describe?: (iso: string) => string;
 }) {
   const [y0, m0, d0] = value ? value.split("-") : ["", "", ""];
   const [d, setD] = useState(d0 ? String(Number(d0)) : "");
@@ -20,13 +22,13 @@ export function DobInput({ value, onChange, minAge = 18, maxAge = 100, idPrefix 
 
   const iso = d && m && y.length === 4 ? `${y}-${pad(m)}-${pad(d)}` : null;
   const age = iso ? ageFromDob(iso) : null;
-  const problem = iso === null ? null : age === null ? "That date doesn't exist. Please check the day and month." : age < minAge ? `This check is for adults aged ${minAge} and over.` : age > maxAge ? "Please check the year." : null;
+  const problem = iso === null ? null : age === null ? "That date doesn't exist. Please check the day and month." : age < 0 || new Date(iso) > new Date() ? "That date is in the future." : age < minAge ? `This check is for adults aged ${minAge} and over.` : age > maxAge ? "Please check the year." : null;
 
   function commit(nd: string, nm: string, ny: string) {
     setD(nd); setM(nm); setY(ny);
     const v = nd && nm && ny.length === 4 ? `${ny}-${pad(nm)}-${pad(nd)}` : null;
     const a = v ? ageFromDob(v) : null;
-    onChange(v && a !== null && a >= minAge && a <= maxAge ? v : undefined);
+    onChange(v && a !== null && a >= minAge && a <= maxAge && new Date(v) <= new Date() ? v : undefined);
   }
 
   return (
@@ -51,7 +53,7 @@ export function DobInput({ value, onChange, minAge = 18, maxAge = 100, idPrefix 
         </div>
       </div>
       <p className="mt-2 min-h-[20px] text-sm font-medium" aria-live="polite">
-        {problem ? <span className="text-check-text" role="alert">{problem}</span> : age !== null ? <span className="text-primary">You&apos;re {age}.</span> : null}
+        {problem ? <span className="text-check-text" role="alert">{problem}</span> : age !== null && iso ? <span className="text-primary">{describe ? describe(iso) : `You're ${age}.`}</span> : null}
       </p>
     </div>
   );

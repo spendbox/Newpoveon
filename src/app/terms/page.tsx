@@ -47,6 +47,20 @@ export default async function TermsPage() {
           body: <p>You must be 18 or over and able to agree to these terms. The information you give must be true and your own. You may book a consult for someone else only with their permission.</p>,
         },
         {
+          id: "family", title: "Adding family members",
+          body: (
+            <ul>
+              <li>You can add as many family members as you like in <Link href="/account/family">My family</Link> and use checks that fit their age. Each person is paid for one month at a time, at the price shown before you pay. Nothing renews automatically. When a month ends, what&apos;s saved stays viewable; renew to run new checks.</li>
+              <li>You can <Link href="/family-check">start a check for a family member</Link> before you have an account. Paying saves it and creates your account with the email you give.</li>
+              <li>You may add a grown-up (18 or over) only if they know and agree. You may add a child only if you are their parent or legal guardian. We record the confirmation you give when you add someone.</li>
+              <li>If you answer for someone, give your honest best answers. Results are only as good as the answers, and questions about feelings are left out because only the person can answer those.</li>
+              <li>If you send a family member a private link, they choose whether to answer. What they answer is saved to your family record, except their wellbeing, mood and worry answers, which are shown only to them.</li>
+              <li>Family checks are screening tools, not a diagnosis. For a child, the clinic, vaccination card and their doctor are the final word.</li>
+              <li>You can change or remove a family member at any time. Removing them deletes everything saved for them.</li>
+            </ul>
+          ),
+        },
+        {
           id: "account", title: "Your account",
           body: (
             <ul>
