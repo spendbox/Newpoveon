@@ -72,7 +72,7 @@ export default async function HomePage() {
             </p>
             <div style={{ "--d": "280ms" } as React.CSSProperties} className="pv-rise mt-8 max-w-md"><StartButton tone="sun" /></div>
             <Link href="/family-check" style={{ "--d": "320ms" } as React.CSSProperties} className="pv-rise mt-3 flex max-w-md min-h-[54px] items-center justify-center gap-2 rounded-[var(--radius-md)] px-6 text-[16px] font-semibold whitespace-nowrap text-white ring-1 ring-white/30 transition hover:bg-white/10">
-              <Icon name="family" size={20} strokeWidth={2} /> Check on Mama, Papa or a child
+              <Icon name="family" size={20} strokeWidth={2} /> Check a family member
             </Link>
             <p style={{ "--d": "360ms" } as React.CSSProperties} className="pv-rise mt-5 flex items-center gap-2 text-[13px] text-white/55">
               <Icon name="shield" size={16} strokeWidth={2} /> Built on WHO screening tools. Private. Not a diagnosis.
