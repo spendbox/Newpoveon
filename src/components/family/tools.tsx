@@ -37,7 +37,7 @@ function useSave(member: Member, kind: EntryKind, submit?: Submit) {
     }
     const j = await r?.json().catch(() => null);
     if (r?.status === 402 && j?.paywall) {
-      setWall({ price: j.price, renew: !!j.renew, entry: { kind, mode, data }, name: member.name, memberId, back: () => setWall(null) });
+      setWall({ price: j.price, renew: !!j.renew, entries: [{ kind, mode, data }], name: member.name, memberId, back: () => setWall(null) });
       window.scrollTo({ top: 0, behavior: "smooth" });
       return false;
     }
@@ -334,7 +334,7 @@ export function AdultCheck({ member, paid = true }: { member: Member; paid?: boo
       const r = await fetch("/api/family/entry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ memberId: member.id, kind: "adult", mode, data: answers }) }).catch(() => null);
       const j = await r?.json().catch(() => null);
       if (r?.status === 402 && j?.paywall) {
-        setWall({ price: j.price, renew: !!j.renew, entry: { kind: "adult", mode, data: answers } });
+        setWall({ price: j.price, renew: !!j.renew, entries: [{ kind: "adult", mode, data: answers }] });
         window.scrollTo({ top: 0 });
         return {};
       }

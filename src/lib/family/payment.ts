@@ -11,7 +11,7 @@ import { computeEntry } from "./entries";
 import { cleanMember, consentText, ENTRY_KINDS, extendPaidUntil, isChild, type EntryKind, type EntryMode, type Member } from "./members";
 
 /** A check started before having an account: who it's for, and what was answered. Kept until paid. */
-export interface Draft { member: Omit<Member, "id">; kind: EntryKind; mode: EntryMode; data: unknown }
+export interface Draft { member: Omit<Member, "id">; kind: EntryKind; mode: EntryMode; data: unknown; more?: PendingEntry[] }
 
 /** Answers filled in for someone already in My family, before their month was paid. Saved once paid. */
 export interface PendingEntry { kind: EntryKind; mode: EntryMode; data: unknown }
@@ -26,6 +26,21 @@ export function cleanEntry(input: unknown, member: Member): PendingEntry | null 
   return { kind, mode, data: r.data };
 }
 
+/** One or several sets of answers ({ entries: [...] }, or a single one). Each kind at most once. */
+export function cleanEntries(input: unknown, member: Member): PendingEntry[] | null {
+  if (!input || typeof input !== "object") return null;
+  const raw = (input as { entries?: unknown }).entries;
+  const list: unknown[] = Array.isArray(raw) ? raw : [input];
+  if (!list.length || list.length > ENTRY_KINDS.length) return null;
+  const out: PendingEntry[] = [];
+  for (const x of list) {
+    const e = cleanEntry(x, member);
+    if (!e || out.some((o) => o.kind === e.kind)) return null;
+    out.push(e);
+  }
+  return out;
+}
+
 export const isFamilyReference = (r: unknown): r is string => typeof r === "string" && /^FM-[A-Za-z0-9_-]{6,40}$/.test(r);
 
 /** Clean a draft from the browser. Returns null if anything is wrong or the answers are incomplete. */
@@ -37,10 +52,16 @@ export function cleanDraft(input: unknown): Draft | null {
   const mode: EntryMode = r.mode === "together" ? "together" : "proxy";
   if (!member || !kind) return null;
   if (!computeEntry(kind, r.data, { ...member, id: "draft" }, mode)) return null;
-  return { member, kind, mode, data: r.data };
+  // A child's full check: the other sections, filled in one after another, paid for once.
+  let more: PendingEntry[] | undefined;
+  if (r.more !== undefined) {
+    more = cleanEntries({ entries: r.more }, { ...member, id: "draft" }) ?? undefined;
+    if (!more || more.some((e) => e.kind === kind)) return null;
+  }
+  return { member, kind, mode, data: r.data, ...(more ? { more } : {}) };
 }
 
-async function start(p: { email: string; userId: string | null; memberId: string | null; pending: Draft | PendingEntry | null; callbackUrl: string; label: string }) {
+async function start(p: { email: string; userId: string | null; memberId: string | null; pending: Draft | { entries: PendingEntry[] } | null; callbackUrl: string; label: string }) {
   const { familyPrice } = await loadPlanSettings();
   const reference = `FM-${randomToken(9)}`;
   const { error } = await supabaseAdmin().from("plan_purchases").insert({
@@ -55,9 +76,9 @@ async function start(p: { email: string; userId: string | null; memberId: string
 }
 
 /** Pay for one month for someone already in My family. With answers filled in first, they're saved once paid. */
-export function startMemberCheckout(owner: { id: string; email: string }, member: Pick<Member, "id" | "name">, entry: PendingEntry | null = null) {
-  const back = `${site.siteUrl}/account/family/${member.id}${entry ? `/${entry.kind}` : ""}`;
-  return start({ email: owner.email, userId: owner.id, memberId: member.id, pending: entry, callbackUrl: back, label: member.name });
+export function startMemberCheckout(owner: { id: string; email: string }, member: Pick<Member, "id" | "name">, entries: PendingEntry[] = []) {
+  const back = `${site.siteUrl}/account/family/${member.id}${entries.length === 1 ? `/${entries[0].kind}` : ""}`;
+  return start({ email: owner.email, userId: owner.id, memberId: member.id, pending: entries.length ? { entries } : null, callbackUrl: back, label: member.name });
 }
 
 /** Pay to save a check started on the public page. The account is made (or found) once paid. */
@@ -96,9 +117,10 @@ export async function confirmFamilyPayment(reference: string, source: "webhook" 
       await sb.from("family_members").update({ paid_until: extendPaidUntil(m.paid_until, today), updated_at: new Date().toISOString() }).eq("id", purchase.family_member_id);
       // Answers filled in before paying: save them now.
       const member = m as Member;
-      const entry = purchase.pending ? cleanEntry(purchase.pending, member) : null;
-      const c = entry ? computeEntry(entry.kind, entry.data, member, entry.mode) : null;
-      if (entry && c) await sb.from("family_entries").insert({ member_id: member.id, owner_id: m.owner_id, kind: entry.kind, mode: entry.mode, data: c.data, result: c.result });
+      for (const e of (purchase.pending ? cleanEntries(purchase.pending, member) : null) ?? []) {
+        const c = computeEntry(e.kind, e.data, member, e.mode);
+        if (c) await sb.from("family_entries").insert({ member_id: member.id, owner_id: m.owner_id, kind: e.kind, mode: e.mode, data: c.data, result: c.result });
+      }
       if (purchase.pending) await sb.from("plan_purchases").update({ pending: null }).eq("id", purchase.id);
     }
     return done();
@@ -111,8 +133,10 @@ export async function confirmFamilyPayment(reference: string, source: "webhook" 
     ...draft.member, owner_id: account.id, consent: consentText(draft.member.name, isChild(draft.member.dob)), consent_at: purchase.created_at, paid_until: extendPaidUntil(null, today),
   }).select("id").single();
   if (error || !member) throw error ?? new Error("Couldn't add the family member");
-  const c = computeEntry(draft.kind, draft.data, { ...draft.member, id: member.id }, draft.mode);
-  if (c) await sb.from("family_entries").insert({ member_id: member.id, owner_id: account.id, kind: draft.kind, mode: draft.mode, data: c.data, result: c.result });
+  for (const e of [{ kind: draft.kind, mode: draft.mode, data: draft.data }, ...(draft.more ?? [])]) {
+    const c = computeEntry(e.kind, e.data, { ...draft.member, id: member.id }, e.mode);
+    if (c) await sb.from("family_entries").insert({ member_id: member.id, owner_id: account.id, kind: e.kind, mode: e.mode, data: c.data, result: c.result });
+  }
   await sb.from("plan_purchases").update({ user_id: account.id, family_member_id: member.id, pending: null }).eq("id", purchase.id);
 
   if (emailConfigured()) {

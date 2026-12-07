@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { Button, Notice, inputCls } from "@/components/ui";
 import { DobInput } from "@/components/dob-input";
-import { ageText, consentText, GENOTYPES, isChild, RELATION_LABEL, RELATIONS, type Member, type Relation, type Sex, type Genotype } from "@/lib/family/members";
+import { ageText, consentText, toolsFor, GENOTYPES, isChild, RELATION_LABEL, RELATIONS, type Member, type Relation, type Sex, type Genotype } from "@/lib/family/members";
 
 async function send(method: "POST" | "PATCH" | "DELETE", body: unknown): Promise<{ ok: boolean; id?: string; error?: string }> {
   const r = await fetch("/api/family", { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
@@ -93,7 +93,8 @@ export function MemberForm({ member, onDone, onDraft }: {
       return;
     }
     // New person: nothing is charged yet. Their page opens, a check is filled in, then the pay screen.
-    router.push(`/account/family/${r.id}`);
+    // Several checks (a child, or a parent 60+): straight into the full check. Otherwise their page.
+    router.push(dob && sex && toolsFor({ dob, sex }).length > 1 ? `/account/family/${r.id}/check` : `/account/family/${r.id}`);
     router.refresh();
   }
 

@@ -17,7 +17,7 @@ export default async function FamilyCheckPage() {
   return (
     <>
       <div className="bg-[#0E2A24]"><SiteHeader back /></div>
-      <main className="mx-auto w-full max-w-2xl px-5 pt-4 pb-24">
+      <main className="mx-auto w-full max-w-2xl min-w-0 px-5 pt-4 pb-24">
         <FamilyStart price={s?.familyPrice ?? 750} signedInEmail={user?.email ?? null} today={lagosDay()} />
       </main>
     </>

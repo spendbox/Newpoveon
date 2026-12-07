@@ -10,7 +10,7 @@ import { currentUser, supabaseConfigured } from "@/lib/supabase/server";
 export async function POST(req: Request) {
   try {
     if (!supabaseConfigured() || !paystackConfigured()) return json({ error: "Saving isn't switched on yet." }, 503);
-    const body = await readJson(req, 40_000);
+    const body = await readJson(req, 80_000);
     if (body.consent !== true) return json({ error: "Please tick the box to confirm." }, 400);
     const draft = cleanDraft(body.draft);
     if (!draft) return json({ error: "Some answers are missing. Please go back and check." }, 400);
