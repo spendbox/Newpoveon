@@ -25,7 +25,7 @@ export default async function FamilyPage({ searchParams }: PageProps<"/account/f
   const price = settings.familyPrice;
   return (
     <div className="max-w-3xl">
-      <PageHead eyebrow="Care" title="My family" sub={`Look after the people you love: Mama and Papa, your partner, your children. Each person gets checks that fit their age, for ₦${price.toLocaleString("en-NG")} a month each.`} />
+      <PageHead eyebrow="Care" title="My family" sub={`Look after the people you love: Mom and Dad, your partner, your children. Each person gets checks that fit their age, for ₦${price.toLocaleString("en-NG")} a month each.`} />
       {members.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2">
           {members.map((m) => {

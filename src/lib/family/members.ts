@@ -131,7 +131,7 @@ export function consentText(name: string, child: boolean): string {
     : `${name} knows I'm adding them and agrees that I can keep their health answers here.`;
 }
 
-/** "Mama", "Papa", or their name, for friendly headings. */
+/** "Mom", "Dad", or their name, for friendly headings. */
 export function firstName(m: Pick<Member, "name">): string {
   return m.name.split(" ")[0];
 }

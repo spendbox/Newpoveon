@@ -15,7 +15,7 @@ export function FamilyBoxes({ members, today, price }: { members: Member[]; toda
     };
   });
   boxes.push({
-    href: members.length ? "/account/family?add=1" : "/account/family", icon: "family", label: "Add someone", value: members.length ? "Add another" : "Mama, Papa, a child",
+    href: members.length ? "/account/family?add=1" : "/account/family", icon: "family", label: "Add someone", value: members.length ? "Add another" : "Mom, Dad, a child",
     note: `Checks that fit their age · ₦${price.toLocaleString("en-NG")} a month each`, look: members.length ? undefined : "dark", wide: !members.length,
   });
   return <HomeBoxes boxes={boxes} />;

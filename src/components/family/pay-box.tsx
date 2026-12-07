@@ -14,7 +14,7 @@ export async function payForMember(memberId: string): Promise<string | null> {
   return j?.error ?? "We couldn't start the payment. Please try again.";
 }
 
-/** "Start Mama's checks": shown when a family member's month isn't paid. */
+/** "Start Mom's checks": shown when a family member's month isn't paid. */
 export function PayBox({ memberId, name, price, renew = false, ended }: { memberId: string; name: string; price: number; renew?: boolean; ended?: string | null }) {
   const [error, setError] = useState<string | null>(null);
   return (

@@ -66,7 +66,7 @@ export function MemberForm({ member, onDone, price, onDraft }: {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="fm-name" className="text-sm font-semibold">What do you call them?</label>
-        <input id="fm-name" maxLength={40} autoCapitalize="words" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Mama, Papa, Tolu" />
+        <input id="fm-name" maxLength={40} autoCapitalize="words" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Mom, Dad, Tolu" />
       </div>
       <Pills label="They are my" options={RELATIONS.map((r) => [r, RELATION_LABEL[r]])} value={relation} onChange={setRelation} />
       <fieldset>

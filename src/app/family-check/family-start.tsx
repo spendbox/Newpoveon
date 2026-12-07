@@ -60,7 +60,7 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
       <>
         <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">For the people you love</p>
         <h1 className="mt-2 text-[34px] leading-[1.05] font-bold md:text-[44px]">Check on someone you love</h1>
-        <p className="mt-3 text-[17px] text-muted">Mama, Papa, your partner or your child. Answer together or for them. Start now, no account needed.</p>
+        <p className="mt-3 text-[17px] text-muted">Mom, Dad, your partner or your child. Answer together or for them. Start now, no account needed.</p>
         <ul className="mt-5 grid gap-2 text-[15px] sm:grid-cols-3">
           {[["clipboard", "Grown-ups", "Heart, blood pressure, sugar and more"], ["walk", "Parents 60+", "Strength, falls, medicines, eyes and ears"], ["ruler", "Children", "Growth, vaccines, milestones, habits"]].map(([icon, t, d]) => (
             <li key={t} className="rounded-[var(--radius-lg)] border border-line bg-surface p-3.5">

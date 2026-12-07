@@ -8,7 +8,7 @@ import { FamilyStart } from "./family-start";
 
 export const metadata: Metadata = {
   title: "Check on someone you love",
-  description: "A health check for Mama or Papa, growth and vaccines for your children. Start now, no account needed.",
+  description: "A health check for Mom or Dad, growth and vaccines for your children. Start now, no account needed.",
 };
 
 /** Start a check for a family member without an account. Paying saves it and makes the account. */
