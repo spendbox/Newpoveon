@@ -236,7 +236,7 @@ export default async function HomePage() {
         <div className="grid items-center gap-10 md:grid-cols-[1fr_1.15fr] md:gap-16">
           <Reveal>
             <p className={`${label} text-primary`}>For the people you love</p>
-            <h2 id="family" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] md:text-[56px]">Do it for yourself. Then send it to Mom and Dad.</h2>
+            <h2 id="family" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] md:text-[56px]">Do it for yourself. And do it for your family member.</h2>
             <p className="mt-4 max-w-md text-[17px] leading-relaxed text-muted">The people who raised you deserve to walk into their next check-up knowing what to ask. Ten minutes, no needles, and the questions are simple enough to answer together.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/family-check" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#136F58] px-6 py-3.5 text-[16px] font-semibold text-white transition hover:bg-[#10221D]">
