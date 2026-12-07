@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { site } from "@/config/site";
 import { Icon } from "@/components/icons";
@@ -50,7 +51,12 @@ export default async function FamilyPage({ searchParams }: PageProps<"/account/f
         </ul>
       )}
       {adding ? (
-        <section className="mt-6 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-6">
+        <section className="mt-6 overflow-hidden rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-6">
+          {members.length === 0 && (
+            <div className="relative -mx-5 -mt-5 mb-5 aspect-[16/9] md:-mx-6 md:-mt-6 md:aspect-[5/2]">
+              <Image src="/photos/mom-baby.jpg" alt="A smiling mother holding her wide-eyed baby" fill priority sizes="(min-width: 768px) 768px, 100vw" className="object-cover object-[50%_35%]" />
+            </div>
+          )}
           <h2 className="text-2xl font-semibold">Add someone</h2>
           <p className="mt-1 mb-5 text-[15px] text-muted">Only you can see who you add and what&apos;s saved for them. After adding, you&apos;ll pay ₦{price.toLocaleString("en-NG")} for their first month.</p>
           <MemberForm price={price} />

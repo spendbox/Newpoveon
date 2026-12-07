@@ -250,7 +250,7 @@ export default async function HomePage() {
               Answer together or for them. Health checks for parents, plus strength and falls checks after 60. Growth charts, vaccines and milestones for children.
             </p>
           </Reveal>
-          <div className="grid grid-cols-2 grid-rows-2 gap-3 md:gap-4">
+          <div className="grid grid-cols-2 gap-3 md:gap-4">
             <Reveal delay={120} className="pv-photo relative row-span-2 overflow-hidden rounded-[24px]">
               <Image src="/photos/open-arms.jpg" alt="A smiling young man in glasses holding his arms out" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-[50%_20%]" />
             </Reveal>
@@ -259,6 +259,9 @@ export default async function HomePage() {
             </Reveal>
             <Reveal delay={360} className="pv-photo relative aspect-[4/5] overflow-hidden rounded-[24px]">
               <Image src="/photos/papa-hat.jpg" alt="An older man in glasses and a hat, smiling" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-top" />
+            </Reveal>
+            <Reveal delay={480} className="pv-photo relative col-span-2 aspect-[16/9] overflow-hidden rounded-[24px]">
+              <Image src="/photos/mom-baby.jpg" alt="A smiling mother holding her wide-eyed baby" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover object-[50%_35%]" />
             </Reveal>
           </div>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Button, Notice, ResultCard, StatusLabel, inputCls } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { MemberForm } from "@/components/family/member-form";
@@ -58,14 +59,23 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
   if (step === "who" || !member || !m) {
     return (
       <>
+        <div className="relative mb-6 aspect-[16/9] overflow-hidden rounded-[24px] md:aspect-[2/1]">
+          <Image src="/photos/baby-hat.jpg" alt="A smiling baby in a pink knitted hat" fill priority sizes="(min-width: 768px) 672px, 100vw" className="object-cover object-[62%_35%]" />
+        </div>
         <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">For the people you love</p>
         <h1 className="mt-2 text-[34px] leading-[1.05] font-bold md:text-[44px]">Check on someone you love</h1>
         <p className="mt-3 text-[17px] text-muted">Mom, Dad, your partner or your child. Answer together or for them. Start now, no account needed.</p>
         <ul className="mt-5 grid gap-2 text-[15px] sm:grid-cols-3">
-          {[["clipboard", "Grown-ups", "Heart, blood pressure, sugar and more"], ["walk", "Parents 60+", "Strength, falls, medicines, eyes and ears"], ["ruler", "Children", "Growth, vaccines, milestones, habits"]].map(([icon, t, d]) => (
-            <li key={t} className="rounded-[var(--radius-lg)] border border-line bg-surface p-3.5">
-              <Icon name={icon as "walk"} size={20} strokeWidth={2} className="text-primary" />
-              <span className="mt-1.5 block font-semibold">{t}</span><span className="block text-sm text-muted">{d}</span>
+          {[
+            ["/photos/open-arms.jpg", "50% 20%", "A smiling young man holding his arms out", "Grown-ups", "Heart, blood pressure, sugar and more"],
+            ["/photos/papa-hat.jpg", "50% 15%", "An older man in a hat, smiling", "Parents 60+", "Strength, falls, medicines, eyes and ears"],
+            ["/photos/baby-sleeping.jpg", "35% 50%", "A newborn baby sleeping, wrapped in a blanket", "Children", "Growth, vaccines, milestones, habits"],
+          ].map(([src, pos, alt, t, d]) => (
+            <li key={t} className="flex items-center gap-3 overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface p-2.5 sm:flex-col sm:items-stretch sm:p-0">
+              <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[var(--radius-md)] sm:aspect-[4/3] sm:h-auto sm:w-full sm:rounded-none">
+                <Image src={src} alt={alt} fill sizes="(min-width: 640px) 220px, 64px" className="object-cover" style={{ objectPosition: pos }} />
+              </span>
+              <span className="min-w-0 sm:px-3.5 sm:pb-3.5"><span className="block font-semibold">{t}</span><span className="block text-sm text-muted">{d}</span></span>
             </li>
           ))}
         </ul>
