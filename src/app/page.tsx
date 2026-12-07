@@ -238,6 +238,9 @@ export default async function HomePage() {
             <a href={whatsappShareLink(`I just checked my health on ${site.appName}. Ten minutes, no needles. Do yours too: ${site.siteUrl}`)} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#10221D] px-6 py-3.5 text-[16px] font-semibold text-white transition hover:bg-[#136F58]">
               <Icon name="whatsapp" className="h-5 w-5" /> Send it on WhatsApp
             </a>
+            <p className="mt-6 max-w-md text-[15px] leading-relaxed text-muted">
+              Looking after children or older parents? <Link href="/account/family" className="font-semibold text-ink underline decoration-primary/40 underline-offset-4 hover:decoration-primary">My family</Link> keeps their checks in one place: growth charts and vaccines for children, strength and falls checks for parents.
+            </p>
           </Reveal>
           <div className="grid grid-cols-2 grid-rows-2 gap-3 md:gap-4">
             <Reveal delay={120} className="pv-photo relative row-span-2 overflow-hidden rounded-[24px]">
