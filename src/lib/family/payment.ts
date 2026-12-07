@@ -13,6 +13,19 @@ import { cleanMember, consentText, ENTRY_KINDS, extendPaidUntil, isChild, type E
 /** A check started before having an account: who it's for, and what was answered. Kept until paid. */
 export interface Draft { member: Omit<Member, "id">; kind: EntryKind; mode: EntryMode; data: unknown }
 
+/** Answers filled in for someone already in My family, before their month was paid. Saved once paid. */
+export interface PendingEntry { kind: EntryKind; mode: EntryMode; data: unknown }
+
+/** Clean answers for a family member. Returns null if anything is wrong or the answers are incomplete. */
+export function cleanEntry(input: unknown, member: Member): PendingEntry | null {
+  if (!input || typeof input !== "object") return null;
+  const r = input as Record<string, unknown>;
+  const kind = ENTRY_KINDS.includes(r.kind as EntryKind) ? (r.kind as EntryKind) : null;
+  const mode: EntryMode = r.mode === "together" ? "together" : "proxy";
+  if (!kind || !computeEntry(kind, r.data, member, mode)) return null;
+  return { kind, mode, data: r.data };
+}
+
 export const isFamilyReference = (r: unknown): r is string => typeof r === "string" && /^FM-[A-Za-z0-9_-]{6,40}$/.test(r);
 
 /** Clean a draft from the browser. Returns null if anything is wrong or the answers are incomplete. */
@@ -27,7 +40,7 @@ export function cleanDraft(input: unknown): Draft | null {
   return { member, kind, mode, data: r.data };
 }
 
-async function start(p: { email: string; userId: string | null; memberId: string | null; pending: Draft | null; callbackUrl: string; label: string }) {
+async function start(p: { email: string; userId: string | null; memberId: string | null; pending: Draft | PendingEntry | null; callbackUrl: string; label: string }) {
   const { familyPrice } = await loadPlanSettings();
   const reference = `FM-${randomToken(9)}`;
   const { error } = await supabaseAdmin().from("plan_purchases").insert({
@@ -41,9 +54,10 @@ async function start(p: { email: string; userId: string | null; memberId: string
   return { authorizationUrl: tx.authorization_url, reference };
 }
 
-/** Pay for one month for someone already in My family. */
-export function startMemberCheckout(owner: { id: string; email: string }, member: Pick<Member, "id" | "name">) {
-  return start({ email: owner.email, userId: owner.id, memberId: member.id, pending: null, callbackUrl: `${site.siteUrl}/account/family/${member.id}`, label: member.name });
+/** Pay for one month for someone already in My family. With answers filled in first, they're saved once paid. */
+export function startMemberCheckout(owner: { id: string; email: string }, member: Pick<Member, "id" | "name">, entry: PendingEntry | null = null) {
+  const back = `${site.siteUrl}/account/family/${member.id}${entry ? `/${entry.kind}` : ""}`;
+  return start({ email: owner.email, userId: owner.id, memberId: member.id, pending: entry, callbackUrl: back, label: member.name });
 }
 
 /** Pay to save a check started on the public page. The account is made (or found) once paid. */
@@ -77,8 +91,16 @@ export async function confirmFamilyPayment(reference: string, source: "webhook" 
   const today = lagosDay();
 
   if (purchase.family_member_id) {
-    const { data: m } = await sb.from("family_members").select("paid_until").eq("id", purchase.family_member_id).maybeSingle();
-    if (m) await sb.from("family_members").update({ paid_until: extendPaidUntil(m.paid_until, today), updated_at: new Date().toISOString() }).eq("id", purchase.family_member_id);
+    const { data: m } = await sb.from("family_members").select("*").eq("id", purchase.family_member_id).maybeSingle();
+    if (m) {
+      await sb.from("family_members").update({ paid_until: extendPaidUntil(m.paid_until, today), updated_at: new Date().toISOString() }).eq("id", purchase.family_member_id);
+      // Answers filled in before paying: save them now.
+      const member = m as Member;
+      const entry = purchase.pending ? cleanEntry(purchase.pending, member) : null;
+      const c = entry ? computeEntry(entry.kind, entry.data, member, entry.mode) : null;
+      if (entry && c) await sb.from("family_entries").insert({ member_id: member.id, owner_id: m.owner_id, kind: entry.kind, mode: entry.mode, data: c.data, result: c.result });
+      if (purchase.pending) await sb.from("plan_purchases").update({ pending: null }).eq("id", purchase.id);
+    }
     return done();
   }
 

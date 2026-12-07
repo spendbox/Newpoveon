@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/icons";
 import { Button, Notice, inputCls } from "@/components/ui";
 import { DobInput } from "@/components/dob-input";
-import { payForMember } from "./pay-box";
 import { ageText, consentText, GENOTYPES, isChild, RELATION_LABEL, RELATIONS, type Member, type Relation, type Sex, type Genotype } from "@/lib/family/members";
 
 async function send(method: "POST" | "PATCH" | "DELETE", body: unknown): Promise<{ ok: boolean; id?: string; error?: string }> {
@@ -28,9 +29,43 @@ function Pills<T extends string>({ label, options, value, onChange }: { label: s
   );
 }
 
+/** A photo for each kind of family member, so the choice reads at a glance. */
+const RELATION_PHOTO: Record<Relation, [src: string, pos: string]> = {
+  mother: ["/photos/mama-blue.jpg", "50% 18%"],
+  father: ["/photos/papa-hat.jpg", "50% 12%"],
+  child: ["/photos/baby-hat.jpg", "62% 30%"],
+  spouse: ["/photos/man-glasses.jpg", "50% 15%"],
+  grandparent: ["/photos/elder-woman.jpg", "50% 20%"],
+  sibling: ["/photos/women-flex.jpg", "50% 20%"],
+  other: ["/photos/open-arms.jpg", "50% 12%"],
+};
+
+function RelationCards({ value, onChange }: { value: Relation | null; onChange: (r: Relation) => void }) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-semibold">They are my</legend>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" role="radiogroup">
+        {RELATIONS.map((r) => {
+          const on = value === r;
+          const [src, pos] = RELATION_PHOTO[r];
+          return (
+            <button key={r} type="button" role="radio" aria-checked={on} onClick={() => onChange(r)}
+              className={`group relative overflow-hidden ${r === "other" ? "col-span-2 aspect-[2/1] sm:aspect-auto" : "aspect-[4/5]"} rounded-[var(--radius-lg)] text-left transition focus-visible:outline-none ${on ? "ring-[3px] ring-primary ring-offset-2 ring-offset-surface" : "ring-1 ring-line hover:ring-2 hover:ring-primary/60"}`}>
+              <Image src={src} alt="" fill sizes="(min-width: 640px) 180px, 45vw" className={`object-cover transition duration-300 group-hover:scale-[1.04] ${on ? "scale-[1.04]" : ""}`} style={{ objectPosition: pos }} />
+              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#0E2A24]/90 via-[#0E2A24]/25 to-transparent" />
+              {on && <span className="absolute top-2.5 right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-sun text-ink shadow-[var(--shadow-sm)]"><Icon name="check" size={16} strokeWidth={3} /></span>}
+              <span className="absolute inset-x-3 bottom-3 text-[17px] leading-tight font-semibold text-white">{RELATION_LABEL[r]}</span>
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 /** Add someone, or change their details. */
-export function MemberForm({ member, onDone, price, onDraft }: {
-  member?: Member; onDone?: () => void; price?: number;
+export function MemberForm({ member, onDone, onDraft }: {
+  member?: Member; onDone?: () => void;
   /** Before having an account: hand the details back instead of saving them. */
   onDraft?: (m: Omit<Member, "id">) => void;
 }) {
@@ -57,9 +92,9 @@ export function MemberForm({ member, onDone, price, onDraft }: {
       router.refresh();
       return;
     }
-    // New person: straight on to paying for their first month. If payments are off, show their page.
-    const payError = r.id ? await payForMember(r.id) : "x";
-    if (payError) router.push(`/account/family/${r.id}`);
+    // New person: nothing is charged yet. Their page opens, a check is filled in, then the pay screen.
+    router.push(`/account/family/${r.id}`);
+    router.refresh();
   }
 
   return (
@@ -68,7 +103,7 @@ export function MemberForm({ member, onDone, price, onDraft }: {
         <label htmlFor="fm-name" className="text-sm font-semibold">What do you call them?</label>
         <input id="fm-name" maxLength={40} autoCapitalize="words" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Mom, Dad, Tolu" />
       </div>
-      <Pills label="They are my" options={RELATIONS.map((r) => [r, RELATION_LABEL[r]])} value={relation} onChange={setRelation} />
+      <RelationCards value={relation} onChange={(r) => { setRelation(r); if (r === "mother") setSex("female"); if (r === "father") setSex("male"); }} />
       <fieldset>
         <legend className="mb-1.5 text-sm font-semibold">Date of birth</legend>
         <DobInput key={member?.id ?? "new"} idPrefix="fm-dob" value={dob} onChange={setDob} minAge={0} maxAge={110} describe={(iso) => `${clean || "They"}: ${ageText(iso)}.`} />
@@ -83,7 +118,7 @@ export function MemberForm({ member, onDone, price, onDraft }: {
         </label>
       )}
       {error && <Notice tone="warn">{error}</Notice>}
-      <Button disabled={!ready} onClick={save} iconRight={member ? "check" : "arrowRight"}>{member ? "Save changes" : onDraft ? "Continue" : `Add ${clean || "them"}${price ? ` · ₦${price.toLocaleString("en-NG")} a month` : ""}`}</Button>
+      <Button disabled={!ready} onClick={save} iconRight={member ? "check" : "arrowRight"}>{member ? "Save changes" : onDraft ? "Continue" : `Add ${clean || "them"}`}</Button>
     </div>
   );
 }

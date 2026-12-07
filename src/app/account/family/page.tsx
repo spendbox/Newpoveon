@@ -58,8 +58,8 @@ export default async function FamilyPage({ searchParams }: PageProps<"/account/f
             </div>
           )}
           <h2 className="text-2xl font-semibold">Add someone</h2>
-          <p className="mt-1 mb-5 text-[15px] text-muted">Only you can see who you add and what&apos;s saved for them. After adding, you&apos;ll pay ₦{price.toLocaleString("en-NG")} for their first month.</p>
-          <MemberForm price={price} />
+          <p className="mt-1 mb-5 text-[15px] text-muted">Only you can see who you add and what&apos;s saved for them. Adding is free. Fill in a check for them, then pay ₦{price.toLocaleString("en-NG")} when you&apos;re ready to see the results.</p>
+          <MemberForm />
         </section>
       ) : (
         <Link href="/account/family?add=1" className="mt-4 flex min-h-[56px] items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-dashed border-line-strong text-[16px] font-semibold whitespace-nowrap hover:border-primary hover:text-primary">

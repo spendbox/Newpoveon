@@ -3,6 +3,7 @@ import { scoreAdult } from "@/lib/family/adult";
 import { computeEntry } from "@/lib/family/entries";
 import { ENTRY_KINDS, type EntryKind, type EntryMode } from "@/lib/family/members";
 import { getMember, isPaid } from "@/lib/family/server";
+import { loadPlanSettings } from "@/lib/plan/settings";
 import { currentUser, supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 
 /** Save a check for a family member. The server works out the results itself. */
@@ -16,9 +17,13 @@ export async function POST(req: Request) {
     const mode: EntryMode = body.mode === "together" ? "together" : "proxy";
     const member = typeof body.memberId === "string" ? await getMember(user.id, body.memberId) : null;
     if (!kind || !member) return json({ error: "Something went wrong. Please try again." }, 400);
-    if (!isPaid(member)) return json({ error: `${member.name}'s month has ended. Renew to run new checks.` }, 402);
     const c = computeEntry(kind, body.data, member, mode);
     if (!c) return json({ error: "Some answers are missing. Please check and try again." }, 400);
+    // Not paid yet: nothing is saved. The browser shows the pay screen, and the answers go with the payment.
+    if (!isPaid(member)) {
+      const { familyPrice } = await loadPlanSettings();
+      return json({ paywall: true, price: familyPrice, renew: !!member.paid_until }, 402);
+    }
     const { data, error } = await supabaseAdmin().from("family_entries")
       .insert({ member_id: member.id, owner_id: user.id, kind, mode, data: c.data, result: c.result }).select("id").single();
     if (error) {

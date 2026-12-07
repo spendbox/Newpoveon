@@ -5,7 +5,7 @@
 export const RELATIONS = ["mother", "father", "child", "spouse", "grandparent", "sibling", "other"] as const;
 export type Relation = (typeof RELATIONS)[number];
 export const RELATION_LABEL: Record<Relation, string> = {
-  mother: "Mother", father: "Father", child: "Child", spouse: "Husband or wife", grandparent: "Grandparent", sibling: "Brother or sister", other: "Someone else",
+  mother: "Mom", father: "Dad", child: "Child", spouse: "Husband or wife", grandparent: "Grandparent", sibling: "Brother or sister", other: "Someone else",
 };
 
 export const GENOTYPES = ["AA", "AS", "AC", "SS", "SC", "unknown"] as const;

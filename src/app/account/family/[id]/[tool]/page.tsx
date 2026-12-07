@@ -11,8 +11,8 @@ import { AdultCheck, ElderForm, GrowthForm, HabitsForm, MilestoneForm, PscForm, 
 import type { GrowthInput, GrowthResult, Measure } from "@/lib/family/growth";
 import { ageInMonths, ENTRY_KINDS, exactAgeInMonths, toolsFor, TOOLS, type EntryKind } from "@/lib/family/members";
 import { getMember, isPaid, listEntries } from "@/lib/family/server";
-import { PayBox } from "@/components/family/pay-box";
-import { loadPlanSettings } from "@/lib/plan/settings";
+import { confirmFamilyPayment, isFamilyReference } from "@/lib/family/payment";
+import { paystackConfigured } from "@/lib/paystack";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getAccount } from "../../../data";
 import { PageHead } from "../../../panels";
@@ -28,6 +28,8 @@ export default async function ToolPage({ params, searchParams }: PageProps<"/acc
   if (!ENTRY_KINDS.includes(tool as EntryKind)) notFound();
   const kind = tool as EntryKind;
   const { user } = await getAccount();
+  // Back from Paystack: confirm straight away, which also saves the answers filled in before paying.
+  const justPaid = isFamilyReference(sp.reference) && paystackConfigured() ? (await confirmFamilyPayment(sp.reference, "verify").catch(() => null))?.paid : undefined;
   const member = await getMember(user.id, id);
   if (!member || !toolsFor(member).includes(kind)) notFound();
   const entries = await listEntries(user.id, member.id, kind).catch(() => []);
@@ -40,8 +42,8 @@ export default async function ToolPage({ params, searchParams }: PageProps<"/acc
   const again = sp.new === "1" || !latest || kind === "growth" || kind === "vaccines";
 
   let form: React.ReactNode = null;
-  if (!active) form = <PayBox memberId={member.id} name={member.name} price={(await loadPlanSettings()).familyPrice} renew={!!member.paid_until} />;
-  else if (kind === "adult") form = <AdultCheck member={member} />;
+  // Not paid yet: the forms still open. The pay screen comes after the answers are filled in.
+  if (kind === "adult") form = <AdultCheck member={member} paid={active} />;
   else if (kind === "elder") form = <ElderForm member={member} />;
   else if (kind === "growth") form = <GrowthForm member={member} today={today} />;
   else if (kind === "vaccines") form = <VaccineForm key={latest?.id ?? "none"} member={member} today={today} given={((latest?.data as { given?: string[] })?.given) ?? []} />;
@@ -60,7 +62,9 @@ export default async function ToolPage({ params, searchParams }: PageProps<"/acc
     <div className="max-w-3xl">
       <Link href={`/account/family/${member.id}`} className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> {member.name}</Link>
       <PageHead eyebrow={member.name} title={t.title} sub={t.blurb} />
-      {saved && <div className="mb-4"><Notice tone="good">Saved.</Notice></div>}
+      {justPaid && active && <div className="mb-4"><Notice tone="good">Paid. {member.name}&apos;s results are saved, and their checks are open until {when.format(new Date(`${member.paid_until}T12:00:00Z`))}.</Notice></div>}
+      {justPaid === false && <div className="mb-4"><Notice tone="warn">We couldn&apos;t confirm that payment yet. If money left your account, {member.name}&apos;s results will show here within a few minutes.</Notice></div>}
+      {saved && !justPaid && <div className="mb-4"><Notice tone="good">Saved.</Notice></div>}
 
       {kind === "growth" && (
         <section className="mb-8 rounded-[var(--radius-lg)] border border-line bg-surface p-4">
