@@ -5,7 +5,8 @@ import { Icon } from "@/components/icons";
 import { Notice } from "@/components/ui";
 import { TOOLS, type EntryKind, type EntryMode, type Member } from "@/lib/family/members";
 import { Paywall, type PendingAnswers, type Wall } from "./pay-box";
-import { GrowthForm, HabitsForm, MilestoneForm, PscForm, VaccineForm, type Submit } from "./tools";
+import { ElderForm, GrowthForm, HabitsForm, MilestoneForm, PscForm, VaccineForm, type Submit } from "./tools";
+import { AdultRunner } from "./adult-runner";
 
 export type ChildEntry = { kind: EntryKind; mode: EntryMode; data: unknown };
 
@@ -13,7 +14,7 @@ export type ChildEntry = { kind: EntryKind; mode: EntryMode; data: unknown };
 const SKIPPABLE: EntryKind[] = ["growth", "vaccines"];
 
 /**
- * A child's full check: every section that fits their age, one after another, with the steps shown
+ * A full check: every section that fits their age (a child's, or a parent's 60+), one after another, with the steps shown
  * at the top so nothing is missed. Answers are only handed over at the very end, all together.
  */
 export function ChildSteps({ member, kinds, months, today, given = [], finishLabel, onFinish }: {
@@ -93,6 +94,8 @@ export function ChildSteps({ member, kinds, months, today, given = [], finishLab
       {/* Every section stays mounted, so going back keeps what was filled in. */}
       {kinds.map((x) => (
         <div key={x} hidden={x !== k}>
+          {x === "adult" && <AdultStep member={member} submit={submitFor(x)} label={label} />}
+          {x === "elder" && <ElderForm member={member} submit={submitFor(x)} saveLabel={label} />}
           {x === "growth" && <GrowthForm member={member} today={today} submit={submitFor(x)} saveLabel={label} />}
           {x === "vaccines" && <VaccineForm member={member} today={today} given={given} submit={submitFor(x)} saveLabel={label} />}
           {x === "milestones" && <MilestoneForm member={member} months={months} submit={submitFor(x)} saveLabel={label} />}
@@ -116,7 +119,7 @@ export function ChildSteps({ member, kinds, months, today, given = [], finishLab
 }
 
 /** The dashboard version: saves every section, or shows one pay screen for all of them. */
-export function ChildCheck({ member, kinds, months, today, given }: { member: Member; kinds: EntryKind[]; months: number; today: string; given: string[] }) {
+export function FullCheck({ member, kinds, months, today, given }: { member: Member; kinds: EntryKind[]; months: number; today: string; given: string[] }) {
   const router = useRouter();
   const [wall, setWall] = useState<Wall | null>(null);
   if (wall) return <Paywall memberId={member.id} name={member.name} wall={wall} onBack={() => setWall(null)} />;
@@ -136,4 +139,27 @@ export function ChildCheck({ member, kinds, months, today, given }: { member: Me
     return null;
   }
   return <ChildSteps member={member} kinds={kinds} months={months} today={today} given={given} finishLabel="Finish and see results" onFinish={finish} />;
+}
+
+/** The health check as one step: choose who answers, then the questions, screen by screen. */
+function AdultStep({ member, submit, label }: { member: Member; submit: Submit; label: string }) {
+  const [mode, setMode] = useState<EntryMode | null>(null);
+  const n = member.name;
+  if (!mode) {
+    const options = [
+      ["together", `Do it with ${n}`, `Sit together and go through it on this phone. ${n} answers the questions about feelings.`],
+      ["proxy", `Answer for ${n}`, `You answer what you know. Questions about feelings are left out, since only ${n} can answer those.`],
+    ] as const;
+    return (
+      <div className="grid gap-3">
+        <p className="text-sm font-semibold">Who is answering?</p>
+        {options.map(([m, t, d]) => (
+          <button key={m} type="button" onClick={() => setMode(m)} className="flex flex-col gap-1 rounded-[var(--radius-lg)] border border-line bg-surface p-4 text-left hover:border-primary hover:shadow-[var(--shadow-sm)]">
+            <span className="text-[17px] font-semibold">{t}</span><span className="text-[15px] text-muted">{d}</span>
+          </button>
+        ))}
+      </div>
+    );
+  }
+  return <AdultRunner member={member} mode={mode} submitLabel={label} submit={async (a) => { const e = await submit(a, mode); return e ? { error: e } : {}; }} />;
 }

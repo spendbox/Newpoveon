@@ -41,7 +41,7 @@ export default async function MemberPage({ params, searchParams }: PageProps<"/a
       {justPaid && paid && <div className="mb-5"><Notice tone="good">Paid. {member.name}&apos;s checks are open until {when.format(new Date(`${member.paid_until}T12:00:00Z`))}.</Notice></div>}
       {justPaid === false && <div className="mb-5"><Notice tone="warn">We couldn&apos;t confirm that payment yet. If money left your account, it will show here within a few minutes.</Notice></div>}
       {saved === "all" && !justPaid && <div className="mb-5"><Notice tone="good">Saved. {member.name}&apos;s results are below.</Notice></div>}
-      {child && (
+      {tools.length > 1 && (
         <Link href={`/account/family/${member.id}/check`} className="group relative mb-6 flex items-center gap-4 overflow-hidden rounded-[var(--radius-xl)] bg-ink p-5 text-white md:p-6">
           <span aria-hidden="true" className="pointer-events-none absolute -top-20 -right-16 h-52 w-52 rounded-full bg-primary/40" />
           <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-sun text-ink"><Icon name="clipboard" size={22} strokeWidth={2} /></span>
@@ -52,7 +52,7 @@ export default async function MemberPage({ params, searchParams }: PageProps<"/a
           <Icon name="arrowRight" size={20} strokeWidth={2} className="relative shrink-0 transition group-hover:translate-x-0.5" />
         </Link>
       )}
-      {!paid && !member.paid_until && !child && (
+      {!paid && !member.paid_until && tools.length < 2 && (
         <div className="mb-6 flex items-start gap-3 rounded-[var(--radius-lg)] border border-line bg-surface-2 p-4 text-[15px]">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sun text-ink"><Icon name="arrowRight" size={18} strokeWidth={2.4} /></span>
           <span><b className="font-semibold">Pick a check to start.</b> Filling it in is free. You pay ₦{price.toLocaleString("en-NG")} only when you&apos;re ready to see {member.name}&apos;s results, and that opens every check for a month.</span>

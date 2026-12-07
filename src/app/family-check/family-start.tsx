@@ -34,8 +34,8 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
   const [error, setError] = useState<string | null>(null);
   const m = member ? { ...member, id: "" } : null;
   const n = member?.name ?? "";
-  // A child gets every section in one stepped check, paid for once.
-  const kid = !!member && toolsFor(member)[0] !== "adult";
+  // Several checks fit (a child, or a parent 60+): every section in one stepped check, paid for once.
+  const kid = !!member && toolsFor(member).length > 1;
 
   function go(s: Step) {
     setStep(s);
@@ -85,7 +85,7 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
         </ul>
         <section className="mt-6 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-6">
           <h2 className="mb-5 text-2xl font-semibold">Who are you checking on?</h2>
-          <MemberForm onDraft={(d) => { setMember(d); setKind(null); setData(null); setMore([]); go(toolsFor(d)[0] === "adult" ? "tool" : "answer"); }} />
+          <MemberForm onDraft={(d) => { setMember(d); setKind(null); setData(null); setMore([]); go(toolsFor(d).length > 1 ? "answer" : "tool"); }} />
         </section>
         <p className="mt-6 text-center text-sm text-muted">Checking on yourself? <Link href="/check" className="font-semibold text-primary hover:underline">Take your own check</Link></p>
       </>
@@ -97,7 +97,7 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
       <>
         {back("who", `Change ${n}'s details`)}
         <h1 className="mb-1 text-[30px] leading-[1.1] font-bold">{n}&apos;s check</h1>
-        <p className="mb-5 text-[15px] text-muted">{n} is {ageText(member.dob)}. Go through each section in turn. Everything is checked together at the end.</p>
+        <p className="mb-5 text-[15px] text-muted">{n} is {ageText(member.dob)}. Go through each section in turn. You pay once, at the end.</p>
         <ChildSteps member={m} kinds={toolsFor(member)} months={ageInMonths(member.dob)} today={today} finishLabel="See results"
           onFinish={async (entries) => { const [first, ...rest] = entries; setKind(first.kind); setMode(first.mode); setData(first.data); setMore(rest); go("save"); return null; }} />
       </>
@@ -161,16 +161,14 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
   }
 
   // step === "save": a locked preview, then email and pay.
-  const c = computeEntry(kind, data, { ...member, id: "draft" }, mode);
   const adult = kind === "adult" ? scoreAdult(data, member, mode) : null;
-  const items: { title: string; status: "good" | "check" | "act" }[] = adult
-    ? adult.savedResults.cards.map((x) => ({ title: x.topic, status: x.status }))
-    : kind === "elder" && c?.result
-      ? (c.result.parts as { title: string; status: "good" | "check" | "act" }[]).map((p) => ({ title: p.title, status: p.status }))
-      : [{ kind, mode, data }, ...more].flatMap((e) => {
-          const r = computeEntry(e.kind, e.data, { ...member, id: "draft" }, e.mode);
-          return r?.status ? [{ title: TOOLS[e.kind].title, status: r.status }] : [];
-        });
+  type Item = { title: string; status: "good" | "check" | "act" };
+  const items: Item[] = [{ kind, mode, data }, ...more].flatMap((e): Item[] => {
+    if (e.kind === "adult") return scoreAdult(e.data, member, e.mode)?.savedResults.cards.map((x) => ({ title: x.topic, status: x.status })) ?? [];
+    const r = computeEntry(e.kind, e.data, { ...member, id: "draft" }, e.mode);
+    if (e.kind === "elder" && r?.result) return (r.result.parts as Item[]).map((p) => ({ title: p.title, status: p.status }));
+    return r?.status ? [{ title: TOOLS[e.kind].title, status: r.status }] : [];
+  });
   // Feelings results are never saved, so they're shown here, free, to the person who answered them.
   const feelings = adult ? adult.results.cards.filter((x) => x.id === "wellbeing" || x.id === "mood" || x.id === "anxiety") : [];
   return (
