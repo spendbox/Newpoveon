@@ -99,3 +99,19 @@ export function scoreElder(a: ElderInput): { parts: ElderPart[]; frail: number; 
   );
   return { parts, frail, falls };
 }
+
+/**
+ * Reuse the health check's answers in "Staying strong and steady", so nothing is asked twice:
+ * who answered, current weight, and illnesses a doctor already named.
+ */
+export function elderKnown(adult: { mode: "together" | "proxy" | "link"; data: unknown }): { mode?: "together" | "proxy"; weight?: number; illnesses?: string[] } {
+  const a = (adult.data ?? {}) as Record<string, unknown>;
+  const ill: string[] = [];
+  if (a.told_high_bp === "yes") ill.push("hypertension");
+  if (a.diabetes_dx === "yes") ill.push("diabetes");
+  const kidney = Array.isArray(a.kidney_conditions) ? a.kidney_conditions : [];
+  if (kidney.includes("heart_failure")) ill.push("heart_failure");
+  if (kidney.includes("ckd")) ill.push("kidney");
+  const w = Number(a.weight);
+  return { mode: adult.mode === "link" ? undefined : adult.mode, weight: Number.isFinite(w) && w > 0 ? w : undefined, illnesses: ill };
+}

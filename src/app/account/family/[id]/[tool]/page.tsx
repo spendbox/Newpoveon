@@ -9,6 +9,7 @@ import { GrowthChart } from "@/components/family/growth-chart";
 import { EntryResult } from "@/components/family/results";
 import { AdultCheck, ElderForm, GrowthForm, HabitsForm, MilestoneForm, PscForm, VaccineForm } from "@/components/family/tools";
 import type { GrowthInput, GrowthResult, Measure } from "@/lib/family/growth";
+import { elderKnown } from "@/lib/family/elder";
 import { ageInMonths, ENTRY_KINDS, exactAgeInMonths, toolsFor, TOOLS, type EntryKind } from "@/lib/family/members";
 import { getMember, isPaid, listEntries } from "@/lib/family/server";
 import { confirmFamilyPayment, isFamilyReference } from "@/lib/family/payment";
@@ -19,6 +20,7 @@ import { PageHead } from "../../../panels";
 
 export const metadata: Metadata = { title: "Family", robots: { index: false } };
 const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", year: "numeric", timeZone: site.timeZone });
+const withinMonths = (iso: string, months: number) => Date.now() - new Date(iso).getTime() < months * 30.5 * 86_400_000;
 const lagosToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: site.timeZone }).format(new Date());
 
 export default async function ToolPage({ params, searchParams }: PageProps<"/account/family/[id]/[tool]">) {
@@ -44,7 +46,11 @@ export default async function ToolPage({ params, searchParams }: PageProps<"/acc
   let form: React.ReactNode = null;
   // Not paid yet: the forms still open. The pay screen comes after the answers are filled in.
   if (kind === "adult") form = <AdultCheck member={member} paid={active} />;
-  else if (kind === "elder") form = <ElderForm member={member} />;
+  else if (kind === "elder") {
+    // Reuse a recent health check (last 6 months) so weight and illnesses aren't asked again.
+    const adult = (await listEntries(user.id, member.id, "adult").catch(() => []))[0];
+    form = <ElderForm member={member} known={adult && withinMonths(adult.created_at, 6) ? { ...elderKnown(adult), mode: undefined } : {}} />;
+  }
   else if (kind === "growth") form = <GrowthForm member={member} today={today} />;
   else if (kind === "vaccines") form = <VaccineForm key={latest?.id ?? "none"} member={member} today={today} given={((latest?.data as { given?: string[] })?.given) ?? []} />;
   else if (kind === "milestones") form = <MilestoneForm member={member} months={months} />;

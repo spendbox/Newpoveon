@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons";
 import { Notice } from "@/components/ui";
 import { TOOLS, type EntryKind, type EntryMode, type Member } from "@/lib/family/members";
 import { Paywall, type PendingAnswers, type Wall } from "./pay-box";
+import { elderKnown } from "@/lib/family/elder";
 import { ElderForm, GrowthForm, HabitsForm, MilestoneForm, PscForm, VaccineForm, type Submit } from "./tools";
 import { AdultRunner } from "./adult-runner";
 
@@ -92,10 +93,11 @@ export function ChildSteps({ member, kinds, months, today, given = [], finishLab
       <p className="mt-1 mb-5 text-[15px] text-muted">{TOOLS[k].blurb}</p>
 
       {/* Every section stays mounted, so going back keeps what was filled in. */}
-      {kinds.map((x) => (
+      {kinds.map((x, n) => (
         <div key={x} hidden={x !== k}>
+          {/* Mounted once reached, so it can start from what earlier steps already asked. */}
+          {n <= reached && x === "elder" && <ElderForm member={member} submit={submitFor(x)} saveLabel={label} known={answers.adult && answers.adult !== "skipped" ? elderKnown(answers.adult) : {}} />}
           {x === "adult" && <AdultStep member={member} submit={submitFor(x)} label={label} />}
-          {x === "elder" && <ElderForm member={member} submit={submitFor(x)} saveLabel={label} />}
           {x === "growth" && <GrowthForm member={member} today={today} submit={submitFor(x)} saveLabel={label} />}
           {x === "vaccines" && <VaccineForm member={member} today={today} given={given} submit={submitFor(x)} saveLabel={label} />}
           {x === "milestones" && <MilestoneForm member={member} months={months} submit={submitFor(x)} saveLabel={label} />}
@@ -163,3 +165,4 @@ function AdultStep({ member, submit, label }: { member: Member; submit: Submit; 
   }
   return <AdultRunner member={member} mode={mode} submitLabel={label} submit={async (a) => { const e = await submit(a, mode); return e ? { error: e } : {}; }} />;
 }
+
