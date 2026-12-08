@@ -40,7 +40,8 @@ export function ExplainerVideo({ src, poster, minutes = "1 min" }: { src: string
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#10221D] md:h-14 md:w-14" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="#FFD166"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>
             </span>
-            Watch how it works · {minutes}
+            <span className="md:hidden">Watch · {minutes}</span>
+            <span className="hidden md:inline">Watch how it works · {minutes}</span>
           </span>
         </button>
       )}
