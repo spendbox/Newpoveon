@@ -12,6 +12,7 @@ import { HeroStickers } from "./hero-stickers";
 import { BodyMap } from "@/components/body-map";
 import { PatternStrip } from "@/components/pattern-strip";
 import { CountUp, Reveal } from "@/components/reveal";
+import { ExplainerVideo } from "@/components/explainer-video";
 import { SiteHeader } from "@/components/page-hero";
 import { cardImage, PERSONALITIES, type PersonalityId } from "@/lib/personality";
 
@@ -109,6 +110,20 @@ export default async function HomePage() {
             <p className="mt-3 max-w-[14rem] text-[15px] leading-snug font-medium opacity-85 md:text-[17px]">{s.small}</p>
           </div>
         ))}
+      </section>
+
+      {/* ---------------- Explainer video ---------------- */}
+      <section className={`${wrap} pt-16 md:pt-28`} aria-labelledby="watch">
+        <Reveal className="grid items-end gap-6 md:grid-cols-[1.2fr_1fr] md:gap-16">
+          <div>
+            <p className={`${label} text-primary`}>See it in a minute</p>
+            <h2 id="watch" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] md:text-[56px]">How Poveon works.</h2>
+          </div>
+          <p className="max-w-md text-[17px] text-muted">The check, your results, the check-ups you&apos;re due for, a plan that&apos;s truly yours, and your whole family. All in one minute.</p>
+        </Reveal>
+        <Reveal delay={120} className="mt-10">
+          <ExplainerVideo src="/video/poveon-explainer.mp4" poster="/video/poveon-explainer-poster.jpg" />
+        </Reveal>
       </section>
 
       {/* ---------------- Real people ---------------- */}
