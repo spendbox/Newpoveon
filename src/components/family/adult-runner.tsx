@@ -99,12 +99,13 @@ export function AdultRunner({ member, mode, submit, submitLabel = "See results",
         </section>
       ))}
       {error && <Notice tone="warn">{error}</Notice>}
-      <div className="flex gap-2">
-        {i > 0 && <Button variant="secondary" icon="arrowLeft" onClick={() => go(i - 1)} aria-label="Back">Back</Button>}
+      {/* On phones the main button gets its own full-width row, under Back, so long labels fit. */}
+      <div className="flex flex-col gap-2 sm:flex-row">
+        {i > 0 && <Button variant="secondary" className="self-start sm:self-auto" icon="arrowLeft" onClick={() => go(i - 1)} aria-label="Back">Back</Button>}
         {last ? (
-          <Button className="flex-1" disabled={!answered} onClick={finish} iconRight="arrowRight">{submitLabel}</Button>
+          <Button className="w-full sm:flex-1" disabled={!answered} onClick={finish} iconRight="arrowRight">{submitLabel}</Button>
         ) : (
-          <Button className="flex-1" disabled={!answered} onClick={() => go(i + 1)} iconRight="arrowRight">Continue</Button>
+          <Button className="w-full sm:flex-1" disabled={!answered} onClick={() => go(i + 1)} iconRight="arrowRight">Continue</Button>
         )}
       </div>
     </div>

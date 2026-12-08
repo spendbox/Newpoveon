@@ -6,6 +6,7 @@ import { lms, percentile, scoreGrowth, valueAtZ, zScore } from "./growth";
 import { habitsFor, scoreHabits, sleepRange } from "./habits";
 import { ageInMonths, cleanMember, extendPaidUntil, memberActive, toolsFor, type Member } from "./members";
 import { cleanDraft } from "./payment";
+import { familyPlan, weekOf } from "./plan";
 import { checkpointFor, CHECKPOINTS, scoreMilestones } from "./milestones";
 import { PSC_ITEMS, scorePsc } from "./psc17";
 import { vaccineStatus, vaccineSummary } from "./vaccines";
@@ -197,5 +198,36 @@ describe("paying per family member", () => {
     expect(cleanDraft({ member: kid, ...growth, more: [psc] })?.more?.map((e) => e.kind)).toEqual(["psc"]);
     expect(cleanDraft({ member: kid, ...growth, more: [growth] })).toBeNull(); // the same section twice
     expect(cleanDraft({ member: kid, ...growth, more: [{ kind: "psc", mode: "proxy", data: { answers: {} } }] })).toBeNull(); // unfinished section
+  });
+});
+
+describe("family plan", () => {
+  const day = "2026-12-08";
+  const kid: Member = { id: "k1", name: "Tolu", relation: "child", dob: "2026-01-10", sex: "female", genotype: "AA" } as Member;
+  const dad: Member = { id: "d1", name: "Dad", relation: "father", dob: "1955-02-02", sex: "male", genotype: null } as Member;
+  it("starts with the first check when nothing is saved", () => {
+    const p = familyPlan(kid, {}, day);
+    expect(p).toHaveLength(1);
+    expect(p[0].href).toBe("/account/family/k1/check");
+  });
+  it("puts a baby's overdue vaccines first and asks for a monthly weigh-in", () => {
+    const p = familyPlan(kid, { vaccines: { data: { given: [] }, result: null, created_at: "2026-11-01" }, growth: { data: { date: "2026-10-01" }, result: { status: "good" }, created_at: "2026-10-01" } }, day);
+    expect(p[0]).toMatchObject({ id: "vax", tone: "act" });
+    expect(p.some((x) => x.id === "growth-measure")).toBe(true);
+    expect(p.some((x) => x.id === "genotype")).toBe(false); // genotype known
+  });
+  it("gives a parent 60+ strength, falls and eye steps from their answers", () => {
+    const parts = [
+      { id: "frail", title: "", status: "check", value: "", summary: "" }, { id: "falls", title: "", status: "act", value: "", summary: "" },
+      { id: "meds", title: "", status: "good", value: "", summary: "" }, { id: "senses", title: "", status: "check", value: "", summary: "" },
+    ];
+    const p = familyPlan(dad, { elder: { data: { seeing: true, hearing: false }, result: { parts }, created_at: "2026-12-01" } }, day, 10);
+    expect(p.map((x) => x.id)).toEqual(expect.arrayContaining(["sit-stand", "home-safe", "falls-doctor", "eyes", "genotype"]));
+    expect(p.some((x) => x.id === "ears")).toBe(false);
+    expect(p[0].tone).toBe("act");
+  });
+  it("starts weeks on Monday", () => {
+    expect(weekOf("2026-12-08")).toBe("2026-12-07");
+    expect(weekOf("2026-12-13")).toBe("2026-12-07");
   });
 });

@@ -24,12 +24,19 @@ import { lagosDay } from "@/lib/plan/engine";
 import type { Answers } from "@/lib/questions";
 import { profileFrom } from "@/lib/cards/pick";
 import { checkinStatus } from "@/lib/checkins";
-import { listMembers } from "@/lib/family/server";
+import { latestByKind, listMembers } from "@/lib/family/server";
+import { ageText, memberActive, RELATION_LABEL, toolsFor } from "@/lib/family/members";
+import { familyPlan } from "@/lib/family/plan";
+import Link from "next/link";
+import { Icon } from "@/components/icons";
 import { FamilyBoxes } from "./family-boxes";
+import { Avatar, PeopleSwitcher } from "./people-switcher";
+import { NeedsYou, type Need } from "./needs-you";
+import { MemberOverview } from "./family/member-overview";
 
 export const metadata: Metadata = { title: "My dashboard", robots: { index: false } };
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: PageProps<"/account">) {
   if (!supabaseConfigured()) {
     return (
       <main className="mx-auto w-full max-w-[430px] px-6 pt-7">
@@ -39,6 +46,7 @@ export default async function AccountPage() {
       </main>
     );
   }
+  const { p } = await searchParams;
   const { user, history } = await getAccount();
   const loaded = await loadPlan(user.id).catch(() => null);
   const active = !!loaded && isActive(loaded.plan);
@@ -51,6 +59,49 @@ export default async function AccountPage() {
   const latest = history[0];
   const fmt = new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeZone: site.timeZone });
   const today = lagosDay();
+
+  // Everyone you look after: their latest checks and plan, for the switcher and the "waiting" list.
+  const people = await Promise.all(family.map(async (m) => {
+    const latest = await latestByKind(user.id, m.id).catch(() => ({}));
+    const paid = memberActive(m, today);
+    const started = toolsFor(m).some((k) => k in latest);
+    const plan = familyPlan(m, latest, today);
+    const flag = !started ? "start" as const : !paid && m.paid_until ? "renew" as const : plan.some((x) => x.tone === "act") ? "act" as const : null;
+    return { member: m, latest, paid, started, plan, flag };
+  }));
+  const chosen = typeof p === "string" ? people.find((x) => x.member.id === p) : undefined;
+  const switcher = <PeopleSwitcher people={people.map(({ member, flag }) => ({ member, flag }))} selected={chosen?.member.id ?? null} />;
+
+  // A loved one is selected: the whole dashboard is about them.
+  if (chosen) {
+    const m = chosen.member;
+    return (
+      <>
+        {switcher}
+        <header className="mb-6 flex items-center gap-4">
+          <Avatar id={m.id} name={m.name} size={64} />
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">{RELATION_LABEL[m.relation]} · {ageText(m.dob)}</p>
+            <h1 className="mt-0.5 truncate text-[30px] leading-[1.05] font-bold md:text-4xl">{m.name}</h1>
+            <p className="mt-1 text-sm text-muted">{chosen.paid && m.paid_until ? `Active until ${fmt.format(new Date(`${m.paid_until}T12:00:00Z`))}` : m.paid_until ? "Month ended" : chosen.started ? "Results waiting for payment" : "Not started yet"}</p>
+          </div>
+          <Link href={`/account/family/${m.id}`} className="hidden min-h-[44px] items-center gap-1.5 rounded-full border border-line-strong px-4 text-sm font-semibold whitespace-nowrap hover:bg-surface sm:inline-flex"><Icon name="edit" size={15} strokeWidth={2.2} /> Details</Link>
+        </header>
+        <MemberOverview member={m} latest={chosen.latest} paid={chosen.paid} price={familyPrice} today={today} />
+        <Link href={`/account/family/${m.id}`} className="mt-6 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink sm:hidden"><Icon name="edit" size={15} strokeWidth={2.2} /> Change {m.name}&apos;s details</Link>
+      </>
+    );
+  }
+
+  // What's waiting for each loved one: one line each, the most urgent thing.
+  const familyNeeds: Need[] = people.flatMap(({ member: m, started, paid, plan }): Need[] => {
+    const href = `/account?p=${m.id}`;
+    const person = { id: m.id, name: m.name };
+    if (!started) return [{ href, person, title: `Start ${m.name}'s check`, note: "Free to fill in", tone: "check" }];
+    if (!paid && m.paid_until) return [{ href, person, title: `Renew ${m.name}'s month`, note: "Checks and plan are paused", tone: "check" }];
+    const top = plan.find((x) => x.tone === "act") ?? plan.find((x) => x.tone === "check");
+    return top ? [{ href, person, title: top.title.includes(m.name) ? top.title : `${m.name}: ${top.title}`, note: top.detail, tone: top.tone === "act" ? "act" : "check" }] : [];
+  });
   const answers = (latest?.answers ?? {}) as Answers;
   const dob = typeof answers.dob === "string" && validDob(answers.dob, today) ? answers.dob : null;
   const numbersBox: Box = {
@@ -63,19 +114,19 @@ export default async function AccountPage() {
     // No check of their own yet. Someone who came to look after family sees their family first.
     return family.length ? (
       <>
-        <PageHead eyebrow="Your dashboard" title="Hello" sub="Your family's checks live here. Your own check is waiting whenever you're ready." />
-        <h2 className="mb-3 text-[22px] font-bold">Your family</h2>
-        <FamilyBoxes members={family} today={lagosDay()} price={familyPrice} />
-        <h2 className="mt-10 mb-3 text-[22px] font-bold">You</h2>
-        <NoChecksYet />
+        {switcher}
+        <PageHead eyebrow="Your dashboard" title="Hello" sub="Tap a person above to see their plan and checks. Your own check is waiting whenever you're ready." />
+        <NeedsYou needs={familyNeeds} />
+        <div className="mt-10"><NoChecksYet /></div>
       </>
     ) : (
       <>
+        {switcher}
         <PageHead eyebrow="Your health dashboard" title="Hello" />
         <div className="mb-6"><HomeBoxes boxes={[numbersBox]} /></div>
         <NoChecksYet />
         <h2 className="mt-10 mb-3 text-[22px] font-bold">Looking after someone else?</h2>
-        <FamilyBoxes members={family} today={lagosDay()} price={familyPrice} />
+        <FamilyBoxes members={family} today={today} price={familyPrice} />
       </>
     );
   }
@@ -98,12 +149,12 @@ export default async function AccountPage() {
       : { href: "/account/plan", icon: "target", label: "Your daily cards", value: "Picked from your check", wide: true } as Box] : []),
     numbersBox,
   ];
-  const todo: Box[] = [
-    { href: "/account/checkin", icon: "calendar", label: "Check-ins", value: due ? `${due} due` : "All done", look: due ? "sun" : undefined, note: due ? "A minute or two each" : "We'll remind you" },
-    { href: "/account/checkups", icon: "shield", label: "Check-ups", value: checkupsDue ? `${checkupsDue} due` : "Up to date", note: checkupsDue ? "Tests worth booking" : undefined },
+  // Waiting for you: your own to-dos first, then one line per loved one.
+  const myNeeds: Need[] = [
+    ...r.cards.filter((c) => c.status === "act").slice(0, 2).map((c): Need => ({ href: "/account/results", icon: "alert", title: `Look at your ${c.topic.toLowerCase()} result`, note: c.next.label, tone: "act" })),
+    ...(due ? [{ href: "/account/checkin", icon: "calendar", title: `${due} check-in${due === 1 ? "" : "s"} due`, note: "A minute or two each", tone: "check" } as Need] : []),
+    ...(checkupsDue ? [{ href: "/account/checkups", icon: "shield", title: `${checkupsDue} check-up${checkupsDue === 1 ? "" : "s"} worth booking`, note: "Tests for your age and sex", tone: "check" } as Need] : []),
   ];
-  // Keep rows full on computers (four across): with a plan, these sit beside the numbers card.
-  if (active) now.push(...todo);
   // 2. Your health at a glance.
   const health: Box[] = [
     { href: "/learn/heart", icon: "heart", label: "Heart age", tone: heart?.status,
@@ -113,9 +164,8 @@ export default async function AccountPage() {
       value: r.wellbeing ? `${r.wellbeing.score}/100` : "Add it", note: r.wellbeing ? "Last 2 weeks" : "1 minute" },
     { href: "/learn/bp", icon: "gauge", label: "Blood pressure", tone: bp?.status, value: bp ? displayValue(bp) : "Not yet" },
     { href: "/account/bio-age", icon: "dna", label: "Biological age", value: bio[0] ? `${Math.round(bio[0].pheno_age)}` : "Not tested", note: bio[0] ? `Real age ${Math.floor(bio[0].age_years)}` : "Home blood test" },
-    { href: "/account/results", icon: "clipboard", label: "All results", value: attention ? `${attention} to look at` : "All good", note: `Checked ${fmt.format(new Date(latest.created_at))}`, wide: active },
-    { href: "/account/progress", icon: "chart", label: "Progress", value: `${history.length} check${history.length === 1 ? "" : "s"}`, note: "Your trends over time", wide: active },
-    ...(active ? [] : todo),
+    { href: "/account/results", icon: "clipboard", label: "All results", value: attention ? `${attention} to look at` : "All good", note: `Checked ${fmt.format(new Date(latest.created_at))}`, wide: true },
+    { href: "/account/progress", icon: "chart", label: "Progress", value: `${history.length} check${history.length === 1 ? "" : "s"}`, note: "Your trends over time", wide: true },
   ];
   // 3. Your plan and services.
   const more: Box[] = [
@@ -128,13 +178,19 @@ export default async function AccountPage() {
   ];
   return (
     <>
+      {switcher}
       <PageHead eyebrow="Your health dashboard" title="Hello again" sub={<>Last check {fmt.format(new Date(latest.created_at))}{whyLabel(prefs) && <><br /><span className="font-semibold text-ink">You&apos;re doing this to: {whyLabel(prefs)}</span></>}</>} />
       {active && (hasPrefs(prefs) ? <TodayChecklist cards={cards.today} day={today} userKey={user.id} goals={prefs.goals} /> : <SetUpPlan />)}
       <div className={active ? "mt-4" : ""}><HomeBoxes boxes={now} /></div>
+      <div className="mt-8"><NeedsYou needs={[...myNeeds, ...familyNeeds].slice(0, 7)} /></div>
       <h2 className="mt-10 mb-3 text-[22px] font-bold">Your health at a glance</h2>
       <HomeBoxes boxes={health} />
-      <h2 className="mt-10 mb-3 text-[22px] font-bold">Your family</h2>
-      <FamilyBoxes members={family} today={today} price={familyPrice} />
+      {!family.length && (
+        <>
+          <h2 className="mt-10 mb-3 text-[22px] font-bold">Look after your family too</h2>
+          <FamilyBoxes members={family} today={today} price={familyPrice} />
+        </>
+      )}
       <div className="mt-10"><FocusSection results={r} /></div>
       <h2 className="mt-10 mb-3 text-[22px] font-bold">Your plan and services</h2>
       <HomeBoxes boxes={more} />

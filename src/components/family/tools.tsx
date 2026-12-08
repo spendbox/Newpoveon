@@ -95,14 +95,18 @@ function ModePicker({ mode, setMode, name }: { mode: EntryMode; setMode: (m: Ent
 
 /* ---------------------------------------------------------------- Elder */
 
-export function ElderForm({ member, submit, saveLabel }: { member: Member; submit?: Submit; saveLabel?: string }) {
+/** What the health check already asked, so this part doesn't ask it again. */
+export type ElderKnown = { mode?: EntryMode; weight?: number; illnesses?: string[] };
+
+export function ElderForm({ member, submit, saveLabel, known = {} }: { member: Member; submit?: Submit; saveLabel?: string; known?: ElderKnown }) {
   const { save, error, wall } = useSave(member, "elder", submit);
-  const [mode, setMode] = useState<EntryMode>("together");
+  const [picked, setMode] = useState<EntryMode>("together");
+  const mode = known.mode ?? picked;
   const [fatigue, setFatigue] = useState<string>();
   const [stairs, setStairs] = useState<YN>();
   const [walk, setWalk] = useState<YN>();
-  const [ill, setIll] = useState<string[]>([]);
-  const [wNow, setWNow] = useState("");
+  const [ill, setIll] = useState<string[]>(known.illnesses ?? []);
+  const [wNow, setWNow] = useState(known.weight ? String(known.weight) : "");
   const [wAgo, setWAgo] = useState("");
   const [steadi, setSteadi] = useState<Record<string, YN>>({});
   const [meds, setMeds] = useState<string>();
@@ -113,7 +117,7 @@ export function ElderForm({ member, submit, saveLabel }: { member: Member; submi
 
   return (
     <div className="flex flex-col gap-4 pb-10">
-      <ModePicker mode={mode} setMode={setMode} name={n} />
+      {!known.mode && <ModePicker mode={mode} setMode={setMode} name={n} />}
       <h2 className="mt-2 text-xl font-semibold">Strength and energy</h2>
       <Q title={`In the past 4 weeks, how much of the time did ${n} feel tired?`}>
         <Seg label="Tiredness" options={FATIGUE_OPTIONS} value={fatigue as never} onChange={setFatigue} />
@@ -124,7 +128,7 @@ export function ElderForm({ member, submit, saveLabel }: { member: Member; submi
       <Q title={`By themself and without aids, does ${n} have any difficulty walking several hundred metres?`} help="About the length of three football pitches.">
         <Seg label="Walking" options={YES_NO} value={walk} onChange={setWalk} />
       </Q>
-      <Q title={`Has a doctor ever told ${n} they have any of these?`} help="Tick all that apply. Leave blank if none.">
+      <Q title={`Has a doctor ever told ${n} they have any of these?`} help={known.illnesses?.length ? "We've ticked what the health check already told us. Add any others." : "Tick all that apply. Leave blank if none."}>
         <div className="flex flex-wrap gap-2">
           {ILLNESSES.map(([id, label]) => {
             const on = ill.includes(id);
@@ -137,12 +141,18 @@ export function ElderForm({ member, submit, saveLabel }: { member: Member; submi
           })}
         </div>
       </Q>
+      {known.weight ? (
+        <Q title={`About what did ${n} weigh a year ago?`} help={`Now: ${known.weight} kg, from the health check. Leave blank if you don't know.`}>
+          <label className="block max-w-[200px] text-sm font-semibold">A year ago (kg)<input inputMode="decimal" className={`${inputCls} mt-1`} value={wAgo} onChange={(e) => setWAgo(e.target.value.replace(/[^\d.]/g, ""))} placeholder="e.g. 72" /></label>
+        </Q>
+      ) : (
       <Q title={`What does ${n} weigh now, and about a year ago?`} help="Leave blank if you don't know.">
         <div className="grid grid-cols-2 gap-3">
           <label className="text-sm font-semibold">Now (kg)<input inputMode="decimal" className={`${inputCls} mt-1`} value={wNow} onChange={(e) => setWNow(e.target.value.replace(/[^\d.]/g, ""))} placeholder="e.g. 68" /></label>
           <label className="text-sm font-semibold">A year ago (kg)<input inputMode="decimal" className={`${inputCls} mt-1`} value={wAgo} onChange={(e) => setWAgo(e.target.value.replace(/[^\d.]/g, ""))} placeholder="e.g. 72" /></label>
         </div>
       </Q>
+      )}
 
       <h2 className="mt-4 text-xl font-semibold">Staying steady</h2>
       <p className="-mt-2 text-[15px] text-muted">Read each sentence out to {n}, or answer as {n} would. Is it true?</p>
