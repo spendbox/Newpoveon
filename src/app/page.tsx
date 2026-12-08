@@ -88,7 +88,6 @@ export default async function HomePage() {
 
           {/* A real person, with fun facts people find out along the way */}
           <div style={{ "--d": "150ms" } as React.CSSProperties} className="pv-zoom relative pb-8 md:pb-0" aria-label="Things you'll find out along the way">
-            <p className="mb-3 text-right text-[12px] text-white/45">Example results for a 32-year-old man. You&apos;ll see your own.</p>
             <div className="relative aspect-[5/4] overflow-hidden rounded-[28px] bg-black">
               <Image src="/photos/celebrate.jpg" alt="A smiling man celebrating" fill priority sizes="(min-width: 768px) 45vw, 100vw" className="object-cover object-[60%_40%]" />
             </div>
