@@ -1,0 +1,2522 @@
+{
+"cards": {
+"alcohol-1": {
+"d": 11.45,
+"fp": "113qdpy"
+},
+"alcohol-10": {
+"d": 9.24,
+"fp": "1n9oknz"
+},
+"alcohol-11": {
+"d": 5.88,
+"fp": "1jwufl5"
+},
+"alcohol-12": {
+"d": 10.42,
+"fp": "1hxeqt7"
+},
+"alcohol-13": {
+"d": 7.44,
+"fp": "10kc5xb"
+},
+"alcohol-14": {
+"d": 11.21,
+"fp": "1nt2epr"
+},
+"alcohol-15": {
+"d": 11.64,
+"fp": "1fxpbo6"
+},
+"alcohol-16": {
+"d": 7.42,
+"fp": "11xkof6"
+},
+"alcohol-17": {
+"d": 10.13,
+"fp": "qv6sct"
+},
+"alcohol-18": {
+"d": 8.98,
+"fp": "1rfose"
+},
+"alcohol-19": {
+"d": 10.13,
+"fp": "xuzr8x"
+},
+"alcohol-2": {
+"d": 9.5,
+"fp": "1mmqnd4"
+},
+"alcohol-20": {
+"d": 8.14,
+"fp": "532rie"
+},
+"alcohol-3": {
+"d": 8.04,
+"fp": "wzrga"
+},
+"alcohol-4": {
+"d": 16.01,
+"fp": "8zquth"
+},
+"alcohol-5": {
+"d": 11.54,
+"fp": "1fh8zor"
+},
+"alcohol-6": {
+"d": 13.42,
+"fp": "1apsj1x"
+},
+"alcohol-7": {
+"d": 9.65,
+"fp": "jh32v"
+},
+"alcohol-8": {
+"d": 7.54,
+"fp": "19mcba6"
+},
+"alcohol-9": {
+"d": 8.3,
+"fp": "3vtc24"
+},
+"bp-1": {
+"d": 10.34,
+"fp": "1ody7t8"
+},
+"bp-10": {
+"d": 9.91,
+"fp": "grm9p9"
+},
+"bp-11": {
+"d": 10.99,
+"fp": "qpevn6"
+},
+"bp-12": {
+"d": 10.3,
+"fp": "fj7toi"
+},
+"bp-13": {
+"d": 9.91,
+"fp": "13sp25f"
+},
+"bp-14": {
+"d": 12.77,
+"fp": "iy4u5x"
+},
+"bp-15": {
+"d": 16.08,
+"fp": "1b4kchr"
+},
+"bp-16": {
+"d": 13.46,
+"fp": "1gt3z7a"
+},
+"bp-17": {
+"d": 12.19,
+"fp": "ecy2kl"
+},
+"bp-18": {
+"d": 8.81,
+"fp": "4uoh2a"
+},
+"bp-19": {
+"d": 10.18,
+"fp": "olbjfx"
+},
+"bp-2": {
+"d": 11.14,
+"fp": "d9qav9"
+},
+"bp-20": {
+"d": 11.16,
+"fp": "1r9dzrl"
+},
+"bp-21": {
+"d": 10.8,
+"fp": "j886sk"
+},
+"bp-22": {
+"d": 11.11,
+"fp": "1lu855i"
+},
+"bp-23": {
+"d": 9.94,
+"fp": "1ff4bcv"
+},
+"bp-24": {
+"d": 9.41,
+"fp": "12m7k4r"
+},
+"bp-25": {
+"d": 7.85,
+"fp": "1l3zdlj"
+},
+"bp-26": {
+"d": 10.2,
+"fp": "1w30ged"
+},
+"bp-27": {
+"d": 12.41,
+"fp": "19r2rgo"
+},
+"bp-3": {
+"d": 10.97,
+"fp": "hcs4ee"
+},
+"bp-4": {
+"d": 14.3,
+"fp": "1uvvkgg"
+},
+"bp-5": {
+"d": 13.46,
+"fp": "180rp0"
+},
+"bp-6": {
+"d": 13.92,
+"fp": "1kd75o3"
+},
+"bp-7": {
+"d": 11.98,
+"fp": "taxev4"
+},
+"bp-8": {
+"d": 11.57,
+"fp": "zarqgi"
+},
+"bp-9": {
+"d": 13.8,
+"fp": "1lyskfr"
+},
+"checks-1": {
+"d": 8.47,
+"fp": "1udm85d"
+},
+"checks-10": {
+"d": 6.19,
+"fp": "fv5qqo"
+},
+"checks-11": {
+"d": 12.43,
+"fp": "1bmyeia"
+},
+"checks-12": {
+"d": 10.44,
+"fp": "16f6sfj"
+},
+"checks-13": {
+"d": 8.14,
+"fp": "1mou89m"
+},
+"checks-14": {
+"d": 8.4,
+"fp": "196iguv"
+},
+"checks-15": {
+"d": 7.3,
+"fp": "o0wlfo"
+},
+"checks-16": {
+"d": 10.37,
+"fp": "ftqt1h"
+},
+"checks-17": {
+"d": 8.28,
+"fp": "28vxa"
+},
+"checks-18": {
+"d": 10.37,
+"fp": "1qgtd9r"
+},
+"checks-19": {
+"d": 11.69,
+"fp": "1udi11n"
+},
+"checks-2": {
+"d": 11.5,
+"fp": "idi8ui"
+},
+"checks-20": {
+"d": 10.56,
+"fp": "10d76lb"
+},
+"checks-3": {
+"d": 9.38,
+"fp": "wii5sx"
+},
+"checks-4": {
+"d": 12.6,
+"fp": "1qt96zh"
+},
+"checks-5": {
+"d": 9.72,
+"fp": "1lxapfb"
+},
+"checks-6": {
+"d": 11.16,
+"fp": "1toa3ja"
+},
+"checks-7": {
+"d": 13.66,
+"fp": "olo34n"
+},
+"checks-8": {
+"d": 9.22,
+"fp": "rtyfc5"
+},
+"checks-9": {
+"d": 10.27,
+"fp": "5jinx4"
+},
+"daily-1": {
+"d": 9.46,
+"fp": "1p9lgwz"
+},
+"daily-10": {
+"d": 7.2,
+"fp": "acqylv"
+},
+"daily-11": {
+"d": 9.26,
+"fp": "1oem1ij"
+},
+"daily-12": {
+"d": 9.65,
+"fp": "1oei6zy"
+},
+"daily-13": {
+"d": 10.18,
+"fp": "1ctfv6g"
+},
+"daily-14": {
+"d": 10.97,
+"fp": "aiiluf"
+},
+"daily-15": {
+"d": 8.95,
+"fp": "1hcaq6q"
+},
+"daily-16": {
+"d": 6.72,
+"fp": "1mftpdy"
+},
+"daily-17": {
+"d": 11.66,
+"fp": "1hzgcem"
+},
+"daily-18": {
+"d": 6.55,
+"fp": "1f6w2s4"
+},
+"daily-19": {
+"d": 5.64,
+"fp": "156p9jn"
+},
+"daily-2": {
+"d": 8.54,
+"fp": "x0tfzo"
+},
+"daily-20": {
+"d": 7.27,
+"fp": "14t9qtj"
+},
+"daily-21": {
+"d": 7.13,
+"fp": "1ptpbpa"
+},
+"daily-22": {
+"d": 7.8,
+"fp": "nz9rrw"
+},
+"daily-23": {
+"d": 10.63,
+"fp": "vjhee3"
+},
+"daily-24": {
+"d": 7.75,
+"fp": "11wct1y"
+},
+"daily-25": {
+"d": 9.98,
+"fp": "1npci62"
+},
+"daily-26": {
+"d": 7.92,
+"fp": "r78j2e"
+},
+"daily-27": {
+"d": 7.18,
+"fp": "1uum21b"
+},
+"daily-28": {
+"d": 11.81,
+"fp": "1541j50"
+},
+"daily-29": {
+"d": 8.54,
+"fp": "1vp0y9h"
+},
+"daily-3": {
+"d": 10.18,
+"fp": "9l5o62"
+},
+"daily-30": {
+"d": 9.67,
+"fp": "ee79pb"
+},
+"daily-31": {
+"d": 11.04,
+"fp": "11hndmn"
+},
+"daily-32": {
+"d": 6.7,
+"fp": "6776we"
+},
+"daily-33": {
+"d": 8.78,
+"fp": "z9ikqj"
+},
+"daily-34": {
+"d": 10.58,
+"fp": "uyuy08"
+},
+"daily-35": {
+"d": 10.2,
+"fp": "1wvlfdb"
+},
+"daily-4": {
+"d": 7.58,
+"fp": "12bhuad"
+},
+"daily-5": {
+"d": 11.64,
+"fp": "gc5e0g"
+},
+"daily-6": {
+"d": 8.06,
+"fp": "1xi84fn"
+},
+"daily-7": {
+"d": 9.91,
+"fp": "94ycbt"
+},
+"daily-8": {
+"d": 10.27,
+"fp": "160r67"
+},
+"daily-9": {
+"d": 6.79,
+"fp": "134zz4s"
+},
+"eat-1": {
+"d": 13.1,
+"fp": "1gtxulr"
+},
+"eat-10": {
+"d": 9.82,
+"fp": "10sq99w"
+},
+"eat-11": {
+"d": 13.9,
+"fp": "8wfn27"
+},
+"eat-12": {
+"d": 13.68,
+"fp": "1beuebj"
+},
+"eat-13": {
+"d": 9.36,
+"fp": "kv89k2"
+},
+"eat-14": {
+"d": 10.44,
+"fp": "d9rmf4"
+},
+"eat-15": {
+"d": 12.07,
+"fp": "1ov70zv"
+},
+"eat-16": {
+"d": 12.14,
+"fp": "47qinx"
+},
+"eat-17": {
+"d": 7.8,
+"fp": "11o53jf"
+},
+"eat-18": {
+"d": 12.36,
+"fp": "iocb5s"
+},
+"eat-19": {
+"d": 9.7,
+"fp": "gj0uju"
+},
+"eat-2": {
+"d": 13.63,
+"fp": "1pmbm5i"
+},
+"eat-20": {
+"d": 10.54,
+"fp": "4yd2uu"
+},
+"eat-21": {
+"d": 9.31,
+"fp": "127ru3q"
+},
+"eat-22": {
+"d": 9.77,
+"fp": "8lyjqq"
+},
+"eat-23": {
+"d": 12.19,
+"fp": "m8jmso"
+},
+"eat-24": {
+"d": 9.31,
+"fp": "tlku8n"
+},
+"eat-25": {
+"d": 8.45,
+"fp": "dupw2g"
+},
+"eat-26": {
+"d": 10.32,
+"fp": "18i47wg"
+},
+"eat-27": {
+"d": 11.54,
+"fp": "jqvc48"
+},
+"eat-28": {
+"d": 8.74,
+"fp": "1kg1y0k"
+},
+"eat-29": {
+"d": 10.97,
+"fp": "5o9bb7"
+},
+"eat-3": {
+"d": 12.14,
+"fp": "9f7mzh"
+},
+"eat-30": {
+"d": 10.75,
+"fp": "1nes8p6"
+},
+"eat-31": {
+"d": 11.88,
+"fp": "pkggoc"
+},
+"eat-32": {
+"d": 10.78,
+"fp": "1lxauik"
+},
+"eat-33": {
+"d": 14.38,
+"fp": "acng6u"
+},
+"eat-34": {
+"d": 10.42,
+"fp": "1cu7m53"
+},
+"eat-35": {
+"d": 9.58,
+"fp": "1nfqpms"
+},
+"eat-36": {
+"d": 10.46,
+"fp": "xobust"
+},
+"eat-37": {
+"d": 9.46,
+"fp": "j73riv"
+},
+"eat-38": {
+"d": 9.31,
+"fp": "12qh3kh"
+},
+"eat-39": {
+"d": 9.05,
+"fp": "ielcxa"
+},
+"eat-4": {
+"d": 13.37,
+"fp": "166kjj9"
+},
+"eat-40": {
+"d": 9.6,
+"fp": "1vkffdu"
+},
+"eat-41": {
+"d": 12.65,
+"fp": "u6pcaw"
+},
+"eat-42": {
+"d": 10.87,
+"fp": "16eezv9"
+},
+"eat-43": {
+"d": 10.94,
+"fp": "pj2frh"
+},
+"eat-44": {
+"d": 8.21,
+"fp": "1jihjjm"
+},
+"eat-45": {
+"d": 9.94,
+"fp": "lzsxgd"
+},
+"eat-46": {
+"d": 11.62,
+"fp": "16p0t23"
+},
+"eat-47": {
+"d": 7.8,
+"fp": "1igctta"
+},
+"eat-48": {
+"d": 8.98,
+"fp": "1glkre5"
+},
+"eat-49": {
+"d": 11.02,
+"fp": "zgcyzc"
+},
+"eat-5": {
+"d": 11.78,
+"fp": "1t4s1p"
+},
+"eat-50": {
+"d": 9.94,
+"fp": "1hctnf2"
+},
+"eat-51": {
+"d": 9.05,
+"fp": "u27oig"
+},
+"eat-52": {
+"d": 9.36,
+"fp": "12d2xcc"
+},
+"eat-53": {
+"d": 12.5,
+"fp": "36avhw"
+},
+"eat-54": {
+"d": 12.29,
+"fp": "15l3u1t"
+},
+"eat-55": {
+"d": 10.58,
+"fp": "dccpi8"
+},
+"eat-56": {
+"d": 9.1,
+"fp": "pr7tnw"
+},
+"eat-57": {
+"d": 7.75,
+"fp": "rh4tfd"
+},
+"eat-58": {
+"d": 8.5,
+"fp": "1446txo"
+},
+"eat-59": {
+"d": 10.01,
+"fp": "19nmnj"
+},
+"eat-6": {
+"d": 8.57,
+"fp": "16lptgz"
+},
+"eat-60": {
+"d": 12.34,
+"fp": "u1xa14"
+},
+"eat-61": {
+"d": 11.26,
+"fp": "15ro5pg"
+},
+"eat-62": {
+"d": 10.46,
+"fp": "1nbu14v"
+},
+"eat-63": {
+"d": 10.92,
+"fp": "2bggth"
+},
+"eat-64": {
+"d": 9.79,
+"fp": "13qte8z"
+},
+"eat-65": {
+"d": 9.6,
+"fp": "1txqgqv"
+},
+"eat-66": {
+"d": 11.11,
+"fp": "e4hjma"
+},
+"eat-7": {
+"d": 13.25,
+"fp": "7qgdxp"
+},
+"eat-8": {
+"d": 13.18,
+"fp": "1906r0n"
+},
+"eat-9": {
+"d": 9.84,
+"fp": "1y1du1r"
+},
+"heart-1": {
+"d": 14.38,
+"fp": "15v6dgv"
+},
+"heart-10": {
+"d": 9.79,
+"fp": "23qp9w"
+},
+"heart-11": {
+"d": 9.31,
+"fp": "12ur6uw"
+},
+"heart-12": {
+"d": 11.74,
+"fp": "1lkonrj"
+},
+"heart-13": {
+"d": 11.42,
+"fp": "l2bmhd"
+},
+"heart-14": {
+"d": 8.54,
+"fp": "6e69cp"
+},
+"heart-15": {
+"d": 11.28,
+"fp": "mp32mr"
+},
+"heart-16": {
+"d": 11.57,
+"fp": "1pvysf1"
+},
+"heart-17": {
+"d": 12.96,
+"fp": "qdrtgm"
+},
+"heart-18": {
+"d": 9.6,
+"fp": "11vpxvm"
+},
+"heart-19": {
+"d": 11.57,
+"fp": "ktqp12"
+},
+"heart-2": {
+"d": 12.05,
+"fp": "adwb1n"
+},
+"heart-20": {
+"d": 10.92,
+"fp": "1cvrmso"
+},
+"heart-3": {
+"d": 10.94,
+"fp": "1owoubi"
+},
+"heart-4": {
+"d": 8.62,
+"fp": "1euk1xa"
+},
+"heart-5": {
+"d": 12.96,
+"fp": "1n7dxnf"
+},
+"heart-6": {
+"d": 13.1,
+"fp": "gosxlq"
+},
+"heart-7": {
+"d": 12.96,
+"fp": "13zvd98"
+},
+"heart-8": {
+"d": 10.61,
+"fp": "sg80fj"
+},
+"heart-9": {
+"d": 9.36,
+"fp": "1ptzujt"
+},
+"kidney-1": {
+"d": 10.58,
+"fp": "k5aals"
+},
+"kidney-10": {
+"d": 10.73,
+"fp": "1vh268p"
+},
+"kidney-11": {
+"d": 10.78,
+"fp": "6u6po5"
+},
+"kidney-12": {
+"d": 10.8,
+"fp": "7279ss"
+},
+"kidney-2": {
+"d": 10.3,
+"fp": "10aq3i5"
+},
+"kidney-3": {
+"d": 13.22,
+"fp": "pcj7pd"
+},
+"kidney-4": {
+"d": 9.91,
+"fp": "1erotew"
+},
+"kidney-5": {
+"d": 14.04,
+"fp": "szc6x0"
+},
+"kidney-6": {
+"d": 11.04,
+"fp": "1if6k08"
+},
+"kidney-7": {
+"d": 10.54,
+"fp": "v97mz0"
+},
+"kidney-8": {
+"d": 9.05,
+"fp": "1m16pu"
+},
+"kidney-9": {
+"d": 10.39,
+"fp": "1235t38"
+},
+"mind-1": {
+"d": 9.43,
+"fp": "1szewp3"
+},
+"mind-10": {
+"d": 11.47,
+"fp": "jdlx6x"
+},
+"mind-11": {
+"d": 10.82,
+"fp": "wgj3hr"
+},
+"mind-12": {
+"d": 9.38,
+"fp": "1akksrz"
+},
+"mind-13": {
+"d": 7.8,
+"fp": "1pob0mp"
+},
+"mind-14": {
+"d": 8.38,
+"fp": "1lacg3b"
+},
+"mind-15": {
+"d": 6.5,
+"fp": "bbtd70"
+},
+"mind-16": {
+"d": 15.17,
+"fp": "1v7yhad"
+},
+"mind-17": {
+"d": 10.37,
+"fp": "zbxp9r"
+},
+"mind-18": {
+"d": 7.9,
+"fp": "1c9whub"
+},
+"mind-19": {
+"d": 10.39,
+"fp": "1o1er70"
+},
+"mind-2": {
+"d": 9.58,
+"fp": "1vrhdtr"
+},
+"mind-20": {
+"d": 6.12,
+"fp": "3bids2"
+},
+"mind-21": {
+"d": 10.68,
+"fp": "ob63la"
+},
+"mind-22": {
+"d": 10.42,
+"fp": "10zclne"
+},
+"mind-23": {
+"d": 9.79,
+"fp": "uymk4k"
+},
+"mind-24": {
+"d": 11.47,
+"fp": "89kfic"
+},
+"mind-25": {
+"d": 7.58,
+"fp": "1xap1xo"
+},
+"mind-26": {
+"d": 8.9,
+"fp": "17vxymv"
+},
+"mind-27": {
+"d": 8.45,
+"fp": "1it58t9"
+},
+"mind-28": {
+"d": 9.0,
+"fp": "1w5f3j3"
+},
+"mind-29": {
+"d": 6.72,
+"fp": "3153c7"
+},
+"mind-3": {
+"d": 9.86,
+"fp": "1qkcz15"
+},
+"mind-30": {
+"d": 5.66,
+"fp": "aqwvn3"
+},
+"mind-31": {
+"d": 11.02,
+"fp": "9w2yd"
+},
+"mind-32": {
+"d": 6.55,
+"fp": "1gwopzx"
+},
+"mind-33": {
+"d": 5.93,
+"fp": "3n8hid"
+},
+"mind-34": {
+"d": 10.22,
+"fp": "q6bch7"
+},
+"mind-35": {
+"d": 9.36,
+"fp": "r6p5lj"
+},
+"mind-36": {
+"d": 8.78,
+"fp": "w5zqbu"
+},
+"mind-37": {
+"d": 8.59,
+"fp": "wbv7mp"
+},
+"mind-38": {
+"d": 7.97,
+"fp": "1wdtfnq"
+},
+"mind-39": {
+"d": 7.75,
+"fp": "dbg66w"
+},
+"mind-4": {
+"d": 10.9,
+"fp": "plo459"
+},
+"mind-40": {
+"d": 6.46,
+"fp": "1ftg6sr"
+},
+"mind-41": {
+"d": 12.0,
+"fp": "honk3o"
+},
+"mind-42": {
+"d": 7.34,
+"fp": "1n9gtgh"
+},
+"mind-43": {
+"d": 9.38,
+"fp": "xhzfb3"
+},
+"mind-44": {
+"d": 8.33,
+"fp": "14pjfpy"
+},
+"mind-45": {
+"d": 9.77,
+"fp": "1jzjpnx"
+},
+"mind-46": {
+"d": 12.02,
+"fp": "16ij4od"
+},
+"mind-5": {
+"d": 12.0,
+"fp": "1g1q0y2"
+},
+"mind-6": {
+"d": 10.25,
+"fp": "kzlq68"
+},
+"mind-7": {
+"d": 11.11,
+"fp": "17ngqci"
+},
+"mind-8": {
+"d": 9.74,
+"fp": "1g6otug"
+},
+"mind-9": {
+"d": 7.51,
+"fp": "1xyt2r8"
+},
+"move-1": {
+"d": 13.61,
+"fp": "ex2sd8"
+},
+"move-10": {
+"d": 12.94,
+"fp": "zcir1y"
+},
+"move-11": {
+"d": 11.42,
+"fp": "f3vv73"
+},
+"move-12": {
+"d": 11.66,
+"fp": "1hpulvn"
+},
+"move-13": {
+"d": 11.76,
+"fp": "95l7dc"
+},
+"move-14": {
+"d": 13.27,
+"fp": "1igqdan"
+},
+"move-15": {
+"d": 10.27,
+"fp": "1akf9vi"
+},
+"move-16": {
+"d": 9.26,
+"fp": "a8chrf"
+},
+"move-17": {
+"d": 11.59,
+"fp": "1cyscrs"
+},
+"move-18": {
+"d": 11.69,
+"fp": "tgmds8"
+},
+"move-19": {
+"d": 9.98,
+"fp": "16lx5gk"
+},
+"move-2": {
+"d": 10.68,
+"fp": "1dv6u3n"
+},
+"move-20": {
+"d": 8.38,
+"fp": "61xyc2"
+},
+"move-21": {
+"d": 11.62,
+"fp": "1f30ckg"
+},
+"move-22": {
+"d": 10.78,
+"fp": "1g9r91l"
+},
+"move-23": {
+"d": 9.55,
+"fp": "1w8apiu"
+},
+"move-24": {
+"d": 12.82,
+"fp": "r3z9aq"
+},
+"move-25": {
+"d": 12.12,
+"fp": "mosk6b"
+},
+"move-26": {
+"d": 9.98,
+"fp": "1vhtr2f"
+},
+"move-27": {
+"d": 10.27,
+"fp": "14tyllh"
+},
+"move-28": {
+"d": 9.72,
+"fp": "10kt0iz"
+},
+"move-29": {
+"d": 9.53,
+"fp": "10lkb59"
+},
+"move-3": {
+"d": 12.17,
+"fp": "xebetl"
+},
+"move-30": {
+"d": 10.92,
+"fp": "1quvvgm"
+},
+"move-31": {
+"d": 7.68,
+"fp": "1vnkxuz"
+},
+"move-32": {
+"d": 10.39,
+"fp": "1mqx5oc"
+},
+"move-33": {
+"d": 12.07,
+"fp": "jnv9kc"
+},
+"move-34": {
+"d": 9.96,
+"fp": "1kkxunw"
+},
+"move-35": {
+"d": 10.66,
+"fp": "vdqu7f"
+},
+"move-36": {
+"d": 14.23,
+"fp": "1qn3ji"
+},
+"move-37": {
+"d": 11.66,
+"fp": "bp4p79"
+},
+"move-38": {
+"d": 10.92,
+"fp": "1sszgcs"
+},
+"move-39": {
+"d": 8.5,
+"fp": "65cx2c"
+},
+"move-4": {
+"d": 15.6,
+"fp": "1qrd3n"
+},
+"move-40": {
+"d": 9.91,
+"fp": "1nlton9"
+},
+"move-41": {
+"d": 14.35,
+"fp": "1yqjnk6"
+},
+"move-42": {
+"d": 8.16,
+"fp": "cx27kj"
+},
+"move-43": {
+"d": 11.04,
+"fp": "1gq5ju5"
+},
+"move-5": {
+"d": 11.78,
+"fp": "1nrvaxs"
+},
+"move-6": {
+"d": 14.45,
+"fp": "h57sqd"
+},
+"move-7": {
+"d": 15.89,
+"fp": "1ldtdre"
+},
+"move-8": {
+"d": 12.1,
+"fp": "1tceeip"
+},
+"move-9": {
+"d": 11.45,
+"fp": "yq85kw"
+},
+"sleep-1": {
+"d": 10.49,
+"fp": "3r68lr"
+},
+"sleep-10": {
+"d": 8.47,
+"fp": "1oaeemp"
+},
+"sleep-11": {
+"d": 10.03,
+"fp": "1889nyx"
+},
+"sleep-12": {
+"d": 9.14,
+"fp": "1b9g7cd"
+},
+"sleep-13": {
+"d": 8.54,
+"fp": "5fa9s5"
+},
+"sleep-14": {
+"d": 9.58,
+"fp": "rm5toc"
+},
+"sleep-15": {
+"d": 8.62,
+"fp": "6lo7xz"
+},
+"sleep-16": {
+"d": 7.99,
+"fp": "wqruu4"
+},
+"sleep-17": {
+"d": 8.11,
+"fp": "dguk7d"
+},
+"sleep-18": {
+"d": 11.5,
+"fp": "1lff43s"
+},
+"sleep-19": {
+"d": 11.42,
+"fp": "1iit702"
+},
+"sleep-2": {
+"d": 12.07,
+"fp": "tx7qne"
+},
+"sleep-20": {
+"d": 8.95,
+"fp": "u7yxln"
+},
+"sleep-21": {
+"d": 10.92,
+"fp": "1ncalc4"
+},
+"sleep-22": {
+"d": 10.08,
+"fp": "irjj5s"
+},
+"sleep-23": {
+"d": 12.31,
+"fp": "hhp2v7"
+},
+"sleep-24": {
+"d": 11.64,
+"fp": "zpddn9"
+},
+"sleep-25": {
+"d": 7.99,
+"fp": "aef7ug"
+},
+"sleep-26": {
+"d": 7.49,
+"fp": "mrc66r"
+},
+"sleep-27": {
+"d": 8.5,
+"fp": "pss11a"
+},
+"sleep-28": {
+"d": 10.49,
+"fp": "1t78f3t"
+},
+"sleep-29": {
+"d": 8.64,
+"fp": "18zehhs"
+},
+"sleep-3": {
+"d": 11.04,
+"fp": "15ygsdv"
+},
+"sleep-30": {
+"d": 9.6,
+"fp": "8wt61c"
+},
+"sleep-31": {
+"d": 8.09,
+"fp": "126rk5p"
+},
+"sleep-32": {
+"d": 9.12,
+"fp": "18837wi"
+},
+"sleep-33": {
+"d": 9.24,
+"fp": "1ecfxd"
+},
+"sleep-34": {
+"d": 9.26,
+"fp": "8zuwyb"
+},
+"sleep-35": {
+"d": 7.9,
+"fp": "z34tyu"
+},
+"sleep-4": {
+"d": 12.05,
+"fp": "wrjgq4"
+},
+"sleep-5": {
+"d": 9.26,
+"fp": "zau9sh"
+},
+"sleep-6": {
+"d": 8.98,
+"fp": "12jlrd8"
+},
+"sleep-7": {
+"d": 11.45,
+"fp": "pqnj7e"
+},
+"sleep-8": {
+"d": 7.44,
+"fp": "9ryxh8"
+},
+"sleep-9": {
+"d": 13.15,
+"fp": "1ma5h2y"
+},
+"smoke-1": {
+"d": 10.32,
+"fp": "r11lcz"
+},
+"smoke-10": {
+"d": 6.58,
+"fp": "196vf39"
+},
+"smoke-11": {
+"d": 10.99,
+"fp": "1h7g398"
+},
+"smoke-12": {
+"d": 7.73,
+"fp": "aebtar"
+},
+"smoke-13": {
+"d": 9.31,
+"fp": "zuc5ek"
+},
+"smoke-14": {
+"d": 7.75,
+"fp": "1yrm2a3"
+},
+"smoke-15": {
+"d": 8.06,
+"fp": "1gnak99"
+},
+"smoke-16": {
+"d": 8.69,
+"fp": "6qneip"
+},
+"smoke-17": {
+"d": 9.55,
+"fp": "1euapy4"
+},
+"smoke-18": {
+"d": 9.38,
+"fp": "1t8lt3y"
+},
+"smoke-19": {
+"d": 10.63,
+"fp": "16qo7la"
+},
+"smoke-2": {
+"d": 9.55,
+"fp": "ghibtk"
+},
+"smoke-20": {
+"d": 8.64,
+"fp": "evrqp"
+},
+"smoke-3": {
+"d": 9.55,
+"fp": "jqbxth"
+},
+"smoke-4": {
+"d": 8.88,
+"fp": "yklb6j"
+},
+"smoke-5": {
+"d": 9.67,
+"fp": "1po9vaa"
+},
+"smoke-6": {
+"d": 8.62,
+"fp": "wz48w9"
+},
+"smoke-7": {
+"d": 10.3,
+"fp": "rj3cfu"
+},
+"smoke-8": {
+"d": 8.4,
+"fp": "125f0eq"
+},
+"smoke-9": {
+"d": 10.63,
+"fp": "1t4wrjs"
+},
+"sugar-1": {
+"d": 13.97,
+"fp": "spn8er"
+},
+"sugar-10": {
+"d": 10.78,
+"fp": "dk38jq"
+},
+"sugar-11": {
+"d": 10.68,
+"fp": "13nv7c6"
+},
+"sugar-12": {
+"d": 7.82,
+"fp": "lvtiqk"
+},
+"sugar-13": {
+"d": 12.0,
+"fp": "1u60ju5"
+},
+"sugar-14": {
+"d": 13.22,
+"fp": "16uqf98"
+},
+"sugar-15": {
+"d": 8.86,
+"fp": "myyx80"
+},
+"sugar-16": {
+"d": 9.17,
+"fp": "b0428n"
+},
+"sugar-17": {
+"d": 11.76,
+"fp": "191o7u"
+},
+"sugar-18": {
+"d": 14.66,
+"fp": "1ikfgni"
+},
+"sugar-19": {
+"d": 11.04,
+"fp": "1k0aqk"
+},
+"sugar-2": {
+"d": 10.51,
+"fp": "yqq4hu"
+},
+"sugar-20": {
+"d": 12.96,
+"fp": "1o9klwl"
+},
+"sugar-21": {
+"d": 9.55,
+"fp": "1gljd2v"
+},
+"sugar-22": {
+"d": 9.43,
+"fp": "1fyqwr4"
+},
+"sugar-23": {
+"d": 11.76,
+"fp": "l5x6af"
+},
+"sugar-24": {
+"d": 10.9,
+"fp": "1a0pvmc"
+},
+"sugar-25": {
+"d": 9.58,
+"fp": "rz2f9c"
+},
+"sugar-26": {
+"d": 10.85,
+"fp": "v7bssr"
+},
+"sugar-27": {
+"d": 10.82,
+"fp": "16xh4bh"
+},
+"sugar-28": {
+"d": 7.75,
+"fp": "2uh7a2"
+},
+"sugar-29": {
+"d": 10.68,
+"fp": "1x8ohsl"
+},
+"sugar-3": {
+"d": 8.76,
+"fp": "1vc9445"
+},
+"sugar-30": {
+"d": 12.7,
+"fp": "4nl1bq"
+},
+"sugar-4": {
+"d": 10.63,
+"fp": "dbvv51"
+},
+"sugar-5": {
+"d": 11.86,
+"fp": "btn7yb"
+},
+"sugar-6": {
+"d": 9.82,
+"fp": "y31pqk"
+},
+"sugar-7": {
+"d": 10.22,
+"fp": "dlwfv"
+},
+"sugar-8": {
+"d": 9.29,
+"fp": "ox383k"
+},
+"sugar-9": {
+"d": 13.2,
+"fp": "r9zawm"
+},
+"weight-1": {
+"d": 15.86,
+"fp": "stbju6"
+},
+"weight-10": {
+"d": 8.69,
+"fp": "18xlop7"
+},
+"weight-11": {
+"d": 8.69,
+"fp": "1p4vxek"
+},
+"weight-12": {
+"d": 10.37,
+"fp": "1y7qumc"
+},
+"weight-13": {
+"d": 14.16,
+"fp": "1i6pe77"
+},
+"weight-14": {
+"d": 9.36,
+"fp": "1xlum52"
+},
+"weight-15": {
+"d": 8.69,
+"fp": "9dcpf1"
+},
+"weight-16": {
+"d": 9.12,
+"fp": "1idjg8g"
+},
+"weight-17": {
+"d": 9.74,
+"fp": "6hjsk2"
+},
+"weight-18": {
+"d": 8.02,
+"fp": "1jq3jni"
+},
+"weight-19": {
+"d": 9.72,
+"fp": "17uhu8u"
+},
+"weight-2": {
+"d": 10.8,
+"fp": "10tipa1"
+},
+"weight-20": {
+"d": 8.93,
+"fp": "n1890c"
+},
+"weight-21": {
+"d": 8.28,
+"fp": "bsyzbu"
+},
+"weight-22": {
+"d": 10.92,
+"fp": "11hq45a"
+},
+"weight-23": {
+"d": 10.39,
+"fp": "kb2wnr"
+},
+"weight-24": {
+"d": 9.14,
+"fp": "1bhmfjy"
+},
+"weight-25": {
+"d": 12.46,
+"fp": "t00prl"
+},
+"weight-26": {
+"d": 6.98,
+"fp": "zwt9tr"
+},
+"weight-3": {
+"d": 10.94,
+"fp": "1j104ey"
+},
+"weight-4": {
+"d": 9.74,
+"fp": "asduj1"
+},
+"weight-5": {
+"d": 10.54,
+"fp": "5w6ovr"
+},
+"weight-6": {
+"d": 7.66,
+"fp": "16k8y32"
+},
+"weight-7": {
+"d": 9.0,
+"fp": "1nw84zk"
+},
+"weight-8": {
+"d": 7.58,
+"fp": "1elpqj4"
+},
+"weight-9": {
+"d": 9.84,
+"fp": "sxq5xe"
+}
+},
+"summary": {
+"activity-check": {
+"d": 3.0,
+"fp": "w2nk2a"
+},
+"alcohol-check": {
+"d": 4.42,
+"fp": "kdlri8"
+},
+"all-good": {
+"d": 3.38,
+"fp": "87b5nh"
+},
+"anxiety-act": {
+"d": 4.15,
+"fp": "wy1249"
+},
+"anxiety-check": {
+"d": 3.77,
+"fp": "1rpxy5n"
+},
+"body-act": {
+"d": 3.5,
+"fp": "19sxcdd"
+},
+"body-check": {
+"d": 4.44,
+"fp": "2y565s"
+},
+"bp-act": {
+"d": 4.15,
+"fp": "mrnac7"
+},
+"bp-check": {
+"d": 2.98,
+"fp": "1axfncx"
+},
+"c-geno-sc": {
+"d": 4.85,
+"fp": "1vx76jl"
+},
+"c-geno-ss": {
+"d": 5.09,
+"fp": "1l3zavl"
+},
+"c-growth-act": {
+"d": 4.63,
+"fp": "gtdseb"
+},
+"c-growth-check": {
+"d": 6.05,
+"fp": "41l5bc"
+},
+"c-growth-good": {
+"d": 3.53,
+"fp": "stqtbf"
+},
+"c-habits-check": {
+"d": 2.9,
+"fp": "19x1s71"
+},
+"c-habits-good": {
+"d": 1.97,
+"fp": "sqt608"
+},
+"c-milestones-act": {
+"d": 3.26,
+"fp": "78zquy"
+},
+"c-milestones-check": {
+"d": 4.49,
+"fp": "c1io84"
+},
+"c-milestones-good": {
+"d": 2.38,
+"fp": "pr0i89"
+},
+"c-psc-check": {
+"d": 5.86,
+"fp": "16btj40"
+},
+"c-psc-good": {
+"d": 2.81,
+"fp": "s4sz77"
+},
+"c-vaccines-act": {
+"d": 4.51,
+"fp": "kkbf7p"
+},
+"c-vaccines-check": {
+"d": 4.73,
+"fp": "1i04gkb"
+},
+"c-vaccines-good": {
+"d": 2.69,
+"fp": "19g0s8h"
+},
+"diabetes-act": {
+"d": 6.53,
+"fp": "imfqfv"
+},
+"diabetes-check": {
+"d": 4.13,
+"fp": "gv9iay"
+},
+"diabetes-diagnosed": {
+"d": 3.5,
+"fp": "tinkxq"
+},
+"due-many-a": {
+"d": 0.62,
+"fp": "1dhhere"
+},
+"due-many-b": {
+"d": 0.86,
+"fp": "xl9g9o"
+},
+"due-none": {
+"d": 2.35,
+"fp": "bg9evu"
+},
+"due-one": {
+"d": 1.27,
+"fp": "nfkpic"
+},
+"due-urgent": {
+"d": 1.82,
+"fp": "1atqd0i"
+},
+"e-falls-act": {
+"d": 5.69,
+"fp": "1o0srwn"
+},
+"e-falls-check": {
+"d": 5.54,
+"fp": "1e9ovi2"
+},
+"e-frail-act": {
+"d": 6.89,
+"fp": "7j7khm"
+},
+"e-frail-check": {
+"d": 6.26,
+"fp": "k7ezmf"
+},
+"e-meds-check": {
+"d": 6.07,
+"fp": "1ls8asi"
+},
+"e-senses-check": {
+"d": 4.54,
+"fp": "3ml2y3"
+},
+"good-many": {
+"d": 1.27,
+"fp": "10lyh4r"
+},
+"good-one": {
+"d": 1.42,
+"fp": "em47w4"
+},
+"heart-act": {
+"d": 3.94,
+"fp": "s081t5"
+},
+"heart-check": {
+"d": 2.62,
+"fp": "1lozxpx"
+},
+"heart-history": {
+"d": 4.15,
+"fp": "ld50eq"
+},
+"heart-is": {
+"d": 1.03,
+"fp": "1ilfyh3"
+},
+"heart-needbp": {
+"d": 3.43,
+"fp": "162eee7"
+},
+"heart-old": {
+"d": 5.21,
+"fp": "1d1az96"
+},
+"heart-older": {
+"d": 3.86,
+"fp": "pb6fkx"
+},
+"heart-over": {
+"d": 1.1,
+"fp": "1xegi9b"
+},
+"heart-same": {
+"d": 1.61,
+"fp": "1gb9263"
+},
+"heart-under": {
+"d": 1.25,
+"fp": "i5ka7h"
+},
+"heart-young": {
+"d": 4.66,
+"fp": "1j7nhp"
+},
+"heart-younger": {
+"d": 2.3,
+"fp": "14waafj"
+},
+"intro": {
+"d": 1.51,
+"fp": "qommsv"
+},
+"kidney-check": {
+"d": 2.33,
+"fp": "gyqu54"
+},
+"kidney-disease": {
+"d": 2.28,
+"fp": "1khr7f0"
+},
+"lab-bio-is": {
+"d": 2.66,
+"fp": "17bz800"
+},
+"lab-kidney-act": {
+"d": 4.01,
+"fp": "3tadcu"
+},
+"lab-kidney-check": {
+"d": 4.8,
+"fp": "1gl5vdb"
+},
+"lab-kidney-good": {
+"d": 1.7,
+"fp": "17xyodo"
+},
+"lab-older": {
+"d": 1.73,
+"fp": "1xeu7ha"
+},
+"lab-one-older": {
+"d": 2.04,
+"fp": "6i6ykk"
+},
+"lab-one-younger": {
+"d": 2.09,
+"fp": "1rs7rg1"
+},
+"lab-same": {
+"d": 1.94,
+"fp": "w1kgn6"
+},
+"lab-that": {
+"d": 0.53,
+"fp": "1w5qhwm"
+},
+"lab-younger": {
+"d": 1.7,
+"fp": "8vja77"
+},
+"look-and": {
+"d": 0.38,
+"fp": "vjtnwm"
+},
+"look-many": {
+"d": 1.03,
+"fp": "92j2lj"
+},
+"look-one": {
+"d": 1.49,
+"fp": "1vaiw39"
+},
+"look-only-one": {
+"d": 1.34,
+"fp": "p4qse6"
+},
+"m-all-good": {
+"d": 2.54,
+"fp": "1dkzwr4"
+},
+"m-good-many": {
+"d": 1.15,
+"fp": "9br0be"
+},
+"m-good-one": {
+"d": 1.1,
+"fp": "pze8d"
+},
+"m-intro": {
+"d": 1.49,
+"fp": "xx0oox"
+},
+"m-plan": {
+"d": 3.07,
+"fp": "1inpb42"
+},
+"m-rest": {
+"d": 1.34,
+"fp": "h01xwu"
+},
+"mood-act": {
+"d": 4.56,
+"fp": "1fts5rl"
+},
+"mood-check": {
+"d": 3.98,
+"fp": "k1yd7d"
+},
+"n-1": {
+"d": 0.46,
+"fp": "efwnq4"
+},
+"n-10": {
+"d": 0.48,
+"fp": "7qvd50"
+},
+"n-100": {
+"d": 0.79,
+"fp": "smuzdo"
+},
+"n-101": {
+"d": 0.96,
+"fp": "swul2n"
+},
+"n-102": {
+"d": 0.98,
+"fp": "t6u6rm"
+},
+"n-103": {
+"d": 1.03,
+"fp": "tgtsgl"
+},
+"n-104": {
+"d": 0.77,
+"fp": "riwkls"
+},
+"n-105": {
+"d": 1.06,
+"fp": "rsw6ar"
+},
+"n-106": {
+"d": 1.03,
+"fp": "s2vrzq"
+},
+"n-107": {
+"d": 1.03,
+"fp": "scvdop"
+},
+"n-108": {
+"d": 0.98,
+"fp": "uursxg"
+},
+"n-109": {
+"d": 1.01,
+"fp": "v4remf"
+},
+"n-11": {
+"d": 0.58,
+"fp": "80uytz"
+},
+"n-110": {
+"d": 1.01,
+"fp": "uavr1h"
+},
+"n-12": {
+"d": 0.5,
+"fp": "8aukiy"
+},
+"n-13": {
+"d": 0.65,
+"fp": "8ku67x"
+},
+"n-14": {
+"d": 0.67,
+"fp": "6mwyd4"
+},
+"n-15": {
+"d": 0.67,
+"fp": "6wwk23"
+},
+"n-16": {
+"d": 0.7,
+"fp": "76w5r2"
+},
+"n-17": {
+"d": 0.74,
+"fp": "7gvrg1"
+},
+"n-18": {
+"d": 0.58,
+"fp": "5iyjl8"
+},
+"n-19": {
+"d": 0.67,
+"fp": "5sy5a7"
+},
+"n-2": {
+"d": 0.46,
+"fp": "f9vgt1"
+},
+"n-20": {
+"d": 0.65,
+"fp": "13dvipr"
+},
+"n-21": {
+"d": 0.72,
+"fp": "133vx0s"
+},
+"n-22": {
+"d": 0.79,
+"fp": "13xuq3p"
+},
+"n-23": {
+"d": 0.74,
+"fp": "13nv4eq"
+},
+"n-24": {
+"d": 0.74,
+"fp": "129x3xv"
+},
+"n-25": {
+"d": 0.79,
+"fp": "11zxi8w"
+},
+"n-26": {
+"d": 0.79,
+"fp": "12twbbt"
+},
+"n-27": {
+"d": 0.79,
+"fp": "12jwpmu"
+},
+"n-28": {
+"d": 0.72,
+"fp": "15lsc9j"
+},
+"n-29": {
+"d": 0.72,
+"fp": "15bsqkk"
+},
+"n-3": {
+"d": 0.5,
+"fp": "ezvv42"
+},
+"n-30": {
+"d": 0.55,
+"fp": "11pur1y"
+},
+"n-31": {
+"d": 0.7,
+"fp": "11zucqx"
+},
+"n-32": {
+"d": 0.74,
+"fp": "115vjo0"
+},
+"n-33": {
+"d": 0.77,
+"fp": "11fv5cz"
+},
+"n-34": {
+"d": 0.74,
+"fp": "12tt5tu"
+},
+"n-35": {
+"d": 0.77,
+"fp": "133srit"
+},
+"n-36": {
+"d": 0.79,
+"fp": "129tyfw"
+},
+"n-37": {
+"d": 0.74,
+"fp": "12jtk4v"
+},
+"n-38": {
+"d": 0.7,
+"fp": "13xrklq"
+},
+"n-39": {
+"d": 0.74,
+"fp": "147r6ap"
+},
+"n-4": {
+"d": 0.48,
+"fp": "dlxun7"
+},
+"n-40": {
+"d": 0.58,
+"fp": "129bzc9"
+},
+"n-41": {
+"d": 0.74,
+"fp": "11zcdna"
+},
+"n-42": {
+"d": 0.74,
+"fp": "11pcryb"
+},
+"n-43": {
+"d": 0.77,
+"fp": "11fd69c"
+},
+"n-44": {
+"d": 0.77,
+"fp": "13dae45"
+},
+"n-45": {
+"d": 0.74,
+"fp": "133asf6"
+},
+"n-46": {
+"d": 0.74,
+"fp": "12tb6q7"
+},
+"n-47": {
+"d": 0.79,
+"fp": "12jbl18"
+},
+"n-48": {
+"d": 0.77,
+"fp": "14h8sw1"
+},
+"n-49": {
+"d": 0.77,
+"fp": "1479772"
+},
+"n-5": {
+"d": 0.53,
+"fp": "dby8y8"
+},
+"n-50": {
+"d": 0.62,
+"fp": "10lb7og"
+},
+"n-51": {
+"d": 0.74,
+"fp": "10vatdf"
+},
+"n-52": {
+"d": 0.79,
+"fp": "115af2e"
+},
+"n-53": {
+"d": 0.79,
+"fp": "11fa0rd"
+},
+"n-54": {
+"d": 0.77,
+"fp": "11p9mgc"
+},
+"n-55": {
+"d": 0.82,
+"fp": "11z985b"
+},
+"n-56": {
+"d": 0.82,
+"fp": "1298tua"
+},
+"n-57": {
+"d": 0.84,
+"fp": "12j8fj9"
+},
+"n-58": {
+"d": 0.74,
+"fp": "12t8188"
+},
+"n-59": {
+"d": 0.77,
+"fp": "1337mx7"
+},
+"n-6": {
+"d": 0.5,
+"fp": "e5x215"
+},
+"n-60": {
+"d": 0.65,
+"fp": "62ulh7"
+},
+"n-61": {
+"d": 0.77,
+"fp": "5suzs8"
+},
+"n-62": {
+"d": 0.82,
+"fp": "6mtsv5"
+},
+"n-63": {
+"d": 0.84,
+"fp": "6cu766"
+},
+"n-64": {
+"d": 0.84,
+"fp": "76t093"
+},
+"n-65": {
+"d": 0.89,
+"fp": "6wtek4"
+},
+"n-66": {
+"d": 0.89,
+"fp": "7qs7n1"
+},
+"n-67": {
+"d": 0.89,
+"fp": "7gsly2"
+},
+"n-68": {
+"d": 0.77,
+"fp": "3uxrxf"
+},
+"n-69": {
+"d": 0.84,
+"fp": "3ky68g"
+},
+"n-7": {
+"d": 0.55,
+"fp": "dvxgc6"
+},
+"n-70": {
+"d": 0.7,
+"fp": "13xcr02"
+},
+"n-71": {
+"d": 0.77,
+"fp": "147ccp1"
+},
+"n-72": {
+"d": 0.86,
+"fp": "13ddjm4"
+},
+"n-73": {
+"d": 0.84,
+"fp": "13nd5b3"
+},
+"n-74": {
+"d": 0.79,
+"fp": "12tec86"
+},
+"n-75": {
+"d": 0.86,
+"fp": "133dxx5"
+},
+"n-76": {
+"d": 0.86,
+"fp": "129f4u8"
+},
+"n-77": {
+"d": 0.84,
+"fp": "12jeqj7"
+},
+"n-78": {
+"d": 0.82,
+"fp": "1659kju"
+},
+"n-79": {
+"d": 0.79,
+"fp": "16f968t"
+},
+"n-8": {
+"d": 0.46,
+"fp": "gxt2yv"
+},
+"n-80": {
+"d": 0.5,
+"fp": "14if239"
+},
+"n-81": {
+"d": 0.67,
+"fp": "148fgea"
+},
+"n-82": {
+"d": 0.72,
+"fp": "13yfupb"
+},
+"n-83": {
+"d": 0.74,
+"fp": "13og90c"
+},
+"n-84": {
+"d": 0.72,
+"fp": "13egnbd"
+},
+"n-85": {
+"d": 0.74,
+"fp": "134h1me"
+},
+"n-86": {
+"d": 0.79,
+"fp": "12uhfxf"
+},
+"n-87": {
+"d": 0.77,
+"fp": "12khu8g"
+},
+"n-88": {
+"d": 0.72,
+"fp": "16qbvn1"
+},
+"n-89": {
+"d": 0.72,
+"fp": "16gc9y2"
+},
+"n-9": {
+"d": 0.5,
+"fp": "gnth9w"
+},
+"n-90": {
+"d": 0.65,
+"fp": "3bt5n0"
+},
+"n-91": {
+"d": 0.77,
+"fp": "3lsrbz"
+},
+"n-92": {
+"d": 0.82,
+"fp": "3vsd0y"
+},
+"n-93": {
+"d": 0.82,
+"fp": "45rypx"
+},
+"n-94": {
+"d": 0.84,
+"fp": "27uqv4"
+},
+"n-95": {
+"d": 0.86,
+"fp": "2huck3"
+},
+"n-96": {
+"d": 0.89,
+"fp": "2rty92"
+},
+"n-97": {
+"d": 0.82,
+"fp": "31tjy1"
+},
+"n-98": {
+"d": 0.79,
+"fp": "5jpz6s"
+},
+"n-99": {
+"d": 0.77,
+"fp": "5tpkvr"
+},
+"outro": {
+"d": 2.04,
+"fp": "s9ke5t"
+},
+"plan": {
+"d": 4.75,
+"fp": "qv1wzd"
+},
+"rest-below": {
+"d": 1.75,
+"fp": "1p4dopx"
+},
+"sleep-act": {
+"d": 4.61,
+"fp": "1bb0fpg"
+},
+"sleep-apnoea-medium": {
+"d": 3.14,
+"fp": "lzt1pc"
+},
+"sleep-check": {
+"d": 1.87,
+"fp": "svagnt"
+},
+"smoking-act": {
+"d": 4.3,
+"fp": "1iwcwbg"
+},
+"support": {
+"d": 4.22,
+"fp": "9c7fai"
+},
+"t-activity-check": {
+"d": 3.17,
+"fp": "1wzi77e"
+},
+"t-alcohol-check": {
+"d": 3.62,
+"fp": "1099y1h"
+},
+"t-anxiety-act": {
+"d": 4.61,
+"fp": "16lt2d4"
+},
+"t-anxiety-check": {
+"d": 3.86,
+"fp": "h82afc"
+},
+"t-body-act": {
+"d": 3.34,
+"fp": "11b76o3"
+},
+"t-body-check": {
+"d": 4.37,
+"fp": "oqjs9b"
+},
+"t-bp-act": {
+"d": 3.6,
+"fp": "pdlwf4"
+},
+"t-bp-check": {
+"d": 3.26,
+"fp": "hiqigm"
+},
+"t-diabetes-act": {
+"d": 7.32,
+"fp": "1o4k6xr"
+},
+"t-diabetes-check": {
+"d": 4.18,
+"fp": "a9ej5h"
+},
+"t-diabetes-diagnosed": {
+"d": 3.62,
+"fp": "1ygya8"
+},
+"t-heart-act": {
+"d": 3.98,
+"fp": "5vzl67"
+},
+"t-heart-check": {
+"d": 2.59,
+"fp": "rx0rmw"
+},
+"t-heart-history": {
+"d": 4.15,
+"fp": "ld50eq"
+},
+"t-heart-is": {
+"d": 1.08,
+"fp": "1czhieo"
+},
+"t-heart-needbp": {
+"d": 3.5,
+"fp": "1vyq4bg"
+},
+"t-heart-older": {
+"d": 2.83,
+"fp": "1w3lxyn"
+},
+"t-heart-over": {
+"d": 1.13,
+"fp": "18yp63e"
+},
+"t-heart-same": {
+"d": 1.63,
+"fp": "xde378"
+},
+"t-heart-under": {
+"d": 1.25,
+"fp": "h1mm6u"
+},
+"t-heart-younger": {
+"d": 2.33,
+"fp": "yc112k"
+},
+"t-kidney-check": {
+"d": 2.3,
+"fp": "1qnnc0t"
+},
+"t-kidney-disease": {
+"d": 2.38,
+"fp": "1iz0kbj"
+},
+"t-mood-act": {
+"d": 4.25,
+"fp": "5yswdm"
+},
+"t-mood-check": {
+"d": 3.94,
+"fp": "otdlya"
+},
+"t-sleep-act": {
+"d": 4.49,
+"fp": "138r8y7"
+},
+"t-sleep-apnoea-medium": {
+"d": 3.19,
+"fp": "wfexql"
+},
+"t-sleep-check": {
+"d": 2.09,
+"fp": "trbzdd"
+},
+"t-smoking-act": {
+"d": 3.46,
+"fp": "1vj63a1"
+},
+"t-support": {
+"d": 6.12,
+"fp": "kzafty"
+},
+"t-wellbeing-act": {
+"d": 3.94,
+"fp": "1qbuott"
+},
+"t-wellbeing-check": {
+"d": 3.58,
+"fp": "dnxg53"
+},
+"wellbeing-act": {
+"d": 4.1,
+"fp": "1iuxzmy"
+},
+"wellbeing-check": {
+"d": 3.58,
+"fp": "1rlbhqg"
+}
+}
+}

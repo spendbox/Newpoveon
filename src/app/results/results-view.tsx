@@ -12,6 +12,7 @@ import { SupportScreen } from "@/components/support-screen";
 import { BodyMap } from "@/components/body-map";
 import { WellbeingHero } from "@/components/score-widgets";
 import { NumbersShare } from "@/components/numbers-share";
+import { SummaryVideo } from "@/components/video/summary-video";
 import { Paywall } from "./paywall";
 import { trackCheck } from "@/lib/track";
 import { consultsOn, HELP, perkText } from "@/lib/help";
@@ -271,6 +272,9 @@ function Reveal({ results, answers, name, saved, offer, signedIn }: { results: R
           <div className="-mt-2"><LoginForm next="/account/plan" presetEmail={saved.email} /></div>
         </section>
       )}
+
+      {/* A short narrated video of these results, drawn live from them */}
+      <SummaryVideo results={results} className="mt-4" />
 
       {/* Headline: wellbeing (WHO-5), valid at every age */}
       {results.wellbeing && <div className="mt-4"><WellbeingHero w={results.wellbeing} /></div>}
