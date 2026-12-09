@@ -20,34 +20,46 @@ export function streakOf(s: Store, today: string): number {
   return n;
 }
 
-/** A row of big cards you swipe through sideways, with dots underneath. */
-function Swiper({ cards, render, label, fit = false }: { cards: CardView[]; render: (c: CardView, i: number) => React.ReactNode; label: string; /** On computers, show every card side by side. */ fit?: boolean }) {
+/** A row of big cards you swipe through sideways, with dots underneath and arrows on computers. */
+function Swiper({ cards, render, label }: { cards: CardView[]; render: (c: CardView, i: number) => React.ReactNode; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
+  const [edge, setEdge] = useState({ start: true, end: cards.length < 2 });
   const onScroll = () => {
     const el = ref.current;
     if (!el) return;
     const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? el.clientWidth;
-    setAt(Math.round(el.scrollLeft / (w + 12)));
+    setAt(Math.round(el.scrollLeft / (w + 16)));
+    setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
   };
   const go = (i: number) => {
-    const el = ref.current, child = el?.children[i] as HTMLElement | undefined;
+    const el = ref.current, child = el?.children[Math.max(0, Math.min(cards.length - 1, i))] as HTMLElement | undefined;
     if (el && child) el.scrollTo({ left: child.offsetLeft - el.offsetLeft, behavior: "smooth" });
   };
+  const arrow = (dir: -1 | 1) => (
+    <button type="button" onClick={() => go(at + dir)} disabled={dir < 0 ? edge.start : edge.end} aria-label={dir < 0 ? "Previous card" : "Next card"}
+      className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface text-ink transition hover:bg-surface-2 active:scale-95 disabled:opacity-35 md:flex">
+      <Icon name={dir < 0 ? "arrowLeft" : "arrowRight"} size={18} strokeWidth={2.2} />
+    </button>
+  );
   return (
     <div className="w-full min-w-0">
       <div ref={ref} onScroll={onScroll} role="region" aria-label={label} tabIndex={0}
-        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 pb-3 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 pt-1 pb-4 [scrollbar-width:none] md:mx-0 md:gap-4 md:px-0 [&::-webkit-scrollbar]:hidden">
         {cards.map((c, i) => (
-          <div key={c.id} className={`w-[86%] max-w-[380px] shrink-0 snap-start ${fit ? "lg:w-[calc((100%-24px)/3)] lg:max-w-none" : "md:w-[320px]"}`}>{render(c, i)}</div>
+          <div key={c.id} className="w-[86%] max-w-[380px] shrink-0 snap-start md:w-[360px] md:max-w-none">{render(c, i)}</div>
         ))}
       </div>
       {cards.length > 1 && (
-        <div className={`mt-1 flex items-center justify-center gap-1.5 ${fit ? "lg:hidden" : ""}`}>
-          {cards.map((c, i) => (
-            <button key={c.id} type="button" onClick={() => go(i)} aria-label={`Card ${i + 1} of ${cards.length}`}
-              className={`h-2 rounded-full transition-all ${i === at ? "w-6 bg-primary" : "w-2 bg-ink/20"}`} />
-          ))}
+        <div className="mt-1 flex items-center justify-center gap-4">
+          {arrow(-1)}
+          <div className="flex items-center gap-1.5">
+            {cards.map((c, i) => (
+              <button key={c.id} type="button" onClick={() => go(i)} aria-label={`Card ${i + 1} of ${cards.length}`}
+                className={`h-2 rounded-full transition-all ${i === at ? "w-6 bg-primary" : "w-2 bg-ink/20"}`} />
+            ))}
+          </div>
+          {arrow(1)}
         </div>
       )}
     </div>
@@ -103,7 +115,7 @@ export function DailyCards({ today, more, day, userKey, locked = false }: {
     return (
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => toggle(c.id)} aria-pressed={done}
-          className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[15px] font-bold whitespace-nowrap transition-colors ${done ? "bg-[#10221D] text-white" : light ? "bg-white text-[#10221D]" : "bg-[#10221D] text-white"}`}>
+          className={`flex h-12 min-w-[124px] flex-1 items-center justify-center gap-2 rounded-full px-4 text-[15px] font-bold whitespace-nowrap transition-colors ${done ? "bg-[#10221D] text-white" : light ? "bg-white text-[#10221D]" : "bg-[#10221D] text-white"}`}>
           <Icon name="check" size={18} strokeWidth={3} /> {done ? "Done" : "I'll do it"}
         </button>
         <button type="button" onClick={() => share(c)} aria-label="Share this card"
@@ -131,7 +143,7 @@ export function DailyCards({ today, more, day, userKey, locked = false }: {
         </div>
       </div>
 
-      <Swiper label="Today's cards" cards={today} fit render={(c, i) => (
+      <Swiper label="Today's cards" cards={today} render={(c, i) => (
         locked && i > 0 ? (
           <div className="relative h-full">
             <DailyCard card={c} className="h-full blur-[6px] select-none" showReason={false} video={false} />
