@@ -9,6 +9,8 @@ import { discountLabel } from "@/lib/plan/perks";
 import { loadPlanSettings } from "@/lib/plan/settings";
 import { MemberId } from "@/components/member-id";
 import { BioAgePromo } from "@/components/bio-age-promo";
+import { SummaryVideo } from "@/components/video/summary-video";
+import { labForSummary } from "@/lib/video/lab";
 import { bodyNumbers, validDob } from "@/lib/numbers";
 import { bioAgeOffer, myBioAges, myMemberCode } from "@/lib/bioage/server";
 import { FocusSection, NoChecksYet, PageHead } from "./panels";
@@ -180,6 +182,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     <>
       {switcher}
       <PageHead eyebrow="Your health dashboard" title="Hello again" sub={<>Last check {fmt.format(new Date(latest.created_at))}{whyLabel(prefs) && <><br /><span className="font-semibold text-ink">You&apos;re doing this to: {whyLabel(prefs)}</span></>}</>} />
+      <SummaryVideo results={r} lab={labForSummary(bio[0], today)} className="mb-4" />
       {active && (hasPrefs(prefs) ? <TodayChecklist cards={cards.today} day={today} userKey={user.id} goals={prefs.goals} /> : <SetUpPlan />)}
       <div className={active ? "mt-4" : ""}><HomeBoxes boxes={now} /></div>
       <div className="mt-8"><NeedsYou needs={[...myNeeds, ...familyNeeds].slice(0, 7)} /></div>
