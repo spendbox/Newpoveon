@@ -3,15 +3,14 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { PoveonMark } from "@/components/poveon-mark";
 import { displayValue, type ResultCard, type Results } from "@/lib/scoring/results";
-import { buildSummary, type SummaryPlan } from "@/lib/video/summary";
+import { buildMemberSummary, buildSummary, type LabInput, type MemberInput, type SummaryPlan } from "@/lib/video/summary";
 import { back, easeOut, prog } from "@/lib/video/timeline";
 import { PlayGlyph, VideoPlayer, primeAudio } from "./player";
 
 const C = { bg: "#0E2A24", ink: "#10221D", sun: "#FFD166", mint: "#8FD3BF", green: "#2FB67C", coral: "#FF7A59", white: "#FFFFFF" };
-const ICON: Record<ResultCard["id"], IconName> = {
-  wellbeing: "sun", heart: "heart", bp: "gauge", diabetes: "drop", kidney: "flask", body: "scale",
-  sleep: "moon", mood: "mind", anxiety: "cloud", alcohol: "glass", smoking: "smoke", activity: "walk",
-};
+const RESULT_IDS = new Set(["wellbeing", "heart", "bp", "diabetes", "kidney", "body", "sleep", "mood", "anxiety", "alcohol", "smoking", "activity"]);
+/** Health check values read best in the results page's own wording. */
+const shownValue = (id: string, value: string) => (RESULT_IDS.has(id) ? displayValue({ id: id as ResultCard["id"], value }) : value);
 
 /** A scene that rises in at its start and fades out at its end. */
 function Scene({ t, at, children, style }: { t: number; at: [number, number]; children: ReactNode; style?: CSSProperties }) {
@@ -30,7 +29,7 @@ const pop = (t: number, s: number, d = 0.5): CSSProperties => {
   return { opacity: prog(t, s, s + 0.2), transform: `translateY(${(1 - k) * 3}cqh) scale(${0.9 + 0.1 * k})` };
 };
 
-function Draw({ plan, t }: { plan: SummaryPlan; t: number }) {
+function Draw({ plan, t, name }: { plan: SummaryPlan; t: number; name?: string }) {
   const S = plan.timeline.scenes;
   const at = (k: string) => S[k];
   const eyebrow = "text-[3.4cqw] font-bold tracking-[0.14em] uppercase";
@@ -44,8 +43,8 @@ function Draw({ plan, t }: { plan: SummaryPlan; t: number }) {
 
       <Scene t={t} at={at("intro")}>
         <div style={pop(t, at("intro")[0] + 0.1, 0.8)}><PoveonMark size={96} /></div>
-        <p className={`${eyebrow} mt-[5cqh] text-[#8FD3BF]`} style={pop(t, at("intro")[0] + 0.4)}>Your results</p>
-        <p className="mt-[1.5cqh] font-display text-[11cqw] leading-[1.02] font-bold text-white" style={pop(t, at("intro")[0] + 0.55)}>Your health,<br />in one minute.</p>
+        <p className={`${eyebrow} mt-[5cqh] text-[#8FD3BF]`} style={pop(t, at("intro")[0] + 0.4)}>{plan.who === "you" ? "Your results" : name ? `${name}'s results` : "Their results"}</p>
+        <p className="mt-[1.5cqh] font-display text-[11cqw] leading-[1.02] font-bold text-white" style={pop(t, at("intro")[0] + 0.55)}>{plan.who === "you" ? <>Your health,<br />in one minute.</> : <>A quick look<br />at their health.</>}</p>
       </Scene>
 
       {plan.heart && at("heart") && (() => {
@@ -61,7 +60,7 @@ function Draw({ plan, t }: { plan: SummaryPlan; t: number }) {
               <span className="absolute inset-0 flex items-center justify-center pb-[4cqw] font-display text-[21cqw] font-bold text-[#10221D] tabular-nums">{h.kind === "below" ? "<" : h.kind === "above" ? ">" : ""}{n}</span>
             </div>
             <p className="mt-[3cqh] text-[5cqw] font-semibold text-white" style={pop(t, a + 1.9)}>
-              You&apos;re {h.age}. {older ? <span className="text-[#FFD166]">It can come down.</span> : h.value === h.age && h.kind === "exact" ? <span className="text-[#FFD166]">Right on track.</span> : <span className="text-[#8FD3BF]">Lovely.</span>}
+              {plan.who === "you" ? "You're" : "They're"} {h.age}. {older ? <span className="text-[#FFD166]">It can come down.</span> : h.value === h.age && h.kind === "exact" ? <span className="text-[#FFD166]">Right on track.</span> : <span className="text-[#8FD3BF]">Lovely.</span>}
             </p>
           </Scene>
         );
@@ -85,22 +84,55 @@ function Draw({ plan, t }: { plan: SummaryPlan; t: number }) {
         );
       })()}
 
-      {plan.items.map(({ card }) => {
-        const r = at(`item-${card.id}`); if (!r) return null;
-        const act = card.status === "act";
+      {plan.items.map((it) => {
+        const r = at(`item-${it.id}`); if (!r) return null;
+        const tone = it.status === "act" ? { bg: C.coral, soft: "rgba(255,122,89,.18)", ink: "#FFB39E", label: "Act on this" }
+          : it.status === "check" ? { bg: C.sun, soft: "rgba(255,209,102,.16)", ink: C.sun, label: "Worth checking" }
+          : { bg: C.green, soft: "rgba(47,182,124,.18)", ink: "#8FE0B8", label: "Looking good" };
         return (
-          <Scene key={card.id} t={t} at={r}>
-            <span className="flex h-[24cqw] w-[24cqw] items-center justify-center rounded-full" style={{ background: act ? C.coral : C.sun, color: C.ink, ...pop(t, r[0] + 0.1) }}>
-              <Icon name={ICON[card.id]} size={48} strokeWidth={2.6} />
+          <Scene key={it.id} t={t} at={r}>
+            <span className="flex h-[24cqw] w-[24cqw] items-center justify-center rounded-full" style={{ background: tone.bg, color: C.ink, ...pop(t, r[0] + 0.1) }}>
+              <Icon name={it.icon as IconName} size={48} strokeWidth={2.6} />
             </span>
-            <span className="mt-[4cqh] rounded-full px-[4cqw] py-[1cqh] text-[3.6cqw] font-bold tracking-[0.08em] uppercase" style={{ background: act ? "rgba(255,122,89,.18)" : "rgba(255,209,102,.16)", color: act ? "#FFB39E" : C.sun, ...pop(t, r[0] + 0.3) }}>
-              {act ? "Act on this" : "Worth checking"}
+            <span className="mt-[4cqh] rounded-full px-[4cqw] py-[1cqh] text-[3.6cqw] font-bold tracking-[0.08em] uppercase" style={{ background: tone.soft, color: tone.ink, ...pop(t, r[0] + 0.3) }}>
+              {tone.label}
             </span>
-            <p className="mt-[2cqh] text-[5cqw] font-semibold text-white/70" style={pop(t, r[0] + 0.4)}>{card.topic}</p>
-            <p className="mt-[1cqh] font-display text-[10cqw] leading-[1.05] font-bold text-white" style={pop(t, r[0] + 0.5)}>{displayValue(card)}</p>
+            <p className="mt-[2cqh] text-[5cqw] font-semibold text-white/70" style={pop(t, r[0] + 0.4)}>{it.topic}</p>
+            <p className="mt-[1cqh] font-display text-[10cqw] leading-[1.05] font-bold text-white" style={pop(t, r[0] + 0.5)}>{shownValue(it.id, it.value)}</p>
           </Scene>
         );
       })}
+
+      {at("heartnote") && (
+        <Scene t={t} at={at("heartnote")}>
+          <p className={`${eyebrow} text-white/65`}>Your heart age</p>
+          <span className="mt-[3cqh] flex h-[24cqw] w-[24cqw] items-center justify-center rounded-full bg-[#FF7A59] text-[#10221D]" style={pop(t, at("heartnote")[0] + 0.2)}><Icon name="heart" size={48} /></span>
+          <p className="mt-[4cqh] font-display text-[9cqw] leading-[1.05] font-bold text-white" style={pop(t, at("heartnote")[0] + 0.4)}>{plan.heartNote === "young" ? <>Starts at 30</> : <>Ask a doctor</>}</p>
+          <p className="mt-[2cqh] text-[5cqw] font-semibold text-[#8FD3BF]" style={pop(t, at("heartnote")[0] + 0.6)}>{plan.heartNote === "young" ? "Your other results still count." : "The chart only goes up to 80."}</p>
+        </Scene>
+      )}
+
+      {plan.lab && at("lab") && (() => {
+        const [a] = at("lab"), l = plan.lab;
+        const n = Math.round(Math.max(18, l.bio - 12) + (l.bio - Math.max(18, l.bio - 12)) * easeOut(prog(t, a + 0.4, a + 1.6)));
+        const d = l.bio - l.age;
+        return (
+          <Scene t={t} at={at("lab")}>
+            <p className={`${eyebrow} text-white/65`}>Your blood test</p>
+            <span className="mt-[3cqh] flex h-[46cqw] w-[46cqw] items-center justify-center rounded-full bg-[#8FD3BF] font-display text-[19cqw] font-bold text-[#10221D] tabular-nums">{n}</span>
+            <p className="mt-[3cqh] text-[5cqw] font-semibold text-white" style={pop(t, a + 1.7)}>Biological age · real age {l.age}</p>
+            <p className="mt-[1cqh] text-[5cqw] font-semibold" style={{ color: d > 0 ? C.sun : C.mint, ...pop(t, a + 1.9) }}>{d === 0 ? "About the same" : `${Math.abs(d)} year${Math.abs(d) === 1 ? "" : "s"} ${d < 0 ? "younger" : "older"}`}</p>
+          </Scene>
+        );
+      })()}
+
+      {plan.genotype && at("genotype") && (
+        <Scene t={t} at={at("genotype")}>
+          <p className={`${eyebrow} text-white/65`}>Genotype</p>
+          <p className="mt-[2cqh] font-display text-[26cqw] leading-none font-bold text-[#FFD166]" style={pop(t, at("genotype")[0] + 0.2)}>{plan.genotype}</p>
+          <p className="mt-[3cqh] text-[5cqw] leading-snug font-semibold text-white" style={pop(t, at("genotype")[0] + 0.5)}>Regular care at a sickle cell clinic helps prevent crises.</p>
+        </Scene>
+      )}
 
       {at("support") && (
         <Scene t={t} at={at("support")}>
@@ -110,7 +142,7 @@ function Draw({ plan, t }: { plan: SummaryPlan; t: number }) {
         </Scene>
       )}
 
-      {at("due") && (() => {
+      {plan.dueCount !== null && at("due") && (() => {
         const [a] = at("due");
         return (
           <Scene t={t} at={at("due")}>
@@ -133,7 +165,7 @@ function Draw({ plan, t }: { plan: SummaryPlan; t: number }) {
         const cards = [{ l: "New habit", c: C.sun, r: -8 }, { l: "Food swap", c: C.mint, r: 2 }, { l: "Quick win", c: C.coral, r: 10 }];
         return (
           <Scene t={t} at={at("plan")}>
-            <p className={`${eyebrow} text-white/65`}>Your plan</p>
+            <p className={`${eyebrow} text-white/65`}>{plan.who === "you" ? "Your plan" : "Their plan"}</p>
             <div className="relative mt-[4cqh] h-[40cqw] w-[80cqw]">
               {cards.map((c, i) => {
                 const k = back(prog(t, a + 0.3 + i * 0.2, a + 0.9 + i * 0.2));
@@ -147,7 +179,7 @@ function Draw({ plan, t }: { plan: SummaryPlan; t: number }) {
               })}
             </div>
             <p className="mt-[5cqh] font-display text-[8.5cqw] leading-[1.05] font-bold text-white" style={pop(t, a + 1.2)}>Small, real steps.</p>
-            <p className="mt-[1.2cqh] text-[4.8cqw] font-semibold text-[#8FD3BF]" style={pop(t, a + 1.4)}>Built around what you keep.</p>
+            <p className="mt-[1.2cqh] text-[4.8cqw] font-semibold text-[#8FD3BF]" style={pop(t, a + 1.4)}>{plan.who === "you" ? "Built around what you keep." : "One week at a time."}</p>
           </Scene>
         );
       })()}
@@ -166,22 +198,33 @@ function Draw({ plan, t }: { plan: SummaryPlan; t: number }) {
   );
 }
 
-/** The "Watch your summary" button on the results page, and the video it opens. */
-export function SummaryVideo({ results, className = "" }: { results: Results; className?: string }) {
+function WatchButton({ plan, label, sub, name, className = "" }: { plan: SummaryPlan; label: string; sub: string; name?: string; className?: string }) {
   const [open, setOpen] = useState(false);
-  const plan = useMemo(() => buildSummary(results), [results]);
-  const secs = Math.round(plan.timeline.duration);
   return (
     <>
       <button type="button" onClick={() => { primeAudio(); setOpen(true); }}
         className={`group flex w-full items-center gap-3 rounded-[var(--radius-xl)] bg-[#0E2A24] p-3 pr-5 text-left text-white shadow-[var(--shadow-md)] transition hover:shadow-[var(--shadow-lg)] ${className}`}>
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FFD166] text-[#10221D] transition group-hover:scale-105"><PlayGlyph size={20} /></span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-semibold whitespace-nowrap">Watch your summary</span>
-          <span className="block truncate text-[13px] text-white/70">Your results in {secs < 75 ? "about a minute" : `${Math.round(secs / 60)} minutes`}, with sound</span>
+          <span className="block truncate text-[17px] font-semibold whitespace-nowrap">{label}</span>
+          <span className="block truncate text-[13px] text-white/70">{sub}</span>
         </span>
       </button>
-      {open && <VideoPlayer timeline={plan.timeline} label="Your results summary" onClose={() => setOpen(false)} render={(t) => <Draw plan={plan} t={t} />} />}
+      {open && <VideoPlayer timeline={plan.timeline} label={label} onClose={() => setOpen(false)} render={(t) => <Draw plan={plan} t={t} name={name} />} />}
     </>
   );
+}
+
+const length = (secs: number) => (secs < 75 ? "about a minute" : `${Math.round(secs / 60)} minutes`);
+
+/** "Watch your summary": your results (and latest blood test, on your account), narrated. */
+export function SummaryVideo({ results, lab = null, className = "" }: { results: Results; lab?: LabInput | null; className?: string }) {
+  const plan = useMemo(() => buildSummary(results, { lab }), [results, lab]);
+  return <WatchButton plan={plan} className={className} label="Watch your summary" sub={`Your results in ${length(plan.timeline.duration)}, with sound`} />;
+}
+
+/** A family member's summary, for the person who looks after them. */
+export function MemberSummaryVideo({ name, input, className = "" }: { name: string; input: MemberInput; className?: string }) {
+  const plan = useMemo(() => buildMemberSummary(input), [input]);
+  return <WatchButton plan={plan} className={className} name={name} label={`Watch ${name}'s summary`} sub={`Their latest checks in ${length(plan.timeline.duration)}, with sound`} />;
 }

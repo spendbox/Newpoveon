@@ -4,6 +4,8 @@ import { Icon } from "@/components/icons";
 import { StatusLabel } from "@/components/ui";
 import { entryStatus } from "@/components/family/results";
 import { PayBox } from "@/components/family/pay-box";
+import { MemberSummaryVideo } from "@/components/video/summary-video";
+import type { MemberInput } from "@/lib/video/summary";
 import { FamilyPlan } from "@/components/family/family-plan";
 import { cardsFor } from "@/lib/cards/view";
 import { liveLibrary } from "@/lib/cards/overrides";
@@ -32,6 +34,13 @@ export async function MemberOverview({ member, latest, paid, price, today }: {
     ? cardsFor(adult.data as Answers, adult.result as unknown as Results, member.id, today, await liveLibrary().catch(() => undefined)).today[0] ?? null
     : null;
   const minutes = tools.reduce((n, k) => n + TOOLS[k].minutes, 0);
+  // Their latest results, for the narrated summary.
+  const res = (k: EntryKind) => (latest[k]?.result ?? null) as never;
+  const video: MemberInput = {
+    genotype: member.genotype, adult: res("adult"), elder: (latest.elder?.result as { parts?: MemberInput["elder"] } | null)?.parts ?? null,
+    growth: (() => { const g = latest.growth?.result as { status?: "good" | "check" | "act"; readings?: { status: string; label: string }[] } | null; if (!g?.status) return null; const worst = g.readings?.find((x) => x.status === g.status); return { status: g.status, label: worst?.label }; })(),
+    vaccines: res("vaccines"), milestones: res("milestones"), psc: res("psc"), habits: res("habits"),
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -53,6 +62,8 @@ export async function MemberOverview({ member, latest, paid, price, today }: {
           <b className="font-semibold">Free to fill in.</b> You pay ₦{price.toLocaleString("en-NG")} only when you&apos;re ready to see {member.name}&apos;s results, and that opens every check for a month.
         </p>
       )}
+
+      {anything && <MemberSummaryVideo name={member.name} input={video} />}
 
       {anything && <FamilyPlan memberId={member.id} name={member.name} items={plan} week={weekOf(today)} tip={tip} />}
 
