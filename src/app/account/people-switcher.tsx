@@ -40,8 +40,8 @@ export function PeopleSwitcher({ people, selected }: { people: Person[]; selecte
     </li>
   );
   return (
-    <nav aria-label="Whose dashboard" className="-mx-4 mb-6 md:mx-0">
-      <ul className="flex gap-1.5 overflow-x-auto px-4 pt-1 pb-2 [scrollbar-width:none] md:px-0">
+    <nav aria-label="Whose dashboard" className="-mx-4 mb-6 md:-mx-2">
+      <ul className="flex gap-1.5 overflow-x-auto px-4 pt-1 pb-2 [scrollbar-width:none] md:px-2">
         {chip("/account", !selected, <Avatar id="me" name="Me" me />, "Me", "My health", null)}
         {people.map(({ member: m, flag }) => chip(`/account?p=${m.id}`, selected === m.id, <Avatar id={m.id} name={m.name} />, m.name,
           // "Mom" called Mom: show their age instead of repeating the name.
