@@ -134,7 +134,7 @@ export function DailyCards({ today, more, day, userKey, locked = false }: {
       <Swiper label="Today's cards" cards={today} fit render={(c, i) => (
         locked && i > 0 ? (
           <div className="relative h-full">
-            <DailyCard card={c} className="h-full blur-[6px] select-none" showReason={false} />
+            <DailyCard card={c} className="h-full blur-[6px] select-none" showReason={false} video={false} />
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[28px] bg-white/60 p-6 text-center">
               <Icon name="lock" size={28} strokeWidth={2} />
               <p className="font-semibold">Your daily cards come with your plan</p>

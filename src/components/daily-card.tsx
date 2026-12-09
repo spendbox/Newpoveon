@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons";
+import { CardVideo } from "@/components/video/card-video";
 import { KIND_LABEL, TOPIC_LABEL, TOPIC_PAYOFF, type Card, type Kind } from "@/lib/cards/types";
 
 /** A card as it travels to the browser: the card, plus the private reason it was picked (if any). */
@@ -17,8 +18,9 @@ export const KIND_LOOK: Record<Kind, { bg: string; ink: string; soft: string; ic
 /**
  * One card, big and bold. The "why for you" line is only passed in on the person's own pages,
  * never on the public card page, so shared cards never say anything about anyone's health.
+ * Each card has a short video (`video`), made from its own words and a recorded voice.
  */
-export function DailyCard({ card, footer, showReason = true, className = "" }: { card: CardView; footer?: ReactNode; showReason?: boolean; className?: string }) {
+export function DailyCard({ card, footer, showReason = true, video = true, className = "" }: { card: CardView; footer?: ReactNode; showReason?: boolean; video?: boolean; className?: string }) {
   const look = KIND_LOOK[card.kind];
   return (
     <article className={`flex flex-col rounded-[28px] p-6 shadow-[0_10px_30px_rgba(16,34,29,0.12)] ${look.bg} ${look.ink} ${className}`} aria-label={card.title}>
@@ -26,7 +28,10 @@ export function DailyCard({ card, footer, showReason = true, className = "" }: {
         <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold tracking-[0.06em] whitespace-nowrap uppercase ${look.soft}`}>
           <Icon name={look.icon} size={14} strokeWidth={2.4} /> {KIND_LABEL[card.kind]}
         </span>
-        <span className="truncate text-[12px] font-semibold opacity-70">{TOPIC_LABEL[card.topic]}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate text-[12px] font-semibold opacity-70">{TOPIC_LABEL[card.topic]}</span>
+          {video && <CardVideo card={card} />}
+        </span>
       </div>
       <h3 className="mt-5 font-display text-[28px] leading-[1.08] font-bold tracking-[-0.01em]">{card.title}</h3>
       <p className="mt-3 text-[16px] leading-relaxed opacity-90">{card.body}</p>
