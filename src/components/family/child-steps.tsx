@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/router";
 import { Icon } from "@/components/icons";
 import { Notice } from "@/components/ui";
 import { TOOLS, type EntryKind, type EntryMode, type Member } from "@/lib/family/members";

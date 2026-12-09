@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { PoveonMark } from "@/components/poveon-mark";
-import { SubmitButton } from "@/components/buttons";
+import { LinkIcon, SubmitButton } from "@/components/buttons";
 
 export type NavGroup = { title: string; items: [href: string, label: string, icon: IconName][] };
 
@@ -27,7 +27,12 @@ export function SideNav({ email, appName, badge, home, groups, tabs, logoutActio
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
   }, [open]);
 
-  const isActive = (href: string) => (href === home ? path === home : path.startsWith(href));
+  // The item just tapped looks chosen straight away, before its page has loaded.
+  const [tapped, setTapped] = useState<string | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- the page has changed
+  useEffect(() => setTapped(null), [path]);
+  const isActive = (href: string) => (tapped ? tapped === href : href === home ? path === home : path.startsWith(href));
+  const tap = (href: string) => () => { if (!isActive(href)) setTapped(href); };
   const menu = (
     <nav aria-label="Menu" className="flex flex-col gap-5">
       {groups.map((g) => (
@@ -36,9 +41,9 @@ export function SideNav({ email, appName, badge, home, groups, tabs, logoutActio
           <ul className="flex flex-col gap-0.5">
             {g.items.map(([href, label, icon]) => (
               <li key={href}>
-                <Link href={href} aria-current={isActive(href) ? "page" : undefined}
-                  className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-[15px] font-semibold transition-colors ${isActive(href) ? "bg-primary-soft text-primary" : "text-ink/80 hover:bg-ground"}`}>
-                  <Icon name={icon} size={18} strokeWidth={2} />{label}
+                <Link href={href} onClick={tap(href)} aria-current={isActive(href) ? "page" : undefined}
+                  className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-[15px] font-semibold transition-colors active:bg-line ${isActive(href) ? "bg-primary-soft text-primary" : "text-ink/80 hover:bg-ground"}`}>
+                  <LinkIcon name={icon} size={18} strokeWidth={2} />{label}
                 </Link>
               </li>
             ))}
@@ -71,7 +76,7 @@ export function SideNav({ email, appName, badge, home, groups, tabs, logoutActio
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface/95 px-4 backdrop-blur md:hidden">
         {brand}
         <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="side-drawer"
-          className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-ground">
+          className="flex h-11 w-11 items-center justify-center rounded-lg transition hover:bg-ground active:scale-95 active:bg-line">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
       </header>
@@ -82,15 +87,15 @@ export function SideNav({ email, appName, badge, home, groups, tabs, logoutActio
           <ul className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}>
             {tabs.map(([href, label, icon]) => (
               <li key={href}>
-                <Link href={href} aria-current={isActive(href) ? "page" : undefined}
-                  className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold whitespace-nowrap ${isActive(href) ? "text-primary" : "text-ink/60"}`}>
-                  <Icon name={icon} size={22} strokeWidth={isActive(href) ? 2.4 : 2} />{label}
+                <Link href={href} onClick={tap(href)} aria-current={isActive(href) ? "page" : undefined}
+                  className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold whitespace-nowrap transition-colors active:bg-ground ${isActive(href) ? "text-primary" : "text-ink/60"}`}>
+                  <LinkIcon name={icon} size={22} strokeWidth={isActive(href) ? 2.4 : 2} />{label}
                 </Link>
               </li>
             ))}
             <li>
               <button type="button" onClick={() => setOpen(true)} aria-controls="side-drawer" aria-expanded={open}
-                className="flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold text-ink/60">
+                className={`flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors active:bg-ground ${open ? "text-primary" : "text-ink/60"}`}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>Menu
               </button>
             </li>
@@ -105,7 +110,7 @@ export function SideNav({ email, appName, badge, home, groups, tabs, logoutActio
           className={`absolute inset-y-0 left-0 flex w-[82%] max-w-[300px] flex-col gap-6 bg-surface p-4 shadow-[var(--shadow-lg)] transition-transform duration-200 ${open ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="flex items-center justify-between">
             {brand}
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-ground"><Icon name="close" size={18} strokeWidth={2} /></button>
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-11 w-11 items-center justify-center rounded-lg transition hover:bg-ground active:scale-95 active:bg-line"><Icon name="close" size={18} strokeWidth={2} /></button>
           </div>
           <div className="flex-1 overflow-y-auto">{menu}</div>
           {footer}

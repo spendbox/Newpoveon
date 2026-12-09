@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/router";
 import { Button, Notice, inputCls } from "@/components/ui";
 import { FATIGUE_OPTIONS, ILLNESSES, MEDS_OPTIONS, STEADI } from "@/lib/family/elder";
 import { habitsFor, sleepRange } from "@/lib/family/habits";

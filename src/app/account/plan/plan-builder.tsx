@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { perkText } from "@/lib/help";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/router";
 import { Icon, type IconName } from "@/components/icons";
 import { AnswerTile } from "@/components/client";
 import { Field, inputCls, Notice } from "@/components/ui";

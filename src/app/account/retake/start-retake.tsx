@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/router";
 import type { Answers } from "@/lib/questions";
 import { savePrefill, saveProgress } from "@/lib/storage";
 

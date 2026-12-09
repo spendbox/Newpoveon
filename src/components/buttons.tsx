@@ -49,6 +49,14 @@ export function Button({ variant = "primary", icon, iconRight, children, classNa
   );
 }
 
+/** An icon inside a link that turns into a spinner while the link's page loads. */
+export function LinkIcon({ name, size = 18, strokeWidth = 2, className = "" }: { name: IconName; size?: number; strokeWidth?: number; className?: string }) {
+  const { pending } = useLinkStatus();
+  return pending
+    ? <span className={`flex shrink-0 items-center justify-center ${className}`} style={{ width: size, height: size }}><Spinner size={Math.max(12, size - 4)} /></span>
+    : <Icon name={name} size={size} strokeWidth={strokeWidth} className={className} />;
+}
+
 function LinkInner(props: { icon?: IconName; iconRight?: IconName; children: ReactNode }) {
   const { pending } = useLinkStatus();
   return <Inner busy={pending} {...props} />;

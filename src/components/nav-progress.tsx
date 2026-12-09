@@ -34,8 +34,14 @@ function Bar() {
       setState("loading");
       timer.current = setTimeout(() => setState("idle"), 15000); // never stick around
     }
+    function onStart() {
+      if (timer.current) clearTimeout(timer.current);
+      setState("loading");
+      timer.current = setTimeout(() => setState("idle"), 15000);
+    }
     document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    window.addEventListener("np:start", onStart);
+    return () => { document.removeEventListener("click", onClick, true); window.removeEventListener("np:start", onStart); };
   }, []);
 
   return (
@@ -43,6 +49,11 @@ function Bar() {
       <div className={`np-bar h-full bg-primary shadow-[0_0_8px_var(--color-primary)] ${state === "loading" ? "np-loading" : state === "done" ? "np-done" : ""}`} />
     </div>
   );
+}
+
+/** Start the bar from code, for pages opened by router.push after a save. */
+export function startNavProgress() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("np:start"));
 }
 
 export function NavProgress() {

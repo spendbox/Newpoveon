@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/router";
 import { Button, Field, inputCls, Notice } from "@/components/ui";
 import { PasswordInput } from "@/components/client";
 import { forgetMe, loadMe, rememberMe } from "@/lib/storage";
