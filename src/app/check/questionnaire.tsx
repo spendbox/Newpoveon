@@ -3,7 +3,7 @@ import { unlockSound } from "@/lib/sound";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HELP } from "@/lib/help";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/router";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AnswerTile } from "@/components/client";
 import { QuestionArt } from "@/components/question-art";

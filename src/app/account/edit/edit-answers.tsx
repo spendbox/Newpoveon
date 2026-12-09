@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/router";
 import { AnswerTile } from "@/components/client";
 import { Button, inputCls, Notice } from "@/components/ui";
 import { SupportScreen } from "@/components/support-screen";

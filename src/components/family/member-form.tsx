@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/router";
 import { Icon } from "@/components/icons";
 import { Button, Notice, inputCls } from "@/components/ui";
 import { DobInput } from "@/components/dob-input";

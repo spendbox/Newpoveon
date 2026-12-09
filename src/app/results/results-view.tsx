@@ -7,6 +7,7 @@ import { EXTENDED_MIN_AGE } from "@/config/site";
 import { CONSENT_TEXT } from "@/lib/consent";
 import { Icon } from "@/components/icons";
 import { IllustrationCard } from "@/components/illustrations";
+import { LinkIcon } from "@/components/buttons";
 import { Button, ButtonLink, Field, inputCls, Notice, ResultCard, STATUS_STYLE, StatusLabel } from "@/components/ui";
 import { SupportScreen } from "@/components/support-screen";
 import { BodyMap } from "@/components/body-map";
@@ -473,7 +474,7 @@ function ResultsMenu({ results, signedIn, paidNotSignedIn }: { results: Results;
   }, [open]);
   const sections: [string, string][] = [["#summary", "Summary"], ["#bodymap", "Body map"], ["#details", "Your results in detail"], ["#due", "Check-ups you're due for"], ["#share", "Share your numbers"]];
   const go = () => setOpen(false);
-  const row = "flex min-h-[48px] items-center justify-between gap-3 rounded-2xl px-4 text-[16px] font-semibold hover:bg-surface-2";
+  const row = "flex min-h-[48px] items-center justify-between gap-3 rounded-2xl px-4 text-[16px] font-semibold transition-colors hover:bg-surface-2 active:bg-line";
   return (
     <>
       <div className="sticky top-0 z-30 -mx-5 flex h-14 items-center justify-between gap-2 bg-ground/95 px-5 backdrop-blur">
@@ -482,7 +483,7 @@ function ResultsMenu({ results, signedIn, paidNotSignedIn }: { results: Results;
         </Link>
         <span className="font-display text-lg font-semibold whitespace-nowrap">Your results</span>
         <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="results-menu" aria-label="Menu"
-          className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-semibold whitespace-nowrap hover:bg-surface-2">
+          className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-semibold whitespace-nowrap transition hover:bg-surface-2 active:scale-95 active:bg-line">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           Menu
         </button>
@@ -493,7 +494,7 @@ function ResultsMenu({ results, signedIn, paidNotSignedIn }: { results: Results;
           <nav id="results-menu" className="absolute top-0 right-0 flex h-full w-[86%] max-w-[360px] flex-col overflow-y-auto bg-surface p-4 shadow-[var(--shadow-lg)]">
             <div className="flex items-center justify-between px-2 pb-2">
               <p className="font-display text-xl font-bold">Your results</p>
-              <button type="button" onClick={go} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-surface-2" aria-label="Close menu"><Icon name="close" size={20} strokeWidth={2.2} /></button>
+              <button type="button" onClick={go} className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-surface-2 active:scale-95 active:bg-line" aria-label="Close menu"><Icon name="close" size={20} strokeWidth={2.2} /></button>
             </div>
             <ul className="flex flex-col">
               {sections.map(([href, label]) => <li key={href}><a href={href} onClick={go} className={row}>{label}<Icon name="arrowRight" size={16} strokeWidth={2.2} className="text-subtle" /></a></li>)}
@@ -509,10 +510,10 @@ function ResultsMenu({ results, signedIn, paidNotSignedIn }: { results: Results;
             </ul>
             <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
               {paidNotSignedIn && <a href="#setup-login" onClick={go} className={`${row} bg-primary-soft text-primary`}>Set up your login<Icon name="arrowRight" size={16} strokeWidth={2.2} /></a>}
-              {signedIn && <Link href="/account/plan" className={row}>My plan<Icon name="target" size={18} strokeWidth={2.2} className="text-primary" /></Link>}
-              <Link href="/check" className={row}>Change my answers<Icon name="edit" size={18} strokeWidth={2.2} className="text-primary" /></Link>
-              <Link href="/doctor?type=results-review" className={row}>{HELP.label}<Icon name={HELP.icon} size={18} strokeWidth={2.2} className="text-primary" /></Link>
-              <Link href={signedIn ? "/account" : "/"} className={row}>{signedIn ? "My dashboard" : "Poveon home"}<Icon name="home" size={18} strokeWidth={2.2} className="text-primary" /></Link>
+              {signedIn && <Link href="/account/plan" className={row}>My plan<LinkIcon name="target" size={18} strokeWidth={2.2} className="text-primary" /></Link>}
+              <Link href="/check" className={row}>Change my answers<LinkIcon name="edit" size={18} strokeWidth={2.2} className="text-primary" /></Link>
+              <Link href="/doctor?type=results-review" className={row}>{HELP.label}<LinkIcon name={HELP.icon} size={18} strokeWidth={2.2} className="text-primary" /></Link>
+              <Link href={signedIn ? "/account" : "/"} className={row}>{signedIn ? "My dashboard" : "Poveon home"}<LinkIcon name="home" size={18} strokeWidth={2.2} className="text-primary" /></Link>
             </div>
           </nav>
         </div>

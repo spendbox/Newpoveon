@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/router";
 import { Icon } from "@/components/icons";
 import { AnswerTile } from "@/components/client";
 import { AttachmentsInput } from "@/components/attachments-input";

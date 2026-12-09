@@ -70,7 +70,7 @@ export function lineFor(c: Pick<ResultCard, "id" | "status" | "value">): Summary
 const theirs = (k: SummaryKey): SummaryKey => `t-${k}` as SummaryKey;
 
 function resultItems(r: Results, who: "you" | "they"): Item[] {
-  return r.cards
+  return (r.cards ?? [])
     .filter((c) => c.status !== "good" && !(r.selfHarmFlag && MIND.has(c.id)))
     .sort((a, b) => rank(a.status) - rank(b.status) || IMPORTANCE.indexOf(a.id) - IMPORTANCE.indexOf(b.id))
     .flatMap((c) => {
@@ -92,7 +92,7 @@ function heartLines(r: Results, who: "you" | "they"): { lines: Line[]; heart: Su
     };
   }
   // Only for your own summary: a family member's page already explains it.
-  const hasHeartCard = r.cards.some((c) => c.id === "heart");
+  const hasHeartCard = (r.cards ?? []).some((c) => c.id === "heart");
   if (who === "you" && !hasHeartCard && r.age < EXTENDED_MIN_AGE) return { heart: null, note: "young", lines: [one("heartnote", "heart-young")] };
   if (who === "you" && !hasHeartCard && r.age > WHO_MAX_AGE) return { heart: null, note: "old", lines: [one("heartnote", "heart-old")] };
   return { heart: null, note: null, lines: [] };
@@ -140,8 +140,8 @@ export function buildSummary(r: Results, opts: { lab?: LabInput | null } = {}): 
   const h = heartLines(r, "you");
   lines.push(...h.lines);
 
-  const good = r.cards.filter((c) => c.status === "good").length;
-  const look = r.cards.length - good;
+  const good = (r.cards ?? []).filter((c) => c.status === "good").length;
+  const look = (r.cards ?? []).length - good;
   lines.push(...tallyLines(good, look, "results"));
 
   // Up to three results that need a look, most important first. If someone may be at risk,
@@ -153,7 +153,7 @@ export function buildSummary(r: Results, opts: { lab?: LabInput | null } = {}): 
 
   if (opts.lab) lines.push(...labLines(opts.lab));
 
-  const open = r.reminders.filter((x) => !x.done).sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent));
+  const open = (r.reminders ?? []).filter((x) => !x.done).sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent));
   if (open.length === 0) lines.push(one("due", "due-none"));
   else if (open.length === 1) lines.push(one("due", "due-one"));
   else lines.push({ scene: "due", text: `${text("due-many-a")} ${open.length} ${text("due-many-b")}`, clips: [say("due-many-a"), num(open.length), say("due-many-b")] });
@@ -203,7 +203,7 @@ export function buildMemberSummary(m: MemberInput): SummaryPlan {
     const h = heartLines(m.adult, "they");
     heart = h.heart;
     lines.push(...h.lines);
-    m.adult.cards.forEach((c) => statuses.push(c.status));
+    (m.adult.cards ?? []).forEach((c) => statuses.push(c.status));
     items.push(...resultItems(m.adult, "they"));
   }
   for (const p of m.elder ?? []) {

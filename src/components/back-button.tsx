@@ -1,5 +1,5 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/router";
 import { Icon } from "@/components/icons";
 
 /**

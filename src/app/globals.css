@@ -266,3 +266,10 @@ h1, h2, h3, .font-display {
   .pv-lift:hover { transform: none; }
   .pv-photo:hover img { transform: none; }
 }
+
+/* ---------- Tap feedback ----------
+   Every tap gets an answer: a quick pressed look on touch screens (the loading bar is above). */
+@media (hover: none) {
+  a:active, button:not(:disabled):active, [role="button"]:active, summary:active { opacity: .7; }
+}
+a, button, summary { -webkit-tap-highlight-color: transparent; }
