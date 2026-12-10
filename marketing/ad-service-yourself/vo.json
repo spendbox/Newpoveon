@@ -1,0 +1,332 @@
+{
+ "v1": {
+  "text": "Phone on one percent? And you're charging it now!",
+  "len": 3.158,
+  "words": [
+   [
+    "Phone",
+    0
+   ],
+   [
+    "on",
+    0.372
+   ],
+   [
+    "one",
+    0.522
+   ],
+   [
+    "percent",
+    0.72
+   ],
+   [
+    "And",
+    1.463
+   ],
+   [
+    "you're",
+    1.672
+   ],
+   [
+    "charging",
+    1.881
+   ],
+   [
+    "it",
+    2.31
+   ],
+   [
+    "now",
+    2.461
+   ]
+  ]
+ },
+ "v2": {
+  "text": "Fuel light on? Straight to the filling station.",
+  "len": 2.694,
+  "words": [
+   [
+    "Fuel",
+    0
+   ],
+   [
+    "light",
+    0.29
+   ],
+   [
+    "on",
+    0.592
+   ],
+   [
+    "Straight",
+    1.231
+   ],
+   [
+    "to",
+    1.625
+   ],
+   [
+    "the",
+    1.753
+   ],
+   [
+    "filling",
+    1.881
+   ],
+   [
+    "station",
+    2.229
+   ]
+  ]
+ },
+ "v3": {
+  "text": "Gen making noise? Mechanic, immediately.",
+  "len": 3.111,
+  "words": [
+   [
+    "Gen",
+    0
+   ],
+   [
+    "making",
+    0.348
+   ],
+   [
+    "noise",
+    0.766
+   ],
+   [
+    "Mechanic",
+    1.579
+   ],
+   [
+    "immediately",
+    2.183
+   ]
+  ]
+ },
+ "v4": {
+  "text": "Data finished? Bundle, bought.",
+  "len": 2.333,
+  "words": [
+   [
+    "Data",
+    0
+   ],
+   [
+    "finished",
+    0.511
+   ],
+   [
+    "Bundle",
+    1.486
+   ],
+   [
+    "bought",
+    1.927
+   ]
+  ]
+ },
+ "v5": {
+  "text": "And you? When last did you get serviced?",
+  "len": 2.85,
+  "words": [
+   [
+    "And",
+    0
+   ],
+   [
+    "you",
+    0.185
+   ],
+   [
+    "When",
+    0.975
+   ],
+   [
+    "last",
+    1.288
+   ],
+   [
+    "did",
+    1.579
+   ],
+   [
+    "you",
+    1.764
+   ],
+   [
+    "get",
+    1.904
+   ],
+   [
+    "serviced",
+    2.124
+   ]
+  ]
+ },
+ "me": {
+  "text": "Me? I'm fine o.",
+  "len": 1.043,
+  "words": [
+   [
+    "Me",
+    0
+   ],
+   [
+    "I'm",
+    0.489
+   ],
+   [
+    "fine",
+    0.687
+   ],
+   [
+    "o",
+    0.977
+   ]
+  ]
+ },
+ "v6": {
+  "text": "Poveon. A full service for you, right on your phone.",
+  "len": 4.101,
+  "words": [
+   [
+    "Poveon",
+    0
+   ],
+   [
+    "A",
+    1.068
+   ],
+   [
+    "full",
+    1.254
+   ],
+   [
+    "service",
+    1.556
+   ],
+   [
+    "for",
+    2.009
+   ],
+   [
+    "you",
+    2.218
+   ],
+   [
+    "right",
+    2.67
+   ],
+   [
+    "on",
+    3.03
+   ],
+   [
+    "your",
+    3.181
+   ],
+   [
+    "phone",
+    3.367
+   ]
+  ]
+ },
+ "v7": {
+  "text": "Heart, sugar, pressure, sleep, stress. Checked in minutes, with a plan that fits your life.",
+  "len": 7.244,
+  "words": [
+   [
+    "Heart",
+    0
+   ],
+   [
+    "sugar",
+    0.58
+   ],
+   [
+    "pressure",
+    1.265
+   ],
+   [
+    "sleep",
+    1.974
+   ],
+   [
+    "stress",
+    2.682
+   ],
+   [
+    "Checked",
+    3.924
+   ],
+   [
+    "in",
+    4.331
+   ],
+   [
+    "minutes",
+    4.505
+   ],
+   [
+    "with",
+    4.992
+   ],
+   [
+    "a",
+    5.224
+   ],
+   [
+    "plan",
+    5.306
+   ],
+   [
+    "that",
+    5.642
+   ],
+   [
+    "fits",
+    5.886
+   ],
+   [
+    "your",
+    6.177
+   ],
+   [
+    "life",
+    6.374
+   ]
+  ]
+ },
+ "v8": {
+  "text": "You service everything. Service yourself too.",
+  "len": 2.977,
+  "words": [
+   [
+    "You",
+    0
+   ],
+   [
+    "service",
+    0.21
+   ],
+   [
+    "everything",
+    0.814
+   ],
+   [
+    "Service",
+    1.754
+   ],
+   [
+    "yourself",
+    2.207
+   ],
+   [
+    "too",
+    2.671
+   ]
+  ]
+ }
+}
