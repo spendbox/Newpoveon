@@ -6,10 +6,10 @@ LOGO = '<svg viewBox="0 0 400 400"><path fill="#8FD3BF" d="M160 136 L160 12 Q160
 CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 
 # Scenes: (start, end), timed to the ElevenLabs voice lines in vo.json
-S = {1: (0, 3.5), 2: (3.5, 6.5), 3: (6.5, 9.9), 4: (9.9, 12.6), 5: (12.6, 17.8), 6: (17.8, 29.9), 7: (29.9, 36.0)}
-TOTAL = 36.0
-# When each voice line starts (seconds). "me" is the second voice: "Me? I'm fine o."
-VO = {"v1": 0.15, "v2": 3.6, "v3": 6.6, "v4": 10.0, "v5": 12.85, "me": 16.1, "v6": 17.95, "v7": 22.35, "v8": 30.1}
+S = {1: (0, 3.5), 2: (3.5, 6.5), 3: (6.5, 9.9), 4: (9.9, 12.6), 5: (12.6, 19.35), 6: (19.35, 31.45), 7: (31.45, 37.6)}
+TOTAL = 37.6
+# When each voice line starts (seconds). "me" is the second voice: "Me??? I'm fine ooooo"
+VO = {"v1": 0.15, "v2": 3.6, "v3": 6.6, "v4": 10.0, "v5": 12.85, "me": 16.1, "v6": 19.5, "v7": 23.9, "v8": 31.65}
 WORDS = json.load(open(os.path.join(HERE, "vo.json")))
 
 def word(line, w, n=1):
@@ -89,7 +89,7 @@ you = f'''<div class="photo" style="background-image:url({PH}man-glasses.jpg);an
 <div class="shade"></div>
 <h1 class="you" {anim(a("pop", s5 + 0.25, 0.5))}>And you?</h1>
 <h2 class="when" {anim(a("rise", word("v5", "When") - 0.1, 0.5, "cubic-bezier(.2,1,.3,1)"))}>When last did <em>you</em> get serviced?</h2>
-<div class="bubble" {anim(a("pop", VO["me"] - 0.1, 0.45), a("wobble", VO["me"] + 0.35, 0.5, "ease-in-out", "2 alternate"))}>&ldquo;Me? I&rsquo;m fine o.&rdquo;</div>'''
+<div class="bubble" {anim(a("pop", VO["me"] - 0.1, 0.45), a("wobble", VO["me"] + 0.35, 0.5, "ease-in-out", "4 alternate"))}>&ldquo;Me?? I&rsquo;m fine ooo.&rdquo;</div>'''
 
 # 6. Poveon
 chips = [(w, word("v7", w) - 0.05, x, y) for w, x, y in [("Heart", -330, -260), ("Sugar", 330, -120), ("Pressure", -350, 60), ("Sleep", 340, 230), ("Stress", -320, 380)]]

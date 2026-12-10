@@ -2,14 +2,19 @@
 
 Needs the ElevenLabs key in ELEVENLABS_API_KEY (or the environment's `Value` variable)
 and api.elevenlabs.io allowed on the network.
-Narrator: Ifeoma (young Nigerian woman, upbeat). "Me? I'm fine o.": Makun (young Nigerian man, relaxed).
+Narrator: Ifeoma (young Nigerian woman, upbeat). "Me??? I'm fine ooooo": a relaxed Nigerian male voice on
+ElevenLabs' expressive v3 model (take picked by ear from 12 options; that model varies each time).
+
+Usage: python3 voice.py            records every line
+       python3 voice.py v1 v7      re-records only those lines (keeps the picked "me" take)
 """
-import base64, json, os, ssl, subprocess, urllib.request
+import base64, json, os, ssl, subprocess, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEY = os.environ.get("ELEVENLABS_API_KEY") or os.environ.get("Value")
 NARRATOR = "C0KiHtVXjYRdjHRQE461"  # Ifeoma
-GUY = "s2fH3npO5HyoVpalFy6U"       # Makun
+GUY = "ddDFRErfhdc2asyySOG5"       # relaxed Nigerian male
+GAIN = {"me": "2dB"}               # match the narrator's loudness
 MODEL = "eleven_multilingual_v2"
 UPBEAT = {"stability": 0.38, "similarity_boost": 0.8, "style": 0.45, "use_speaker_boost": True, "speed": 1.1}
 RELAXED = {"stability": 0.5, "similarity_boost": 0.8, "style": 0.3, "use_speaker_boost": True}
@@ -20,7 +25,7 @@ LINES = {
     "v3": (NARRATOR, "Gen making noise? Mechanic, immediately."),
     "v4": (NARRATOR, "Data finished? Bundle, bought."),
     "v5": (NARRATOR, "And you? When last did you get serviced?"),
-    "me": (GUY, "Me? I'm fine o."),
+    "me": (GUY, "[relaxed, casual] Me??? [chuckles] I'm fine ooooooo."),
     "v6": (NARRATOR, "Poveon. A full service for you, right on your phone."),
     "v7": (NARRATOR, "Heart, sugar, pressure, sleep, stress. Checked in minutes, with a plan that fits your life."),
     "v8": (NARRATOR, "You service everything. Service yourself too."),
@@ -29,13 +34,19 @@ LINES = {
 ctx = ssl.create_default_context(cafile=os.environ.get("SSL_CERT_FILE") or os.environ.get("REQUESTS_CA_BUNDLE"))
 
 def tts(voice, text, prev, nxt):
-    body = {"text": text, "model_id": MODEL, "voice_settings": UPBEAT if voice == NARRATOR else RELAXED}
-    if prev: body["previous_text"] = prev
-    if nxt: body["next_text"] = nxt
-    req = urllib.request.Request(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128",
-        data=json.dumps(body).encode(), headers={"xi-api-key": KEY, "Content-Type": "application/json"})
-    r = json.loads(urllib.request.urlopen(req, context=ctx, timeout=120).read())
+    if voice == GUY:  # expressive model: no timestamps, no context
+        body = {"text": text, "model_id": "eleven_v3", "voice_settings": {"stability": 0.0, "similarity_boost": 0.8}}
+        url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_128"
+    else:
+        body = {"text": text, "model_id": MODEL, "voice_settings": UPBEAT}
+        if prev: body["previous_text"] = prev
+        if nxt: body["next_text"] = nxt
+        url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128"
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"xi-api-key": KEY, "Content-Type": "application/json"})
+    raw = urllib.request.urlopen(req, context=ctx, timeout=120).read()
+    if voice == GUY:
+        return raw, {"characters": [], "character_start_times_seconds": []}
+    r = json.loads(raw)
     return base64.b64decode(r["audio_base64"]), r["alignment"]
 
 def word_times(al):
@@ -71,8 +82,12 @@ def trimmed_length(wav):
     return starts[-1] if starts and starts[-1] > dur - 0.6 else dur
 
 os.makedirs(os.path.join(HERE, "vo"), exist_ok=True)
-keys, out = list(LINES), {}
+keys = list(LINES)
+only = sys.argv[1:] or keys
+vo_json = os.path.join(HERE, "vo.json")
+out = json.load(open(vo_json)) if os.path.exists(vo_json) else {}
 for i, key in enumerate(keys):
+    if key not in only: continue
     voice, text = LINES[key]
     prev = LINES[keys[i - 1]][1] if i and LINES[keys[i - 1]][0] == voice else None
     nxt = LINES[keys[i + 1]][1] if i + 1 < len(keys) and LINES[keys[i + 1]][0] == voice else None
@@ -82,9 +97,10 @@ for i, key in enumerate(keys):
     lead = lead_silence(mp3)
     wav = os.path.join(HERE, "vo", f"{key}.wav")
     # trim leading silence so a line starts exactly when it's placed
-    subprocess.run(["ffmpeg", "-y", "-v", "quiet", "-i", mp3, "-af", "silenceremove=start_periods=1:start_threshold=-45dB",
+    subprocess.run(["ffmpeg", "-y", "-v", "quiet", "-i", mp3, "-af",
+                    "silenceremove=start_periods=1:start_threshold=-45dB,volume=" + GAIN.get(key, "0dB"),
                     "-ar", "44100", "-ac", "1", wav], check=True)
     out[key] = {"text": text, "len": round(trimmed_length(wav), 3),
                 "words": [[w, round(max(0, t - lead), 3)] for w, t in word_times(al)]}
     print(key, out[key]["len"], text)
-json.dump(out, open(os.path.join(HERE, "vo.json"), "w"), indent=1)
+json.dump({k: out[k] for k in keys if k in out}, open(vo_json, "w"), indent=1)

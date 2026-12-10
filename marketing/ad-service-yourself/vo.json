@@ -166,26 +166,9 @@
   ]
  },
  "me": {
-  "text": "Me? I'm fine o.",
-  "len": 1.043,
-  "words": [
-   [
-    "Me",
-    0
-   ],
-   [
-    "I'm",
-    0.489
-   ],
-   [
-    "fine",
-    0.687
-   ],
-   [
-    "o",
-    0.977
-   ]
-  ]
+  "text": "[relaxed, casual] Me??? [chuckles] I'm fine ooooooo.",
+  "len": 2.64,
+  "words": []
  },
  "v6": {
   "text": "Poveon. A full service for you, right on your phone.",
