@@ -1,6 +1,6 @@
 # "Stress check" play-along video ad
 
-68-second vertical ad (1080x1920) that viewers play along with:
+84-second vertical ad (1080x1920) that viewers play along with:
 
 1. **Hook:** "Quick stress check. Play along!"
 2. **Stress bingo:** six everyday stress signs, each stamped (with a tick sound) as it's read. "3 or more? Your stress is talking."

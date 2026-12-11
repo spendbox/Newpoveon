@@ -9,21 +9,21 @@ WORDS = json.load(open(os.path.join(HERE, "vo.json")))
 # The voice lines in order, grouped by scene, with the pause before each line (seconds).
 # Longer pauses after the bingo squares and the two questions give viewers time to tick and answer.
 SEQ = [
-    [("h1", 0.2)],
-    [("b0", 0.35), ("b1", 0.3), ("b2", 0.55), ("b3", 0.55), ("b4", 0.55), ("b5", 0.55), ("b6", 0.55), ("b7", 0.7)],
-    [("s1", 0.55), ("s2", 0.55), ("s3", 0.55), ("s4", 0.6)],
-    [("r0", 0.7), ("r1", 0.35), ("r2", 1.4), ("r4", 1.5)],
-    [("p1", 0.6)],
-    [("e1", 0.55)],
+    [("h1", 0.3)],
+    [("b0", 1.0), ("b1", 0.5), ("b2", 1.0), ("b3", 1.0), ("b4", 1.0), ("b5", 1.0), ("b6", 1.0), ("b7", 1.1)],
+    [("s1", 1.2), ("s2", 0.9), ("s3", 0.9), ("s4", 1.0)],
+    [("r0", 2.0), ("r1", 0.6), ("r2", 2.6), ("r4", 2.6)],
+    [("p1", 1.2)],
+    [("e1", 1.0)],
 ]
-END_HOLD = 3.4  # end card stays after the last line
+END_HOLD = 4.0  # end card stays after the last line
 
 VO, S, t = {}, {}, 0.0
 for n, group in enumerate(SEQ, 1):
     for i, (key, gap) in enumerate(group):
         t += gap
         if i == 0:
-            S[n] = [0.0 if n == 1 else round(t - 0.25, 2), None]
+            S[n] = [0.0 if n == 1 else round(t - 0.5, 2), None]
             if n > 1: S[n - 1][1] = S[n][0]
         VO[key] = round(t, 2)
         t += WORDS[key]["len"]
@@ -83,7 +83,7 @@ for i, (key, w, label, x, y) in enumerate(spots):
 )
 body = f'''<h1 class="bodyT" {anim(a("pop", VO["s1"] - 0.05, 0.45))}>Now, your body.</h1>
 <div class="fig">
- <div class="breath" style="animation:{a("inhale", word("s4", "And") - 0.1, 0.9, "ease-in-out", "forwards")}, {a("exhale", out - 0.05, end_of("s4") - out + 0.6, "ease-in-out", "forwards")}"></div>
+ <div class="breath" style="animation:{a("inhale", word("s4", "And") - 0.1, 0.9, "ease-in-out", "forwards")}, {a("exhale", out - 0.05, end_of("s4") - out + 1.6, "ease-in-out", "forwards")}"></div>
  <svg viewBox="0 0 600 760" width="600" height="760">
   <g style="transform:translateY(-60px);animation:{a("shrugdown", drop, 0.9, "cubic-bezier(.3,1.3,.5,1)", "forwards")}">
    <path d="M40 760 C40 560 140 500 240 480 L262 400 L338 400 L360 480 C460 500 560 560 560 760 Z" fill="#F4EFE6"/>

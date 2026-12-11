@@ -12,9 +12,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KEY = os.environ.get("ELEVENLABS_API_KEY") or os.environ.get("Value")
 NARRATOR = "C0KiHtVXjYRdjHRQE461"  # Ifeoma
 MODEL = "eleven_multilingual_v2"
-UPBEAT = {"stability": 0.38, "similarity_boost": 0.8, "style": 0.45, "use_speaker_boost": True, "speed": 1.1}
-WARM = {"stability": 0.5, "similarity_boost": 0.8, "style": 0.3, "use_speaker_boost": True, "speed": 1.1}
-CALM = {"stability": 0.65, "similarity_boost": 0.8, "style": 0.15, "use_speaker_boost": True, "speed": 0.9}
+UPBEAT = {"stability": 0.38, "similarity_boost": 0.8, "style": 0.45, "use_speaker_boost": True, "speed": 1.0}
+WARM = {"stability": 0.5, "similarity_boost": 0.8, "style": 0.3, "use_speaker_boost": True, "speed": 0.95}
+CALM = {"stability": 0.65, "similarity_boost": 0.8, "style": 0.15, "use_speaker_boost": True, "speed": 0.85}
 
 LINES = {
     # 1. hook
