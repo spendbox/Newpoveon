@@ -42,20 +42,20 @@ export function PlusGate({ what, children, compact = false }: { what: string; ch
   if (access.loading) return <div className="h-40 animate-pulse rounded-[var(--radius-xl)] bg-surface-2" aria-hidden="true" />;
   if (access.open) return <>{children}</>;
   return (
-    <section className="rounded-[var(--radius-xl)] bg-ink p-6 text-white">
-      <span className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-[#FFD166] text-ink"><Icon name="lock" size={22} strokeWidth={2} /></span>
-      <h2 className="mt-4 text-[24px] leading-tight font-bold text-white">{what} comes with Poveon Plus</h2>
+    <section className="rounded-[var(--radius-xl)] border border-white bg-sun-soft p-6">
+      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-[#FFD166]"><Icon name="lock" size={22} strokeWidth={2} /></span>
+      <h2 className="mt-4 text-[24px] leading-tight font-bold">{what} comes with Poveon Plus</h2>
       {!compact && (
         <ul className="mt-4 flex flex-col gap-2.5">
           {PLUS_PERKS.map((p) => (
-            <li key={p} className="flex gap-2.5 text-[15px] leading-snug text-white/85"><Icon name="check" size={18} strokeWidth={2.4} className="mt-0.5 shrink-0 text-[#8FD3BF]" />{p}</li>
+            <li key={p} className="flex gap-2.5 text-[15px] leading-snug"><Icon name="check" size={18} strokeWidth={2.4} className="mt-0.5 shrink-0 text-[#7A4A00]" />{p}</li>
           ))}
         </ul>
       )}
-      <p className="mt-4 text-[14px] text-white/70">Plus comes with your Poveon plan. Take the 10-minute check to start it.</p>
+      <p className="mt-4 text-[14px] text-muted">Plus comes with your Poveon plan. Take the 10-minute check to start it.</p>
       <div className="mt-5 flex flex-col gap-2.5">
-        <ButtonLink href={access.signedIn ? "/account/retake" : "/check"} className="!bg-[#FFD166] !text-ink hover:!bg-[#ffc94d]" iconRight="arrowRight">Get Plus</ButtonLink>
-        {!access.signedIn && <Link href={`/login?next=${encodeURIComponent(path)}`} className="py-2 text-center text-[15px] font-semibold text-white/80 underline">I already have a plan</Link>}
+        <ButtonLink href={access.signedIn ? "/account/retake" : "/check"} iconRight="arrowRight">Get Plus</ButtonLink>
+        {!access.signedIn && <Link href={`/login?next=${encodeURIComponent(path)}`} className="py-2 text-center text-[15px] font-semibold text-ink underline">I already have a plan</Link>}
       </div>
     </section>
   );
@@ -123,8 +123,8 @@ export function Chips({ values, onToggle, options, label }: { values: string[]; 
         const on = values.includes(o.value);
         return (
           <button key={o.value} type="button" aria-pressed={on} onClick={() => onToggle(o.value)}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-[15px] font-semibold transition active:scale-95 ${on ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-ink hover:border-ink/40"}`}>
-            {on && <Icon name="check" size={14} strokeWidth={3} />}{o.label}
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[22px] border px-4 py-2 text-left text-[15px] leading-snug font-semibold transition active:scale-95 ${on ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-ink hover:border-ink/40"}`}>
+            {on && <Icon name="check" size={14} strokeWidth={3} className="shrink-0" />}<span>{o.label}</span>
           </button>
         );
       })}
@@ -219,7 +219,7 @@ function buzz() { try { navigator.vibrate?.(30); } catch {} }
  * The breathing circle: it grows as you breathe in and shrinks as you breathe out, with the
  * instruction and a countdown inside. Runs for `totalSeconds`, then calls onDone.
  */
-export function Breather({ pattern = "slow", totalSeconds = 120, running, onDone, color = "#136F58", dark = false }: {
+export function Breather({ pattern = "slow", totalSeconds = 120, running, onDone, color = "#5B7FBF", dark = false }: {
   pattern?: keyof typeof PATTERNS; totalSeconds?: number; running: boolean; onDone?: () => void; color?: string; dark?: boolean;
 }) {
   const phases = PATTERNS[pattern].phases;

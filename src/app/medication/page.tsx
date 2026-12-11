@@ -25,7 +25,7 @@ export default async function MedicationPage() {
       kind="medicine"
       groups={MED_GROUPS}
       heroExtra={
-        <a href="#verify" className="inline-flex min-h-[44px] items-center justify-center gap-1.5 self-center rounded-full border border-white/30 px-4 text-[15px] font-semibold text-white hover:bg-white/10 md:self-auto">
+        <a href="#verify" className="inline-flex min-h-[44px] items-center justify-center gap-1.5 self-center rounded-full border border-line-strong bg-surface px-4 text-[15px] font-semibold text-ink hover:bg-surface-2 md:self-auto">
           <Icon name="shield" size={18} strokeWidth={2} /> Verify a drug
         </a>
       }

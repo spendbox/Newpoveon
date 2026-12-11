@@ -10,10 +10,10 @@ export function PatternStrip({ className = "", height = 40 }: { className?: stri
       <svg width="100%" height={height} xmlns="http://www.w3.org/2000/svg" className="pv-drift block" style={{ width: "calc(100% + 160px)" }}>
         <defs>
           <pattern id={id} width="160" height="40" patternUnits="userSpaceOnUse">
-            <rect width="160" height="40" fill="#0E2A24" />
+            <rect width="160" height="40" fill="#161B22" />
             {/* sun diamond */}
             <path d="M20 4 36 20 20 36 4 20Z" fill="#FFD166" />
-            <path d="M20 12 28 20 20 28 12 20Z" fill="#0E2A24" />
+            <path d="M20 12 28 20 20 28 12 20Z" fill="#161B22" />
             <circle cx="20" cy="20" r="3" fill="#D9452B" />
             {/* zigzag */}
             <path d="M44 28 52 12 60 28 68 12 76 28" fill="none" stroke="#8FD3BF" strokeWidth="3.5" strokeLinejoin="round" />

@@ -159,7 +159,7 @@ export function FamilyForm({ plans }: { plans: string[] }) {
             <div className="flex justify-between gap-4"><dt className="text-muted">We&apos;ll contact</dt><dd className="text-right font-medium">{v.name} · {v.phone}</dd></div>
           </dl>
           <label className="flex items-start gap-3">
-            <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#136F58]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+            <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-primary" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span className="text-sm">I agree that Poveon may store these details to contact me about care, under the Nigeria Data Protection Act. Poveon will speak to my parent and only start care, or share their health information with me, once they agree.</span>
           </label>
         </>

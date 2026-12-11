@@ -10,12 +10,12 @@ import { PlayGlyph, VideoPlayer, primeAudio } from "./player";
 type CardLike = Pick<Card, "id" | "kind" | "topic" | "title" | "body" | "why">;
 
 const LOOK: Record<Kind, { bg: string; ink: string; soft: string; accent: string }> = {
-  habit: { bg: "#FFD166", ink: "#10221D", soft: "rgba(16,34,29,.08)", accent: "#10221D" },
-  swap: { bg: "#8FD3BF", ink: "#10221D", soft: "rgba(16,34,29,.08)", accent: "#10221D" },
+  habit: { bg: "#FFD166", ink: "#161B22", soft: "rgba(16,34,29,.08)", accent: "#161B22" },
+  swap: { bg: "#8FD3BF", ink: "#161B22", soft: "rgba(16,34,29,.08)", accent: "#161B22" },
   win: { bg: "#D9452B", ink: "#FFFFFF", soft: "rgba(255,255,255,.14)", accent: "#FFD166" },
   fact: { bg: "#1D2A4D", ink: "#FFFFFF", soft: "rgba(255,255,255,.1)", accent: "#FFD166" },
-  challenge: { bg: "#0E2A24", ink: "#FFFFFF", soft: "rgba(255,255,255,.1)", accent: "#FFD166" },
-  check: { bg: "#F4EFE6", ink: "#10221D", soft: "rgba(16,34,29,.07)", accent: "#136F58" },
+  challenge: { bg: "#161B22", ink: "#FFFFFF", soft: "rgba(255,255,255,.1)", accent: "#FFD166" },
+  check: { bg: "#F4EFE6", ink: "#161B22", soft: "rgba(16,34,29,.07)", accent: "#136F58" },
 };
 const KIND_ICON = { habit: "target", swap: "veg", win: "sun", fact: "question", challenge: "trophy", check: "shield" } as const;
 

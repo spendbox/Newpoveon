@@ -37,7 +37,7 @@ export default async function FamilyDonePage({ searchParams }: PageProps<"/famil
 
   return (
     <>
-      <div className="bg-[#0E2A24]"><SiteHeader /></div>
+      <div className="bg-[#161B22]"><SiteHeader /></div>
       <main className="mx-auto w-full max-w-2xl px-5 pt-6 pb-24">
         {!r?.paid ? (
           <>

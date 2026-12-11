@@ -54,7 +54,7 @@ function Draw({ tool, lines, tl, t }: { tool: Tool; lines: ScriptLine[]; tl: Tim
   const pulse = 1 + Math.sin(t * 2.2) * 0.03;
 
   return (
-    <div className="absolute inset-0 overflow-hidden text-left" style={{ background: tool.tint, color: "#10221D" }}>
+    <div className="absolute inset-0 overflow-hidden text-left" style={{ background: tool.tint, color: "#161B22" }}>
       {/* soft moving shapes */}
       <div className="absolute -top-[10cqh] -right-[25cqw] h-[60cqw] w-[60cqw] rounded-full opacity-40" style={{ background: tool.ink, filter: "blur(60px)", transform: `translate(${Math.sin(t / 3) * 6}cqw, ${Math.cos(t / 4) * 4}cqh)` }} />
       <div className="absolute -bottom-[15cqh] -left-[20cqw] h-[70cqw] w-[70cqw] rounded-full bg-white opacity-50" style={{ filter: "blur(70px)", transform: `translate(${Math.cos(t / 3.5) * 5}cqw, 0)` }} />
@@ -100,7 +100,7 @@ function Draw({ tool, lines, tl, t }: { tool: Tool; lines: ScriptLine[]; tl: Tim
       {/* 3. Why it works */}
       {why && (
         <div className="absolute inset-x-[8cqw] top-[18cqh]" style={{ opacity: whyIn * (1 - ctaIn), transform: `translateY(${(1 - easeOut(whyIn)) * 4 - ctaIn * 4}cqh)` }}>
-          <div className="rounded-[6cqw] bg-[#0E2A24] p-[6cqw] text-white">
+          <div className="rounded-[6cqw] bg-[#161B22] p-[6cqw] text-white">
             <p className="flex items-center gap-[2cqw] text-[3.6cqw] font-bold tracking-[0.12em] text-[#8FD3BF] uppercase"><Icon name="shield" size={16} strokeWidth={2.4} />Why it works</p>
             <p className="mt-[2cqh] font-display text-[7.4cqw] leading-[1.1] font-bold">{why.show}</p>
             <p className="mt-[2.5cqh] text-[3.4cqw] leading-snug text-white/60">{tool.source}</p>
@@ -130,7 +130,7 @@ export function ToolVideo({ tool }: { tool: Tool }) {
   return (
     <>
       <button type="button" onClick={() => { primeAudio(); setOpen(true); }}
-        className="group mt-3 inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-ink py-1.5 pr-4 pl-1.5 text-[14px] font-semibold text-white transition hover:bg-[#0E2A24] active:scale-[.98]">
+        className="group mt-3 inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-ink py-1.5 pr-4 pl-1.5 text-[14px] font-semibold text-white transition hover:bg-[#161B22] active:scale-[.98]">
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFD166] text-ink transition-transform group-hover:scale-105"><PlayGlyph size={13} /></span>
         Watch how it works <span className="font-normal text-white/60">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}</span>
       </button>

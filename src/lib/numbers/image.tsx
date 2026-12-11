@@ -6,11 +6,11 @@ import { loadFonts } from "@/lib/share/card";
 import { CARD_STATS, type BodyNumbers, type StatKey } from ".";
 
 const TONE: Partial<Record<StatKey, { bg: string; ink: string; icon: IconName }>> = {
-  breaths: { bg: "#8FD3BF", ink: "#10221D", icon: "lungs" },
-  walked: { bg: "#FFD166", ink: "#10221D", icon: "walk" },
+  breaths: { bg: "#8FD3BF", ink: "#161B22", icon: "lungs" },
+  walked: { bg: "#FFD166", ink: "#161B22", icon: "walk" },
   blood: { bg: "#D9452B", ink: "#FFFFFF", icon: "drop" },
   sleep: { bg: "#1D2A4D", ink: "#FFFFFF", icon: "moon" },
-  blinks: { bg: "#FFFFFF", ink: "#10221D", icon: "eye" },
+  blinks: { bg: "#FFFFFF", ink: "#161B22", icon: "eye" },
   moons: { bg: "rgba(255,255,255,0.10)", ink: "#FFFFFF", icon: "sun" },
 };
 
@@ -35,7 +35,7 @@ export async function numbersImage({ n, name, shape }: { n: BodyNumbers; name: s
   return new ImageResponse(
     (
       <div style={{ width: W, height: H, display: "flex", flexDirection: "column", padding: pad, color: "#FFFFFF", fontFamily: "Inter",
-        background: "radial-gradient(circle at 92% 0%, rgba(217,69,43,0.45) 0%, rgba(14,42,36,0) 42%), radial-gradient(circle at 0% 100%, rgba(143,211,191,0.22) 0%, rgba(14,42,36,0) 40%), #0E2A24" }}>
+        background: "radial-gradient(circle at 92% 0%, rgba(217,69,43,0.45) 0%, rgba(14,42,36,0) 42%), radial-gradient(circle at 0% 100%, rgba(143,211,191,0.22) 0%, rgba(14,42,36,0) 40%), #161B22" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ fontFamily: "Bricolage", fontSize: 54, fontWeight: 700, letterSpacing: -1 }}>{site.appName.toLowerCase()}</div>
           {name && <div style={{ display: "flex", background: "rgba(255,255,255,0.12)", borderRadius: 999, padding: "14px 32px", fontSize: 36, fontWeight: 600 }}>{name}</div>}

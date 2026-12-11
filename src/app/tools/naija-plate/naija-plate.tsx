@@ -119,7 +119,7 @@ function Plate({ sh, empty }: { sh: Record<Group, number>; empty: boolean }) {
         return el;
       })}
       <circle cx="60" cy="60" r="33" fill="#fff" />
-      <text x="60" y="65" textAnchor="middle" className="font-display" fontSize="14" fontWeight="700" fill="#10221D">{empty ? "Empty" : "Plate"}</text>
+      <text x="60" y="65" textAnchor="middle" className="font-display" fontSize="14" fontWeight="700" fill="#161B22">{empty ? "Empty" : "Plate"}</text>
     </svg>
   );
 }

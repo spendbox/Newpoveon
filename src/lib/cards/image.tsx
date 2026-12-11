@@ -5,12 +5,12 @@ import { loadFonts } from "@/lib/share/card";
 import { KIND_LABEL, TOPIC_LABEL, type Card, type Kind } from "./types";
 
 const LOOK: Record<Kind, { bg: string; ink: string; soft: string }> = {
-  habit: { bg: "#FFD166", ink: "#10221D", soft: "rgba(16,34,29,0.09)" },
-  swap: { bg: "#8FD3BF", ink: "#10221D", soft: "rgba(16,34,29,0.09)" },
+  habit: { bg: "#FFD166", ink: "#161B22", soft: "rgba(16,34,29,0.09)" },
+  swap: { bg: "#8FD3BF", ink: "#161B22", soft: "rgba(16,34,29,0.09)" },
   win: { bg: "#D9452B", ink: "#FFFFFF", soft: "rgba(255,255,255,0.14)" },
   fact: { bg: "#1D2A4D", ink: "#FFFFFF", soft: "rgba(255,255,255,0.12)" },
-  challenge: { bg: "#0E2A24", ink: "#FFFFFF", soft: "rgba(255,255,255,0.12)" },
-  check: { bg: "#FFFFFF", ink: "#10221D", soft: "rgba(16,34,29,0.07)" },
+  challenge: { bg: "#161B22", ink: "#FFFFFF", soft: "rgba(255,255,255,0.12)" },
+  check: { bg: "#FFFFFF", ink: "#161B22", soft: "rgba(16,34,29,0.07)" },
 };
 
 /**
@@ -26,7 +26,7 @@ export async function cardImage(c: Pick<Card, "kind" | "topic" | "title" | "body
   const titleSize = (c.title.length > 45 ? 76 : c.title.length > 28 ? 88 : 100) * s;
   return new ImageResponse(
     (
-      <div style={{ width: W, height: H, display: "flex", background: "#0E2A24", padding: 56 * s, fontFamily: "Inter" }}>
+      <div style={{ width: W, height: H, display: "flex", background: "#161B22", padding: 56 * s, fontFamily: "Inter" }}>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", background: look.bg, color: look.ink, borderRadius: 56 * s, padding: `${64 * s}px ${68 * s}px` }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div style={{ display: "flex", background: look.soft, borderRadius: 999, padding: `${12 * s}px ${26 * s}px`, fontSize: 28 * s, fontWeight: 600, letterSpacing: 2 * s, textTransform: "uppercase" }}>{KIND_LABEL[c.kind]}</div>

@@ -17,7 +17,7 @@ export default async function NumbersPage({ searchParams }: PageProps<"/numbers"
   const s = one("s"), z = Number(one("z")), h = Number(one("h"));
   return (
     <main className="w-full min-w-0">
-      <div className="bg-[#0E2A24] text-white">
+      <div className="bg-[#161B22] text-white">
         <SiteHeader back />
         <section className={`${WRAP} pt-4 pb-24 md:pt-10 md:pb-28`}>
           <p className="text-[14px] font-semibold text-[#8FD3BF]">Your body in numbers</p>

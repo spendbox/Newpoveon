@@ -63,7 +63,7 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
   if (step === "who" || !member || !m) {
     return (
       <>
-        <div className="relative mb-6 aspect-[16/9] overflow-hidden rounded-[24px] md:aspect-[2/1]">
+        <div className="pv-photo mb-6 aspect-[16/9] md:aspect-[2/1]">
           <Image src="/photos/baby-hat.jpg" alt="A smiling baby in a pink knitted hat" fill priority sizes="(min-width: 768px) 672px, 100vw" className="object-cover object-[62%_35%]" />
         </div>
         <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">For the people you love</p>

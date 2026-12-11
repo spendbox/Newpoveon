@@ -7,14 +7,14 @@ import { bodyNumbers, cleanName, milestoneText, SLEEP_CHOICES, STAGES, STEPS, va
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LOOK: Record<StatKey, { bg: string; ink: string; icon: IconName }> = {
-  walked: { bg: "bg-[#FFD166]", ink: "text-[#10221D]", icon: "walk" },
+  walked: { bg: "bg-[#FFD166]", ink: "text-[#161B22]", icon: "walk" },
   sleep: { bg: "bg-[#1D2A4D]", ink: "text-white", icon: "moon" },
-  breaths: { bg: "bg-[#8FD3BF]", ink: "text-[#10221D]", icon: "lungs" },
+  breaths: { bg: "bg-[#8FD3BF]", ink: "text-[#161B22]", icon: "lungs" },
   blood: { bg: "bg-[#D9452B]", ink: "text-white", icon: "drop" },
-  blinks: { bg: "bg-white ring-1 ring-[#10221D]/10", ink: "text-[#10221D]", icon: "eye" },
-  moons: { bg: "bg-[#0E2A24]", ink: "text-white", icon: "sun" },
-  meals: { bg: "bg-[#F4EFE6]", ink: "text-[#10221D]", icon: "veg" },
-  days: { bg: "bg-[#E3F2EC]", ink: "text-[#10221D]", icon: "calendar" },
+  blinks: { bg: "bg-white ring-1 ring-[#161B22]/10", ink: "text-[#161B22]", icon: "eye" },
+  moons: { bg: "bg-[#161B22]", ink: "text-white", icon: "sun" },
+  meals: { bg: "bg-[#F4EFE6]", ink: "text-[#161B22]", icon: "veg" },
+  days: { bg: "bg-[#E3F2EC]", ink: "text-[#161B22]", icon: "calendar" },
 };
 const dayFmt = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -88,7 +88,7 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
     } catch { /* closed the share sheet */ } finally { setBusy(false); }
   }
 
-  const chip = (on: boolean) => `rounded-2xl px-4 py-3 text-left transition-colors ${on ? "bg-[#10221D] text-white" : "bg-[#10221D]/6 text-[#10221D] hover:bg-[#10221D]/10"}`;
+  const chip = (on: boolean) => `rounded-2xl px-4 py-3 text-left transition-colors ${on ? "bg-[#161B22] text-white" : "bg-[#161B22]/6 text-[#161B22] hover:bg-[#161B22]/10"}`;
   const wrap = "mx-auto w-full max-w-6xl px-5 md:px-8";
 
   return (
@@ -103,7 +103,7 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
               </p>
             </div>
             <button type="button" onClick={() => setEditing(true)} aria-expanded={false}
-              className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#10221D]/8 px-5 text-[15px] font-semibold whitespace-nowrap text-[#10221D]">
+              className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#161B22]/8 px-5 text-[15px] font-semibold whitespace-nowrap text-[#161B22]">
               <Icon name="edit" size={16} strokeWidth={2.2} /> Change my details
             </button>
           </div>
@@ -159,7 +159,7 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
 
           <div className="flex flex-col gap-2 md:col-span-2 md:flex-row md:items-center md:justify-between">
             {error ? <p className="text-[15px] font-semibold text-act-text" role="alert">{error}</p> : <p className="text-[13px] text-subtle">Typical averages for each stage of life, for fun. Not a medical result.</p>}
-            <button type="submit" className="flex h-13 shrink-0 items-center justify-center gap-2 rounded-full bg-[#10221D] px-8 py-3.5 text-[16px] font-bold whitespace-nowrap text-white">
+            <button type="submit" className="flex h-13 shrink-0 items-center justify-center gap-2 rounded-full bg-[#161B22] px-8 py-3.5 text-[16px] font-bold whitespace-nowrap text-white">
               {shown ? "Update my numbers" : "Show my numbers"} <Icon name="arrowRight" size={18} strokeWidth={2.4} />
             </button>
           </div>
@@ -171,7 +171,7 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
         {n && shown && (
           <>
             <section className={`${wrap} pt-12`} aria-labelledby="heart-total">
-              <div className="relative overflow-hidden rounded-[28px] bg-[#0E2A24] p-6 text-white md:p-10">
+              <div className="relative overflow-hidden rounded-[28px] bg-[#161B22] p-6 text-white md:p-10">
                 <span className="absolute -top-24 -right-16 h-72 w-72 rounded-full bg-[#D9452B]/35 blur-3xl" aria-hidden="true" />
                 <p className="relative flex items-center gap-2 text-[15px] font-semibold text-[#8FD3BF]"><Icon name="heart" size={18} strokeWidth={2.4} className="text-[#D9452B] motion-safe:animate-pulse" /> {shown.name ? `${shown.name}, your` : "Your"} heart has beaten about</p>
                 <p id="heart-total" className="relative mt-2 font-display text-[clamp(40px,9vw,88px)] leading-none font-bold tracking-[-0.03em] tabular-nums"><LiveBeats base={n.beats} perSecond={n.beatsPerSecond} /></p>
@@ -202,30 +202,30 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
 
             <section className={`${wrap} grid gap-8 pt-12 pb-16 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start`} aria-labelledby="share-card">
               <div className="flex flex-col items-center gap-4 md:order-2">
-                <div className="flex rounded-full bg-[#10221D]/8 p-1" role="group" aria-label="Card size">
+                <div className="flex rounded-full bg-[#161B22]/8 p-1" role="group" aria-label="Card size">
                   {(["story", "feed"] as const).map((f) => (
                     <button key={f} type="button" aria-pressed={shape === f} onClick={() => setShape(f)}
-                      className={`rounded-full px-4 py-2 text-[14px] font-semibold whitespace-nowrap ${shape === f ? "bg-white text-[#10221D] shadow-sm" : "text-[#10221D]/70"}`}>{f === "story" ? "For Status" : "For feed"}</button>
+                      className={`rounded-full px-4 py-2 text-[14px] font-semibold whitespace-nowrap ${shape === f ? "bg-white text-[#161B22] shadow-sm" : "text-[#161B22]/70"}`}>{f === "story" ? "For Status" : "For feed"}</button>
                   ))}
                 </div>
                 {/* eslint-disable-next-line @next/next/no-img-element -- a generated PNG */}
                 <img key={src(shape)} src={src(shape)} alt="Your body in numbers card" width={1080} height={shape === "story" ? 1920 : 1350}
-                  className={`w-full rounded-[24px] bg-[#0E2A24] shadow-[0_20px_40px_rgba(16,34,29,0.25)] ${shape === "story" ? "max-w-[320px]" : "max-w-[400px]"}`} />
+                  className={`w-full rounded-[24px] bg-[#161B22] shadow-[0_20px_40px_rgba(16,34,29,0.25)] ${shape === "story" ? "max-w-[320px]" : "max-w-[400px]"}`} />
                 <div className="flex w-full max-w-[400px] gap-2">
-                  <button type="button" onClick={share} disabled={busy} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#10221D] text-[15px] font-bold whitespace-nowrap text-white disabled:opacity-60">
+                  <button type="button" onClick={share} disabled={busy} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#161B22] text-[15px] font-bold whitespace-nowrap text-white disabled:opacity-60">
                     <Icon name="share" size={18} strokeWidth={2.2} /> Share my card
                   </button>
                   <a href={src(shape, "&download=1")} download="poveon-my-numbers.png" aria-label="Save as an image" title="Save as an image"
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#10221D]/10 text-[#10221D]"><Icon name="download" size={18} strokeWidth={2.2} /></a>
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#161B22]/10 text-[#161B22]"><Icon name="download" size={18} strokeWidth={2.2} /></a>
                 </div>
               </div>
               <div className="flex flex-col gap-4">
                 <h2 id="share-card" className="text-[28px] leading-tight font-bold tracking-[-0.02em] md:text-[36px]">Share your card</h2>
                 <p className="text-[16px] text-muted">Post it to your WhatsApp Status or Instagram and see how your friends compare. The card shows your numbers and first name only: never your age or anything about your health.</p>
-                <div className="rounded-[24px] bg-[#0E2A24] p-6 text-white">
+                <div className="rounded-[24px] bg-[#161B22] p-6 text-white">
                   <p className="font-display text-[22px] leading-tight font-bold">Your heart does all this for free.</p>
                   <p className="mt-1 text-[15px] text-white/75">See how old it really is, and the small things that make its job easier. About 10 minutes, on your phone.</p>
-                  <Link href="/check" className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#FFD166] text-[15px] font-bold whitespace-nowrap text-[#10221D]">
+                  <Link href="/check" className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#FFD166] text-[15px] font-bold whitespace-nowrap text-[#161B22]">
                     Check my heart age <Icon name="arrowRight" size={18} strokeWidth={2.4} />
                   </Link>
                 </div>

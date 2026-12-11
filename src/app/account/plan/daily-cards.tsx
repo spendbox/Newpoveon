@@ -115,15 +115,15 @@ export function DailyCards({ today, more, day, userKey, locked = false }: {
     return (
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => toggle(c.id)} aria-pressed={done}
-          className={`flex h-12 min-w-[124px] flex-1 items-center justify-center gap-2 rounded-full px-4 text-[15px] font-bold whitespace-nowrap transition-colors ${done ? "bg-[#10221D] text-white" : light ? "bg-white text-[#10221D]" : "bg-[#10221D] text-white"}`}>
+          className={`flex h-12 min-w-[124px] flex-1 items-center justify-center gap-2 rounded-full px-4 text-[15px] font-bold whitespace-nowrap transition-colors ${done ? "bg-[#161B22] text-white" : light ? "bg-white text-[#161B22]" : "bg-[#161B22] text-white"}`}>
           <Icon name="check" size={18} strokeWidth={3} /> {done ? "Done" : "I'll do it"}
         </button>
         <button type="button" onClick={() => share(c)} aria-label="Share this card"
-          className={`flex h-12 items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-semibold whitespace-nowrap ${light ? "bg-white/15 text-white" : "bg-[#10221D]/10 text-[#10221D]"}`}>
+          className={`flex h-12 items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-semibold whitespace-nowrap ${light ? "bg-white/15 text-white" : "bg-[#161B22]/10 text-[#161B22]"}`}>
           <Icon name="share" size={17} strokeWidth={2.2} /> {copied === c.id ? "Copied" : "Share"}
         </button>
         <a href={`/card/${c.id}/image?download=1`} download={`poveon-${c.id}.png`} aria-label="Save as an image" title="Save as an image"
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${light ? "bg-white/15 text-white" : "bg-[#10221D]/10 text-[#10221D]"}`}>
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${light ? "bg-white/15 text-white" : "bg-[#161B22]/10 text-[#161B22]"}`}>
           <Icon name="download" size={18} strokeWidth={2.2} />
         </a>
       </div>
@@ -150,7 +150,7 @@ export function DailyCards({ today, more, day, userKey, locked = false }: {
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[28px] bg-white/60 p-6 text-center">
               <Icon name="lock" size={28} strokeWidth={2} />
               <p className="font-semibold">Your daily cards come with your plan</p>
-              <Link href="/account/retake" className="rounded-full bg-[#10221D] px-5 py-3 text-[15px] font-bold whitespace-nowrap text-white">Get my plan</Link>
+              <Link href="/account/retake" className="rounded-full bg-[#161B22] px-5 py-3 text-[15px] font-bold whitespace-nowrap text-white">Get my plan</Link>
             </div>
           </div>
         ) : (

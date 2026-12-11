@@ -7,7 +7,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "A fun fact from the Poveon Health Check";
 
-const C = { ink: "#10221D", primary: "#136F58", mint: "#8FD3BF", sun: "#FFD166", coral: "#FF6B4A" };
+const C = { ink: "#161B22", primary: "#136F58", mint: "#8FD3BF", sun: "#FFD166", coral: "#FF6B4A" };
 const BG: Record<string, string> = { days: "#FFD166", beats: "#D9452B", sleep: "#1D2A4D", breaths: "#8FD3BF" };
 const LIGHT: Record<string, boolean> = { days: false, beats: true, sleep: true, breaths: false };
 

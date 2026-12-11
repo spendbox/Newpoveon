@@ -116,7 +116,7 @@ export function RevenueChart({ buckets: raw, series, stepWord }: { buckets: Char
                       : <rect key={j} x={x} y={yy} width={barW} height={h} fill={COLORS[j]} />;
                   })}
                   {i % every === 0 && <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="#5e706a">{b.label}</text>}
-                  {i === peak && totals[i] > 0 && hover === null && <text x={x + barW / 2} y={y(totals[i]) - 6} textAnchor="middle" fontSize="11" fontWeight="600" fill="#10221d">{axis(totals[i])}</text>}
+                  {i === peak && totals[i] > 0 && hover === null && <text x={x + barW / 2} y={y(totals[i]) - 6} textAnchor="middle" fontSize="11" fontWeight="600" fill="#161b22">{axis(totals[i])}</text>}
                   {/* A hit area the full height of the slot, bigger than the bar. */}
                   <rect x={left + i * slot} y={top} width={slot} height={plotH} fill="transparent"
                     onMouseEnter={() => setHover(i)} onClick={() => setHover(hover === i ? null : i)} />

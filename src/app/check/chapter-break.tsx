@@ -19,7 +19,7 @@ const LOOK: Record<ChapterKey, { bg: string; hex: string; ink: string; soft: str
   heart: { bg: "bg-[#D9452B]", hex: "#D9452B", ink: "text-white", soft: "text-white/80", chip: "bg-white/15", icon: "heart" },
   day: { bg: "bg-[#8FD3BF]", hex: "#8FD3BF", ink: "text-ink", soft: "text-ink/70", chip: "bg-ink/10", icon: "run" },
   nights: { bg: "bg-[#1D2A4D]", hex: "#1D2A4D", ink: "text-white", soft: "text-white/75", chip: "bg-white/12", icon: "moon" },
-  mind: { bg: "bg-[#0E2A24]", hex: "#0E2A24", ink: "text-white", soft: "text-white/75", chip: "bg-white/12", icon: "mind" },
+  mind: { bg: "bg-[#161B22]", hex: "#161B22", ink: "text-white", soft: "text-white/75", chip: "bg-white/12", icon: "mind" },
 };
 
 /** What we've learned in each chapter, for the "your plan is X% ready" checklist. */

@@ -33,7 +33,7 @@ type Status = "loading" | "playing" | "paused" | "ended";
  * moment t (seconds); the voice clips play on the same clock, so picture and voice stay in step.
  * Tap the picture to pause. Captions are always on, so it works with the sound off too.
  */
-export function VideoPlayer({ timeline, render, label, onClose, bg = "#0E2A24" }: {
+export function VideoPlayer({ timeline, render, label, onClose, bg = "#161B22" }: {
   timeline: Timeline; render: (t: number) => ReactNode; label: string; onClose: () => void; bg?: string;
 }) {
   const [t, setT] = useState(0);
@@ -159,7 +159,7 @@ export function VideoPlayer({ timeline, render, label, onClose, bg = "#0E2A24" }
 
         {status !== "playing" && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="flex items-center gap-2 rounded-full bg-[#FFD166] px-5 py-3 text-[15px] font-bold whitespace-nowrap text-[#10221D] shadow-[0_10px_30px_rgba(0,0,0,0.3)]">
+            <span className="flex items-center gap-2 rounded-full bg-[#FFD166] px-5 py-3 text-[15px] font-bold whitespace-nowrap text-[#161B22] shadow-[0_10px_30px_rgba(0,0,0,0.3)]">
               {status === "loading" ? "Loading…" : status === "ended" ? <><ReplayGlyph /> Play again</> : <><PlayGlyph /> Play</>}
             </span>
           </div>

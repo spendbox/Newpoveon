@@ -366,7 +366,7 @@ export function BookingForm({ types, preselect, defaultReason, perk = null, acco
             <p className="flex items-center gap-2 rounded-[var(--radius-md)] bg-primary-soft px-4 py-3 text-sm font-medium text-primary"><Icon name="check" size={16} strokeWidth={2.6} /> Starts {longDay.format(new Date(startsAt))} at {time.format(new Date(startsAt))}, ends about {time.format(new Date(new Date(startsAt).getTime() + (type?.duration_min ?? 20) * 60000))}</p>
           )}
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="h-5 w-5 accent-[#136F58]" checked={callMe} onChange={(e) => { setCallMe(e.target.checked); if (e.target.checked) setStartsAt(null); }} />
+            <input type="checkbox" className="h-5 w-5 accent-primary" checked={callMe} onChange={(e) => { setCallMe(e.target.checked); if (e.target.checked) setStartsAt(null); }} />
             None of these work. Call me to agree a start time.
           </label>
         </>
@@ -408,7 +408,7 @@ export function BookingForm({ types, preselect, defaultReason, perk = null, acco
             {pay != null && fee != null && pay < fee && <p className="text-right text-xs font-semibold text-good-text">Health plan member: {perk!.label}</p>}
           </dl>
           <label className="flex items-start gap-3">
-            <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#136F58]" checked={share} onChange={(e) => setShare(e.target.checked)} />
+            <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-primary" checked={share} onChange={(e) => setShare(e.target.checked)} />
             <span className="text-sm">Share my Poveon results with the doctor.<span className="block text-xs text-subtle">{saved ? "Your latest saved results will be attached." : "If you've saved results with us, they'll be attached."}</span></span>
           </label>
           {perk && !perk.isMember && fee != null && memberPrice(fee, perk.discount) < fee && (

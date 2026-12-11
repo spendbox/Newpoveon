@@ -24,7 +24,7 @@ export default async function FactPage({ params }: PageProps<"/fact/[kind]/[n]">
   return (
     <main className="w-full">
       <div className={`${look.bg} ${look.ink}`}>
-        <div className="bg-[#0E2A24]"><SiteHeader back /></div>
+        <div className="bg-[#161B22]"><SiteHeader back /></div>
         <section className={`${WRAP} py-14 text-center md:py-24`}>
           <p className={`${EYEBROW} opacity-75`}>A friend shared this from Poveon</p>
           <h1 className={`mt-5 text-[26px] leading-tight font-semibold md:text-[34px] ${look.ink}`}>
@@ -43,8 +43,8 @@ export default async function FactPage({ params }: PageProps<"/fact/[kind]/[n]">
 }
 
 const LOOK = {
-  days: { bg: "bg-[#FFD166]", ink: "text-[#10221D]", btn: "bg-[#10221D]! text-white! hover:bg-[#1D3A32]!" },
-  beats: { bg: "bg-[#D9452B]", ink: "text-white", btn: "bg-white! text-[#10221D]! hover:bg-white/90!" },
-  sleep: { bg: "bg-[#1D2A4D]", ink: "text-white", btn: "bg-[#FFD166]! text-[#10221D]! hover:bg-[#FFC23D]!" },
-  breaths: { bg: "bg-[#8FD3BF]", ink: "text-[#10221D]", btn: "bg-[#10221D]! text-white! hover:bg-[#1D3A32]!" },
+  days: { bg: "bg-[#FFD166]", ink: "text-[#161B22]", btn: "bg-[#161B22]! text-white! hover:bg-[#1D3A32]!" },
+  beats: { bg: "bg-[#D9452B]", ink: "text-white", btn: "bg-white! text-[#161B22]! hover:bg-white/90!" },
+  sleep: { bg: "bg-[#1D2A4D]", ink: "text-white", btn: "bg-[#FFD166]! text-[#161B22]! hover:bg-[#FFC23D]!" },
+  breaths: { bg: "bg-[#8FD3BF]", ink: "text-[#161B22]", btn: "bg-[#161B22]! text-white! hover:bg-[#1D3A32]!" },
 } as const;

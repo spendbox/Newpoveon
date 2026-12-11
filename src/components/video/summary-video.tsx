@@ -7,7 +7,7 @@ import { buildMemberSummary, buildSummary, type LabInput, type MemberInput, type
 import { back, easeOut, prog } from "@/lib/video/timeline";
 import { PlayGlyph, VideoPlayer, primeAudio } from "./player";
 
-const C = { bg: "#0E2A24", ink: "#10221D", sun: "#FFD166", mint: "#8FD3BF", green: "#2FB67C", coral: "#FF7A59", white: "#FFFFFF" };
+const C = { bg: "#161B22", ink: "#161B22", sun: "#FFD166", mint: "#8FD3BF", green: "#2FB67C", coral: "#FF7A59", white: "#FFFFFF" };
 const RESULT_IDS = new Set(["wellbeing", "heart", "bp", "diabetes", "kidney", "body", "sleep", "mood", "anxiety", "alcohol", "smoking", "activity"]);
 /** Health check values read best in the results page's own wording. */
 const shownValue = (id: string, value: string) => (RESULT_IDS.has(id) ? displayValue({ id: id as ResultCard["id"], value }) : value);
@@ -57,7 +57,7 @@ function Draw({ plan, t, name }: { plan: SummaryPlan; t: number; name?: string }
             <p className={`${eyebrow} text-white/65`}>Your heart age</p>
             <div className="relative mt-[3cqh] h-[52cqw] w-[58cqw]" style={{ transform: `scale(${beat})` }}>
               <svg viewBox="0 0 150 134" className="absolute inset-0 h-full w-full" aria-hidden="true"><path d="M75 128 C26 96 6 70 12 44 C18 18 50 8 75 34 C100 8 132 18 138 44 C144 70 124 96 75 128 Z" fill={C.coral} /></svg>
-              <span className="absolute inset-0 flex items-center justify-center pb-[4cqw] font-display text-[21cqw] font-bold text-[#10221D] tabular-nums">{h.kind === "below" ? "<" : h.kind === "above" ? ">" : ""}{n}</span>
+              <span className="absolute inset-0 flex items-center justify-center pb-[4cqw] font-display text-[21cqw] font-bold text-[#161B22] tabular-nums">{h.kind === "below" ? "<" : h.kind === "above" ? ">" : ""}{n}</span>
             </div>
             <p className="mt-[3cqh] text-[5cqw] font-semibold text-white" style={pop(t, a + 1.9)}>
               {plan.who === "you" ? "You're" : "They're"} {h.age}. {older ? <span className="text-[#FFD166]">It can come down.</span> : h.value === h.age && h.kind === "exact" ? <span className="text-[#FFD166]">Right on track.</span> : <span className="text-[#8FD3BF]">Lovely.</span>}
@@ -106,7 +106,7 @@ function Draw({ plan, t, name }: { plan: SummaryPlan; t: number; name?: string }
       {at("heartnote") && (
         <Scene t={t} at={at("heartnote")}>
           <p className={`${eyebrow} text-white/65`}>Your heart age</p>
-          <span className="mt-[3cqh] flex h-[24cqw] w-[24cqw] items-center justify-center rounded-full bg-[#FF7A59] text-[#10221D]" style={pop(t, at("heartnote")[0] + 0.2)}><Icon name="heart" size={48} /></span>
+          <span className="mt-[3cqh] flex h-[24cqw] w-[24cqw] items-center justify-center rounded-full bg-[#FF7A59] text-[#161B22]" style={pop(t, at("heartnote")[0] + 0.2)}><Icon name="heart" size={48} /></span>
           <p className="mt-[4cqh] font-display text-[9cqw] leading-[1.05] font-bold text-white" style={pop(t, at("heartnote")[0] + 0.4)}>{plan.heartNote === "young" ? <>Starts at 30</> : <>Ask a doctor</>}</p>
           <p className="mt-[2cqh] text-[5cqw] font-semibold text-[#8FD3BF]" style={pop(t, at("heartnote")[0] + 0.6)}>{plan.heartNote === "young" ? "Your other results still count." : "The chart only goes up to 80."}</p>
         </Scene>
@@ -119,7 +119,7 @@ function Draw({ plan, t, name }: { plan: SummaryPlan; t: number; name?: string }
         return (
           <Scene t={t} at={at("lab")}>
             <p className={`${eyebrow} text-white/65`}>Your blood test</p>
-            <span className="mt-[3cqh] flex h-[46cqw] w-[46cqw] items-center justify-center rounded-full bg-[#8FD3BF] font-display text-[19cqw] font-bold text-[#10221D] tabular-nums">{n}</span>
+            <span className="mt-[3cqh] flex h-[46cqw] w-[46cqw] items-center justify-center rounded-full bg-[#8FD3BF] font-display text-[19cqw] font-bold text-[#161B22] tabular-nums">{n}</span>
             <p className="mt-[3cqh] text-[5cqw] font-semibold text-white" style={pop(t, a + 1.7)}>Biological age · real age {l.age}</p>
             <p className="mt-[1cqh] text-[5cqw] font-semibold" style={{ color: d > 0 ? C.sun : C.mint, ...pop(t, a + 1.9) }}>{d === 0 ? "About the same" : `${Math.abs(d)} year${Math.abs(d) === 1 ? "" : "s"} ${d < 0 ? "younger" : "older"}`}</p>
           </Scene>
@@ -136,7 +136,7 @@ function Draw({ plan, t, name }: { plan: SummaryPlan; t: number; name?: string }
 
       {at("support") && (
         <Scene t={t} at={at("support")}>
-          <span className="flex h-[24cqw] w-[24cqw] items-center justify-center rounded-full bg-[#8FD3BF] text-[#10221D]"><Icon name="heart" size={48} /></span>
+          <span className="flex h-[24cqw] w-[24cqw] items-center justify-center rounded-full bg-[#8FD3BF] text-[#161B22]"><Icon name="heart" size={48} /></span>
           <p className="mt-[4cqh] font-display text-[9cqw] leading-[1.05] font-bold text-white">You don&apos;t have to<br />carry it alone.</p>
           <p className="mt-[2cqh] text-[5cqw] font-semibold text-[#8FD3BF]">Support is on this page.</p>
         </Scene>
@@ -170,10 +170,10 @@ function Draw({ plan, t, name }: { plan: SummaryPlan; t: number; name?: string }
               {cards.map((c, i) => {
                 const k = back(prog(t, a + 0.3 + i * 0.2, a + 0.9 + i * 0.2));
                 return (
-                  <div key={c.l} className="absolute top-0 left-1/2 flex h-[40cqw] w-[30cqw] flex-col justify-between rounded-[4cqw] p-[3cqw] text-left text-[#10221D] shadow-[0_10px_30px_rgba(0,0,0,.3)]"
+                  <div key={c.l} className="absolute top-0 left-1/2 flex h-[40cqw] w-[30cqw] flex-col justify-between rounded-[4cqw] p-[3cqw] text-left text-[#161B22] shadow-[0_10px_30px_rgba(0,0,0,.3)]"
                     style={{ background: c.c, opacity: prog(t, a + 0.3 + i * 0.2, a + 0.5 + i * 0.2), transform: `translateX(${-50 + (i - 1) * 85 * k}%) rotate(${c.r * k}deg) translateY(${(1 - k) * 20}cqw)` }}>
                     <span className="text-[3cqw] font-bold tracking-[0.06em] uppercase">{c.l}</span>
-                    <span className="h-[1.6cqw] w-[60%] rounded-full bg-[#10221D]/25" />
+                    <span className="h-[1.6cqw] w-[60%] rounded-full bg-[#161B22]/25" />
                   </div>
                 );
               })}
@@ -203,8 +203,8 @@ function WatchButton({ plan, label, sub, name, className = "" }: { plan: Summary
   return (
     <>
       <button type="button" onClick={() => { primeAudio(); setOpen(true); }}
-        className={`group flex w-full items-center gap-3 rounded-[var(--radius-xl)] bg-[#0E2A24] p-3 pr-5 text-left text-white shadow-[var(--shadow-md)] transition hover:shadow-[var(--shadow-lg)] ${className}`}>
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FFD166] text-[#10221D] transition group-hover:scale-105"><PlayGlyph size={20} /></span>
+        className={`group flex w-full items-center gap-3 rounded-[var(--radius-xl)] bg-[#161B22] p-3 pr-5 text-left text-white shadow-[var(--shadow-md)] transition hover:shadow-[var(--shadow-lg)] ${className}`}>
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FFD166] text-[#161B22] transition group-hover:scale-105"><PlayGlyph size={20} /></span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[17px] font-semibold whitespace-nowrap">{label}</span>
           <span className="block truncate text-[13px] text-white/70">{sub}</span>

@@ -8,14 +8,15 @@ const GROUPS: NavGroup[] = [
   { title: "Account", items: [["/account/edit", "My answers", "edit"], ["/account/settings", "Settings", "user"]] },
 ];
 
-/** The four places people go most, as a bar at the bottom of phone screens. "Menu" opens the rest. */
+/** The five places people go most, as a bar at the bottom of phone screens. The menu button at the top opens the rest. */
 const TABS: NavGroup["items"] = [
   ["/account", "Home", "home"],
-  ["/account/plan", "Plan", "target"],
+  ["/tools", "Tools", "grid"],
   ["/account/results", "Results", "clipboard"],
+  ["/account/family", "Family", "family"],
   consultsOn ? ["/account/bookings", "Doctor", "stethoscope"] : ["/doctor", "Get help", "chat"],
 ];
 
 export function AccountNav({ email, appName }: { email: string; appName: string }) {
-  return <SideNav email={email} appName={appName} home="/account" groups={GROUPS} tabs={TABS} logoutAction="/auth/signout" />;
+  return <SideNav email={email} appName={appName} home="/account" groups={GROUPS} tabs={TABS} menuTab={false} logoutAction="/auth/signout" />;
 }

@@ -11,7 +11,7 @@ export const POVEON_PATHS = {
 } as const;
 
 /** Brand colours, matched to the site's greens. */
-export const POVEON_COLORS = { top: "#8FD3BF", left: "#3FA88A", big: "var(--color-primary)" } as const;
+export const POVEON_COLORS = { top: "#8FD3BF", left: "#3FA88A", big: "var(--color-brand)" } as const;
 
 export function PoveonMark({ size = 32, animate = false, className = "" }: { size?: number; animate?: boolean; className?: string }) {
   return (

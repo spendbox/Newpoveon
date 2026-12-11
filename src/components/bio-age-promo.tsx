@@ -32,7 +32,7 @@ export function BioAgePromo({ state, price, memberPrice = null }: { state: BioPr
 
   return (
     <section className="py-8" aria-labelledby="bio-promo">
-      <div className="relative overflow-hidden rounded-[var(--radius-xl)] bg-[linear-gradient(135deg,#0E2A24_0%,#123F35_45%,#2A2350_100%)] p-6 text-white shadow-[var(--shadow-lg)] md:p-10">
+      <div className="relative overflow-hidden rounded-[var(--radius-xl)] bg-[linear-gradient(135deg,#161B22_0%,#123F35_45%,#2A2350_100%)] p-6 text-white shadow-[var(--shadow-lg)] md:p-10">
         <span className="bp-glow pointer-events-none absolute -top-24 -left-16 h-72 w-72 rounded-full bg-primary/50 blur-3xl" aria-hidden="true" />
         <span className="bp-glow bp-glow-2 pointer-events-none absolute -right-20 -bottom-28 h-80 w-80 rounded-full bg-lavender/40 blur-3xl" aria-hidden="true" />
 

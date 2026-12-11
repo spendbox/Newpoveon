@@ -52,7 +52,7 @@ function RelationCards({ value, onChange, quiet = false }: { value: Relation | n
             <button key={r} type="button" role="radio" aria-checked={on} onClick={() => onChange(r)}
               className={`group relative overflow-hidden ${r === "other" ? "col-span-2 aspect-[2/1] sm:aspect-auto" : "aspect-[4/5]"} rounded-[var(--radius-lg)] text-left transition focus-visible:outline-none ${on ? "ring-[3px] ring-primary ring-offset-2 ring-offset-surface" : "ring-1 ring-line hover:ring-2 hover:ring-primary/60"}`}>
               <Image src={src} alt="" fill sizes="(min-width: 640px) 180px, 45vw" className={`object-cover transition duration-300 group-hover:scale-[1.04] ${on ? "scale-[1.04]" : ""}`} style={{ objectPosition: pos }} />
-              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#0E2A24]/90 via-[#0E2A24]/25 to-transparent" />
+              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#161B22]/90 via-[#161B22]/25 to-transparent" />
               {on && <span className="absolute top-2.5 right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-sun text-ink shadow-[var(--shadow-sm)]"><Icon name="check" size={16} strokeWidth={3} /></span>}
               <span className="absolute inset-x-3 bottom-3 text-[17px] leading-tight font-semibold text-white">{RELATION_LABEL[r]}</span>
             </button>

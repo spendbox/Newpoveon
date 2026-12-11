@@ -46,8 +46,8 @@ export function CalmMeter() {
           <Choices label="How long" cols={3} value={secs} onChange={setSecs} options={MINUTES.map((m) => ({ ...m }))} />
         </div>
       )}
-      <div className="rounded-[var(--radius-xl)] bg-[#0E2A24] px-4 py-8">
-        <Breather pattern={pattern} totalSeconds={Number(secs)} running={running} dark color="#2FA383" onDone={() => { setRunning(false); setStep("after"); }} />
+      <div className="rounded-[var(--radius-xl)] bg-[#161B22] px-4 py-8">
+        <Breather pattern={pattern} totalSeconds={Number(secs)} running={running} dark color="#5B7FBF" onDone={() => { setRunning(false); setStep("after"); }} />
       </div>
       <div className="mt-5">
         {running
@@ -90,7 +90,7 @@ export function CalmMeter() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Card tone="dark" className="!bg-[#0E2A24]">
+      <Card tone="dark" className="!bg-[#161B22]">
         <ol className="flex flex-col gap-4">
           {[["heart", "Measure your pulse", "Tap along with your heartbeat for 15 seconds."], ["wind", "Breathe slowly", "Follow the circle for 2 minutes."], ["gauge", "Measure again", "See how much your heart slowed."]].map(([icon, t, s], i) => (
             <li key={t} className="flex items-center gap-4">

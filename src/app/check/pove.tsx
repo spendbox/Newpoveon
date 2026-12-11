@@ -2,7 +2,7 @@
 import { useId } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
-const INK = "#10221D";
+const INK = "#161B22";
 const BLUSH = "#FFA9A3";
 
 /**

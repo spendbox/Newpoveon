@@ -238,7 +238,7 @@ function AddPerson({ signedIn, onAdded, onCancel }: { signedIn: boolean; onAdded
       </div>
       {signedIn && (
         <label className="flex cursor-pointer items-start gap-3 rounded-[var(--radius-lg)] bg-surface-2 p-4 text-[15px] leading-6">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#136F58]" />
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-primary" />
           <span>{relation === "child" ? "I'm their parent or guardian, and I'll use this to look after their health." : "They know I'm adding them and agree that I can keep their health information here."}</span>
         </label>
       )}

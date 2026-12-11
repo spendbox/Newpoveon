@@ -1,22 +1,15 @@
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
-import { EXTENDED_MIN_AGE, site } from "@/config/site";
+import { site } from "@/config/site";
 import { Logo, Notice } from "@/components/ui";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getAccount } from "./data";
 import { isActive, loadPlan } from "@/lib/plan/server";
 import { discountLabel } from "@/lib/plan/perks";
 import { loadPlanSettings } from "@/lib/plan/settings";
-import { MemberId } from "@/components/member-id";
-import { BioAgePromo } from "@/components/bio-age-promo";
-import { SummaryVideo } from "@/components/video/summary-video";
-import { labForSummary } from "@/lib/video/lab";
 import { bodyNumbers, validDob } from "@/lib/numbers";
-import { bioAgeOffer, myBioAges, myMemberCode } from "@/lib/bioage/server";
-import { FocusSection, NoChecksYet, PageHead } from "./panels";
+import { NoChecksYet } from "./panels";
 import { HomeBoxes, type Box } from "./home-boxes";
-import { displayValue } from "@/lib/scoring/results";
-import { KIND_LOOK } from "@/components/daily-card";
 import { cardsFor } from "@/lib/cards/view";
 import { loadPrefs } from "@/lib/rules-server";
 import { goalTopics, hasPrefs, respectKeeps, whyLabel } from "@/lib/rules";
@@ -36,6 +29,10 @@ import { Avatar, PeopleSwitcher } from "./people-switcher";
 import { NeedsYou, type Need } from "./needs-you";
 import { MemberOverview } from "./family/member-overview";
 import { ToolsForYou } from "./tools-for-you";
+import { Greeting, HealthRing, NextCard, type Next } from "./home-panels";
+import { WeekStrip } from "./week-strip";
+import { suggestTools } from "@/lib/tools/suggest";
+import { toolBySlug } from "@/lib/tools/registry";
 import { loadPeople } from "@/lib/tools/people-server";
 
 export const metadata: Metadata = { title: "My dashboard", robots: { index: false } };
@@ -54,11 +51,9 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   const { user, history } = await getAccount();
   const loaded = await loadPlan(user.id).catch(() => null);
   const active = !!loaded && isActive(loaded.plan);
-  const [bio, code, offer, settings, family] = await Promise.all([
-    myBioAges(), myMemberCode(user.id), bioAgeOffer(user.id).catch(() => ({ price: 125000, member: null })),
+  const [settings, family] = await Promise.all([
     loadPlanSettings().catch(() => null), listMembers(user.id).catch(() => []),
-  ]);
-  // What tools know about each person, for "Tools for you" suggestions.
+  ]);  // What tools know about each person, for "Tools for you" suggestions.
   const toolPeople = await loadPeople(user.id).catch(() => []);
   const toolPerson = (id: string) => toolPeople.find((x) => x.id === id);
   const perk = active || !settings ? null : discountLabel(settings.discount);
@@ -112,8 +107,9 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   });
   const answers = (latest?.answers ?? {}) as Answers;
   const dob = typeof answers.dob === "string" && validDob(answers.dob, today) ? answers.dob : null;
+  const numbersHref = dob ? `/numbers?d=${dob}` : "/numbers";
   const numbersBox: Box = {
-    href: dob ? `/numbers?d=${dob}` : "/numbers", icon: "heart", label: "Your body in numbers", look: "dark", wide: true,
+    href: numbersHref, icon: "heart", label: "Your body in numbers", look: "dark", wide: true,
     value: dob ? `${bodyNumbers({ dob }, today).beatsText} heartbeats` : "How many heartbeats?",
     note: "Breaths, sleep, steps and more. Get a card to share.",
   };
@@ -122,16 +118,16 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     // No check of their own yet. Someone who came to look after family sees their family first.
     return family.length ? (
       <>
+        <Greeting sub="Tap a person to see their plan" />
         {switcher}
-        <PageHead eyebrow="Your dashboard" title="Hello" sub="Tap a person above to see their plan and checks. Your own check is waiting whenever you're ready." />
         <NeedsYou needs={familyNeeds} />
         <ToolsForYou person={toolPerson("me")} className="mt-10" />
         <div className="mt-10"><NoChecksYet /></div>
       </>
     ) : (
       <>
+        <Greeting />
         {switcher}
-        <PageHead eyebrow="Your health dashboard" title="Hello" />
         <div className="mb-6"><HomeBoxes boxes={[numbersBox]} /></div>
         <NoChecksYet />
         <ToolsForYou person={toolPerson("me")} className="mt-10" />
@@ -142,76 +138,64 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   }
 
   const r = latest.results;
-  const status = (id: string) => r.cards.find((c) => c.id === id);
   const prefs = await loadPrefs(user.id);
   const cards = cardsFor(answers, r, user.id, today, respectKeeps(await liveLibrary(), prefs?.keep), goalTopics(prefs?.goals));
   const todayCard = cards.today[0];
   const due = checkinStatus(history, profileFrom(answers, r)).filter((x) => x.due).length;
-  const attention = r.cards.filter((c) => c.status !== "good").length;
   const checkupsDue = r.reminders.filter((x) => !x.done).length;
-  const until = active && loaded?.plan.paid_until ? fmt.format(new Date(`${loaded.plan.paid_until}T12:00:00Z`)) : null;
-  const heart = status("heart"), bp = status("bp");
+  const tools = toolPerson("me");
+  const topTool = tools ? suggestTools(tools)[0] : undefined;
 
-  // 1. Right now: things to do, and the card to share.
-  const now: Box[] = [
-    ...(!active ? [todayCard
-      ? { href: "/account/plan", icon: KIND_LOOK[todayCard.kind].icon, label: "Your card for today", value: todayCard.title, look: todayCard.kind, wide: true, note: "Your first card is free" } as Box
-      : { href: "/account/plan", icon: "target", label: "Your daily cards", value: "Picked from your check", wide: true } as Box] : []),
-    numbersBox,
-  ];
   // Waiting for you: your own to-dos first, then one line per loved one.
   const myNeeds: Need[] = [
     ...r.cards.filter((c) => c.status === "act").slice(0, 2).map((c): Need => ({ href: "/account/results", icon: "alert", title: `Look at your ${c.topic.toLowerCase()} result`, note: c.next.label, tone: "act" })),
     ...(due ? [{ href: "/account/checkin", icon: "calendar", title: `${due} check-in${due === 1 ? "" : "s"} due`, note: "A minute or two each", tone: "check" } as Need] : []),
     ...(checkupsDue ? [{ href: "/account/checkups", icon: "shield", title: `${checkupsDue} check-up${checkupsDue === 1 ? "" : "s"} worth booking`, note: "Tests for your age and sex", tone: "check" } as Need] : []),
+    ...(!active ? [{ href: "/account/retake", icon: "target", title: "Renew your plan", note: perk ? `Daily cards, check-ins and ${perk}` : "Daily cards, check-ins and perks", tone: "check" } as Need] : []),
   ];
-  // 2. Your health at a glance.
-  const health: Box[] = [
-    { href: "/learn/heart", icon: "heart", label: "Heart age", tone: heart?.status,
-      value: r.heart ? `${r.heart.heartAge.kind === "below" ? "Under " : r.heart.heartAge.kind === "above" ? "Over " : ""}${r.heart.heartAge.value}` : r.age < EXTENDED_MIN_AGE ? `From ${EXTENDED_MIN_AGE}` : heart?.value ?? "Not yet",
-      note: r.heart ? `You're ${Math.floor(r.age)}` : undefined },
-    { href: "/account/progress", icon: "sun", label: "Wellbeing", tone: status("wellbeing")?.status,
-      value: r.wellbeing ? `${r.wellbeing.score}/100` : "Add it", note: r.wellbeing ? "Last 2 weeks" : "1 minute" },
-    { href: "/learn/bp", icon: "gauge", label: "Blood pressure", tone: bp?.status, value: bp ? displayValue(bp) : "Not yet" },
-    { href: "/account/bio-age", icon: "dna", label: "Biological age", value: bio[0] ? `${Math.round(bio[0].pheno_age)}` : "Not tested", note: bio[0] ? `Real age ${Math.floor(bio[0].age_years)}` : "Home blood test" },
-    { href: "/account/results", icon: "clipboard", label: "All results", value: attention ? `${attention} to look at` : "All good", note: `Checked ${fmt.format(new Date(latest.created_at))}`, wide: true },
-    { href: "/account/progress", icon: "chart", label: "Progress", value: `${history.length} check${history.length === 1 ? "" : "s"}`, note: "Your trends over time", wide: true },
-  ];
-  // 3. Your plan and services.
-  const more: Box[] = [
-    active
-      ? { href: "/account/plan", icon: "target", label: "My plan", value: "Active", note: `Until ${until}` }
-      : { href: "/account/retake", icon: "target", label: "My plan", value: "Renew", look: "sun", note: perk ? `Cards, check-ins and ${perk}` : "Cards, check-ins and perks" },
-    { href: "/home-tests", icon: "flask", label: "Lab tests", value: "At home", note: "We come to you" },
-    { href: "/medication", icon: "box", label: "Medicines", value: "Delivered", note: "Even hard-to-find ones" },
-    { href: "/doctor", icon: "chat", label: "Get help", value: "Ask our team" },
-  ];
+
+  // Next for you: the single most useful thing to do now. It isn't repeated in the list below.
+  const act = r.cards.find((c) => c.status === "act");
+  const tool = topTool && toolBySlug(topTool.slug);
+  const next: Next = act
+    ? { eyebrow: "Next for you", title: `Look at your ${act.topic.toLowerCase()} result`, note: act.next.label, href: "/account/results", cta: "See what to do" }
+    : due
+      ? { eyebrow: "Next for you", title: `${due === 1 ? "Your check-in is" : `${due} check-ins are`} due`, note: "A minute or two each, to see how you're doing.", href: "/account/checkin", cta: "Start" }
+      : active && todayCard
+        ? { eyebrow: "Your card for today", title: todayCard.title, href: "/account/plan", cta: "Open today's card" }
+        : tool
+          ? { eyebrow: "Next for you", title: tool.name, note: topTool!.reason, href: `/tools/${tool.slug}?for=me`, cta: "Start", side: tool.time }
+          : { eyebrow: "Next for you", title: "See your full results", note: "What each number means, and what to do next.", href: "/account/results", cta: "Open" };
+  const waiting = [...myNeeds.filter((n) => n.href !== next.href), ...familyNeeds].slice(0, 5);
+
   return (
     <>
+      <Greeting sub={whyLabel(prefs) ? `You're doing this to: ${whyLabel(prefs)}` : undefined} />
       {switcher}
-      <PageHead eyebrow="Your health dashboard" title="Hello again" sub={<>Last check {fmt.format(new Date(latest.created_at))}{whyLabel(prefs) && <><br /><span className="font-semibold text-ink">You&apos;re doing this to: {whyLabel(prefs)}</span></>}</>} />
-      <SummaryVideo results={r} lab={labForSummary(bio[0], today)} className="mb-4" />
-      {active && (hasPrefs(prefs) ? <TodayChecklist cards={cards.today} day={today} userKey={user.id} goals={prefs.goals} /> : <SetUpPlan />)}
-      <div className={active ? "mt-4" : ""}><HomeBoxes boxes={now} /></div>
-      <div className="mt-8"><NeedsYou needs={[...myNeeds, ...familyNeeds].slice(0, 7)} /></div>
-      <ToolsForYou person={toolPerson("me")} className="mt-10" />
-      <h2 className="mt-10 mb-3 text-[22px] font-bold">Your health at a glance</h2>
-      <HomeBoxes boxes={health} />
+      <div className="grid gap-3 md:grid-cols-[1.35fr_1fr] md:gap-4">
+        <NextCard next={next} />
+        <div className="flex flex-col gap-3 md:gap-4">
+          <HealthRing cards={r.cards} />
+          <WeekStrip />
+        </div>
+      </div>
+      {active && <div className="mt-4">{hasPrefs(prefs) ? <TodayChecklist cards={cards.today} day={today} userKey={user.id} goals={prefs.goals} /> : <SetUpPlan />}</div>}
+      <div className="mt-4"><NeedsYou needs={waiting} /></div>
+      <ToolsForYou person={tools} className="mt-10" />
+      <nav aria-label="More" className="mt-10">
+        <h2 className="mb-3 text-[17px] font-semibold">More for you</h2>
+        <ul className="flex flex-wrap gap-2">
+          {([["/account/progress", "Progress", "chart"], ["/account/bio-age", "Biological age", "dna"], ["/home-tests", "Lab tests at home", "flask"], ["/medication", "Medicines delivered", "box"], [numbersHref, "Your body in numbers", "heart"]] as const).map(([href, label, icon]) => (
+            <li key={href}><Link href={href} className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white bg-surface/75 px-4 text-[14px] font-semibold transition hover:bg-surface"><Icon name={icon} size={16} strokeWidth={2.2} />{label}</Link></li>
+          ))}
+        </ul>
+      </nav>
       {!family.length && (
-        <>
-          <h2 className="mt-10 mb-3 text-[22px] font-bold">Look after your family too</h2>
+        <div className="mt-10">
+          <h2 className="mb-3 text-[17px] font-semibold">Look after your family too</h2>
           <FamilyBoxes members={family} today={today} price={familyPrice} />
-        </>
-      )}
-      <div className="mt-10"><FocusSection results={r} /></div>
-      <h2 className="mt-10 mb-3 text-[22px] font-bold">Your plan and services</h2>
-      <HomeBoxes boxes={more} />
-      {!bio[0] && (
-        <div className="-mx-1 mt-10">
-          <BioAgePromo state={{ kind: "member", code }} price={offer.price} memberPrice={offer.member} />
         </div>
       )}
-      {code && <div className="mt-8"><MemberId code={code} compact /></div>}
     </>
   );
 }
