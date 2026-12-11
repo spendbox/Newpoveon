@@ -81,7 +81,15 @@ export function VideoPlayer({ timeline, render, label, onClose, bg = "#0E2A24" }
       const at0 = c.currentTime + 0.15;
       zero.current = at0;
       const voice = c.createGain(); voice.gain.value = 1; voice.connect(c.destination); out.current = [voice];
-      bufs.forEach((b, i) => { if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.connect(voice); s.start(at0 + timeline.clips[i].at); sources.current.push(s); });
+      // Each sentence fades in and out over a few milliseconds, so joins between sentences never click.
+      bufs.forEach((b, i) => {
+        if (!b) return;
+        const at = at0 + timeline.clips[i].at, end = at + b.duration;
+        const env = c.createGain(); env.connect(voice);
+        env.gain.setValueAtTime(0, at); env.gain.linearRampToValueAtTime(1, at + 0.015);
+        env.gain.setValueAtTime(1, Math.max(at + 0.015, end - 0.06)); env.gain.linearRampToValueAtTime(0, end);
+        const s = c.createBufferSource(); s.buffer = b; s.connect(env); s.start(at); sources.current.push(s); out.current.push(env);
+      });
       if (music) {
         const g = c.createGain(); g.connect(c.destination); out.current.push(g);
         g.gain.setValueAtTime(0, at0); g.gain.linearRampToValueAtTime(0.16, at0 + 1.2);

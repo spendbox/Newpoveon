@@ -1,10 +1,10 @@
 """Records the tool explainer videos and the spoken guides (breathing, 5-4-3-2-1, Unclench) with
-ElevenLabs, and makes the quiet music bed the guides play over.
+ElevenLabs.
 
   Explainers: src/lib/video/tool-scripts.json -> public/voice/tools/<slug>/<n>.mp3
               + src/lib/video/tool-voice.json (length and fingerprint of each line)
   Guides:     src/lib/tools/guide-cues.json   -> public/audio/tools/cues/<key>.mp3
-  Music bed:  public/audio/tools/calm-bed.mp3 (a 64-second loop, made with ffmpeg)
+  (The quiet music under the guides is made live on the phone: see src/lib/tools/sound.ts.)
 
 Only lines whose words changed are recorded again. Needs the ElevenLabs key in ELEVENLABS_API_KEY
 (or `Value`), api.elevenlabs.io allowed, and ffmpeg.   Usage: python3 scripts/voice/tools.py
@@ -29,11 +29,19 @@ def tts(text, settings, prev=None, nxt=None):
     return urllib.request.urlopen(req, context=ctx, timeout=120).read()
 
 def tidy(raw, out):
-    """Trim silence at both ends and even out the loudness."""
+    """Trim long silence at both ends (keeping a little), set an even loudness without squashing the
+    voice (two-pass, linear), then fade the very start and end so clips never click when they join."""
     tmp = out + ".raw.mp3"
     open(tmp, "wb").write(raw)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-af",
-        "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,loudnorm=I=-17:TP=-1.5",
+    trim = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse,"
+            "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse")
+    m = subprocess.run(["ffmpeg", "-hide_banner", "-i", tmp, "-af", f"{trim},loudnorm=I=-17:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+        capture_output=True, text=True).stderr
+    j = json.loads(m[m.rindex("{"):m.rindex("}") + 1])
+    norm = (f"loudnorm=I=-17:TP=-1.5:LRA=11:linear=true:measured_I={j['input_i']}:measured_TP={j['input_tp']}:"
+            f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}")
+    fades = "afade=t=in:d=0.03,areverse,afade=t=in:d=0.15,areverse,apad=pad_dur=0.08"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-af", f"{trim},{norm},aresample=44100,{fades}",
         "-ar", "44100", "-b:a", "96k", out], check=True)
     os.remove(tmp)
 
@@ -74,16 +82,6 @@ def cues():
         print("recorded cue", key)
     json.dump(man, open(man_path, "w"), indent=1)
 
-def bed():
-    """A soft, warm chord that slowly breathes in and out. Whole-number frequencies and a 16-second
-    swell make the 64-second file loop without a seam."""
-    out = f"{ROOT}/public/audio/tools/calm-bed.mp3"
-    notes = [(110, 0.05), (165, 0.035), (220, 0.025), (277, 0.012), (330, 0.01)]
-    ins = "".join(f"sine=f={f}:d=64:sample_rate=44100,volume={v}[n{i}];" for i, (f, v) in enumerate(notes))
-    mix = "".join(f"[n{i}]" for i in range(len(notes)))
-    graph = f"{ins}{mix}amix={len(notes)}:normalize=0,lowpass=f=900,volume='6*(0.72+0.28*sin(2*PI*t/16))':eval=frame[out]"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-filter_complex", graph, "-map", "[out]", "-ac", "2", "-b:a", "96k", out], check=True)
-
 if __name__ == "__main__":
     if not KEY: sys.exit("Set ELEVENLABS_API_KEY")
-    bed(); cues(); explainers()
+    cues(); explainers()
