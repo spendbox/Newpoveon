@@ -1,0 +1,23 @@
+{
+  "in": "Breathe in",
+  "topup": "Top up",
+  "out": "Breathe out",
+  "longout": "Long breath out",
+  "hold": "Hold",
+  "begin": "Let's begin. Follow the circle with your breath.",
+  "end": "Well done. Notice how calm your body feels now.",
+  "ground-5": "Look around you. Find five things you can see.",
+  "ground-4": "Now, four things you can feel. Your feet on the floor. Your clothes.",
+  "ground-3": "Three things you can hear.",
+  "ground-2": "Two things you can smell.",
+  "ground-1": "And one thing you can taste. Or one kind thing you can say to yourself.",
+  "ground-end": "You're here, now. Take one slow breath.",
+  "tense-0": "Your forehead. Raise your eyebrows high, and hold.",
+  "tense-1": "Your jaw. Clench your teeth gently, and hold.",
+  "tense-2": "Your shoulders. Lift them up to your ears, and hold.",
+  "tense-3": "Your hands. Make tight fists, and hold.",
+  "tense-4": "Your belly. Pull your tummy in tight, and hold.",
+  "tense-5": "Your legs and feet. Press your feet into the floor, and hold.",
+  "relax": "And let go. Feel the tension melt away.",
+  "unclench-end": "Notice the difference. Your body knows how to relax."
+}

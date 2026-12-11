@@ -7,7 +7,7 @@ import type { Timeline } from "@/lib/video/timeline";
 /** One sound context for the visit. Phones only allow sound that starts from a tap, so the
  *  button that opens a video calls primeAudio() straight away, in the tap itself. */
 let shared: AudioContext | null = null;
-function audioCtx(): AudioContext | null {
+export function audioCtx(): AudioContext | null {
   if (shared || typeof window === "undefined") return shared;
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   try { shared = AC ? new AC() : null; } catch { shared = null; }
@@ -17,7 +17,7 @@ export function primeAudio() { void audioCtx()?.resume(); }
 
 /** Decoded voice clips, kept for the visit so replays and other videos reuse them. */
 const decoded = new Map<string, Promise<AudioBuffer | null>>();
-function load(ctx: AudioContext, src: string) {
+export function load(ctx: AudioContext, src: string) {
   let p = decoded.get(src);
   if (!p) {
     p = fetch(src).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => ctx.decodeAudioData(b)).catch(() => null);

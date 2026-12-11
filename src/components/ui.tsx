@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { helpLabel } from "@/lib/help";
 import { Icon, type IconName } from "./icons";
 import { PoveonMark } from "./poveon-mark";
+import { HomeLink } from "./home-link";
 import { site } from "@/config/site";
 import type { ResultCard as ResultCardData, Status } from "@/lib/scoring/results";
 import { displayValue, STATUS_LABEL } from "@/lib/scoring/results";
@@ -11,10 +12,10 @@ export { Button, ButtonLink, SubmitButton, Spinner } from "./buttons";
 
 export function Logo({ animate = false }: { animate?: boolean }) {
   return (
-    <Link href="/" className="inline-flex items-center gap-2" aria-label={`${site.appName} home`}>
+    <HomeLink className="inline-flex items-center gap-2" label={`${site.appName} home`}>
       <PoveonMark size={32} animate={animate} />
       <span className={`font-display text-[19px] font-bold tracking-tight ${animate ? "pv-word" : ""}`}>{site.appName}</span>
-    </Link>
+    </HomeLink>
   );
 }
 

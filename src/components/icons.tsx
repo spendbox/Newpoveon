@@ -64,6 +64,8 @@ export const ICON_PATHS: Record<string, React.ReactNode> = {
   car: <><path d="M6 27v-6l4-8h20l4 8v6z" /><path d="M6 21h28M10 27v4M30 27v4" /><circle cx="12" cy="23.5" r="1" /><circle cx="28" cy="23.5" r="1" /></>,
   wind: <><path d="M5 15h19a4.5 4.5 0 1 0-4.5-4.5" /><path d="M5 22h25a4.5 4.5 0 1 1-4.5 4.5" /><path d="M5 29h12" /></>,
   info: <><circle cx="20" cy="20" r="14" /><path d="M20 18v9M20 13v.5" /></>,
+  sound: <><path d="M6 16h5l8-6v20l-8-6H6z" /><path d="M25 14.5a7 7 0 0 1 0 11M29 10.5a12.5 12.5 0 0 1 0 19" /></>,
+  mute: <><path d="M6 16h5l8-6v20l-8-6H6z" /><path d="M26 16l8 8M34 16l-8 8" /></>,
   grid: <><rect x="7" y="7" width="11" height="11" rx="2.5" /><rect x="22" y="7" width="11" height="11" rx="2.5" /><rect x="7" y="22" width="11" height="11" rx="2.5" /><rect x="22" y="22" width="11" height="11" rx="2.5" /></>,
   coin: <><circle cx="20" cy="20" r="14" /><path d="M24.5 14.5c-1-1.5-2.7-2-4.5-2-2.8 0-4.5 1.5-4.5 3.5 0 4.8 9.5 2.5 9.5 7.5 0 2-1.9 3.5-5 3.5-2 0-3.8-.7-4.8-2.2M20 9v3.5M20 27.5V31" /></>,
   bench: <><path d="M6 17h28M8 23h24" /><path d="M8 11h24M10 23v9M30 23v9M10 11v6M30 11v6" /></>,

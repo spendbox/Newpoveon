@@ -1,0 +1,106 @@
+{
+  "calm-meter": [
+    { "scene": "hook", "say": "Stress makes your heart race. In three minutes, you can watch it slow down.", "show": "Watch your heart slow down" },
+    { "scene": "step1", "say": "First, measure your pulse. Tap along with each heartbeat for fifteen seconds.", "show": "Tap with your pulse" },
+    { "scene": "step2", "say": "Then breathe with the circle. In as it grows, out as it shrinks.", "show": "Breathe with the circle" },
+    { "scene": "step3", "say": "Measure again, and see how much calmer your body is.", "show": "See the difference" },
+    { "scene": "why", "say": "Slow breathing, about six breaths a minute, switches on your body's calming system. Studies show it works.", "show": "Six slow breaths a minute calm your stress response." },
+    { "scene": "cta", "say": "Find a quiet spot, and press start.", "show": "Three minutes. Anywhere." }
+  ],
+  "calm-kit": [
+    { "scene": "hook", "say": "When stress hits, you need something that works right now.", "show": "Calm down, right now" },
+    { "scene": "step1", "say": "Breathe. Follow the circle for one to three minutes.", "show": "Breathe" },
+    { "scene": "step2", "say": "Five, four, three, two, one. Name what you can see, feel and hear, to bring your mind back to the room.", "show": "5-4-3-2-1" },
+    { "scene": "step3", "say": "Unclench. Tighten each part of your body, then let it go. Or park your worries for later, with worry time.", "show": "Unclench, or worry time" },
+    { "scene": "why", "say": "These come from proven stress programmes, used by the World Health Organization.", "show": "From WHO's stress guide and real trials." },
+    { "scene": "cta", "say": "Not sure where to start? Start with Breathe.", "show": "Pick one. Feel better." }
+  ],
+  "bench": [
+    { "scene": "hook", "say": "When problems pile up, everything feels heavy. Let's untangle one, together.", "show": "One problem at a time" },
+    { "scene": "step1", "say": "Name what's on your mind, and pick the one problem to work on.", "show": "Pick one problem" },
+    { "scene": "step2", "say": "List a few things you could do about it. Then choose one small step.", "show": "Choose one small step" },
+    { "scene": "step3", "say": "Say when you'll do it. In a few days, we'll check back with you.", "show": "Check back in a few days" },
+    { "scene": "why", "say": "This is problem-solving therapy. In Zimbabwe, grandmothers on a wooden bench used it to greatly reduce depression.", "show": "The Friendship Bench trial greatly reduced depression." },
+    { "scene": "cta", "say": "Sit on the bench. It takes five minutes.", "show": "Five minutes on the bench" }
+  ],
+  "mood-steps": [
+    { "scene": "hook", "say": "Low mood makes you do less, and doing less makes your mood lower. Let's turn that around.", "show": "Lift low mood, step by step" },
+    { "scene": "step1", "say": "Start with a short check, so you can see your progress.", "show": "A 2-minute check" },
+    { "scene": "step2", "say": "Each day, plan one small thing you enjoy, or one thing that matters to you.", "show": "One small activity a day" },
+    { "scene": "step3", "say": "Rate your mood before and after. Over four weeks, watch it lift.", "show": "See your mood lift" },
+    { "scene": "why", "say": "This is called behavioural activation. In a large trial, it worked as well as full therapy.", "show": "Worked as well as CBT in the COBRA trial." },
+    { "scene": "cta", "say": "Week one is free. Start today.", "show": "Four weeks. Small steps." }
+  ],
+  "go-slow": [
+    { "scene": "hook", "say": "Lagos traffic can raise anyone's blood pressure. These short tracks help you arrive calm.", "show": "Arrive calmer" },
+    { "scene": "step1", "say": "Pick a track. Two to four minutes, made for sitting in traffic.", "show": "Pick a track" },
+    { "scene": "step2", "say": "Keep your eyes on the road, and follow the voice. Breathe slowly, and let your muscles go.", "show": "Eyes open. Just listen." },
+    { "scene": "step3", "say": "The words show on screen too, so it works with the sound low.", "show": "Words on screen too" },
+    { "scene": "why", "say": "Slow breathing and relaxing tense muscles both lower stress. These tracks guide you through both.", "show": "Slow breathing plus muscle relaxation." },
+    { "scene": "cta", "say": "Press play, and let the road wait.", "show": "Press play" }
+  ],
+  "sleep-reset": [
+    { "scene": "hook", "say": "Lying awake night after night is exhausting. This six-week plan helps you fall asleep faster, and stay asleep.", "show": "Sleep better in 6 weeks" },
+    { "scene": "step1", "say": "First, keep a simple sleep diary for a week. It takes one minute each morning.", "show": "A 1-minute sleep diary" },
+    { "scene": "step2", "say": "Then you get your own sleep window: a set time for bed and a set time to get up.", "show": "Your own sleep window" },
+    { "scene": "step3", "say": "As your sleep gets better, your window grows, week by week.", "show": "It grows as you improve" },
+    { "scene": "why", "say": "This is CBT for insomnia. Doctors recommend it before sleeping pills, because it lasts.", "show": "Recommended before sleeping pills." },
+    { "scene": "cta", "say": "Start your diary tomorrow morning.", "show": "Start your diary" }
+  ],
+  "bp-week": [
+    { "scene": "hook", "say": "One reading at the clinic can be up or down by twenty points. Seven days at home shows your true blood pressure.", "show": "Your true blood pressure" },
+    { "scene": "step1", "say": "Sit quietly for five minutes, feet flat, cuff on your bare upper arm.", "show": "Sit quietly for 5 minutes" },
+    { "scene": "step2", "say": "Take two readings in the morning, and two in the evening, for seven days.", "show": "2 readings, twice a day" },
+    { "scene": "step3", "say": "We skip day one, and work out your true average. Then share it with your doctor.", "show": "Your average, ready to share" },
+    { "scene": "why", "say": "Doctors trust home readings most. Sharing them with a doctor helps bring blood pressure down.", "show": "The method in the European guideline." },
+    { "scene": "cta", "say": "You need a home blood pressure monitor. Then start today.", "show": "Seven days. Two minutes a day." }
+  ],
+  "heart-rewind": [
+    { "scene": "hook", "say": "Your heart can be older than you are. The good news? You can turn it back.", "show": "How young could your heart be?" },
+    { "scene": "step1", "say": "Add your age, blood pressure, weight and height. If you've done a Poveon check, we fill them in for you.", "show": "Your numbers" },
+    { "scene": "step2", "say": "See your heart age now.", "show": "Your heart age now" },
+    { "scene": "step3", "say": "Then move the sliders. Lower blood pressure, less weight, no smoking. Watch the years come off.", "show": "Move the sliders" },
+    { "scene": "why", "say": "It uses the World Health Organization's heart risk model, the same one in your Poveon check.", "show": "WHO heart risk model, 2019." },
+    { "scene": "cta", "say": "It takes one minute. See what's possible.", "show": "One minute" }
+  ],
+  "lab-explainer": [
+    { "scene": "hook", "say": "Lab results are full of numbers and big words. Here's what yours actually mean.", "show": "Your results, in plain English" },
+    { "scene": "step1", "say": "Pick the test, like blood sugar or cholesterol, and type in your result.", "show": "Type in your result" },
+    { "scene": "step2", "say": "See if it's normal, worth a check, or needs action, and what to do next.", "show": "What it means, and what to do" },
+    { "scene": "step3", "say": "Keep your results, and watch them change over time.", "show": "Track them over time" },
+    { "scene": "why", "say": "Each result is compared with the usual adult range, from trusted medical guidelines.", "show": "Ranges from WHO, ADA and KDIGO." },
+    { "scene": "cta", "say": "Got a result? Add it now.", "show": "Two minutes" }
+  ],
+  "quit-coach": [
+    { "scene": "hook", "say": "Stopping smoking is the best thing you can do for your heart. You don't have to do it alone.", "show": "Stop smoking, for good" },
+    { "scene": "step1", "say": "Set your quit date, and write down your reasons.", "show": "Set your quit date" },
+    { "scene": "step2", "say": "When a craving hits, tap for help. Breathe through it. Cravings pass in five to ten minutes.", "show": "Help with every craving" },
+    { "scene": "step3", "say": "Watch your smoke-free days, and the money you save, add up.", "show": "Days and money saved" },
+    { "scene": "why", "say": "Daily support and help in the moment doubled quit rates in a large trial.", "show": "Text support doubled quit rates." },
+    { "scene": "cta", "say": "Pick your day. We'll be with you.", "show": "Your quit day" }
+  ],
+  "morning": [
+    { "scene": "hook", "say": "Small things, every day, add up. Start each morning with thirty seconds.", "show": "30 seconds each morning" },
+    { "scene": "step1", "say": "Three taps: how you slept, your mood, and your energy.", "show": "Three taps" },
+    { "scene": "step2", "say": "Get one small thing to do today, picked for how you feel.", "show": "One small thing for today" },
+    { "scene": "step3", "say": "Tick it off, and watch your streak grow. Missed a day? That's fine.", "show": "Missed days are forgiven" },
+    { "scene": "why", "say": "Habits take about sixty-six days to stick. Doing one small thing, at the same time each day, is how they form.", "show": "About 66 days to build a habit." },
+    { "scene": "cta", "say": "Check in now. It takes thirty seconds.", "show": "Check in" }
+  ],
+  "family-watch": [
+    { "scene": "hook", "say": "When Mum lives far away, it's hard to know how she's really doing.", "show": "Look after family, from anywhere" },
+    { "scene": "step1", "say": "Add the person you look after, like Mum or Dad.", "show": "Add Mum or Dad" },
+    { "scene": "step2", "say": "They, or a carer, add blood pressure and sugar readings, with a private link. No account needed.", "show": "Readings from their phone" },
+    { "scene": "step3", "say": "Everyone in the family sees each reading, and gets an alert if one is high.", "show": "Alerts if one is high" },
+    { "scene": "why", "say": "Regular home readings catch problems early. Sharing them means someone always notices.", "show": "Home monitoring catches problems early." },
+    { "scene": "cta", "say": "Start watching, and invite your brothers and sisters.", "show": "The whole family, together" }
+  ],
+  "genotype": [
+    { "scene": "hook", "say": "Before you plan a family, know what your genotypes mean for your children.", "show": "Genotype match" },
+    { "scene": "step1", "say": "Pick your genotype, and your partner's.", "show": "Pick both genotypes" },
+    { "scene": "step2", "say": "See the four possible children, and the chance of each genotype in every pregnancy.", "show": "The four possibilities" },
+    { "scene": "step3", "say": "Red means sickle cell disease. Orange means CC, which needs check-ups. Purple is a healthy carrier. Green is AA.", "show": "What each colour means" },
+    { "scene": "why", "say": "Each parent passes one of their two genes to each child. This is simple, proven science.", "show": "Mendelian inheritance." },
+    { "scene": "cta", "say": "It takes thirty seconds. Share it with your partner.", "show": "Know before you plan" }
+  ]
+}
