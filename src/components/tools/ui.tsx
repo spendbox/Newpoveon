@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { ButtonLink } from "@/components/buttons";
+import { whatsappLink } from "@/lib/whatsapp";
 
 /* ------------------------------------------------------------------ Access */
 
@@ -262,9 +263,7 @@ export function SavedHere({ onClear }: { onClear?: () => void }) {
   );
 }
 
-/** Opens WhatsApp with a message to the Poveon team (the team number from site config). */
-export function whatsappHref(text: string, number?: string) {
-  const n = (number ?? process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
-  return n ? `https://wa.me/${n}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+/** A link that opens WhatsApp to the Poveon team with a message, or the help page if no number is set. */
+export function teamChat(text: string) {
+  return whatsappLink(text) ?? "/doctor";
 }
-
