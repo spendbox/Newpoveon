@@ -35,6 +35,8 @@ import { FamilyBoxes } from "./family-boxes";
 import { Avatar, PeopleSwitcher } from "./people-switcher";
 import { NeedsYou, type Need } from "./needs-you";
 import { MemberOverview } from "./family/member-overview";
+import { ToolsForYou } from "./tools-for-you";
+import { loadPeople } from "@/lib/tools/people-server";
 
 export const metadata: Metadata = { title: "My dashboard", robots: { index: false } };
 
@@ -56,6 +58,9 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     myBioAges(), myMemberCode(user.id), bioAgeOffer(user.id).catch(() => ({ price: 125000, member: null })),
     loadPlanSettings().catch(() => null), listMembers(user.id).catch(() => []),
   ]);
+  // What tools know about each person, for "Tools for you" suggestions.
+  const toolPeople = await loadPeople(user.id).catch(() => []);
+  const toolPerson = (id: string) => toolPeople.find((x) => x.id === id);
   const perk = active || !settings ? null : discountLabel(settings.discount);
   const familyPrice = settings?.familyPrice ?? 750;
   const latest = history[0];
@@ -90,6 +95,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
           <Link href={`/account/family/${m.id}`} className="hidden min-h-[44px] items-center gap-1.5 rounded-full border border-line-strong px-4 text-sm font-semibold whitespace-nowrap hover:bg-surface sm:inline-flex"><Icon name="edit" size={15} strokeWidth={2.2} /> Details</Link>
         </header>
         <MemberOverview member={m} latest={chosen.latest} paid={chosen.paid} price={familyPrice} today={today} />
+        <ToolsForYou person={toolPerson(m.id)} className="mt-10" />
         <Link href={`/account/family/${m.id}`} className="mt-6 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink sm:hidden"><Icon name="edit" size={15} strokeWidth={2.2} /> Change {m.name}&apos;s details</Link>
       </>
     );
@@ -119,6 +125,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         {switcher}
         <PageHead eyebrow="Your dashboard" title="Hello" sub="Tap a person above to see their plan and checks. Your own check is waiting whenever you're ready." />
         <NeedsYou needs={familyNeeds} />
+        <ToolsForYou person={toolPerson("me")} className="mt-10" />
         <div className="mt-10"><NoChecksYet /></div>
       </>
     ) : (
@@ -127,6 +134,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         <PageHead eyebrow="Your health dashboard" title="Hello" />
         <div className="mb-6"><HomeBoxes boxes={[numbersBox]} /></div>
         <NoChecksYet />
+        <ToolsForYou person={toolPerson("me")} className="mt-10" />
         <h2 className="mt-10 mb-3 text-[22px] font-bold">Looking after someone else?</h2>
         <FamilyBoxes members={family} today={today} price={familyPrice} />
       </>
@@ -186,6 +194,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       {active && (hasPrefs(prefs) ? <TodayChecklist cards={cards.today} day={today} userKey={user.id} goals={prefs.goals} /> : <SetUpPlan />)}
       <div className={active ? "mt-4" : ""}><HomeBoxes boxes={now} /></div>
       <div className="mt-8"><NeedsYou needs={[...myNeeds, ...familyNeeds].slice(0, 7)} /></div>
+      <ToolsForYou person={toolPerson("me")} className="mt-10" />
       <h2 className="mt-10 mb-3 text-[22px] font-bold">Your health at a glance</h2>
       <HomeBoxes boxes={health} />
       {!family.length && (

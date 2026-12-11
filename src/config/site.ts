@@ -68,6 +68,8 @@ export const features = {
   toolsPaywall: process.env.NEXT_PUBLIC_FEATURE_TOOLS_PAYWALL === "true",
   /** Photo reading in tools (BP monitor, plate, lab sheet). Needs ANTHROPIC_API_KEY. Off = "coming soon". */
   photoReading: process.env.NEXT_PUBLIC_FEATURE_PHOTO_READING === "true",
+  /** Calm Meter pulse from the phone camera. Off = people tap along with their pulse. */
+  cameraPulse: process.env.NEXT_PUBLIC_FEATURE_CAMERA_PULSE === "true",
 };
 
 /** Comma-separated admin emails (env: ADMIN_EMAILS). Server only. */

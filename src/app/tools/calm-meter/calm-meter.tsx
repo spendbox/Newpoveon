@@ -92,7 +92,7 @@ export function CalmMeter() {
     <div className="flex flex-col gap-4">
       <Card tone="dark" className="!bg-[#0E2A24]">
         <ol className="flex flex-col gap-4">
-          {[["heart", "Measure your pulse", "Fingertip on your camera, 30 seconds."], ["wind", "Breathe slowly", "Follow the circle for 2 minutes."], ["gauge", "Measure again", "See how much your heart slowed."]].map(([icon, t, s], i) => (
+          {[["heart", "Measure your pulse", "Tap along with your heartbeat for 15 seconds."], ["wind", "Breathe slowly", "Follow the circle for 2 minutes."], ["gauge", "Measure again", "See how much your heart slowed."]].map(([icon, t, s], i) => (
             <li key={t} className="flex items-center gap-4">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#8FD3BF]"><Icon name={icon as "heart"} size={22} strokeWidth={2} /></span>
               <div><p className="text-[13px] font-semibold text-white/60">Step {i + 1}</p><p className="text-[17px] leading-tight font-semibold text-white">{t}</p><p className="text-[14px] text-white/70">{s}</p></div>

@@ -2,11 +2,13 @@
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { Card, Hint } from "@/components/tools/ui";
-import { GENOTYPES, MEANING, children, disease, type Genotype } from "@/lib/tools/genotype";
+import { GENOTYPES, MEANING, children, disease, needsCare, type Genotype } from "@/lib/tools/genotype";
 import { whatsappShareLink } from "@/lib/whatsapp";
 import { site } from "@/config/site";
+import { usePerson } from "@/lib/tools/person-context";
 
-const colour = (g: Genotype) => (disease(g) ? "bg-act-bg text-act-text" : g === "AA" ? "bg-good-bg text-good-text" : g === "CC" ? "bg-check-bg text-check-text" : "bg-lavender-soft text-[#4B3FC2]");
+// Red: sickle cell disease. Orange: CC (a milder blood condition). Purple: healthy carrier. Green: AA.
+const colour = (g: Genotype) => (disease(g) ? "bg-act-bg text-act-text" : needsCare(g) ? "bg-[#FFE4CC] text-[#A14700]" : g === "AA" ? "bg-good-bg text-good-text" : "bg-lavender-soft text-[#4B3FC2]");
 
 function Picker({ label, value, onChange }: { label: string; value: Genotype | null; onChange: (g: Genotype) => void }) {
   return (
@@ -20,22 +22,37 @@ function Picker({ label, value, onChange }: { label: string; value: Genotype | n
 }
 
 export function Genotype() {
-  const [a, setA] = useState<Genotype | null>(null);
-  const [b, setB] = useState<Genotype | null>(null);
+  const ctx = usePerson();
+  // Start from what we know: your genotype, and your partner's if they're in My family.
+  const partner = ctx?.people.find((p) => p.relation === "spouse" && p.facts.genotype);
+  const [a, setMine] = useState<Genotype | null>(() => ctx?.person.facts.genotype ?? null);
+  const [b, setB] = useState<Genotype | null>(() => partner?.facts.genotype ?? null);
+  const setA = (g: Genotype) => { setMine(g); ctx?.saveFacts({ genotype: g }); };
   const res = a && b ? children(a, b) : null;
   const sick = res ? res.odds.filter((o) => disease(o.g)).reduce((s, o) => s + o.n, 0) : 0;
+  const cc = res ? res.odds.filter((o) => needsCare(o.g)).reduce((s, o) => s + o.n, 0) : 0;
+  const tone = sick ? "act" : cc ? "care" : "good";
+  const cardCls = { act: "!bg-act-bg", care: "!bg-[#FFF0E2]", good: "!bg-good-bg" }[tone];
+  const inkCls = { act: "text-act-text", care: "text-[#A14700]", good: "text-good-text" }[tone];
 
   return (
     <div className="flex flex-col gap-5">
       <Picker label="Your genotype" value={a} onChange={setA} />
-      <Picker label="Your partner's genotype" value={b} onChange={setB} />
+      <Picker label={partner ? `${partner.name}'s genotype (your partner)` : "Your partner's genotype"} value={b} onChange={setB} />
+      {(ctx?.person.facts.genotype || partner) && <p className="-mt-2 text-[13px] text-subtle">Filled in from what you saved before. Tap to change.</p>}
 
       {res && a && b && (
         <>
-          <Card className={sick ? "!bg-act-bg" : "!bg-good-bg"}>
-            <p className={`inline-flex items-center gap-1.5 text-[14px] font-bold ${sick ? "text-act-text" : "text-good-text"}`}><Icon name={sick ? "alert" : "check"} size={16} strokeWidth={2.6} />{a} + {b}</p>
-            <h2 className="mt-2 text-[24px] leading-tight font-bold">{sick ? <>In every pregnancy, a <span className="text-act-text">{sick} in 4</span> chance of a child with sickle cell disease.</> : "No child can have sickle cell disease."}</h2>
-            <p className="mt-2 text-[15px] leading-6 text-muted">{sick ? "The chance is the same for every pregnancy. It doesn't change because an earlier child was healthy." : res.odds.some((o) => o.g !== "AA") ? "Some children may be carriers, like one of you. Carriers are healthy." : "All children will be AA."}</p>
+          <Card className={cardCls}>
+            <p className={`inline-flex items-center gap-1.5 text-[14px] font-bold ${inkCls}`}><Icon name={tone === "good" ? "check" : tone === "care" ? "warning" : "alert"} size={16} strokeWidth={2.6} />{a} + {b}</p>
+            <h2 className="mt-2 text-[24px] leading-tight font-bold">{sick
+              ? <>In every pregnancy, a <span className="text-act-text">{sick} in 4</span> chance of a child with sickle cell disease.</>
+              : cc ? <>No sickle cell disease, but a <span className="text-[#A14700]">{cc} in 4</span> chance of a child with CC.</>
+              : "No child can have sickle cell disease."}</h2>
+            <p className="mt-2 text-[15px] leading-6 text-muted">{sick
+              ? `The chance is the same for every pregnancy. It doesn't change because an earlier child was healthy.${cc ? ` There is also a ${cc} in 4 chance of CC.` : ""}`
+              : cc ? "CC (haemoglobin C disease) is not sickle cell and is usually mild. But it isn't as healthy as AA: it can cause anaemia, tiredness, a large spleen and gallstones. A child with CC needs regular check-ups."
+              : res.odds.some((o) => o.g !== "AA") ? "Some children may be carriers, like one of you. Carriers are healthy." : "All children will be AA."}</p>
           </Card>
 
           <Card>
@@ -62,7 +79,7 @@ export function Genotype() {
           </Card>
 
           {sick > 0 && <Hint icon="stethoscope" title="You have options">Many couples in this situation still have healthy children. Talk to a doctor about testing in pregnancy (from about 10 weeks) and other options. A genetic counsellor can help you decide together.</Hint>}
-          <a href={whatsappShareLink(`Genotype match: ${a} + ${b}. ${sick ? `${sick} in 4 chance of sickle cell disease in each pregnancy.` : "No child can have sickle cell disease."} Check yours: ${site.siteUrl}/tools/genotype`)} target="_blank" rel="noreferrer" className="flex min-h-[54px] items-center justify-center gap-2 rounded-[var(--radius-md)] border border-line-strong bg-surface text-[16px] font-semibold"><Icon name="whatsapp" size={20} strokeWidth={2} />Share with your partner</a>
+          <a href={whatsappShareLink(`Genotype match: ${a} + ${b}. ${sick ? `${sick} in 4 chance of sickle cell disease in each pregnancy.` : cc ? `No sickle cell disease, but ${cc} in 4 chance of CC (haemoglobin C disease) in each pregnancy.` : "No child can have sickle cell disease."} Check yours: ${site.siteUrl}/tools/genotype`)} target="_blank" rel="noreferrer" className="flex min-h-[54px] items-center justify-center gap-2 rounded-[var(--radius-md)] border border-line-strong bg-surface text-[16px] font-semibold"><Icon name="whatsapp" size={20} strokeWidth={2} />Share with your partner</a>
         </>
       )}
       <Hint icon="flask" title="Not sure of your genotype?">Do the Hb electrophoresis test at a good lab, about ₦3,000 to ₦5,000. Quick &ldquo;strip&rdquo; tests can be wrong, especially for AS and AC.</Hint>

@@ -18,11 +18,14 @@ export function children(mum: Genotype, dad: Genotype) {
 
 export const disease = (g: Genotype) => g === "SS" || g === "SC";
 
+/** CC is not sickle cell disease, but it is a blood condition that needs follow-up, unlike AA or a carrier. */
+export const needsCare = (g: Genotype) => g === "CC";
+
 export const MEANING: Record<Genotype, string> = {
   AA: "Normal. No sickle cell disease, not a carrier.",
   AS: "Carrier (trait). Healthy, but can pass the S gene on.",
   AC: "Carrier of the C gene. Healthy, but can pass the C gene on.",
   SS: "Sickle cell disease (sickle cell anaemia).",
   SC: "Sickle cell disease (HbSC), usually milder than SS.",
-  CC: "HbC disease. Usually mild: some anaemia, sometimes a large spleen.",
+  CC: "Haemoglobin C disease. Not sickle cell, and usually mild, but not as healthy as AA: it can cause anaemia, tiredness, a large spleen and gallstones. Needs regular check-ups.",
 };

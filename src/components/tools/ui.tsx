@@ -1,4 +1,5 @@
 "use client";
+import { usePerson } from "@/lib/tools/person-context";
 /**
  * Small pieces shared by every tool: the Plus gate, cards, choice tiles, number steppers,
  * sliders, a progress bar and the breathing circle. They follow design-reference/DESIGN.md.
@@ -252,9 +253,11 @@ export function Breather({ pattern = "slow", totalSeconds = 120, running, onDone
 /** "Saved on this phone" note, with an optional clear button. */
 export function SavedHere({ onClear }: { onClear?: () => void }) {
   const [sure, setSure] = useState(false);
+  const ctx = usePerson();
+  const who = ctx && ctx.person.id !== "me" ? ` for ${ctx.person.name}` : "";
   return (
     <p className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[13px] text-subtle">
-      <Icon name="lock" size={14} strokeWidth={2} />Saved privately on this phone.
+      <Icon name="lock" size={14} strokeWidth={2} />{ctx?.signedIn ? `Saved privately${who} in your account.` : `Saved privately${who} on this phone.`}
       {onClear && (sure
         ? <button type="button" className="font-semibold text-act-text underline" onClick={() => { onClear(); setSure(false); }}>Yes, delete everything</button>
         : <button type="button" className="font-semibold underline" onClick={() => setSure(true)}>Start over</button>)}

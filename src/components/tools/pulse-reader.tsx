@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/buttons";
 import { bpmFromTaps, estimateBpm, fingerOn, type Sample } from "@/lib/tools/pulse";
+import { features } from "@/config/site";
 
 const SECONDS = 30;
 const TAP_SECONDS = 15;
@@ -16,6 +17,8 @@ type CamState = "starting" | "waiting" | "reading" | "unclear" | "blocked";
 
 export function PulseReader({ onResult, label }: { onResult: (bpm: number, how: "camera" | "tap") => void; label: string }) {
   const [mode, setMode] = useState<Mode>("choose");
+  // The camera reading is switched off for now: people tap along with their pulse.
+  if (!features.cameraPulse) return <TapReader onResult={onResult} />;
   return mode === "camera" ? <CameraReader onResult={onResult} onTap={() => setMode("tap")} />
     : mode === "tap" ? <TapReader onResult={onResult} onCamera={() => setMode("camera")} />
     : (
@@ -162,7 +165,7 @@ function Wave({ values, active }: { values: number[]; active: boolean }) {
   );
 }
 
-function TapReader({ onResult, onCamera }: { onResult: (bpm: number, how: "tap") => void; onCamera: () => void }) {
+function TapReader({ onResult, onCamera }: { onResult: (bpm: number, how: "tap") => void; onCamera?: () => void }) {
   const taps = useRef<number[]>([]);
   const [count, setCount] = useState(0);
   const [left, setLeft] = useState<number | null>(null);
@@ -206,7 +209,7 @@ function TapReader({ onResult, onCamera }: { onResult: (bpm: number, how: "tap")
       </button>
       <p className="tabular text-[15px] font-semibold text-muted" aria-live="polite">{left === null ? "15 seconds of tapping" : `${count} beats · ${left}s left`}</p>
       {failed && <p className="text-center text-[15px] text-act-text">We need a few more steady taps. Tap the circle to try again.</p>}
-      <button type="button" onClick={onCamera} className="min-h-[44px] text-[15px] font-semibold text-primary underline">Use the camera instead</button>
+      {onCamera && <button type="button" onClick={onCamera} className="min-h-[44px] text-[15px] font-semibold text-primary underline">Use the camera instead</button>}
     </div>
   );
 }

@@ -5,6 +5,8 @@ import { Button } from "@/components/buttons";
 import { Card, Choices, Hint, PlusGate, SavedHere, StepTitle } from "@/components/tools/ui";
 import { PhotoButton } from "@/components/tools/photo-button";
 import { today, uid, useToolState } from "@/lib/tools/store";
+import { usePerson } from "@/lib/tools/person-context";
+import { callName } from "@/lib/tools/people";
 import { LABS, labById, toBase, type LabStatus } from "@/lib/tools/labs";
 import type { LabReadingT } from "@/lib/tools/read-photo";
 import type { Sex } from "@/lib/scoring/who-cvd";
@@ -24,12 +26,18 @@ export function LabExplainer() {
   const [value, setValue] = useState("");
   const [unit, setUnit] = useState("mg/dL");
   const [shown, setShown] = useState<Result[]>([]);
+  const ctx = usePerson();
+  const person = ctx?.person;
+  const self = !person || person.id === "me";
+  const name = person ? callName(person) : "you";
   if (!ready) return <div className="h-60 animate-pulse rounded-[var(--radius-xl)] bg-surface-2" />;
+  // Known from their check or family record: no need to ask.
+  const sex: Sex | null = d.sex ?? person?.facts.sex ?? null;
 
-  if (!d.sex) return (
+  if (!sex) return (
     <div className="flex flex-col gap-4">
-      <StepTitle title="First, are you a man or a woman?" sub="Some normal ranges are different." />
-      <Choices label="Sex" cols={2} value={null} onChange={(sex: Sex) => setD({ ...d, sex })} options={[{ value: "female", label: "Woman", icon: "female" }, { value: "male", label: "Man", icon: "male" }]} />
+      <StepTitle title={self ? "First, are you a man or a woman?" : `First, is ${name} a man or a woman?`} sub="Some normal ranges are different." />
+      <Choices label="Sex" cols={2} value={null} onChange={(sex: Sex) => { setD({ ...d, sex }); ctx?.saveFacts({ sex }); }} options={[{ value: "female", label: "Woman", icon: "female" }, { value: "male", label: "Man", icon: "male" }]} />
     </div>
   );
 
@@ -56,18 +64,18 @@ export function LabExplainer() {
             ? <select aria-label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} className="h-[56px] rounded-[var(--radius-md)] border border-line-strong bg-surface px-2 text-[15px] font-semibold">{t.units.map((u) => <option key={u.unit}>{u.unit}</option>)}</select>
             : <span className="flex h-[56px] items-center px-2 text-[15px] font-semibold text-muted">{t.units[0].unit}</span>}
         </div>
-        <Button className="mt-4 w-full" disabled={!Number(value)} onClick={() => { add([{ test, value: Number(value), unit }]); setValue(""); }}>Explain my result</Button>
+        <Button className="mt-4 w-full" disabled={!Number(value)} onClick={() => { add([{ test, value: Number(value), unit }]); setValue(""); }}>{self ? "Explain my result" : `Explain ${name}'s result`}</Button>
       </Card>
 
-      {shown.map((r) => <Explained key={r.id} r={r} sex={d.sex!} history={d.results.filter((x) => x.test === r.test)} />)}
+      {shown.map((r) => <Explained key={r.id} r={r} sex={sex} history={d.results.filter((x) => x.test === r.test)} />)}
 
       <PlusGate what="Your results history" compact>
         <div className="flex flex-col gap-4">
           <PhotoButton<LabReadingT> kind="lab" label="Snap your lab result sheet" onResult={(r) => add(r.results.filter((x) => x.test !== "other").map((x) => ({ test: x.test, value: x.value, unit: x.unit })))} />
-          <History results={d.results} sex={d.sex} />
+          <History results={d.results} sex={sex} />
         </div>
       </PlusGate>
-      <button type="button" onClick={() => setD({ ...d, sex: null })} className="min-h-[44px] text-[14px] font-semibold text-muted underline">Change man / woman</button>
+      <button type="button" onClick={() => { const other: Sex = sex === "male" ? "female" : "male"; setD({ ...d, sex: other }); ctx?.saveFacts({ sex: other }); }} className="min-h-[44px] text-[14px] font-semibold text-muted underline">Ranges for a {sex === "male" ? "man" : "woman"}. Change to {sex === "male" ? "woman" : "man"}</button>
       <SavedHere onClear={reset} />
     </div>
   );
