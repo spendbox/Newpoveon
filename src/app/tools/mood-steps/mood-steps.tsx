@@ -88,7 +88,7 @@ export function MoodSteps() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <div className="flex items-baseline justify-between"><p className="text-[15px] font-semibold">Day {Math.min(day + 1, 28)} of 28</p><p className="text-[13px] text-muted">{d.acts.filter((a) => a.done).length} steps done</p></div>
+        <div className="flex items-baseline justify-between"><p className="text-[15px] font-semibold">Day {Math.min(day + 1, 28)} of 28</p><p className="text-[13px] text-muted">{d.acts.filter((a) => a.done).length} step{d.acts.filter((a) => a.done).length === 1 ? "" : "s"} done</p></div>
         <div className="mt-2"><Progress value={Math.min(1, (day + 1) / 28)} /></div>
       </div>
       {retestDue && <Card tone="sun" className="flex items-center gap-3"><Icon name="chart" size={22} strokeWidth={2} className="shrink-0 text-check-text" /><p className="flex-1 text-[15px] font-semibold">Time for your 2-week check</p><Button variant="secondary" className="!min-h-[44px]" onClick={() => setQuiz(true)}>Start</Button></Card>}

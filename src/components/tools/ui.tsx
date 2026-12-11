@@ -130,22 +130,21 @@ export function Chips({ values, onToggle, options, label }: { values: string[]; 
   );
 }
 
-/** A number with − and + buttons, and a field you can type in. */
+/** A number with − and + buttons inside the field, so it fits even in half-width columns. */
 export function Stepper({ value, onChange, min, max, step = 1, label, unit, id }: { value: number | null; onChange: (v: number | null) => void; min: number; max: number; step?: number; label: string; unit?: string; id: string }) {
-  const clamp = (n: number) => Math.max(min, Math.min(max, n));
+  const clamp = (n: number) => Math.round(Math.max(min, Math.min(max, n)) * 10) / 10;
+  const btn = "absolute top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[10px] text-ink hover:bg-surface-2 active:scale-90";
   return (
-    <div>
+    <div className="min-w-0">
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{label}</label>
-      <div className="flex items-stretch gap-2">
-        <button type="button" aria-label={`Less ${label}`} onClick={() => onChange(clamp((value ?? min) - step))} className="flex w-14 items-center justify-center rounded-[var(--radius-md)] border border-line-strong bg-surface active:scale-95"><Icon name="minus" size={18} strokeWidth={2.4} /></button>
-        <div className="relative flex-1">
-          <input id={id} inputMode="numeric" value={value ?? ""} placeholder="–"
-            onChange={(e) => { const n = Number(e.target.value.replace(/[^\d.]/g, "")); onChange(e.target.value === "" ? null : Number.isFinite(n) ? n : null); }}
-            onBlur={() => value !== null && onChange(clamp(value))}
-            className="tabular h-[56px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface text-center font-display text-[26px] font-bold focus:border-primary focus:shadow-[0_0_0_4px_var(--color-primary-soft)] focus:outline-none" />
-          {unit && <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-subtle">{unit}</span>}
-        </div>
-        <button type="button" aria-label={`More ${label}`} onClick={() => onChange(clamp((value ?? min) + step))} className="flex w-14 items-center justify-center rounded-[var(--radius-md)] border border-line-strong bg-surface active:scale-95"><Icon name="plus" size={18} strokeWidth={2.4} /></button>
+      <div className="relative">
+        <input id={id} inputMode="decimal" value={value ?? ""} placeholder="–"
+          onChange={(e) => { const n = Number(e.target.value.replace(/[^\d.]/g, "")); onChange(e.target.value === "" ? null : Number.isFinite(n) ? n : null); }}
+          onBlur={() => value !== null && onChange(clamp(value))}
+          className={`tabular w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-12 text-center font-display text-[26px] font-bold focus:border-primary focus:shadow-[0_0_0_4px_var(--color-primary-soft)] focus:outline-none ${unit ? "h-[64px] pb-3.5" : "h-[56px]"}`} />
+        {unit && <span className="pointer-events-none absolute inset-x-0 bottom-1.5 text-center text-[11px] font-semibold text-subtle">{unit}</span>}
+        <button type="button" aria-label={`Less ${label}`} onClick={() => onChange(clamp((value ?? min) - step))} className={`${btn} left-1`}><Icon name="minus" size={18} strokeWidth={2.4} /></button>
+        <button type="button" aria-label={`More ${label}`} onClick={() => onChange(clamp((value ?? min) + step))} className={`${btn} right-1`}><Icon name="plus" size={18} strokeWidth={2.4} /></button>
       </div>
     </div>
   );

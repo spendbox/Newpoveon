@@ -94,7 +94,7 @@ export function SleepReset() {
 function DiaryForm({ onSave }: { onSave: (n: Night) => void }) {
   const [n, setN] = useState<Night>(todayNight);
   const s = nightStats(n);
-  const timeCls = "h-[52px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-center font-display text-[22px] font-bold";
+  const timeCls = "h-[52px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-1 text-center font-display text-[18px] font-bold";
   return (
     <Card>
       <StepTitle step="Good morning" title="How did you sleep last night?" />
@@ -103,9 +103,9 @@ function DiaryForm({ onSave }: { onSave: (n: Night) => void }) {
         <label className="text-sm font-semibold">Got out of bed<input type="time" value={n.up} onChange={(e) => setN({ ...n, up: e.target.value })} className={`mt-1.5 ${timeCls}`} /></label>
       </div>
       <p className="mt-5 mb-2 text-sm font-semibold">How long to fall asleep?</p>
-      <Choices label="Time to fall asleep" cols={3} value={String(n.latency)} onChange={(v) => setN({ ...n, latency: Number(v) })} options={[{ value: "10", label: "Quick" }, { value: "30", label: "~30 min" }, { value: "60", label: "1 hour+" }]} />
+      <Choices label="Time to fall asleep" cols={3} value={String(n.latency)} onChange={(v) => setN({ ...n, latency: Number(v) })} options={[{ value: "10", label: "Quick" }, { value: "30", label: "30 min" }, { value: "60", label: "1 hr+" }]} />
       <p className="mt-5 mb-2 text-sm font-semibold">Awake in the night, in total?</p>
-      <Choices label="Awake in the night" cols={3} value={String(n.wakeMins)} onChange={(v) => setN({ ...n, wakeMins: Number(v) })} options={[{ value: "0", label: "Not really" }, { value: "20", label: "~20 min" }, { value: "60", label: "1 hour+" }]} />
+      <Choices label="Awake in the night" cols={3} value={String(n.wakeMins)} onChange={(v) => setN({ ...n, wakeMins: Number(v) })} options={[{ value: "0", label: "None" }, { value: "20", label: "20 min" }, { value: "60", label: "1 hr+" }]} />
       <p className="mt-5 mb-2 text-sm font-semibold">How rested do you feel?</p>
       <div className="flex gap-2" role="radiogroup" aria-label="How rested">
         {[1, 2, 3, 4, 5].map((q) => <button key={q} type="button" role="radio" aria-checked={n.quality === q} onClick={() => setN({ ...n, quality: q })} className={`h-12 flex-1 rounded-[var(--radius-md)] border text-[17px] font-bold ${n.quality === q ? "border-primary bg-primary text-white" : "border-line-strong bg-surface"}`}>{q}</button>)}

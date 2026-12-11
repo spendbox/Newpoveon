@@ -149,8 +149,8 @@ function Report({ avg, readings, start }: { avg: NonNullable<ReturnType<typeof w
         </table>
       </details>
       <div className="mt-5 grid grid-cols-2 gap-2 print:hidden">
-        <a href={teamChat(text)} target="_blank" rel="noreferrer" className="flex min-h-[50px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary text-[15px] font-semibold text-white"><Icon name="whatsapp" size={18} strokeWidth={2} />Send to our team</a>
-        <Button variant="secondary" icon="download" onClick={() => window.print()}>Print for doctor</Button>
+        <a href={teamChat(text)} target="_blank" rel="noreferrer" className="flex min-h-[50px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary text-[15px] font-semibold text-white"><Icon name="whatsapp" size={18} strokeWidth={2} />Send to team</a>
+        <Button variant="secondary" icon="download" className="!px-3" onClick={() => window.print()}>Print</Button>
       </div>
     </Card>
   );

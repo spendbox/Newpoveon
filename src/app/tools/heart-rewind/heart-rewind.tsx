@@ -68,7 +68,7 @@ function Rewind({ me, onEdit, onReset }: { me: { age: number; sex: Sex; sbp: num
           {me.smoker && (
             <button type="button" aria-pressed={quit} onClick={() => setQuit(!quit)} className={`flex min-h-[56px] items-center gap-3 rounded-[var(--radius-lg)] border px-4 text-left ${quit ? "border-primary bg-primary-soft" : "border-line-strong"}`}>
               <span className={`flex h-6 w-6 items-center justify-center rounded-[6px] border-2 ${quit ? "border-primary bg-primary text-white" : "border-line-strong"}`}>{quit && <Icon name="check" size={14} strokeWidth={3} />}</span>
-              <span className="text-[16px] font-semibold">Stopped smoking</span>
+              <span className="text-[16px] font-semibold whitespace-nowrap">Stopped smoking</span>
               <span className="ml-auto text-[13px] text-muted">biggest change</span>
             </button>
           )}
