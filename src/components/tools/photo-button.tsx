@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { Spinner } from "@/components/buttons";
 import type { PhotoKind } from "@/lib/tools/read-photo";
+import { features } from "@/config/site";
 
 async function shrink(file: File, max = 1280): Promise<string> {
   const img = await createImageBitmap(file);
@@ -41,6 +42,13 @@ export function PhotoButton<T>({ kind, label, onResult, className = "" }: { kind
       if (input.current) input.current.value = "";
     }
   };
+  if (!features.photoReading) return (
+    <div className={className}>
+      <div aria-disabled="true" className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-line-strong bg-surface-2 px-3 text-[14px] font-semibold text-subtle">
+        <Icon name="camera" size={20} strokeWidth={2} />{label}<span className="shrink-0 whitespace-nowrap rounded-full bg-sun-soft px-2 py-0.5 text-[12px] text-check-text">Coming soon</span>
+      </div>
+    </div>
+  );
   return (
     <div className={className}>
       <input ref={input} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => void pick(e.target.files?.[0])} />

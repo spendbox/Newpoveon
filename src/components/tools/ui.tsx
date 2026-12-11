@@ -29,7 +29,7 @@ export function useAccess(): Access {
 
 const PLUS_PERKS = [
   "Every Plus tool: Sleep Reset, Mood Steps, BP Week reports, Family Watch and more",
-  "Photo reading for BP monitors, plates and lab results",
+  "Photo reading for BP monitors, plates and lab results (coming soon)",
   "Your full results, daily check-ins and member prices",
 ];
 

@@ -83,7 +83,7 @@ export default function ToolsPage() {
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold text-[#FFD166]"><Icon name="sparkle" size={14} strokeWidth={2.4} />Poveon Plus</p>
             <h2 className="mt-4 text-[30px] leading-tight font-bold text-white md:text-[40px]">Go further with Plus</h2>
-            <p className="mt-3 max-w-md text-[16px] text-white/75">Full programmes for sleep and mood, BP reports to share with a doctor, Family Watch, and photo reading for BP monitors, plates and lab results. It comes with your Poveon plan.</p>
+            <p className="mt-3 max-w-md text-[16px] text-white/75">Full programmes for sleep and mood, BP reports to share with a doctor, Family Watch, and soon, photo reading for BP monitors, plates and lab results. It comes with your Poveon plan.</p>
           </div>
           <ul className="flex flex-col gap-3 self-center">
             {TOOLS.filter((t) => t.access !== "free").map((t) => (

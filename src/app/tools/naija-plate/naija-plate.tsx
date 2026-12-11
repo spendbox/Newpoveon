@@ -93,7 +93,7 @@ export function NaijaPlate() {
       <Cubes cubes={d.cubes} people={d.people} onChange={(cubes, people) => setD({ ...d, cubes, people })} />
 
       {ready && (
-        <PlusGate what="Plate photos and your week of plates" compact>
+        <PlusGate what="Your week of plates" compact>
           <div className="flex flex-col gap-4">
             <PhotoButton<PlateReadingT> kind="plate" label="Snap your plate instead" onResult={(r) => setItems(r.foods.filter((f) => f.group === "veg" || f.group === "protein" || f.group === "starch").map((f) => ({ name: f.name.replace(/^\w/, (c) => c.toUpperCase()), group: f.group as Group, size: f.share >= 0.4 ? 3 : f.share >= 0.2 ? 2 : 1 })))} />
             <Week plates={d.plates} />

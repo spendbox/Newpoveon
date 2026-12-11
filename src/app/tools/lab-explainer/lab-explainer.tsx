@@ -61,7 +61,7 @@ export function LabExplainer() {
 
       {shown.map((r) => <Explained key={r.id} r={r} sex={d.sex!} history={d.results.filter((x) => x.test === r.test)} />)}
 
-      <PlusGate what="Photo reading and your results history" compact>
+      <PlusGate what="Your results history" compact>
         <div className="flex flex-col gap-4">
           <PhotoButton<LabReadingT> kind="lab" label="Snap your lab result sheet" onResult={(r) => add(r.results.filter((x) => x.test !== "other").map((x) => ({ test: x.test, value: x.value, unit: x.unit })))} />
           <History results={d.results} sex={d.sex} />
