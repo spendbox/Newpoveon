@@ -14,6 +14,7 @@ import { PatternStrip } from "@/components/pattern-strip";
 import { CountUp, Reveal } from "@/components/reveal";
 import { ExplainerVideo } from "@/components/explainer-video";
 import { SiteHeader } from "@/components/page-hero";
+import { toolBySlug } from "@/lib/tools/registry";
 import { cardImage, PERSONALITIES, type PersonalityId } from "@/lib/personality";
 
 const FINDINGS: [string, string][] = [
@@ -45,6 +46,8 @@ const PARTNERS = [
 const label = "text-[12px] font-semibold tracking-[0.18em] uppercase";
 const wrap = "mx-auto w-full max-w-6xl px-5 md:px-8";
 
+
+const HOME_TOOLS = ["calm-meter", "bp-week", "sleep-reset", "genotype"].map((x) => toolBySlug(x)!);
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
@@ -205,6 +208,25 @@ export default async function HomePage() {
               className="w-[230px] rotate-[3deg] rounded-[20px] shadow-[0_24px_50px_rgba(16,34,29,0.3)] md:w-[300px]" />
           </Reveal>
         </div>
+      </section>
+
+      {/* ---------------- Tools ---------------- */}
+      <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="tools">
+        <Reveal>
+        <p className={`${label} text-primary`}>Free health tools</p>
+        <h2 id="tools" className="mt-4 max-w-2xl text-[38px] leading-[1.02] font-bold tracking-[-0.02em] md:text-[56px]">Feel the difference in 3 minutes.</h2>
+        <p className="mt-4 max-w-xl text-[17px] text-muted">Watch your heart slow down as you breathe. Find your true blood pressure. Sleep better in 6 weeks. Each tool uses a method doctors trust.</p>
+        </Reveal>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {HOME_TOOLS.map((t) => (
+            <Link key={t.slug} href={`/tools/${t.slug}`} className="group flex items-center gap-4 rounded-[24px] border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)] sm:flex-col sm:items-start sm:p-5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px]" style={{ background: t.tint, color: t.ink }}><Icon name={t.icon} size={24} strokeWidth={2.2} /></span>
+              <span className="min-w-0 flex-1"><span className="block text-[18px] font-bold">{t.name}</span><span className="mt-0.5 block text-[14px] leading-snug text-muted">{t.tagline}</span></span>
+              <Icon name="arrowRight" size={18} strokeWidth={2.4} className="shrink-0 text-primary sm:hidden" />
+            </Link>
+          ))}
+        </div>
+        <Link href="/tools" className="mt-6 inline-flex items-center gap-2 text-[16px] font-bold text-primary hover:underline">See all 14 tools <Icon name="arrowRight" size={18} strokeWidth={2.4} /></Link>
       </section>
 
       {/* ---------------- Body map ---------------- */}
