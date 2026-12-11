@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 function ToolCard({ tool }: { tool: Tool }) {
   return (
     <Link href={`/tools/${tool.slug}`}
-      className="group flex h-full items-center gap-4 rounded-[var(--radius-xl)] border border-line bg-surface p-4 transition-[box-shadow,transform,border-color] hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow-md)] active:scale-[.99] sm:flex-col sm:items-stretch sm:gap-3 sm:p-5">
+      className={`group flex h-full items-center gap-4 rounded-[var(--radius-xl)] border border-line bg-surface p-4 transition-[box-shadow,transform,border-color] hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow-md)] active:scale-[.99] sm:flex-col sm:items-stretch sm:gap-3 sm:p-5 ${tool.comingSoon ? "opacity-75" : ""}`}>
       <div className="flex items-start justify-between gap-3"><ToolIcon tool={tool} /><span className="hidden sm:inline-flex"><AccessPill tool={tool} /></span></div>
       <div className="min-w-0 flex-1">
         <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[18px] leading-tight font-bold sm:text-[20px]">{tool.name}<span className="sm:hidden"><AccessPill tool={tool} /></span></h3>
@@ -23,7 +23,7 @@ function ToolCard({ tool }: { tool: Tool }) {
       <Icon name="arrowRight" size={18} strokeWidth={2.4} className="shrink-0 text-primary sm:hidden" />
       <p className="hidden items-center justify-between text-[13px] font-semibold text-subtle sm:flex">
         <span className="inline-flex items-center gap-1.5"><Icon name="clock" size={14} strokeWidth={2} />{tool.time}</span>
-        <span className="inline-flex items-center gap-1 text-primary">Open <Icon name="arrowRight" size={14} strokeWidth={2.4} className="transition-transform group-hover:translate-x-0.5" /></span>
+        <span className="inline-flex items-center gap-1 text-primary">{tool.comingSoon ? "Learn more" : "Open"} <Icon name="arrowRight" size={14} strokeWidth={2.4} className="transition-transform group-hover:translate-x-0.5" /></span>
       </p>
     </Link>
   );
@@ -86,7 +86,7 @@ export default function ToolsPage() {
             <p className="mt-3 max-w-md text-[16px] text-white/75">Full programmes for sleep and mood, BP reports to share with a doctor, Family Watch, and soon, photo reading for BP monitors, plates and lab results. It comes with your Poveon plan.</p>
           </div>
           <ul className="flex flex-col gap-3 self-center">
-            {TOOLS.filter((t) => t.access !== "free").map((t) => (
+            {TOOLS.filter((t) => t.access !== "free" && !t.comingSoon).map((t) => (
               <li key={t.slug}><Link href={`/tools/${t.slug}`} className="flex items-center gap-3 rounded-[var(--radius-md)] bg-white/[.06] px-4 py-3 hover:bg-white/[.1]"><Icon name={t.icon} size={18} strokeWidth={2} className="shrink-0 text-[#8FD3BF]" /><span className="min-w-0"><span className="block text-[15px] font-semibold">{t.name}</span><span className="block text-[13px] text-white/60">{t.freePart ? `Free: ${t.freePart.toLowerCase()}` : "Plus"}</span></span><Icon name="arrowRight" size={16} strokeWidth={2.4} className="ml-auto shrink-0 text-white/50" /></Link></li>
             ))}
           </ul>

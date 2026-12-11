@@ -3,12 +3,13 @@ import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { BackButton } from "@/components/back-button";
 import { PoveonMark } from "@/components/poveon-mark";
-import { TOOLS, type Tool } from "@/lib/tools/registry";
+import { READY_TOOLS, type Tool } from "@/lib/tools/registry";
 import { AccountLink } from "@/components/account-link";
 import { ForPerson } from "./person";
 
 /** "Free", "Plus" or "Free to start" pill. */
 export function AccessPill({ tool, onDark = false }: { tool: Tool; onDark?: boolean }) {
+  if (tool.comingSoon) return <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold whitespace-nowrap ${onDark ? "bg-white/15 text-white" : "bg-lavender-soft text-[#4B3FC2]"}`}>Coming soon</span>;
   if (tool.access === "free") return <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${onDark ? "bg-white/15 text-white" : "bg-good-bg text-good-text"}`}>Free</span>;
   if (tool.access === "plus") return <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-[12px] font-semibold text-[#FFD166]"><Icon name="sparkle" size={12} strokeWidth={2.4} />Plus</span>;
   return <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${onDark ? "bg-white/15 text-white" : "bg-sun-soft text-check-text"}`}>Free to start</span>;
@@ -51,8 +52,8 @@ export function ToolsHeader() {
 
 /** Other tools for the same need, to try next. */
 function Related({ tool }: { tool: Tool }) {
-  const same = TOOLS.filter((t) => t.need === tool.need && t.slug !== tool.slug);
-  const list = [...same, ...TOOLS.filter((t) => ["calm-meter", "bp-week", "heart-rewind"].includes(t.slug) && t.slug !== tool.slug && !same.includes(t))].slice(0, 3);
+  const same = READY_TOOLS.filter((t) => t.need === tool.need && t.slug !== tool.slug);
+  const list = [...same, ...READY_TOOLS.filter((t) => ["calm-meter", "bp-week", "heart-rewind"].includes(t.slug) && t.slug !== tool.slug && !same.includes(t))].slice(0, 3);
   return (
     <section>
       <h2 className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">Try next</h2>
@@ -91,7 +92,7 @@ export function ToolPage({ tool, children, intro, hideHead = false }: { tool: To
               </div>
             </div>
           )}
-          {hideHead ? children : <ForPerson tool={tool}>{children}</ForPerson>}
+          {tool.comingSoon ? <ComingSoon tool={tool} /> : hideHead ? children : <ForPerson tool={tool}>{children}</ForPerson>}
         </div>
         <aside className="mx-auto mt-8 flex w-full max-w-[560px] flex-col gap-6 lg:sticky lg:top-24 lg:mx-0 lg:mt-0 lg:max-w-none">
           <p className="hidden items-center gap-3 text-[14px] font-semibold text-muted lg:flex">
@@ -105,6 +106,18 @@ export function ToolPage({ tool, children, intro, hideHead = false }: { tool: To
         </aside>
       </main>
     </div>
+  );
+}
+
+/** In place of a tool that isn't ready yet. */
+function ComingSoon({ tool }: { tool: Tool }) {
+  return (
+    <section className="rounded-[var(--radius-xl)] border border-line bg-surface p-6 text-center">
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-lavender-soft text-[#4B3FC2]"><Icon name="clock" size={26} strokeWidth={2.2} /></span>
+      <h2 className="mt-4 text-[24px] leading-tight font-bold">{tool.name} is coming soon</h2>
+      <p className="mx-auto mt-2 max-w-sm text-[16px] leading-6 text-muted">We&apos;re putting the finishing touches on it. In the meantime, these tools are ready to use.</p>
+      <Link href="/tools" className="mt-5 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary px-6 text-[16px] font-semibold text-white">See all tools<Icon name="arrowRight" size={16} strokeWidth={2.4} /></Link>
+    </section>
   );
 }
 
