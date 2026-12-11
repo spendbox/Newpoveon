@@ -1,9 +1,11 @@
 "use client";
 /**
- * Tool data is kept on this phone (localStorage), so tools work without an account and nothing
- * leaves the device unless the person sends it. One key per tool: "poveon.tool.<slug>.v1".
+ * Tool data is kept on this phone (localStorage), so tools work without an account. When signed in
+ * it is also kept in the account (see useToolState). Keys: "poveon.tool.<slug>.v1" for the person
+ * themselves, "poveon.tool.<slug>.<personId>.v1" for someone they look after.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePerson } from "./person-context";
 
 const key = (slug: string) => `poveon.tool.${slug}.v1`;
 
@@ -31,26 +33,59 @@ export function clearTool(slug: string) {
 }
 
 /**
- * State that survives a refresh. `ready` is false until the saved value has been read, so screens
- * can avoid flashing the empty state.
+ * State that survives a refresh, kept per person the tool is being used for. Signed out, it lives on
+ * this phone. Signed in, it is also kept in the account (so it follows them to any phone); anything
+ * saved on the phone before signing in is moved into the account the first time.
+ * `ready` is false until the saved value has been read, so screens can avoid flashing the empty state.
  */
 export function useToolState<T>(slug: string, initial: T) {
+  const ctx = usePerson();
+  const pid = ctx?.person.id ?? "me";
+  const account = !!ctx?.signedIn;
+  const localKey = pid === "me" ? slug : `${slug}.${pid}`;
   const [value, setValue] = useState<T>(initial);
   const [ready, setReady] = useState(false);
-  const first = useRef(true);
+  const saved = useRef<string | null>(null);
   useEffect(() => {
-    const saved = readTool<T>(slug);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- read saved data after mount (not available on the server)
-    if (saved !== null) setValue({ ...initial, ...saved } as T);
-    setReady(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once per tool
-  }, [slug]);
+    let live = true;
+    const local = readTool<T>(localKey);
+    const use = (v: T | null) => {
+      const next = v !== null ? ({ ...initial, ...v } as T) : initial;
+      saved.current = JSON.stringify(next);
+      setValue(next);
+      setReady(true);
+    };
+    if (!account) {
+      use(local);
+      return;
+    }
+    fetch(`/api/tools/data?tool=${encodeURIComponent(slug)}&person=${encodeURIComponent(pid)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((res: { data: T | null } | null) => {
+        if (!live) return;
+        const remote = res?.data ?? null;
+        if (res && remote === null && local !== null) putTool(slug, pid, local); // first time signed in: move it into the account
+        use(remote ?? local);
+      });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once per tool and person
+  }, [localKey, account]);
   useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    if (ready) writeTool(slug, value);
-  }, [slug, value, ready]);
-  const reset = useCallback(() => { clearTool(slug); setValue(initial); }, [slug, initial]);
+    if (!ready) return;
+    const text = JSON.stringify(value);
+    if (text === saved.current) return;
+    saved.current = text;
+    writeTool(localKey, value);
+    if (!account) return;
+    const t = setTimeout(() => putTool(slug, pid, value), 600);
+    return () => clearTimeout(t);
+  }, [slug, pid, localKey, account, value, ready]);
+  const reset = useCallback(() => { clearTool(localKey); setValue(initial); }, [localKey, initial]);
   return [value, setValue, ready, reset] as const;
+}
+
+function putTool(tool: string, person: string, data: unknown) {
+  fetch("/api/tools/data", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ tool, person, data }), keepalive: true }).catch(() => {});
 }
 
 /** Today's date in Lagos as YYYY-MM-DD (tools count days the way people live them). */

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { usePerson } from "@/lib/tools/person-context";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { Button, ButtonLink } from "@/components/buttons";
@@ -93,9 +94,23 @@ function Create({ onDone, onCancel }: { onDone: (id: string) => void; onCancel?:
   const [me, setMe] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const field = "h-[52px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-[16px] focus:border-primary focus:outline-none";
+  // People already in My family: one tap fills the form.
+  const family = (usePerson()?.people ?? []).filter((p) => p.id !== "me" && RELATIONS.some((r) => r[0] === p.relation));
   return (
     <div className="flex flex-col gap-5">
       <StepTitle title="Who do you want to look after?" />
+      {family.length > 0 && (
+        <div>
+          <p className="mb-2 text-[15px] font-semibold">From My family</p>
+          <div className="flex flex-wrap gap-2">
+            {family.map((p) => (
+              <button key={p.id} type="button" aria-pressed={name === p.name} onClick={() => { setName(p.name); setRelation(p.relation as (typeof RELATIONS)[number][0]); }}
+                className={`min-h-[44px] rounded-full border px-4 text-[15px] font-semibold ${name === p.name ? "border-primary bg-primary text-white" : "border-line-strong bg-surface hover:border-ink/40"}`}>{p.name}</button>
+            ))}
+          </div>
+          <p className="mt-3 text-[13px] text-subtle">Or someone else:</p>
+        </div>
+      )}
       <Choices label="Relation" cols={2} value={relation} onChange={(r) => { setRelation(r); if (!name) setName(RELATIONS.find((x) => x[0] === r)![1].replace("Someone else", "").replace("Brother or sister", "").replace("Grandparent", "Grandma")); }} options={RELATIONS.map(([value, label]) => ({ value, label }))} />
       <label className="text-sm font-semibold">What do you call them?<input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Mum, Daddy, Mama Ngozi" maxLength={40} className={`mt-1.5 ${field}`} /></label>
       <div><p className="mb-2 text-sm font-semibold">What will you track?</p><Chips label="Track" values={tracks} onToggle={(t) => setTracks(tracks.includes(t) ? tracks.filter((x) => x !== t) : [...tracks, t])} options={[{ value: "bp", label: "Blood pressure" }, { value: "sugar", label: "Blood sugar" }]} /></div>

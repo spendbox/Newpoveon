@@ -5,6 +5,8 @@ import { Button } from "@/components/buttons";
 import { Card, Hint, PlusGate, SavedHere, StepTitle, Stepper, teamChat } from "@/components/tools/ui";
 import { PhotoButton } from "@/components/tools/photo-button";
 import { addDays, daysBetween, today, useToolState } from "@/lib/tools/store";
+import { usePerson } from "@/lib/tools/person-context";
+import { callName } from "@/lib/tools/people";
 import { HOME_LABEL, urgent, weekAverage, type Reading } from "@/lib/tools/bp";
 import type { BpReadingT } from "@/lib/tools/read-photo";
 
@@ -27,17 +29,23 @@ export function BpWeek() {
   const [dia, setDia] = useState<number | null>(null);
   const [pulse, setPulse] = useState<number | null>(null);
   const [alert, setAlert] = useState(false);
+  const ctx = usePerson();
+  const person = ctx?.person;
+  const self = !person || person.id === "me";
+  const name = person ? callName(person) : "you";
+  const known = person?.facts.sbp && person.facts.dbp ? `${person.facts.sbp}/${person.facts.dbp}` : null;
 
   if (!ready) return <div className="h-60 animate-pulse rounded-[var(--radius-xl)] bg-surface-2" />;
 
   if (!d.start) return (
     <div className="flex flex-col gap-4">
-      <Card tone="sun"><p className="text-[17px] leading-7">One reading at the clinic can be up or down by 20 points. <b>Seven days at home shows your true blood pressure</b>, the number doctors trust most.</p></Card>
+      <Card tone="sun"><p className="text-[17px] leading-7">One reading at the clinic can be up or down by 20 points. <b>Seven days at home shows {self ? "your" : `${name}'s`} true blood pressure</b>, the number doctors trust most.</p></Card>
+      {known && <Hint icon="gauge" title={`Last known: ${known}`}>From {self ? "your" : `${name}'s`} last Poveon check or tool. BP Week will show if that&apos;s the real number.</Hint>}
       <div className="grid grid-cols-3 gap-2 text-center">
         {[["7", "days"], ["2×", "a day"], ["2", "readings each"]].map(([n, l]) => <div key={l} className="rounded-[var(--radius-lg)] bg-surface p-3 border border-line"><p className="font-display text-[28px] font-bold text-primary">{n}</p><p className="text-[13px] text-muted">{l}</p></div>)}
       </div>
       <PrepList />
-      <Button icon="play" onClick={() => setD({ start: today(), readings: [] })}>Start my BP Week today</Button>
+      <Button icon="play" onClick={() => setD({ start: today(), readings: [] })}>{self ? "Start my BP Week today" : `Start ${name}'s BP Week today`}</Button>
       <p className="text-center text-[13px] text-subtle">You need a home blood pressure monitor (upper arm). About ₦25,000 at pharmacies.</p>
     </div>
   );
@@ -47,7 +55,11 @@ export function BpWeek() {
   const avg = weekAverage(d.readings);
   const save = () => {
     if (!sys || !dia) return;
-    setD({ ...d, readings: [...d.readings, { day: today(), slot, sys, dia, pulse: pulse ?? undefined }] });
+    const readings = [...d.readings, { day: today(), slot, sys, dia, pulse: pulse ?? undefined }];
+    setD({ ...d, readings });
+    // Once there's a true average, every tool uses it (Heart Age Rewind, the dashboard...).
+    const week = weekAverage(readings);
+    if (week?.enough) ctx?.saveFacts({ sbp: week.sys, dbp: week.dia });
     if (urgent(sys, dia)) setAlert(true);
     setSys(null); setDia(null); setPulse(null);
   };
