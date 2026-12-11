@@ -17,7 +17,7 @@ export function suggestTools(p: Person, today: Date = new Date(), limit = 4): Su
   const your = possessive(p);
   const out: Suggestion[] = [];
   const add = (slug: string, reason: string) => {
-    if (!toolBySlug(slug) || out.some((x) => x.slug === slug)) return;
+    if (!toolBySlug(slug) || toolBySlug(slug)!.comingSoon || out.some((x) => x.slug === slug)) return;
     out.push({ slug, reason });
   };
   const adult = age === null || age >= 18;

@@ -105,7 +105,7 @@ function Rewind({ me, self, name, onEdit, onReset }: { me: { age: number; sex: S
         </div>
       </Card>
 
-      {gap > 0 && <ButtonLink href={me.smoker && quit ? "/tools/quit-coach" : sbp < me.sbp ? "/tools/bp-week" : "/tools/naija-plate"} iconRight="arrowRight">{me.smoker && quit ? "Start Quit Coach" : sbp < me.sbp ? "Know your true BP first" : "Start with your plate"}</ButtonLink>}
+      {gap > 0 && <ButtonLink href={me.smoker && quit ? "/tools/quit-coach" : sbp < me.sbp ? "/tools/bp-week" : "/doctor"} iconRight="arrowRight">{me.smoker && quit ? "Start Quit Coach" : sbp < me.sbp ? "Know your true BP first" : "Get help with weight"}</ButtonLink>}
       <button type="button" onClick={onEdit} className="min-h-[44px] text-[15px] font-semibold text-primary underline">{self ? "Change my numbers" : `Change ${name}'s numbers`}</button>
       <p className="text-[12px] leading-5 text-subtle">Heart age compares your 10-year risk of heart attack or stroke with someone with healthy numbers (BP 120, BMI 22, no smoking). Below 40, it is an estimate.</p>
       <SavedHere onClear={onReset} />

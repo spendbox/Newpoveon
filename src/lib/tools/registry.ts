@@ -32,6 +32,8 @@ export interface Tool {
   source: string;
   /** Can be used for a family member too (asks "Who is this for?" first). Otherwise it's for you. */
   forOthers?: boolean;
+  /** Shown in the list as "Coming soon"; the page explains it isn't ready yet. */
+  comingSoon?: boolean;
 }
 
 export const NEEDS: { id: ToolNeed; title: string; sub: string }[] = [
@@ -93,7 +95,7 @@ export const TOOLS: Tool[] = [
     source: "WHO CVD Risk Chart Working Group. Lancet Glob Health 2019.",
   },
   {
-    slug: "naija-plate", name: "Naija Plate", tagline: "Build a better plate, with the food you already eat.", need: "food", icon: "veg",
+    slug: "naija-plate", name: "Food Monitor", tagline: "Build a better plate, with the food you already eat.", comingSoon: true, need: "food", icon: "veg",
     tint: "#E3F2EC", ink: "#136F58", time: "1 min a meal", access: "preview", forOthers: true, freePart: "Building your plate",
     why: "The 'half plate' method: half vegetables, a quarter protein, a quarter starch. It helps control blood sugar and weight without counting calories. Cutting seasoning cubes cuts salt.",
     source: "American Diabetes Association Diabetes Plate Method; WHO salt guideline (under 5 g a day).",
@@ -129,5 +131,8 @@ export const TOOLS: Tool[] = [
     source: "Mendelian inheritance; WHO sickle cell disease fact sheet.",
   },
 ];
+
+/** Tools people can use now (not "coming soon"). */
+export const READY_TOOLS = TOOLS.filter((t) => !t.comingSoon);
 
 export const toolBySlug = (slug: string) => TOOLS.find((t) => t.slug === slug) ?? null;
