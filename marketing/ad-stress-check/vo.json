@@ -1,0 +1,656 @@
+{
+ "h1": {
+  "text": "Quick stress check. Play along!",
+  "len": 2.061,
+  "words": [
+   [
+    "Quick",
+    0
+   ],
+   [
+    "stress",
+    0.332
+   ],
+   [
+    "check",
+    0.669
+   ],
+   [
+    "Play",
+    1.203
+   ],
+   [
+    "along",
+    1.563
+   ]
+  ]
+ },
+ "b0": {
+  "text": "Stress bingo. Tick yours.",
+  "len": 2.567,
+  "words": [
+   [
+    "Stress",
+    0
+   ],
+   [
+    "bingo",
+    0.615
+   ],
+   [
+    "Tick",
+    1.73
+   ],
+   [
+    "yours",
+    2.125
+   ]
+  ]
+ },
+ "b1": {
+  "text": "Woke up already tired.",
+  "len": 1.93,
+  "words": [
+   [
+    "Woke",
+    0
+   ],
+   [
+    "up",
+    0.333
+   ],
+   [
+    "already",
+    0.518
+   ],
+   [
+    "tired",
+    0.983
+   ]
+  ]
+ },
+ "b2": {
+  "text": "Snapped at someone over small thing.",
+  "len": 1.933,
+  "words": [
+   [
+    "Snapped",
+    0
+   ],
+   [
+    "at",
+    0.406
+   ],
+   [
+    "someone",
+    0.522
+   ],
+   [
+    "over",
+    0.975
+   ],
+   [
+    "small",
+    1.3
+   ],
+   [
+    "thing",
+    1.683
+   ]
+  ]
+ },
+ "b3": {
+  "text": "Scrolling at two a.m.",
+  "len": 1.553,
+  "words": [
+   [
+    "Scrolling",
+    0
+   ],
+   [
+    "at",
+    0.662
+   ],
+   [
+    "two",
+    0.813
+   ],
+   [
+    "a",
+    1.115
+   ],
+   [
+    "m",
+    1.37
+   ]
+  ]
+ },
+ "b4": {
+  "text": "Headache by noon.",
+  "len": 1.556,
+  "words": [
+   [
+    "Headache",
+    0
+   ],
+   [
+    "by",
+    0.615
+   ],
+   [
+    "noon",
+    0.929
+   ]
+  ]
+ },
+ "b5": {
+  "text": "Traffic made you shout.",
+  "len": 1.442,
+  "words": [
+   [
+    "Traffic",
+    0
+   ],
+   [
+    "made",
+    0.55
+   ],
+   [
+    "you",
+    0.806
+   ],
+   [
+    "shout",
+    0.968
+   ]
+  ]
+ },
+ "b6": {
+  "text": "Can't remember your last proper laugh.",
+  "len": 2.079,
+  "words": [
+   [
+    "Can't",
+    0
+   ],
+   [
+    "remember",
+    0.418
+   ],
+   [
+    "your",
+    0.94
+   ],
+   [
+    "last",
+    1.138
+   ],
+   [
+    "proper",
+    1.382
+   ],
+   [
+    "laugh",
+    1.718
+   ]
+  ]
+ },
+ "b7": {
+  "text": "Three or more? Your stress is talking.",
+  "len": 2.585,
+  "words": [
+   [
+    "Three",
+    0
+   ],
+   [
+    "or",
+    0.348
+   ],
+   [
+    "more",
+    0.511
+   ],
+   [
+    "Your",
+    1.231
+   ],
+   [
+    "stress",
+    1.463
+   ],
+   [
+    "is",
+    1.881
+   ],
+   [
+    "talking",
+    2.067
+   ]
+  ]
+ },
+ "s1": {
+  "text": "Now, your body. Is your jaw clenched?",
+  "len": 2.866,
+  "words": [
+   [
+    "Now",
+    0
+   ],
+   [
+    "your",
+    0.279
+   ],
+   [
+    "body",
+    0.511
+   ],
+   [
+    "Is",
+    1.393
+   ],
+   [
+    "your",
+    1.625
+   ],
+   [
+    "jaw",
+    1.834
+   ],
+   [
+    "clenched",
+    2.113
+   ]
+  ]
+ },
+ "s2": {
+  "text": "Shoulders up by your ears?",
+  "len": 1.858,
+  "words": [
+   [
+    "Shoulders",
+    0
+   ],
+   [
+    "up",
+    0.522
+   ],
+   [
+    "by",
+    0.673
+   ],
+   [
+    "your",
+    0.859
+   ],
+   [
+    "ears",
+    1.068
+   ]
+  ]
+ },
+ "s3": {
+  "text": "Holding your breath, right now?",
+  "len": 2.694,
+  "words": [
+   [
+    "Holding",
+    0
+   ],
+   [
+    "your",
+    0.534
+   ],
+   [
+    "breath",
+    0.731
+   ],
+   [
+    "right",
+    1.382
+   ],
+   [
+    "now",
+    1.718
+   ]
+  ]
+ },
+ "s4": {
+  "text": "Okay. Drop your shoulders. Unclench. And breathe out... slowly.",
+  "len": 6.357,
+  "words": [
+   [
+    "Okay",
+    0
+   ],
+   [
+    "Drop",
+    1.144
+   ],
+   [
+    "your",
+    1.539
+   ],
+   [
+    "shoulders",
+    1.748
+   ],
+   [
+    "Unclench",
+    2.607
+   ],
+   [
+    "And",
+    3.652
+   ],
+   [
+    "breathe",
+    3.977
+   ],
+   [
+    "out",
+    4.627
+   ],
+   [
+    "slowly",
+    5.649
+   ]
+  ]
+ },
+ "r0": {
+  "text": "Feel that? Now, two questions doctors use.",
+  "len": 4.133,
+  "words": [
+   [
+    "Feel",
+    0
+   ],
+   [
+    "that",
+    0.36
+   ],
+   [
+    "Now",
+    1.625
+   ],
+   [
+    "two",
+    1.916
+   ],
+   [
+    "questions",
+    2.183
+   ],
+   [
+    "doctors",
+    2.81
+   ],
+   [
+    "use",
+    3.344
+   ]
+  ]
+ },
+ "r1": {
+  "text": "In the last two weeks, how often have you felt nervous, anxious, or on edge?",
+  "len": 6.17,
+  "words": [
+   [
+    "In",
+    0
+   ],
+   [
+    "the",
+    0.255
+   ],
+   [
+    "last",
+    0.395
+   ],
+   [
+    "two",
+    0.743
+   ],
+   [
+    "weeks",
+    0.975
+   ],
+   [
+    "how",
+    1.8
+   ],
+   [
+    "often",
+    2.09
+   ],
+   [
+    "have",
+    2.519
+   ],
+   [
+    "you",
+    2.752
+   ],
+   [
+    "felt",
+    2.937
+   ],
+   [
+    "nervous",
+    3.402
+   ],
+   [
+    "anxious",
+    4.296
+   ],
+   [
+    "or",
+    5.004
+   ],
+   [
+    "on",
+    5.271
+   ],
+   [
+    "edge",
+    5.468
+   ]
+  ]
+ },
+ "r2": {
+  "text": "And how often could you not stop or control worrying?",
+  "len": 3.566,
+  "words": [
+   [
+    "And",
+    0
+   ],
+   [
+    "how",
+    0.23
+   ],
+   [
+    "often",
+    0.474
+   ],
+   [
+    "could",
+    1.054
+   ],
+   [
+    "you",
+    1.287
+   ],
+   [
+    "not",
+    1.449
+   ],
+   [
+    "stop",
+    1.704
+   ],
+   [
+    "or",
+    2.331
+   ],
+   [
+    "control",
+    2.552
+   ],
+   [
+    "worrying",
+    3.098
+   ]
+  ]
+ },
+ "r4": {
+  "text": "Add them up. Three or more? Your mind is asking for a service.",
+  "len": 4.293,
+  "words": [
+   [
+    "Add",
+    0
+   ],
+   [
+    "them",
+    0.18
+   ],
+   [
+    "up",
+    0.413
+   ],
+   [
+    "Three",
+    0.877
+   ],
+   [
+    "or",
+    1.225
+   ],
+   [
+    "more",
+    1.365
+   ],
+   [
+    "Your",
+    2.096
+   ],
+   [
+    "mind",
+    2.363
+   ],
+   [
+    "is",
+    2.677
+   ],
+   [
+    "asking",
+    2.862
+   ],
+   [
+    "for",
+    3.338
+   ],
+   [
+    "a",
+    3.547
+   ],
+   [
+    "service",
+    3.64
+   ]
+  ]
+ },
+ "p1": {
+  "text": "Poveon's stress check starts with these same questions. Then it gives you a plan.",
+  "len": 5.988,
+  "words": [
+   [
+    "Poveon's",
+    0
+   ],
+   [
+    "stress",
+    0.586
+   ],
+   [
+    "check",
+    1.039
+   ],
+   [
+    "starts",
+    1.527
+   ],
+   [
+    "with",
+    2.061
+   ],
+   [
+    "these",
+    2.258
+   ],
+   [
+    "same",
+    2.502
+   ],
+   [
+    "questions",
+    2.943
+   ],
+   [
+    "Then",
+    4.209
+   ],
+   [
+    "it",
+    4.487
+   ],
+   [
+    "gives",
+    4.661
+   ],
+   [
+    "you",
+    4.94
+   ],
+   [
+    "a",
+    5.103
+   ],
+   [
+    "plan",
+    5.219
+   ]
+  ]
+ },
+ "e1": {
+  "text": "You service everything. Service yourself too.",
+  "len": 2.69,
+  "words": [
+   [
+    "You",
+    0
+   ],
+   [
+    "service",
+    0.248
+   ],
+   [
+    "everything",
+    0.701
+   ],
+   [
+    "Service",
+    1.537
+   ],
+   [
+    "yourself",
+    1.99
+   ],
+   [
+    "too",
+    2.431
+   ]
+  ]
+ }
+}

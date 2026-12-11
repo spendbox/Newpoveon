@@ -273,3 +273,11 @@ h1, h2, h3, .font-display {
   a:active, button:not(:disabled):active, [role="button"]:active, summary:active { opacity: .7; }
 }
 a, button, summary { -webkit-tap-highlight-color: transparent; }
+
+/* ---------- Tools: slider ---------- */
+.pv-range { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; cursor: pointer; }
+.pv-range::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--color-primary) var(--pct, 50%), var(--color-line) var(--pct, 50%)); }
+.pv-range::-moz-range-track { height: 8px; border-radius: 99px; background: var(--color-line); }
+.pv-range::-moz-range-progress { height: 8px; border-radius: 99px; background: var(--color-primary); }
+.pv-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%; background: #fff; border: 2px solid var(--color-primary); box-shadow: var(--shadow-md); }
+.pv-range::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid var(--color-primary); box-shadow: var(--shadow-md); }

@@ -60,6 +60,17 @@ export const ICON_PATHS: Record<string, React.ReactNode> = {
   eyeOff: <><path d="M3 20s6-11 17-11c3.2 0 5.9.9 8.1 2.3M37 20s-6 11-17 11c-3.2 0-5.9-.9-8.1-2.3" /><path d="M16.5 23.5a5 5 0 0 1 7-7M6 34L34 6" /></>,
   mic: <><rect x="14" y="5" width="12" height="20" rx="6" /><path d="M9 19a11 11 0 0 0 22 0M20 30v5M14 35h12" /></>,
   lock: <><rect x="8" y="18" width="24" height="17" rx="4" /><path d="M13 18v-5a7 7 0 0 1 14 0v5M20 25v4" /></>,
+  camera: <><path d="M6 14a3 3 0 0 1 3-3h4l2.5-4h9l2.5 4h4a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" /><circle cx="20" cy="21" r="6" /></>,
+  car: <><path d="M6 27v-6l4-8h20l4 8v6z" /><path d="M6 21h28M10 27v4M30 27v4" /><circle cx="12" cy="23.5" r="1" /><circle cx="28" cy="23.5" r="1" /></>,
+  wind: <><path d="M5 15h19a4.5 4.5 0 1 0-4.5-4.5" /><path d="M5 22h25a4.5 4.5 0 1 1-4.5 4.5" /><path d="M5 29h12" /></>,
+  sparkle: <><path d="M20 5l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" /><path d="M32 27l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" /></>,
+  coin: <><circle cx="20" cy="20" r="14" /><path d="M24.5 14.5c-1-1.5-2.7-2-4.5-2-2.8 0-4.5 1.5-4.5 3.5 0 4.8 9.5 2.5 9.5 7.5 0 2-1.9 3.5-5 3.5-2 0-3.8-.7-4.8-2.2M20 9v3.5M20 27.5V31" /></>,
+  bench: <><path d="M6 17h28M8 23h24" /><path d="M8 11h24M10 23v9M30 23v9M10 11v6M30 11v6" /></>,
+  play: <path d="M13 8l19 12-19 12z" />,
+  pause: <><path d="M13 9v22M27 9v22" /></>,
+  plus: <path d="M20 8v24M8 20h24" />,
+  minus: <path d="M8 20h24" />,
+  refresh: <><path d="M32 12a13 13 0 0 0-23 2M8 28a13 13 0 0 0 23-2" /><path d="M32 5v7h-7M8 35v-7h7" /></>,
 };
 
 export type IconName = keyof typeof ICON_PATHS;

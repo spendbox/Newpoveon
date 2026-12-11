@@ -61,6 +61,13 @@ export const features = {
    * Off: the daily cards replace them. Everything is kept, so switching this on brings them back.
    */
   planGoals: process.env.NEXT_PUBLIC_FEATURE_PLAN_GOALS === "true",
+  /**
+   * Plus tools (/tools) need an active plan. Off: every tool is free for everyone, and the
+   * "Plus" badges still show so people learn what the plan includes. Switch on when you're ready to charge.
+   */
+  toolsPaywall: process.env.NEXT_PUBLIC_FEATURE_TOOLS_PAYWALL === "true",
+  /** Photo reading in tools (BP monitor, plate, lab sheet). Needs ANTHROPIC_API_KEY. Off = "coming soon". */
+  photoReading: process.env.NEXT_PUBLIC_FEATURE_PHOTO_READING === "true",
 };
 
 /** Comma-separated admin emails (env: ADMIN_EMAILS). Server only. */
