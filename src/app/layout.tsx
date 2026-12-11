@@ -6,6 +6,7 @@ import "./globals.css";
 import { site } from "@/config/site";
 import { FloatingDoctor } from "@/components/client";
 import { NavProgress } from "@/components/nav-progress";
+import { NavTrail } from "@/components/back-button";
 import { PageView } from "@/components/page-view";
 
 export const metadata: Metadata = {
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <NavProgress />
+        <NavTrail />
         <PageView />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
           Skip to content
