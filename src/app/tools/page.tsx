@@ -81,7 +81,7 @@ export default function ToolsPage() {
 
         <section className="mt-4 grid gap-6 rounded-[var(--radius-xl)] bg-ink p-6 text-white md:grid-cols-[1.2fr_1fr] md:p-10">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold text-[#FFD166]"><Icon name="sparkle" size={14} strokeWidth={2.4} />Poveon Plus</p>
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold text-[#FFD166]"><Icon name="plus" size={14} strokeWidth={3} />Poveon Plus</p>
             <h2 className="mt-4 text-[30px] leading-tight font-bold text-white md:text-[40px]">Go further with Plus</h2>
             <p className="mt-3 max-w-md text-[16px] text-white/75">Full programmes for sleep and mood, BP reports to share with a doctor, Family Watch, and soon, photo reading for BP monitors, plates and lab results. It comes with your Poveon plan.</p>
           </div>

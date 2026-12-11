@@ -42,7 +42,7 @@ export function PlusGate({ what, children, compact = false }: { what: string; ch
   if (access.open) return <>{children}</>;
   return (
     <section className="rounded-[var(--radius-xl)] bg-ink p-6 text-white">
-      <span className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-[#FFD166] text-ink"><Icon name="sparkle" size={22} strokeWidth={2} /></span>
+      <span className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-[#FFD166] text-ink"><Icon name="lock" size={22} strokeWidth={2} /></span>
       <h2 className="mt-4 text-[24px] leading-tight font-bold text-white">{what} comes with Poveon Plus</h2>
       {!compact && (
         <ul className="mt-4 flex flex-col gap-2.5">
@@ -53,7 +53,7 @@ export function PlusGate({ what, children, compact = false }: { what: string; ch
       )}
       <p className="mt-4 text-[14px] text-white/70">Plus comes with your Poveon plan. Take the 10-minute check to start it.</p>
       <div className="mt-5 flex flex-col gap-2.5">
-        <ButtonLink href={access.signedIn ? "/account/retake" : "/check"} className="!bg-[#FFD166] !text-ink hover:!bg-[#ffc94d]" icon="sparkle">Get Plus</ButtonLink>
+        <ButtonLink href={access.signedIn ? "/account/retake" : "/check"} className="!bg-[#FFD166] !text-ink hover:!bg-[#ffc94d]" iconRight="arrowRight">Get Plus</ButtonLink>
         {!access.signedIn && <Link href={`/login?next=${encodeURIComponent(path)}`} className="py-2 text-center text-[15px] font-semibold text-white/80 underline">I already have a plan</Link>}
       </div>
     </section>
@@ -179,7 +179,7 @@ export function Stat({ value, label, sub, tone = "plain" }: { value: ReactNode; 
 }
 
 /** A friendly empty or done state. */
-export function Hint({ icon = "sparkle", title, children }: { icon?: IconName; title: string; children?: ReactNode }) {
+export function Hint({ icon = "info", title, children }: { icon?: IconName; title: string; children?: ReactNode }) {
   return (
     <div className="flex gap-3 rounded-[var(--radius-lg)] bg-surface-2 p-4">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface text-primary"><Icon name={icon} size={18} strokeWidth={2} /></span>
