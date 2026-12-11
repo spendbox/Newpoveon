@@ -123,8 +123,8 @@ export function Chips({ values, onToggle, options, label }: { values: string[]; 
         const on = values.includes(o.value);
         return (
           <button key={o.value} type="button" aria-pressed={on} onClick={() => onToggle(o.value)}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-[15px] font-semibold transition active:scale-95 ${on ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-ink hover:border-ink/40"}`}>
-            {on && <Icon name="check" size={14} strokeWidth={3} />}{o.label}
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[22px] border px-4 py-2 text-left text-[15px] leading-snug font-semibold transition active:scale-95 ${on ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-ink hover:border-ink/40"}`}>
+            {on && <Icon name="check" size={14} strokeWidth={3} className="shrink-0" />}<span>{o.label}</span>
           </button>
         );
       })}

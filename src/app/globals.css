@@ -79,6 +79,27 @@ h1, h2, h3, .font-display {
   font-variant-numeric: tabular-nums;
 }
 
+/* Buttons and chips: a label that runs onto a second line lines up on the left, not centred.
+   Short one-line labels still sit in the middle (their buttons centre them with flex). In the base
+   layer, so a button that asks for text-center still gets it. */
+@layer base {
+  button, [role="button"], [role="radio"], [role="checkbox"], [role="tab"] { text-align: start; }
+}
+
+/* ---------- Photos, the same everywhere ----------
+   A soft rounded frame with a thin white edge, a pale fill while the picture loads and a gentle
+   zoom on hover. Put .pv-photo on the box that holds a filled next/image. In the components layer,
+   so a page can still pick its own corner size. */
+@layer components {
+  .pv-photo {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    background: var(--color-surface-2);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .9), 0 10px 30px rgb(22 27 34 / .08);
+  }
+}
+
 /* ---------- Gentle motion ---------- */
 @keyframes hc-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
 @keyframes hc-beat { 0%,100% { transform: scale(1) } 14% { transform: scale(1.08) } 28% { transform: scale(1) } 42% { transform: scale(1.05) } 56% { transform: scale(1) } }

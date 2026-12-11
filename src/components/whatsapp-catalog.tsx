@@ -38,7 +38,7 @@ export function WhatsAppCatalog({
     <main className="w-full pb-16">
       <PageHero eyebrow={eyebrow} title={title} intro={intro} photo={photo}>
         {highlight && (
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-sm font-medium"><Icon name="check" size={16} strokeWidth={2.4} /> {highlight}</p>
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-sm font-medium text-ink"><Icon name="check" size={16} strokeWidth={2.4} /> {highlight}</p>
         )}
         <div className="flex flex-col gap-3 md:flex-row">
           <WhatsAppButton message={general} className="w-full md:w-auto">Request on WhatsApp</WhatsAppButton>
@@ -47,8 +47,8 @@ export function WhatsAppCatalog({
       </PageHero>
 
       {/* How it works, as three big numbered steps */}
-      <section className="bg-[#FFD166] text-[#161B22]" aria-label="How it works">
-        <ol className={`${WRAP} grid gap-8 py-12 md:grid-cols-3 md:py-16`}>
+      <section className={WRAP} aria-label="How it works">
+        <ol className="grid gap-8 rounded-[28px] border border-white bg-sun-soft px-6 py-10 md:grid-cols-3 md:px-10 md:py-12">
           {steps.map((s, i) => (
             <Reveal as="li" key={s} delay={i * 120} className="border-t-2 border-[#161B22] pt-4">
               <span className="font-display text-[56px] leading-none font-bold md:text-[72px]">{i + 1}</span>
