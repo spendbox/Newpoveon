@@ -59,9 +59,9 @@ function Face({ level, on }: { level: number; on: boolean }) {
   const fill = ["#F6D3CB", "#FBE0C8", "#FFF1C9", "#E6F4D7", "#CDEBDD", "#B6E3CF"][level];
   return (
     <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
-      <circle cx="20" cy="20" r="18" fill={on ? fill : "#FFFFFF"} stroke={on ? "#10221D" : "#C9D6D0"} strokeWidth={on ? 2.5 : 1.5} />
-      <circle cx="14" cy="16" r="2.2" fill="#10221D" /><circle cx="26" cy="16" r="2.2" fill="#10221D" />
-      <path d={mouth} fill="none" stroke="#10221D" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="20" cy="20" r="18" fill={on ? fill : "#FFFFFF"} stroke={on ? "#161B22" : "#C9D6D0"} strokeWidth={on ? 2.5 : 1.5} />
+      <circle cx="14" cy="16" r="2.2" fill="#161B22" /><circle cx="26" cy="16" r="2.2" fill="#161B22" />
+      <path d={mouth} fill="none" stroke="#161B22" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 }

@@ -8,8 +8,8 @@ import { useEffect, useState } from "react";
  */
 const EXAMPLES: { label: string; big: string; small?: string; bg: string; ink: string }[] = [
   { label: "Heartbeats so far", big: "1.2 billion", bg: "bg-[#D9452B]", ink: "text-white" },
-  { label: "Diabetes risk", big: "About 1 in 100", small: "chance of diabetes in 10 years", bg: "bg-[#8FD3BF]", ink: "text-[#10221D]" },
-  { label: "Heart age", big: "30", small: "2 years younger than you", bg: "bg-[#FFD166]", ink: "text-[#10221D]" },
+  { label: "Diabetes risk", big: "About 1 in 100", small: "chance of diabetes in 10 years", bg: "bg-[#8FD3BF]", ink: "text-[#161B22]" },
+  { label: "Heart age", big: "30", small: "2 years younger than you", bg: "bg-[#FFD166]", ink: "text-[#161B22]" },
   { label: "Heart attack or stroke risk", big: "0.6%", small: "in the next 10 years", bg: "bg-[#1D2A4D]", ink: "text-white" },
   { label: "Wellbeing (last 2 weeks)", big: "76 / 100", small: "Looking good", bg: "bg-[#D9452B]", ink: "text-white" },
 ];

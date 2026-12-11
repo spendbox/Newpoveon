@@ -22,7 +22,7 @@ export async function loadFonts() {
   return fonts;
 }
 
-const C = { ground: "#F6F8F7", ink: "#10221D", muted: "#4A5D57", primary: "#136F58", primarySoft: "#E3F2EC", coral: "#FF6B4A", sun: "#FFC23D" };
+const C = { ground: "#F6F8F7", ink: "#161B22", muted: "#4A5D57", primary: "#136F58", primarySoft: "#E3F2EC", coral: "#FF6B4A", sun: "#FFC23D" };
 
 /**
  * The shareable card (design v2). Story size (1080×1920) for WhatsApp status / Instagram stories,

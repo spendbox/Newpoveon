@@ -72,7 +72,7 @@ export function FamilyWatch() {
 function Intro() {
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-[var(--radius-xl)] bg-[#0E2A24] p-5 text-white">
+      <div className="rounded-[var(--radius-xl)] bg-[#161B22] p-5 text-white">
         <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 font-display text-[18px] font-bold">M</span><div><p className="text-[17px] font-bold">Mum</p><p className="text-[13px] text-white/65">Added by Mum · 8 min ago</p></div><span className="ml-auto inline-flex items-center gap-1 rounded-full bg-good-bg px-2.5 py-1 text-[13px] font-bold text-good-text"><Icon name="check" size={12} strokeWidth={2.6} />Normal</span></div>
         <p className="mt-4 font-display text-[44px] leading-none font-bold">128/82</p>
         <p className="mt-1 text-[13px] text-white/65">mmHg · seen by Tunde, Ada and you</p>
@@ -143,7 +143,7 @@ function WatchView({ w, reload, back, onNew }: { w: Watch; reload: () => Promise
   return (
     <div className="flex flex-col gap-5">
       {back && <button type="button" onClick={back} className="-mb-2 inline-flex min-h-[44px] items-center gap-1.5 self-start text-[15px] font-semibold text-primary"><Icon name="arrowLeft" size={16} strokeWidth={2.4} />Everyone</button>}
-      <div className="rounded-[var(--radius-xl)] bg-[#0E2A24] p-5 text-white">
+      <div className="rounded-[var(--radius-xl)] bg-[#161B22] p-5 text-white">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 font-display text-[18px] font-bold">{w.name[0]}</span>
           <div className="min-w-0"><p className="text-[18px] font-bold">{w.name}</p><p className="text-[13px] text-white/65">{last ? `Added by ${last.added_by} · ${ago(last.created_at)}` : "No readings yet"}</p></div>
@@ -229,7 +229,7 @@ function Trend({ readings }: { readings: Reading[] }) {
         <rect x="0" y={y(limit)} width={W} height={H - y(limit)} fill="#E6F4EE" />
         <line x1="0" x2={W} y1={y(limit)} y2={y(limit)} stroke="#2FA383" strokeDasharray="4 4" />
         <text x={W - 4} y={y(limit) - 4} textAnchor="end" fontSize="10" fill="#116149">{limit}</text>
-        <polyline points={rows.map((r, i) => `${x(i)},${y(vals[i])}`).join(" ")} fill="none" stroke="#10221D" strokeWidth="2.5" strokeLinejoin="round" />
+        <polyline points={rows.map((r, i) => `${x(i)},${y(vals[i])}`).join(" ")} fill="none" stroke="#161B22" strokeWidth="2.5" strokeLinejoin="round" />
         {rows.map((r, i) => <circle key={r.id} cx={x(i)} cy={y(vals[i])} r="4.5" fill={r.status === "good" ? "#2FA383" : r.status === "check" ? "#FFC23D" : "#C0392B"} stroke="#fff" strokeWidth="1.5" />)}
       </svg>
       <p className="mt-1 text-[12px] text-subtle">Green area: healthy at home (below {limit}{isBp ? " mmHg" : " mg/dL fasting"}).</p>

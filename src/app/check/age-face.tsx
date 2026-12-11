@@ -13,7 +13,7 @@ export function stageFor(age: number): number {
   return 6;
 }
 
-const SKIN = "#A86B3C", SKIN_DARK = "#8A5530", HAIR = "#1E1410", GREY = "#B9BEC4", INK = "#10221D";
+const SKIN = "#A86B3C", SKIN_DARK = "#8A5530", HAIR = "#1E1410", GREY = "#B9BEC4", INK = "#161B22";
 
 /** A simple, friendly face for one life stage. Drawn, not a photo; the same every time. */
 function Face({ stage, female, sleeping = false }: { stage: number; female: boolean; sleeping?: boolean }) {

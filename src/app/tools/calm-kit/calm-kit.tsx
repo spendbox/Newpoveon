@@ -50,8 +50,8 @@ function Breathe() {
     <div>
       <StepTitle title="Breathe with the circle" sub="Breathe in as it grows. Breathe out as it shrinks." />
       {!running && <div className="mb-5"><Choices label="Breathing" value={pattern} onChange={(p) => { setPattern(p); setDone(false); }} options={(["sigh", "slow", "box"] as const).map((p) => ({ value: p, label: PATTERNS[p].name, sub: PATTERNS[p].sub }))} /></div>}
-      <div className="rounded-[var(--radius-xl)] bg-[#0E2A24] px-4 py-8">
-        <Breather pattern={pattern} totalSeconds={120} running={running} dark color="#2FA383" onDone={() => { setRunning(false); setDone(true); }} />
+      <div className="rounded-[var(--radius-xl)] bg-[#161B22] px-4 py-8">
+        <Breather pattern={pattern} totalSeconds={120} running={running} dark color="#5B7FBF" onDone={() => { setRunning(false); setDone(true); }} />
       </div>
       {done && <p className="mt-4 rounded-[var(--radius-lg)] bg-good-bg p-4 text-[15px] font-semibold text-good-text">Well done. Notice how your shoulders and jaw feel now.</p>}
       <Button className="mt-5 w-full" variant={running ? "secondary" : "primary"} icon={running ? "pause" : "play"} onClick={() => { setRunning((r) => !r); setDone(false); }}>{running ? "Stop" : done ? "Again" : "Start, 2 minutes"}</Button>

@@ -11,7 +11,7 @@ export function BioAgeTeaser({ loggedIn, id, className = "", photo }: { loggedIn
   const facts: [IconName, string][] = [["flask", "One home blood test"], ["dna", "Your body's real age"], ["target", "What's adding or taking away years"]];
   return (
     <section id={id} className={`scroll-mt-6 ${className}`} aria-labelledby="bio-teaser">
-      <div className={`relative overflow-hidden rounded-[var(--radius-xl)] text-white ${photo ? "grid bg-[#1D2A4D] md:grid-cols-[1.35fr_1fr]" : "bg-[linear-gradient(135deg,#0E2A24_0%,#123F35_45%,#2A2350_100%)] p-6 shadow-[var(--shadow-lg)] md:p-10"}`}>
+      <div className={`relative overflow-hidden rounded-[var(--radius-xl)] text-white ${photo ? "grid bg-[#1D2A4D] md:grid-cols-[1.35fr_1fr]" : "bg-[linear-gradient(135deg,#161B22_0%,#123F35_45%,#2A2350_100%)] p-6 shadow-[var(--shadow-lg)] md:p-10"}`}>
         {!photo && <span className="pointer-events-none absolute -top-24 -left-16 h-72 w-72 rounded-full bg-primary/50 blur-3xl" aria-hidden="true" />}
         {!photo && <span className="pointer-events-none absolute -right-20 -bottom-28 h-80 w-80 rounded-full bg-lavender/40 blur-3xl" aria-hidden="true" />}
         {photo && (

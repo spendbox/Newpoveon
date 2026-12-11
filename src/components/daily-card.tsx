@@ -7,12 +7,12 @@ import { KIND_LABEL, TOPIC_LABEL, TOPIC_PAYOFF, type Card, type Kind } from "@/l
 export type CardView = Pick<Card, "id" | "kind" | "topic" | "title" | "body" | "why"> & { reason: string | null };
 
 export const KIND_LOOK: Record<Kind, { bg: string; ink: string; soft: string; icon: IconName }> = {
-  habit: { bg: "bg-[#FFD166]", ink: "text-[#10221D]", soft: "bg-[#10221D]/8", icon: "target" },
-  swap: { bg: "bg-[#8FD3BF]", ink: "text-[#10221D]", soft: "bg-[#10221D]/8", icon: "veg" },
+  habit: { bg: "bg-[#FFD166]", ink: "text-[#161B22]", soft: "bg-[#161B22]/8", icon: "target" },
+  swap: { bg: "bg-[#8FD3BF]", ink: "text-[#161B22]", soft: "bg-[#161B22]/8", icon: "veg" },
   win: { bg: "bg-[#D9452B]", ink: "text-white", soft: "bg-white/12", icon: "sun" },
   fact: { bg: "bg-[#1D2A4D]", ink: "text-white", soft: "bg-white/10", icon: "question" },
-  challenge: { bg: "bg-[#0E2A24]", ink: "text-white", soft: "bg-white/10", icon: "trophy" },
-  check: { bg: "bg-white ring-1 ring-[#10221D]/12", ink: "text-[#10221D]", soft: "bg-[#10221D]/6", icon: "shield" },
+  challenge: { bg: "bg-[#161B22]", ink: "text-white", soft: "bg-white/10", icon: "trophy" },
+  check: { bg: "bg-white ring-1 ring-[#161B22]/12", ink: "text-[#161B22]", soft: "bg-[#161B22]/6", icon: "shield" },
 };
 
 /**

@@ -47,10 +47,10 @@ export function WhatsAppCatalog({
       </PageHero>
 
       {/* How it works, as three big numbered steps */}
-      <section className="bg-[#FFD166] text-[#10221D]" aria-label="How it works">
+      <section className="bg-[#FFD166] text-[#161B22]" aria-label="How it works">
         <ol className={`${WRAP} grid gap-8 py-12 md:grid-cols-3 md:py-16`}>
           {steps.map((s, i) => (
-            <Reveal as="li" key={s} delay={i * 120} className="border-t-2 border-[#10221D] pt-4">
+            <Reveal as="li" key={s} delay={i * 120} className="border-t-2 border-[#161B22] pt-4">
               <span className="font-display text-[56px] leading-none font-bold md:text-[72px]">{i + 1}</span>
               <p className="mt-3 max-w-xs text-[18px] leading-snug font-semibold">{s}</p>
             </Reveal>

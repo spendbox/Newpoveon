@@ -76,7 +76,7 @@ type YN = "yes" | "no";
 type WallState = ReturnType<typeof useSave>["wall"];
 
 function Footer({ error, disabled, onSave, label = "Save", wall }: { error: string | null; disabled: boolean; onSave: () => Promise<unknown>; label?: string; wall?: WallState }) {
-  if (wall) return <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0E2A24]/60 p-4 backdrop-blur-sm"><div className="mx-auto mt-[8vh] max-w-lg"><Paywall memberId={wall.memberId} name={wall.name} wall={wall} onBack={wall.back} /></div></div>;
+  if (wall) return <div className="fixed inset-0 z-50 overflow-y-auto bg-[#161B22]/60 p-4 backdrop-blur-sm"><div className="mx-auto mt-[8vh] max-w-lg"><Paywall memberId={wall.memberId} name={wall.name} wall={wall} onBack={wall.back} /></div></div>;
   return (
     <div className="flex flex-col gap-3">
       {error && <Notice tone="warn">{error}</Notice>}

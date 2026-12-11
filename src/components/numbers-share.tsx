@@ -36,7 +36,7 @@ export function NumbersMini({ answers, name = "" }: { answers: Record<string, un
   return (
     <div className="flex flex-col items-center">
       {/* eslint-disable-next-line @next/next/no-img-element -- a generated PNG */}
-      <img src={src()} alt="Your body in numbers card" width={1080} height={1920} className="w-[150px] rounded-[14px] bg-[#10221D] shadow-[0_18px_40px_rgba(0,0,0,0.35)] md:w-[180px]" />
+      <img src={src()} alt="Your body in numbers card" width={1080} height={1920} className="w-[150px] rounded-[14px] bg-[#161B22] shadow-[0_18px_40px_rgba(0,0,0,0.35)] md:w-[180px]" />
       <div className="mt-4 flex w-full max-w-[300px] gap-2"><ShareButtons busy={busy} onShare={share} href={src("&download=1")} /></div>
     </div>
   );
@@ -48,7 +48,7 @@ export function NumbersShare({ answers, name = "" }: { answers: Record<string, u
   if (!ok) return null;
 
   return (
-    <section id="share" aria-labelledby="share-title" className="scroll-mt-20 overflow-hidden rounded-[28px] bg-[#0E2A24] p-5 text-white sm:p-7">
+    <section id="share" aria-labelledby="share-title" className="scroll-mt-20 overflow-hidden rounded-[28px] bg-[#161B22] p-5 text-white sm:p-7">
       <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <div>
           <p className="text-[13px] font-bold tracking-[0.08em] text-[#8FD3BF] uppercase">Something to share</p>
@@ -57,7 +57,7 @@ export function NumbersShare({ answers, name = "" }: { answers: Record<string, u
           <div className="mt-4 flex rounded-full bg-white/10 p-1 sm:w-fit" role="group" aria-label="Card size">
             {(["story", "feed"] as const).map((f) => (
               <button key={f} type="button" aria-pressed={shape === f} onClick={() => setShape(f)}
-                className={`flex-1 rounded-full px-4 py-2 text-[14px] font-semibold whitespace-nowrap ${shape === f ? "bg-white text-[#10221D]" : "text-white/75"}`}>{f === "story" ? "For Status" : "For feed"}</button>
+                className={`flex-1 rounded-full px-4 py-2 text-[14px] font-semibold whitespace-nowrap ${shape === f ? "bg-white text-[#161B22]" : "text-white/75"}`}>{f === "story" ? "For Status" : "For feed"}</button>
             ))}
           </div>
           <div className="mt-4 hidden gap-2 sm:flex">
@@ -67,7 +67,7 @@ export function NumbersShare({ answers, name = "" }: { answers: Record<string, u
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- a generated PNG */}
         <img key={shape} src={src()} alt="Your body in numbers card" width={1080} height={shape === "story" ? 1920 : 1350}
-          className={`mx-auto w-full rounded-[20px] bg-[#10221D] shadow-[0_20px_40px_rgba(0,0,0,0.3)] ${shape === "story" ? "max-w-[240px]" : "max-w-[300px]"}`} />
+          className={`mx-auto w-full rounded-[20px] bg-[#161B22] shadow-[0_20px_40px_rgba(0,0,0,0.3)] ${shape === "story" ? "max-w-[240px]" : "max-w-[300px]"}`} />
         <div className="flex flex-col gap-3 sm:hidden">
           <div className="flex gap-2"><ShareButtons busy={busy} onShare={share} href={src("&download=1")} /></div>
           <Link href={`/numbers?${q}`} className="inline-flex items-center justify-center gap-1 text-[14px] font-semibold whitespace-nowrap text-[#FFD166]">See all your numbers <Icon name="arrowRight" size={14} /></Link>
@@ -80,7 +80,7 @@ export function NumbersShare({ answers, name = "" }: { answers: Record<string, u
 function ShareButtons({ busy, onShare, href }: { busy: boolean; onShare: () => void; href: string }) {
   return (
     <>
-      <button type="button" onClick={onShare} disabled={busy} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#FFD166] px-6 text-[15px] font-bold whitespace-nowrap text-[#10221D] disabled:opacity-60">
+      <button type="button" onClick={onShare} disabled={busy} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#FFD166] px-6 text-[15px] font-bold whitespace-nowrap text-[#161B22] disabled:opacity-60">
         <Icon name="share" size={18} strokeWidth={2.2} /> Share my card
       </button>
       <a href={href} download="poveon-my-numbers.png" aria-label="Save as an image" title="Save as an image"

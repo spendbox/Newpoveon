@@ -39,7 +39,7 @@ export function PulseReader({ onResult, label }: { onResult: (bpm: number, how: 
 function FingerArt() {
   return (
     <svg width="64" height="76" viewBox="0 0 64 76" aria-hidden="true" className="shrink-0">
-      <rect x="6" y="4" width="52" height="68" rx="12" fill="#10221D" />
+      <rect x="6" y="4" width="52" height="68" rx="12" fill="#161B22" />
       <circle cx="22" cy="20" r="7" fill="#33463F" /><circle cx="22" cy="20" r="3.5" fill="#0A1512" />
       <circle cx="38" cy="20" r="3" fill="#FFD166" />
       <path d="M14 76 V30 a10 10 0 0 1 20 0 V76" fill="#E9A784" stroke="#C47E5C" strokeWidth="1.5" />

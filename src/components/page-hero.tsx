@@ -11,18 +11,19 @@ export const EYEBROW = "text-[12px] font-semibold tracking-[0.18em] uppercase";
 export const H2 = "text-[32px] leading-[1.04] font-bold tracking-[-0.02em] md:text-[48px]";
 
 /** The dark top bar used on every public page: logo, two links and Log in / My dashboard. */
-export function SiteHeader({ back = false }: { /** Show a back button before the logo (inner pages). */ back?: boolean }) {
+export function SiteHeader({ back = false, light = false }: { /** Show a back button before the logo (inner pages). */ back?: boolean; /** On a light page instead of a dark one. */ light?: boolean }) {
+  const dim = light ? "text-muted hover:text-ink" : "text-white/70 hover:text-white";
   return (
     <header className={`${WRAP} flex items-center justify-between gap-3 py-5`}>
-      <span className="flex min-w-0 items-center gap-2 text-white">
-        {back && <BackButton className="-ml-2 bg-white/10 text-white hover:bg-white/20" />}
+      <span className={`flex min-w-0 items-center gap-2 ${light ? "text-ink" : "text-white"}`}>
+        {back && <BackButton className={light ? "-ml-2 border border-line-strong bg-surface text-ink hover:bg-surface-2" : "-ml-2 bg-white/10 text-white hover:bg-white/20"} />}
         <span className={back ? "hidden sm:inline" : ""}><Logo animate /></span>
       </span>
       <nav className="flex items-center gap-1" aria-label="Main">
-        <Link href="/doctor" className="hidden rounded-full px-3 py-2 text-[15px] font-medium text-white/70 hover:text-white md:inline-block">Get help</Link>
-        <Link href="/home-tests" className="hidden rounded-full px-3 py-2 text-[15px] font-medium text-white/70 hover:text-white md:inline-block">Lab tests</Link>
-        <Link href="/medication" className="hidden rounded-full px-3 py-2 text-[15px] font-medium text-white/70 hover:text-white lg:inline-block">Medicines</Link>
-        <AccountLink className="border-transparent! text-[#10221D]" />
+        <Link href="/doctor" className={`hidden rounded-full px-3 py-2 text-[15px] font-medium md:inline-block ${dim}`}>Get help</Link>
+        <Link href="/home-tests" className={`hidden rounded-full px-3 py-2 text-[15px] font-medium md:inline-block ${dim}`}>Lab tests</Link>
+        <Link href="/medication" className={`hidden rounded-full px-3 py-2 text-[15px] font-medium lg:inline-block ${dim}`}>Medicines</Link>
+        <AccountLink className={light ? "text-[#161B22]" : "border-transparent! text-[#161B22]"} />
       </nav>
     </header>
   );
@@ -38,7 +39,7 @@ export function PageHero({ eyebrow, title, intro, children, photo, accent = "#8F
 }) {
   return (
     <>
-      <div className="bg-[#0E2A24] text-white">
+      <div className="bg-[#161B22] text-white">
         <SiteHeader back={back} />
         <section className={`${WRAP} grid items-center gap-10 pt-6 pb-12 md:pt-12 md:pb-20 ${photo ? "md:grid-cols-[1.15fr_1fr] md:gap-14" : ""}`}>
           <div>

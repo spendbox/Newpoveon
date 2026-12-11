@@ -36,7 +36,7 @@ export function TodayChecklist({ cards, day, userKey, goals }: { cards: CardView
   }
 
   return (
-    <section aria-labelledby="today-list" className="rounded-[28px] bg-[#10221D] p-5 text-white md:p-6">
+    <section aria-labelledby="today-list" className="rounded-[28px] bg-[#161B22] p-5 text-white md:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[12px] font-bold tracking-[0.08em] text-[#FFD166] uppercase">Today</p>
@@ -64,7 +64,7 @@ export function TodayChecklist({ cards, day, userKey, goals }: { cards: CardView
             <li key={c.id}>
               <button type="button" onClick={() => setOpen(c)} aria-haspopup="dialog" aria-label={`${c.title}${on ? ", done" : ""}. Open to see how`}
                 className={`flex w-full items-center gap-3 rounded-2xl p-3.5 text-left transition-colors ${on ? "bg-white/5" : "bg-white/10 hover:bg-white/15"}`}>
-                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-[#FFD166] bg-[#FFD166] text-[#10221D]" : "border-white/40"}`}>
+                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-[#FFD166] bg-[#FFD166] text-[#161B22]" : "border-white/40"}`}>
                   {on && <Icon name="check" size={16} strokeWidth={3.2} />}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -81,16 +81,16 @@ export function TodayChecklist({ cards, day, userKey, goals }: { cards: CardView
         const on = done.includes(open.id);
         return (
           <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={open.title}>
-            <button type="button" className="absolute inset-0 bg-[#10221D]/60" onClick={() => setOpen(null)} aria-label="Close" />
+            <button type="button" className="absolute inset-0 bg-[#161B22]/60" onClick={() => setOpen(null)} aria-label="Close" />
             <div className="relative max-h-[92dvh] w-full max-w-[420px] overflow-y-auto p-3 sm:p-0">
               <div className="mb-2 flex justify-end">
                 <button type="button" onClick={() => setOpen(null)} aria-label="Close"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#10221D] shadow-md"><Icon name="close" size={18} strokeWidth={2.4} /></button>
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#161B22] shadow-md"><Icon name="close" size={18} strokeWidth={2.4} /></button>
               </div>
               <DailyCard card={open} footer={
                 <div className="flex flex-col gap-2">
                   <button type="button" onClick={() => { toggle(open.id); setOpen(null); }}
-                    className={`flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold whitespace-nowrap ${on ? "bg-black/10" : "bg-[#10221D] text-white"}`}>
+                    className={`flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold whitespace-nowrap ${on ? "bg-black/10" : "bg-[#161B22] text-white"}`}>
                     <Icon name={on ? "close" : "check"} size={18} strokeWidth={3} /> {on ? "Not done yet" : "Mark as done"}
                   </button>
                   <button type="button" onClick={() => setOpen(null)} className="h-11 text-[15px] font-semibold whitespace-nowrap opacity-75">Maybe later</button>
@@ -101,7 +101,7 @@ export function TodayChecklist({ cards, day, userKey, goals }: { cards: CardView
         );
       })()}
       <div className="mt-4 flex flex-wrap gap-2">
-        <Link href="/account/plan" className="flex h-11 items-center gap-1.5 rounded-full bg-[#FFD166] px-5 text-[15px] font-bold whitespace-nowrap text-[#10221D]">See how to do them <Icon name="arrowRight" size={16} strokeWidth={2.4} /></Link>
+        <Link href="/account/plan" className="flex h-11 items-center gap-1.5 rounded-full bg-[#FFD166] px-5 text-[15px] font-bold whitespace-nowrap text-[#161B22]">See how to do them <Icon name="arrowRight" size={16} strokeWidth={2.4} /></Link>
         <Link href="/account/plan#your-rules" className="flex h-11 items-center rounded-full px-4 text-[14px] font-semibold whitespace-nowrap text-white/70 hover:text-white">Change goals</Link>
       </div>
     </section>
@@ -111,13 +111,13 @@ export function TodayChecklist({ cards, day, userKey, goals }: { cards: CardView
 /** Paid, but goals not chosen yet: the first thing on the dashboard. */
 export function SetUpPlan() {
   return (
-    <Link href="/account/plan" className="group flex flex-col gap-3 rounded-[28px] bg-[#FFD166] p-5 text-[#10221D] sm:flex-row sm:items-center md:p-6">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#10221D] text-[#FFD166]"><Icon name="target" size={24} strokeWidth={2.2} /></span>
+    <Link href="/account/plan" className="group flex flex-col gap-3 rounded-[28px] bg-[#FFD166] p-5 text-[#161B22] sm:flex-row sm:items-center md:p-6">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#161B22] text-[#FFD166]"><Icon name="target" size={24} strokeWidth={2.2} /></span>
       <span className="min-w-0 flex-1">
         <span className="block font-display text-[22px] leading-tight font-bold">Set up your plan</span>
-        <span className="mt-0.5 block text-[15px] text-[#10221D]/75">Pick what you want to work on, and what you&apos;re keeping. 1 minute.</span>
+        <span className="mt-0.5 block text-[15px] text-[#161B22]/75">Pick what you want to work on, and what you&apos;re keeping. 1 minute.</span>
       </span>
-      <span className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#10221D] px-5 text-[15px] font-bold whitespace-nowrap text-white">Start <Icon name="arrowRight" size={16} strokeWidth={2.4} /></span>
+      <span className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#161B22] px-5 text-[15px] font-bold whitespace-nowrap text-white">Start <Icon name="arrowRight" size={16} strokeWidth={2.4} /></span>
     </Link>
   );
 }

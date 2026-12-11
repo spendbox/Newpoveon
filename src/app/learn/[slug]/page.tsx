@@ -44,7 +44,7 @@ export default async function LearnPage({ params }: PageProps<"/learn/[slug]">) 
     <main className="w-full pb-20">
       <PageHero size="md" eyebrow="Health guide" title={t.title} intro={t.tagline}>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <ButtonLink href={`/doctor?type=${t.consult}`} icon={HELP.icon} className="bg-[#FFD166]! text-[#10221D]! hover:bg-[#FFC23D]!">{helpLabel(t.consultLabel)}</ButtonLink>
+          <ButtonLink href={`/doctor?type=${t.consult}`} icon={HELP.icon} className="bg-[#FFD166]! text-[#161B22]! hover:bg-[#FFC23D]!">{helpLabel(t.consultLabel)}</ButtonLink>
           {t.test && <WhatsAppButton message={`Hello, I'd like to request a test: ${t.test.name}.`} className="sm:w-auto">Request a test</WhatsAppButton>}
         </div>
         <Link href="/learn" className="mt-5 inline-flex items-center gap-1.5 text-[15px] font-medium text-white/70 hover:text-white"><Icon name="arrowLeft" size={16} strokeWidth={2} /> All health guides</Link>

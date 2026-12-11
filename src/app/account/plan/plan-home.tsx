@@ -188,7 +188,7 @@ export function PlanHome({ goals, today, paidUntil, reminders, startsOn, recheck
 
       <section className="flex flex-col gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
         <label className="flex items-center gap-3 text-[15px]">
-          <input type="checkbox" className="h-5 w-5 accent-[#136F58]" checked={remind} onChange={toggleReminders} />
+          <input type="checkbox" className="h-5 w-5 accent-primary" checked={remind} onChange={toggleReminders} />
           Email me a Sunday summary and a midweek nudge
         </label>
         <ButtonLink href="/account/plan?edit=1" variant="secondary" icon="edit">Change my plan</ButtonLink>

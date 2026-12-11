@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { BackButton } from "@/components/back-button";
 import { PoveonMark } from "@/components/poveon-mark";
+import { MarkActive } from "@/components/mark-active";
 import { READY_TOOLS, type Tool } from "@/lib/tools/registry";
 import { AccountLink } from "@/components/account-link";
 import { HomeLink } from "@/components/home-link";
@@ -82,6 +83,7 @@ function Related({ tool }: { tool: Tool }) {
 export function ToolPage({ tool, children, intro, hideHead = false }: { tool: Tool; children: ReactNode; intro?: ReactNode; hideHead?: boolean }) {
   return (
     <div className="flex flex-1 flex-col bg-ground">
+      {!tool.comingSoon && <MarkActive />}
       <ToolsHeader />
       <main className="mx-auto w-full max-w-[1040px] px-5 pt-6 pb-16 md:px-8 md:pt-10 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-12">
         <div className="mx-auto w-full max-w-[560px] lg:mx-0 lg:max-w-none">

@@ -12,8 +12,9 @@ export type NavGroup = { title: string; items: [href: string, label: string, ico
  * App menu: a sidebar on large screens, a hamburger with a slide-in drawer on phones.
  * Used by the admin area and by the signed-in dashboard.
  */
-export function SideNav({ email, appName, badge, home, groups, tabs, logoutAction, logoutLabel = "Log out" }: {
+export function SideNav({ email, appName, badge, home, groups, tabs, logoutAction, logoutLabel = "Log out", menuTab = true }: {
   email: string; appName: string; badge?: string; home: string; groups: NavGroup[]; tabs?: NavGroup["items"]; logoutAction: string; logoutLabel?: string;
+  /** Adds a "Menu" button to the bottom bar. The top bar always has one. */ menuTab?: boolean;
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -42,7 +43,7 @@ export function SideNav({ email, appName, badge, home, groups, tabs, logoutActio
             {g.items.map(([href, label, icon]) => (
               <li key={href}>
                 <Link href={href} onClick={tap(href)} aria-current={isActive(href) ? "page" : undefined}
-                  className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-[15px] font-semibold transition-colors active:bg-line ${isActive(href) ? "bg-primary-soft text-primary" : "text-ink/80 hover:bg-ground"}`}>
+                  className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-[15px] font-semibold transition-colors active:bg-line ${isActive(href) ? "bg-ink text-white" : "text-ink/80 hover:bg-ground"}`}>
                   <LinkIcon name={icon} size={18} strokeWidth={2} />{label}
                 </Link>
               </li>
@@ -81,24 +82,29 @@ export function SideNav({ email, appName, badge, home, groups, tabs, logoutActio
         </button>
       </header>
 
-      {/* Phone bottom tabs: the main places one tap away, plus Menu for everything else */}
+      {/* Phone bottom tabs: a floating light bar; the page you're on is a small dark pill */}
       {tabs && (
-        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-          <ul className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}>
-            {tabs.map(([href, label, icon]) => (
-              <li key={href}>
-                <Link href={href} onClick={tap(href)} aria-current={isActive(href) ? "page" : undefined}
-                  className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold whitespace-nowrap transition-colors active:bg-ground ${isActive(href) ? "text-primary" : "text-ink/60"}`}>
-                  <LinkIcon name={icon} size={22} strokeWidth={isActive(href) ? 2.4 : 2} />{label}
-                </Link>
+        <nav aria-label="Main" className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 rounded-full border border-line bg-surface/95 p-1.5 shadow-[var(--shadow-md)] backdrop-blur md:hidden">
+          <ul className="flex h-[52px] gap-1">
+            {tabs.map(([href, label, icon]) => {
+              const on = isActive(href);
+              return (
+                <li key={href} className={on ? "flex-[1.6]" : "flex-1"}>
+                  <Link href={href} onClick={tap(href)} aria-current={on ? "page" : undefined} aria-label={on ? undefined : label} title={label}
+                    className={`flex h-full items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors ${on ? "bg-ink text-white" : "text-muted active:bg-ground"}`}>
+                    <LinkIcon name={icon} size={20} strokeWidth={2.1} />{on && label}
+                  </Link>
+                </li>
+              );
+            })}
+            {menuTab && (
+              <li className="flex-1">
+                <button type="button" onClick={() => setOpen(true)} aria-controls="side-drawer" aria-expanded={open} aria-label="Menu"
+                  className="flex h-full w-full items-center justify-center rounded-full text-muted transition-colors active:bg-ground">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+                </button>
               </li>
-            ))}
-            <li>
-              <button type="button" onClick={() => setOpen(true)} aria-controls="side-drawer" aria-expanded={open}
-                className={`flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors active:bg-ground ${open ? "text-primary" : "text-ink/60"}`}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>Menu
-              </button>
-            </li>
+            )}
           </ul>
         </nav>
       )}

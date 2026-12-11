@@ -17,7 +17,7 @@ export function ExplainerVideo({ src, poster, minutes = "1 min" }: { src: string
   };
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-[28px] bg-[#0E2A24] shadow-[0_30px_80px_rgba(14,42,36,0.25)]">
+    <div className="relative aspect-video w-full overflow-hidden rounded-[28px] bg-[#161B22] shadow-[0_30px_80px_rgba(14,42,36,0.25)]">
       <video
         ref={ref}
         className="absolute inset-0 h-full w-full"
@@ -33,11 +33,11 @@ export function ExplainerVideo({ src, poster, minutes = "1 min" }: { src: string
         <button
           type="button"
           onClick={start}
-          className="group absolute inset-0 flex items-center justify-center bg-[#0E2A24]/10 transition hover:bg-[#0E2A24]/20"
+          className="group absolute inset-0 flex items-center justify-center bg-[#161B22]/10 transition hover:bg-[#161B22]/20"
           aria-label="Play the video: how Poveon works"
         >
-          <span className="flex items-center gap-3 rounded-full bg-[#FFD166] py-3 pr-6 pl-3 text-[16px] font-bold whitespace-nowrap text-[#10221D] shadow-[0_14px_40px_rgba(0,0,0,0.3)] transition group-hover:scale-105 md:py-4 md:pr-8 md:pl-4 md:text-[18px]">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#10221D] md:h-14 md:w-14" aria-hidden="true">
+          <span className="flex items-center gap-3 rounded-full bg-[#FFD166] py-3 pr-6 pl-3 text-[16px] font-bold whitespace-nowrap text-[#161B22] shadow-[0_14px_40px_rgba(0,0,0,0.3)] transition group-hover:scale-105 md:py-4 md:pr-8 md:pl-4 md:text-[18px]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#161B22] md:h-14 md:w-14" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="#FFD166"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>
             </span>
             <span className="md:hidden">Watch · {minutes}</span>

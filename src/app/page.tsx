@@ -29,10 +29,10 @@ const FINDINGS: [string, string][] = [
 ];
 
 const STATS: { big: string; small: string; bg: string; ink: string }[] = [
-  { big: "10", small: "minutes, on your phone", bg: "bg-[#FFD166]", ink: "text-[#10221D]" },
+  { big: "10", small: "minutes, on your phone", bg: "bg-[#FFD166]", ink: "text-[#161B22]" },
   { big: "8", small: "results, in plain words", bg: "bg-[#D9452B]", ink: "text-white" },
   { big: "50", small: "health personalities to discover", bg: "bg-[#1D2A4D]", ink: "text-white" },
-  { big: "0", small: "needles. Just questions", bg: "bg-[#8FD3BF]", ink: "text-[#10221D]" },
+  { big: "0", small: "needles. Just questions", bg: "bg-[#8FD3BF]", ink: "text-[#161B22]" },
 ];
 
 const SHOWCASE: PersonalityId[] = ["sunny-lion", "cool-owl", "jollof-baobab", "curious-cheetah"];
@@ -63,7 +63,7 @@ export default async function HomePage() {
   return (
     <main className="w-full">
       {/* ---------------- Hero: dark, big and confident ---------------- */}
-      <div className="bg-[#0E2A24] text-white">
+      <div className="bg-[#161B22] text-white">
         <SiteHeader />
 
         <section className={`${wrap} grid items-center gap-10 pt-8 pb-14 md:grid-cols-[1.15fr_1fr] md:gap-14 md:pt-16 md:pb-24`}>
@@ -95,7 +95,7 @@ export default async function HomePage() {
             <div className="relative aspect-[5/4] overflow-hidden rounded-[28px] bg-black">
               <Image src="/photos/celebrate.jpg" alt="A smiling man celebrating" fill priority sizes="(min-width: 768px) 45vw, 100vw" className="object-cover object-[60%_40%]" />
             </div>
-            <div className="pv-bob absolute top-12 -left-2 rotate-[-4deg] rounded-[18px] bg-[#FFD166] px-4 py-3 text-[#10221D] shadow-[0_14px_30px_rgba(0,0,0,0.35)] md:top-16 md:-left-10 md:px-5 md:py-4">
+            <div className="pv-bob absolute top-12 -left-2 rotate-[-4deg] rounded-[18px] bg-[#FFD166] px-4 py-3 text-[#161B22] shadow-[0_14px_30px_rgba(0,0,0,0.35)] md:top-16 md:-left-10 md:px-5 md:py-4">
               <p className="text-[12px] font-semibold opacity-75">Days you&apos;ve been alive</p>
               <p className="mt-1 font-display text-[26px] leading-none font-bold tracking-tight md:text-[34px]">11,688</p>
             </div>
@@ -196,9 +196,9 @@ export default async function HomePage() {
         <div className={`${wrap} grid items-center gap-10 py-16 md:grid-cols-[1.2fr_1fr] md:py-24`}>
           <Reveal>
             <p className={`${label} text-[#D9452B]`}>30 seconds, no sign-up</p>
-            <h2 id="numbers" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] text-[#10221D] md:text-[56px]">How many times has your heart beaten?</h2>
-            <p className="mt-4 max-w-md text-[17px] text-[#10221D]/70">Breaths, blinks, how far you&apos;ve walked and more, worked out from your birthday. Get a card to share. Your age never shows.</p>
-            <Link href="/numbers" className="mt-8 inline-flex h-13 items-center gap-2 rounded-full bg-[#10221D] px-7 py-3.5 text-[16px] font-bold whitespace-nowrap text-white transition-transform hover:-translate-y-0.5">
+            <h2 id="numbers" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] text-[#161B22] md:text-[56px]">How many times has your heart beaten?</h2>
+            <p className="mt-4 max-w-md text-[17px] text-[#161B22]/70">Breaths, blinks, how far you&apos;ve walked and more, worked out from your birthday. Get a card to share. Your age never shows.</p>
+            <Link href="/numbers" className="mt-8 inline-flex h-13 items-center gap-2 rounded-full bg-[#161B22] px-7 py-3.5 text-[16px] font-bold whitespace-nowrap text-white transition-transform hover:-translate-y-0.5">
               Show my numbers <Icon name="arrowRight" size={18} strokeWidth={2.4} />
             </Link>
           </Reveal>
@@ -240,7 +240,7 @@ export default async function HomePage() {
       </section>
 
       {/* ---------------- How it works ---------------- */}
-      <section className="bg-[#0E2A24] text-white" aria-labelledby="how">
+      <section className="bg-[#161B22] text-white" aria-labelledby="how">
         <div className={`${wrap} py-16 md:py-24`}>
           <div className="grid items-center gap-8 md:grid-cols-[1fr_1fr] md:gap-16">
             <Reveal>
@@ -275,10 +275,10 @@ export default async function HomePage() {
             <h2 id="family" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] md:text-[56px]">Do it for yourself. And do it for your family member.</h2>
             <p className="mt-4 max-w-md text-[17px] leading-relaxed text-muted">The people who raised you deserve to walk into their next check-up knowing what to ask. Ten minutes, no needles, and the questions are simple enough to answer together.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/family-check" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#136F58] px-6 py-3.5 text-[16px] font-semibold text-white transition hover:bg-[#10221D]">
+              <Link href="/family-check" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-6 py-3.5 text-[16px] font-semibold text-white transition hover:bg-primary-hover">
                 <Icon name="family" size={20} strokeWidth={2} /> Check on someone you love
               </Link>
-              <a href={whatsappShareLink(`I just checked my health on ${site.appName}. Ten minutes, no needles. Do yours too: ${site.siteUrl}`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#10221D] px-6 py-3.5 text-[16px] font-semibold text-white transition hover:bg-[#136F58]">
+              <a href={whatsappShareLink(`I just checked my health on ${site.appName}. Ten minutes, no needles. Do yours too: ${site.siteUrl}`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line-strong bg-surface px-6 py-3.5 text-[16px] font-semibold text-ink transition hover:border-ink/40">
                 <Icon name="whatsapp" className="h-5 w-5" /> Send it on WhatsApp
               </a>
             </div>
@@ -347,18 +347,18 @@ export default async function HomePage() {
 
       {/* ---------------- Privacy + last call ---------------- */}
       <PatternStrip />
-      <section className="bg-[#FFD166] text-[#10221D]" aria-labelledby="private">
+      <section className="bg-[#FFD166] text-[#161B22]" aria-labelledby="private">
         <div className={`${wrap} grid items-end gap-8 py-16 md:grid-cols-[1.4fr_1fr] md:py-24`}>
           <Reveal>
             <p className={`${label} opacity-70`}>Private by design</p>
-            <h2 id="private" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] text-[#10221D] md:text-[56px]">Your answers are yours.</h2>
+            <h2 id="private" className="mt-4 text-[38px] leading-[1.02] font-bold tracking-[-0.02em] text-[#161B22] md:text-[56px]">Your answers are yours.</h2>
             <p className="mt-4 max-w-lg text-[17px] leading-relaxed opacity-80">
               They stay on your phone until you ask for your results. We keep them under the Nigeria Data Protection Act, never sell them, and you can delete them at any time.{" "}
               <Link href="/privacy" className="font-semibold underline underline-offset-2">Privacy notice</Link>
             </p>
           </Reveal>
           <Reveal delay={150} className="w-full md:max-w-sm md:justify-self-end">
-            <div className="pv-photo relative mb-6 aspect-[3/2] overflow-hidden rounded-[24px] ring-4 ring-[#10221D]">
+            <div className="pv-photo relative mb-6 aspect-[3/2] overflow-hidden rounded-[24px] ring-4 ring-[#161B22]">
               <Image src="/photos/stretch.jpg" alt="A smiling woman stretching" fill sizes="(min-width: 768px) 30vw, 100vw" className="object-cover object-[55%_30%]" />
             </div>
             <StartButton compact tone="ink" />

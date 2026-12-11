@@ -20,8 +20,8 @@ export function HomeBoxes({ boxes }: { boxes: Box[] }) {
     <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {boxes.map((b) => {
         const kind = b.look && b.look !== "dark" && b.look !== "sun" ? KIND_LOOK[b.look] : null;
-        const cls = b.look === "dark" ? "bg-[#0E2A24] text-white" : b.look === "sun" ? "bg-[#FFD166] text-[#10221D]" : kind ? `${kind.bg} ${kind.ink}` : "border border-line bg-surface text-ink";
-        const chip = b.look === "dark" ? "bg-[#D9452B] text-white" : b.look === "sun" ? "bg-[#10221D]/10" : kind ? kind.soft : "bg-primary-soft text-primary";
+        const cls = b.look === "dark" ? "bg-[#161B22] text-white" : b.look === "sun" ? "bg-[#FFD166] text-[#161B22]" : kind ? `${kind.bg} ${kind.ink}` : "border border-line bg-surface text-ink";
+        const chip = b.look === "dark" ? "bg-[#D9452B] text-white" : b.look === "sun" ? "bg-[#161B22]/10" : kind ? kind.soft : "bg-primary-soft text-primary";
         const soft = b.look || kind ? "opacity-75" : "text-muted";
         return (
           <li key={b.href + b.label} className={b.wide ? "col-span-2" : "min-w-0"}>

@@ -290,7 +290,7 @@ function Change({ value }: { value: number | null }) {
 
 function Stat({ label, value, sub, change, before, big }: { label: string; value: string; sub?: string; change: number | null; before: string | null; big?: boolean }) {
   return (
-    <Card className={big ? "bg-[linear-gradient(135deg,#0E2A24,#136F58)] text-white" : ""}>
+    <Card className={big ? "bg-[linear-gradient(135deg,#161B22,#136F58)] text-white" : ""}>
       <p className={`text-sm font-medium ${big ? "text-white/75" : "text-muted"}`}>{label}</p>
       <p className="font-display text-3xl font-semibold tabular">{value}</p>
       {sub && <p className={`text-xs font-medium ${big ? "text-white/70" : "text-subtle"}`}>{sub}</p>}

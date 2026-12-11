@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const next = typeof sp.next === "string" && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : "/account";
   return (
     <main className="w-full pb-16">
-      <div className="bg-[#0E2A24] text-white">
+      <div className="bg-[#161B22] text-white">
         <header className="mx-auto flex w-full max-w-[430px] items-center px-6 py-5 text-white"><Logo /></header>
         <div className="mx-auto w-full max-w-[430px] px-6 pt-4 pb-10">
           <p className={`${EYEBROW} text-[#8FD3BF]`}>Your Poveon account</p>
