@@ -10,7 +10,7 @@
  */
 import type { IconName } from "@/components/icons";
 
-export type ToolNeed = "stress" | "sleep" | "heart" | "food" | "habits" | "family";
+export type ToolNeed = "stress" | "sleep" | "heart" | "food" | "habits" | "family" | "ears";
 export type ToolAccess = "free" | "preview" | "plus";
 
 export interface Tool {
@@ -41,6 +41,7 @@ export const NEEDS: { id: ToolNeed; title: string; sub: string }[] = [
   { id: "sleep", title: "Sleep", sub: "Fall asleep faster and wake up rested." },
   { id: "heart", title: "Heart and blood pressure", sub: "Know your real numbers and bring them down." },
   { id: "food", title: "Food, sugar and lab results", sub: "Make sense of what you eat and what your tests say." },
+  { id: "ears", title: "Ringing in the ears", sub: "Calm the noise and take back your attention." },
   { id: "habits", title: "Daily habits", sub: "Small steps, every day, that add up." },
   { id: "family", title: "Family", sub: "Look after the people you love, even from far away." },
 ];
@@ -75,6 +76,12 @@ export const TOOLS: Tool[] = [
     tint: "#EFEDFE", ink: "#4B3FC2", time: "2–4 min", access: "free",
     why: "Slow breathing and relaxing tense muscles lower stress. These tracks guide you through both, eyes open, made for sitting in traffic.",
     source: "Jacobson E, progressive relaxation; Zaccaro A, et al. 2018.",
+  },
+  {
+    slug: "tinnitus", name: "Tinnitus Relief", tagline: "6 weeks of CBT to calm ringing in the ears.", need: "ears", icon: "ear",
+    tint: "#E6F0FB", ink: "#1F5FA8", time: "6 weeks", access: "preview", freePart: "The bother check, calming sounds and week 1",
+    why: "CBT for tinnitus: learn how the sound works, relax your body, answer worrying thoughts and practise moving your attention, with calming sounds to soften the ringing. It has the best evidence for making tinnitus bother you less, and doctors recommend it.",
+    source: "NICE guideline NG155, Tinnitus, 2020; Fuller T, et al. Cochrane review 2020.",
   },
   {
     slug: "sleep-reset", name: "Sleep Reset", tagline: "6 weeks to fall asleep faster and stay asleep.", need: "sleep", icon: "moon",

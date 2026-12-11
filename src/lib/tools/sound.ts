@@ -56,33 +56,46 @@ export function chime(high = false) {
   }
 }
 
-let bed: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+let bed: { stop: (at: number) => void; gain: GainNode } | null = null;
 
-/** Starts the quiet music bed (a slow, warm chord on a loop), fading in. */
+/** A warm, slow chord (A, E, A, C sharp, E), made on the phone so it never jumps when it repeats. */
+const BED_NOTES: [number, number][] = [[110, 0.05], [164.8, 0.035], [220, 0.025], [277.2, 0.012], [329.6, 0.01]];
+
+/** Starts the quiet music bed, fading in. It gently swells and settles every 16 seconds. */
 export async function startBed(level = 0.55) {
   if (!soundOn() || bed) return;
   const c = audioCtx();
   if (!c) return;
-  void c.resume();
-  const b = await load(c, "/audio/tools/calm-bed.mp3");
-  if (!b || bed || !soundOn()) return;
+  await c.resume().catch(() => {});
+  if (bed || !soundOn()) return;
+  const t = c.currentTime;
   const gain = c.createGain();
-  gain.gain.setValueAtTime(0, c.currentTime); gain.gain.linearRampToValueAtTime(level, c.currentTime + 2.5);
+  gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(level * 6, t + 3);
   gain.connect(c.destination);
-  const src = c.createBufferSource();
-  src.buffer = b; src.loop = true; src.connect(gain); src.start();
-  bed = { src, gain };
+  const swell = c.createGain(); swell.gain.value = 0.72;
+  const lfo = c.createOscillator(); lfo.frequency.value = 1 / 16;
+  const depth = c.createGain(); depth.gain.value = 0.28;
+  lfo.connect(depth); depth.connect(swell.gain);
+  const filter = c.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 900;
+  swell.connect(filter); filter.connect(gain);
+  const oscs = BED_NOTES.map(([f, v]) => {
+    const o = c.createOscillator(); o.type = "sine"; o.frequency.value = f;
+    const g = c.createGain(); g.gain.value = v; o.connect(g); g.connect(swell); o.start(t);
+    return o;
+  });
+  lfo.start(t);
+  bed = { gain, stop: (at) => { for (const o of [...oscs, lfo]) { try { o.stop(at); } catch {} } } };
 }
 
 /** Fades the music bed out. */
 export function stopBed(fade = 2.5) {
   const c = audioCtx();
   if (!bed || !c) { bed = null; return; }
-  const { src, gain } = bed;
+  const { stop, gain } = bed;
   bed = null;
   const t = c.currentTime;
   gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0, t + fade);
-  try { src.stop(t + fade + 0.1); } catch {}
+  stop(t + fade + 0.1);
 }
 
 // Phones only let sound start inside a tap. Unlock it on the first tap anywhere on the page, so a

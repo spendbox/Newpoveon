@@ -1,0 +1,11 @@
+import type { Metadata } from "next";
+import { ToolPage } from "@/components/tools/shell";
+import { toolBySlug } from "@/lib/tools/registry";
+import { Tinnitus } from "./tinnitus";
+
+const tool = toolBySlug("tinnitus")!;
+export const metadata: Metadata = { title: `${tool.name}: ${tool.tagline}`, description: tool.why };
+
+export default function Page() {
+  return <ToolPage tool={tool}><Tinnitus /></ToolPage>;
+}
