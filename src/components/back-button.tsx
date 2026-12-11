@@ -3,12 +3,12 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useRouter } from "@/lib/router";
 import { Icon } from "@/components/icons";
+import { looksSignedIn as signedIn } from "@/components/home-link";
 
 const KEY = "poveon.trail.v1";
 const read = (): string[] => {
   try { return JSON.parse(sessionStorage.getItem(KEY) ?? "[]") as string[]; } catch { return []; }
 };
-const signedIn = () => /(?:^|; )sb-[^=]+-auth-token(?:\.0)?=/.test(document.cookie);
 
 /**
  * Remembers the pages visited on Poveon in this tab (put once in the root layout), so the back

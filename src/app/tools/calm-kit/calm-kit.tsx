@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { Button } from "@/components/buttons";
-import { Breather, Card, Choices, Hint, PATTERNS, Progress, SavedHere, StepTitle } from "@/components/tools/ui";
+import { Breather, Card, Choices, Hint, PATTERNS, Progress, SavedHere, SoundToggle, StepTitle } from "@/components/tools/ui";
+import { say, startBed, stopBed } from "@/lib/tools/sound";
 import { today, uid, useToolState } from "@/lib/tools/store";
 
 type Kit = "breathe" | "ground" | "unclench" | "worry";
@@ -70,6 +71,9 @@ function Ground() {
   const [i, setI] = useState(0);
   const [ticks, setTicks] = useState(0);
   const s = SENSES[i];
+  // The calm voice reads each step, over quiet music.
+  useEffect(() => { void startBed(0.45); return () => stopBed(); }, []);
+  useEffect(() => { void say(i < SENSES.length ? `ground-${SENSES[i].n}` : "ground-end"); if (i >= SENSES.length) stopBed(5); }, [i]);
   if (i >= SENSES.length) return (
     <Card className="!bg-good-bg text-center">
       <Icon name="check" size={32} strokeWidth={2.6} className="mx-auto text-good-text" />
@@ -87,6 +91,7 @@ function Ground() {
         <p className="mt-2 text-[15px] text-muted">{s.hint}</p>
       </div>
       <p className="mt-6 text-center text-[14px] font-semibold text-muted">Tap a dot as you name each one, in your head or out loud.</p>
+      <div className="mt-3 flex justify-center"><SoundToggle /></div>
       <div className="mt-3 flex justify-center gap-3">
         {Array.from({ length: s.n }, (_, k) => (
           <button key={k} type="button" aria-label={`Found ${k + 1}`} onClick={() => setTicks(Math.max(ticks, k + 1))}
@@ -113,8 +118,14 @@ function Unclench() {
   const [i, setI] = useState(-1);
   const [phase, setPhase] = useState<"tense" | "relax">("tense");
   const [left, setLeft] = useState(5);
+  useEffect(() => () => stopBed(), []);
   useEffect(() => {
-    if (i < 0 || i >= BODY.length) return;
+    if (i < 0) return;
+    if (i >= BODY.length) { void say("unclench-end"); stopBed(5); return; }
+    if (left === 5 && phase === "tense" && i === 0) void startBed(0.45);
+    if (left === (phase === "tense" ? 5 : 10)) {
+      void say(phase === "tense" ? `tense-${i}` : "relax");
+    }
     if (left > 0) { const t = setTimeout(() => setLeft((l) => l - 1), 1000); return () => clearTimeout(t); }
     try { navigator.vibrate?.(30); } catch {}
     // eslint-disable-next-line react-hooks/set-state-in-effect -- timed sequence
@@ -124,6 +135,7 @@ function Unclench() {
     <div>
       <StepTitle title="Unclench" sub="Stress hides in your muscles. Tighten each part for 5 seconds, then let go for 10. It takes 90 seconds." />
       <Button className="w-full" icon="play" onClick={() => setI(0)}>Start</Button>
+      <div className="mt-3 flex justify-center"><SoundToggle /></div>
     </div>
   );
   if (i >= BODY.length) return (

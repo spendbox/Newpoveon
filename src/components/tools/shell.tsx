@@ -5,7 +5,9 @@ import { BackButton } from "@/components/back-button";
 import { PoveonMark } from "@/components/poveon-mark";
 import { READY_TOOLS, type Tool } from "@/lib/tools/registry";
 import { AccountLink } from "@/components/account-link";
+import { HomeLink } from "@/components/home-link";
 import { ForPerson } from "./person";
+import { ToolVideo } from "./tool-video";
 
 /** "Free", "Plus" or "Free to start" pill. */
 export function AccessPill({ tool, onDark = false }: { tool: Tool; onDark?: boolean }) {
@@ -37,7 +39,7 @@ export function ToolsHeader() {
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-3 md:h-16 md:px-8">
         <div className="flex min-w-0 items-center gap-1 md:gap-3">
           <BackButton fallback="/tools" className="hover:bg-surface-2 md:hidden" />
-          <Link href="/" aria-label="Poveon home" className="hidden md:block"><PoveonMark size={28} /></Link>
+          <HomeLink label="Poveon home" className="hidden md:block"><PoveonMark size={28} /></HomeLink>
           <Link href="/tools" className="flex items-center gap-2 rounded-full px-2 py-1.5 text-[15px] font-semibold md:text-[17px]"><span className="md:hidden"><PoveonMark size={22} /></span>Tools</Link>
         </div>
         <nav aria-label="Main" className="flex items-center gap-1">
@@ -89,6 +91,7 @@ export function ToolPage({ tool, children, intro, hideHead = false }: { tool: To
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2"><h1 className="text-[28px] leading-tight font-bold md:text-[34px]">{tool.name}</h1><AccessPill tool={tool} /></div>
                 <p className="mt-1 text-[16px] leading-snug text-muted md:text-[17px]">{intro ?? tool.tagline}</p>
+                {!tool.comingSoon && <ToolVideo tool={tool} />}
               </div>
             </div>
           )}

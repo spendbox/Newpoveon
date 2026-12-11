@@ -1,5 +1,6 @@
 "use client";
 import { usePerson } from "@/lib/tools/person-context";
+import { chime, say, setSoundOn, startBed, stopBed, useSoundOn } from "@/lib/tools/sound";
 /**
  * Small pieces shared by every tool: the Plus gate, cards, choice tiles, number steppers,
  * sliders, a progress bar and the breathing circle. They follow design-reference/DESIGN.md.
@@ -197,6 +198,20 @@ export const PATTERNS: Record<string, { name: string; sub: string; phases: Breat
   box: { name: "Box breathing", sub: "In 4, hold 4, out 4, hold 4.", phases: [{ label: "Breathe in", seconds: 4, scale: 1 }, { label: "Hold", seconds: 4, scale: 1 }, { label: "Breathe out", seconds: 4, scale: 0.55 }, { label: "Hold", seconds: 4, scale: 0.55 }] },
 };
 
+const VOICE_ROUNDS = 3;
+const CUE_FOR: Record<string, string> = { "Breathe in": "in", "Top up": "topup", "Breathe out": "out", "Long breath out": "longout", "Hold": "hold" };
+
+/** The one switch for the calm voice and music in every tool. */
+export function SoundToggle({ dark = false, className = "" }: { dark?: boolean; className?: string }) {
+  const on = useSoundOn();
+  return (
+    <button type="button" aria-pressed={on} onClick={() => setSoundOn(!on)}
+      className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition ${dark ? "bg-white/10 text-white hover:bg-white/20" : "border border-line-strong bg-surface text-ink hover:border-ink/40"} ${className}`}>
+      <Icon name={on ? "sound" : "mute"} size={18} strokeWidth={2.2} />{on ? "Voice and music on" : "Sound off"}
+    </button>
+  );
+}
+
 /** Gentle buzz on phones that support it, when the breath changes. */
 function buzz() { try { navigator.vibrate?.(30); } catch {} }
 
@@ -220,14 +235,19 @@ export function Breather({ pattern = "slow", totalSeconds = 120, running, onDone
     // eslint-disable-next-line react-hooks/set-state-in-effect -- restart the cycle each time it starts
     setI(0); setLeft(totalSeconds); setCount(Math.ceil(phaseLeft));
     buzz();
+    // The voice says each step for the first few breaths, then a soft chime takes over.
+    let rounds = 0;
+    const cue = (k: number) => { if (rounds < VOICE_ROUNDS) void say(CUE_FOR[phases[k].label] ?? "in"); else chime(k === 0); };
+    void startBed();
+    cue(0);
     const t = setInterval(() => {
       phaseLeft -= 0.25; total -= 0.25;
-      if (total <= 0) { clearInterval(t); setLeft(0); done.current?.(); return; }
-      if (phaseLeft <= 0.001) { phase = (phase + 1) % phases.length; phaseLeft = phases[phase].seconds; setI(phase); buzz(); }
+      if (total <= 0) { clearInterval(t); setLeft(0); stopBed(4); void say("end"); done.current?.(); return; }
+      if (phaseLeft <= 0.001) { phase = (phase + 1) % phases.length; if (phase === 0) rounds++; phaseLeft = phases[phase].seconds; setI(phase); buzz(); cue(phase); }
       setCount(Math.max(1, Math.ceil(phaseLeft)));
       setLeft(Math.ceil(total));
     }, 250);
-    return () => clearInterval(t);
+    return () => { clearInterval(t); stopBed(1.5); };
   }, [running, pattern, totalSeconds, phases]);
 
   const p = phases[i];
@@ -244,6 +264,7 @@ export function Breather({ pattern = "slow", totalSeconds = 120, running, onDone
         </div>
       </div>
       <p className={`tabular mt-3 text-[14px] font-semibold ${dark ? "text-white/70" : "text-muted"}`}>{running ? `${mm} left` : PATTERNS[pattern].sub}</p>
+      <SoundToggle dark={dark} className="mt-4" />
     </div>
   );
 }

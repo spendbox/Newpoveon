@@ -1,0 +1,23 @@
+{
+ "in": "5f140e4233",
+ "topup": "91d42a8b74",
+ "out": "10f0411a94",
+ "longout": "8f4ebdc9dd",
+ "hold": "3bd3283228",
+ "begin": "a0a186f87f",
+ "end": "8be15ea77e",
+ "ground-5": "bc466574b4",
+ "ground-4": "7ecd2f4ad5",
+ "ground-3": "1360247397",
+ "ground-2": "e5b10ab866",
+ "ground-1": "42260a7bdb",
+ "ground-end": "28fe01f2b8",
+ "tense-0": "85c2400403",
+ "tense-1": "f94ee9a45b",
+ "tense-2": "3086744644",
+ "tense-3": "6107344b8d",
+ "tense-4": "00d798b96f",
+ "tense-5": "d77db325ea",
+ "relax": "e47381ae70",
+ "unclench-end": "5ac71c59b2"
+}
