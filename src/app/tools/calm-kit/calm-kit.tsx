@@ -27,7 +27,7 @@ export function CalmKit() {
           </button>
         ))}
       </div>
-      <Hint icon="sparkle" title="Not sure? Start with Breathe.">Two minutes of slow breathing is the quickest way to calm your body.</Hint>
+      <Hint icon="wind" title="Not sure? Start with Breathe.">Two minutes of slow breathing is the quickest way to calm your body.</Hint>
     </div>
   );
   return (

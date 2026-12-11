@@ -11,7 +11,7 @@ import { ForPerson } from "./person";
 export function AccessPill({ tool, onDark = false }: { tool: Tool; onDark?: boolean }) {
   if (tool.comingSoon) return <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold whitespace-nowrap ${onDark ? "bg-white/15 text-white" : "bg-lavender-soft text-[#4B3FC2]"}`}>Coming soon</span>;
   if (tool.access === "free") return <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${onDark ? "bg-white/15 text-white" : "bg-good-bg text-good-text"}`}>Free</span>;
-  if (tool.access === "plus") return <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-[12px] font-semibold text-[#FFD166]"><Icon name="sparkle" size={12} strokeWidth={2.4} />Plus</span>;
+  if (tool.access === "plus") return <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-[12px] font-semibold text-[#FFD166]"><Icon name="plus" size={12} strokeWidth={3} />Plus</span>;
   return <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${onDark ? "bg-white/15 text-white" : "bg-sun-soft text-check-text"}`}>Free to start</span>;
 }
 

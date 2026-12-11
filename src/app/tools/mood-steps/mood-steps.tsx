@@ -59,7 +59,7 @@ export function MoodSteps() {
       </Card>
       <ol className="flex flex-col gap-3">
         {WEEKS.map((w, i) => (
-          <li key={w.title} className="flex items-center gap-3"><span className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-[12px] bg-surface-2 text-[11px] leading-none font-semibold text-muted">Week<b className="text-[15px] text-ink">{i + 1}</b></span><span className="text-[16px] font-semibold">{w.title}</span>{i > 0 && <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-[#FFD166]"><Icon name="sparkle" size={10} strokeWidth={2.4} />Plus</span>}</li>
+          <li key={w.title} className="flex items-center gap-3"><span className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-[12px] bg-surface-2 text-[11px] leading-none font-semibold text-muted">Week<b className="text-[15px] text-ink">{i + 1}</b></span><span className="text-[16px] font-semibold">{w.title}</span>{i > 0 && <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-[#FFD166]"><Icon name="plus" size={10} strokeWidth={3} />Plus</span>}</li>
         ))}
       </ol>
       <Hint icon="chart" title="First, a 2-minute check">9 short questions, so you can see your progress every 2 weeks.</Hint>
