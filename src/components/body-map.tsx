@@ -5,9 +5,8 @@ import { LEARN, LEARN_ORDER, type BodyArea, type LearnSlug } from "@/content/lea
 import { STATUS_LABEL, type Status } from "@/lib/scoring/results";
 import { Icon } from "./icons";
 import { AREA_POINTS } from "@/content/body-points";
-import { Mannequin } from "./mannequin";
+import { BodyFigure, ORGANS } from "./body-figure";
 
-const DOT: Record<Status, string> = { good: "bg-primary", check: "bg-sun", act: "bg-coral" };
 const RANK: Record<Status, number> = { good: 0, check: 1, act: 2 };
 const TEXT: Record<Status, string> = { good: "text-good-text", check: "text-check-text", act: "text-act-text" };
 
@@ -34,30 +33,22 @@ export function BodyMap({ mode, results, initial }: { mode: "explore" | "results
   const pick = (a: BodyArea, fromBody: boolean) => {
     setSel(a);
     if (fromBody && typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) {
-      requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
     }
   };
 
   return (
-    <div className="grid items-center gap-6 md:grid-cols-[minmax(0,340px)_1fr] md:gap-10">
-      <div className="relative mx-auto w-full max-w-[300px]">
-        <Mannequin highlight={sel} className="h-auto w-full" />
-        {shown.map((a) => {
-          const p = AREA_POINTS[a];
-          const st = mode === "results" ? worst(a) : null;
-          const active = a === sel;
-          return (
-            <button
-              key={a} type="button" onClick={() => pick(a, true)} aria-pressed={active}
-              aria-label={`${p.label}${st ? `: ${STATUS_LABEL[st]}` : ""}`}
-              className="absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full"
-              style={{ left: `${(p.x / 300) * 100}%`, top: `${(p.y / 560) * 100}%` }}
-            >
-              <span className={`absolute h-7 w-7 rounded-full ${st ? DOT[st] : "bg-primary"} opacity-25 ${active ? "animate-ping" : ""}`} />
-              <span className={`relative h-4 w-4 rounded-full border-[3px] border-surface shadow-[var(--shadow-md)] transition-transform ${st ? DOT[st] : "bg-primary"} ${active ? "scale-125" : ""}`} />
-            </button>
-          );
-        })}
+    <div className="grid items-center gap-6 md:grid-cols-[minmax(0,440px)_1fr] md:gap-10">
+      <div className="mx-auto w-full max-w-[440px]">
+        <BodyFigure
+          selected={sel} onPick={(a) => pick(a, true)} enabled={shown}
+          status={mode === "results" ? Object.fromEntries(shown.map((a) => [a, worst(a)])) : undefined}
+          labels={Object.fromEntries(AREAS.map((a) => {
+            const st = mode === "results" ? worst(a) : null;
+            return [a, `${AREA_POINTS[a].label}${st ? `: ${STATUS_LABEL[st]}` : ""}`];
+          })) as Record<BodyArea, string>}
+        />
+        <p className="mt-1 text-center text-[13px] text-muted">Tap a bubble or an organ</p>
       </div>
 
       <div ref={panel} aria-live="polite" className="scroll-mt-4">
@@ -95,7 +86,7 @@ export function BodyMap({ mode, results, initial }: { mode: "explore" | "results
           {shown.map((a) => (
             <button key={a} type="button" onClick={() => pick(a, false)} aria-pressed={a === sel}
               className={`min-h-[36px] rounded-full border px-3 text-[13px] font-medium transition-colors ${a === sel ? "border-ink bg-ink text-white" : "border-line bg-surface text-muted hover:text-ink"}`}>
-              {AREA_POINTS[a].label}
+              <span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: ORGANS[a].color }} />{AREA_POINTS[a].label}
             </button>
           ))}
         </div>

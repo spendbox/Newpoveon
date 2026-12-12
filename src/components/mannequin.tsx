@@ -48,11 +48,13 @@ const LAST = RIGHT.length - 1;
 const ARM_FROM = 5, ARM_TO = 12; // the person's left arm (viewer's right) moves on its own
 
 /** Head, drawn separately so it can turn gently. */
-const HEAD = `M${f(START)}${fwd(0, 1)} C158 95 142 95 137 87${back(0, 1)}Z`;
+export const HEAD = `M${f(START)}${fwd(0, 1)} C158 95 142 95 137 87${back(0, 1)}Z`;
 /** Neck to feet, without the moving arm (a soft edge runs from shoulder to armpit, hidden under the arm). */
 const BODY = `M${f(startOf(2))}${fwd(2, 4)} C212 154 200 158 ${f(RIGHT[ARM_TO][2])}${fwd(ARM_TO + 1, LAST)}${back(2, LAST)}Z`;
 /** The moving arm: its top tucks inside the shoulder. */
 const ARM = `M${f(startOf(ARM_FROM))}${fwd(ARM_FROM, ARM_TO)} C196 150 204 140 209 136 C213 139 215 144 ${f(startOf(ARM_FROM))}Z`;
+/** The whole body below the head, both arms included (for still figures). */
+export const BODY_OUTLINE = `M${f(startOf(2))}${fwd(2, LAST)}${back(2, LAST)}Z`;
 const ARM_EDGE = `M${f(startOf(ARM_FROM))}${fwd(ARM_FROM, ARM_TO)}`;
 
 /**
