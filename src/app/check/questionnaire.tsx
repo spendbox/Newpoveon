@@ -277,7 +277,7 @@ export function Questionnaire() {
           </button>
         )}
         <span className="flex items-center gap-2">
-          <BodyProgress done={Object.fromEntries(states.map((x) => [x.key, x.done])) as Record<ChapterKey, boolean>} current={section} className="h-10 w-8" />
+          <BodyProgress done={Object.fromEntries(states.map((x) => [x.key, x.done])) as Record<ChapterKey, boolean>} current={section} className="h-14 w-6" />
           <span className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">{CHAPTERS[chapter].title}</span>
         </span>
         <Link href="/doctor" aria-label={HELP.label} className="flex h-11 items-center gap-1.5 rounded-full border border-line bg-surface pr-3.5 pl-1.5 text-[13px] font-medium hover:bg-surface-2">

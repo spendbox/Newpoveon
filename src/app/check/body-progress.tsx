@@ -1,56 +1,75 @@
 "use client";
+import { useId } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { ChapterKey } from "@/lib/chapters";
+import type { BodyArea } from "@/content/learn";
+import { ORGANS } from "@/components/body-figure";
+import { BODY_OUTLINE, HEAD } from "@/components/mannequin";
 
 const OFF = "#D5DAE2";
-const BASE_OFF = "#E2E6EC";
+
+/** Which organs each section lights up. About you fills the body itself (and the waist). */
+const LIGHTS: Record<ChapterKey, BodyArea[]> = {
+  you: ["waist"],
+  heart: ["heart", "bp", "sugar", "kidneys", "lungs"],
+  day: ["legs", "liver"],
+  nights: ["sleep"],
+  mind: ["mind"],
+};
 
 /**
- * A little body that fills in as the check is answered: About you fills the body, the heart turns
- * red, the legs go green for your day, a moon rises for your nights and sparks appear for your mind.
- * Progress you watch, not a count. The part being answered right now gently pulses.
+ * The same organ body as the body map, filling in as the check is answered: About you fills the body,
+ * then each section lights up the organs it looks at. Progress you watch, not a count.
+ * The part being answered right now gently pulses; a part just finished pops in.
  */
 export function BodyProgress({ done, current = null, glow = null, className = "", label }: {
-  /** Which sections are done, in section order: you, heart, day, nights, mind. */
+  /** Which sections are done. */
   done: Record<ChapterKey, boolean>;
-  /** The section being answered: its part pulses. */
+  /** The section being answered: its organs pulse. */
   current?: ChapterKey | null;
-  /** A part that has just been filled: it pops in. */
+  /** A section that has just been finished: its organs pop in. */
   glow?: ChapterKey | null;
   className?: string;
   label?: string;
 }) {
   const reduce = useReducedMotion();
-  const base = done.you ? "#C9D6EA" : BASE_OFF;
-  const part = (key: ChapterKey) => ({
+  const u = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const id = (n: string) => `${n}-${u}`;
+  const motionFor = (key: ChapterKey) => ({
     ...(current === key && !reduce ? { animate: { opacity: [1, 0.35, 1] }, transition: { duration: 1.6, repeat: Infinity } } : {}),
     ...(glow === key && !reduce ? { initial: { scale: 0.3, opacity: 0 }, animate: { scale: 1, opacity: 1 }, transition: { type: "spring" as const, stiffness: 260, damping: 12, delay: 0.6 } } : {}),
     style: { transformBox: "fill-box" as const, transformOrigin: "center" },
   });
+  const skin = done.you ? `url(#${id("skin")})` : "#E8EBF0";
+
   return (
-    <svg viewBox="0 0 120 150" className={className} role="img" aria-label={label ?? "Your check so far"}>
-      {/* The body: filled once About you is done */}
-      <motion.g {...part("you")}>
-        <circle cx="60" cy="27" r="14" fill={base} />
-        <rect x="40" y="46" width="40" height="50" rx="15" fill={base} />
-        <rect x="26" y="50" width="11" height="40" rx="5.5" fill={base} />
-        <rect x="83" y="50" width="11" height="40" rx="5.5" fill={base} />
+    <svg viewBox="50 6 200 556" className={className} role="img" aria-label={label ?? "Your check so far"}>
+      <defs>
+        <linearGradient id={id("skin")} gradientUnits="userSpaceOnUse" x1="0" x2="300" y1="0" y2="0">
+          <stop offset="0" stopColor="#C9D6EA" /><stop offset=".5" stopColor="#EEF2F8" /><stop offset="1" stopColor="#C9D6EA" />
+        </linearGradient>
+        <clipPath id={id("body")}><path d={BODY_OUTLINE} /></clipPath>
+        <clipPath id={id("head")}><path d={HEAD} /></clipPath>
+      </defs>
+      <motion.g {...motionFor("you")}>
+        <path d={BODY_OUTLINE} fill={skin} stroke="#c9d3e2" strokeWidth="3" />
+        <path d={HEAD} fill={skin} stroke="#c9d3e2" strokeWidth="3" />
       </motion.g>
-      {/* Legs: your day */}
-      <motion.g {...part("day")}>
-        <rect x="44" y="94" width="14" height="48" rx="7" fill={done.day ? "#8FD3BF" : base} />
-        <rect x="62" y="94" width="14" height="48" rx="7" fill={done.day ? "#8FD3BF" : base} />
-      </motion.g>
-      {/* Heart */}
-      <motion.path {...part("heart")} d="M66 74c-5-3.6-9-7-9-11.2a4.6 4.6 0 0 1 9-1.4 4.6 4.6 0 0 1 9 1.4c0 4.2-4 7.6-9 11.2z" fill={done.heart ? "#E2553A" : OFF} />
-      {/* Moon: your nights */}
-      <motion.path {...part("nights")} d="M104 12a10 10 0 1 0 8 15 8 8 0 0 1-8-15z" fill={done.nights ? "#5B7FBF" : OFF} />
-      {/* Sparks: your mind */}
-      <motion.g {...part("mind")} fill={done.mind ? "#FFC23D" : OFF}>
-        <path d="M36 10l1.8 4.2L42 16l-4.2 1.8L36 22l-1.8-4.2L30 16l4.2-1.8z" />
-        <path d="M84 2l1.3 3L88 6.3l-2.7 1.2L84 10.5l-1.3-3L80 6.3l2.7-1.3z" />
-        <circle cx="26" cy="30" r="2.4" />
-      </motion.g>
+      {(Object.keys(LIGHTS) as ChapterKey[]).map((key) => (
+        <motion.g key={key} {...motionFor(key)}>
+          {LIGHTS[key].map((a) => {
+            const o = ORGANS[a];
+            const fill = done[key] ? o.color : OFF;
+            const clip = `url(#${id(a === "mind" ? "head" : "body")})`;
+            return o.band
+              ? <path key={a} d={o.band} fill="none" stroke={fill} strokeWidth="7" strokeDasharray="3 8" strokeLinecap="round" clipPath={clip} />
+              : <g key={a} clipPath={clip}>
+                  <path d={o.d} fill={fill} opacity={a === "legs" ? 0.7 : 1} />
+                  {o.detail && done[key] && <path d={o.detail} fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity=".85" />}
+                </g>;
+          })}
+        </motion.g>
+      ))}
     </svg>
   );
 }
