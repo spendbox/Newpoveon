@@ -4,7 +4,9 @@ import { Icon, type IconName } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { HELP } from "@/lib/help";
 import { CHAPTERS, type ChapterKey } from "@/lib/chapters";
-import { nextSection, type SectionState } from "@/lib/sections";
+import { nextSection, sectionTeaser, type SectionState } from "@/lib/sections";
+import type { Answers } from "@/lib/questions";
+import { BodyProgress } from "./body-progress";
 import { Guide } from "./guide";
 
 const ICON: Record<ChapterKey, IconName> = { you: "user", heart: "heart", day: "run", nights: "moon", mind: "mind" };
@@ -20,8 +22,8 @@ const ABOUT: Record<ChapterKey, string> = {
  * The check in sections: a card for each one, showing what's done and what's left.
  * People answer one section, then come back for the rest whenever they like.
  */
-export function SectionHub({ states, name, shell, onOpen, onResults, onClose }: {
-  states: SectionState[]; name?: string; shell: string;
+export function SectionHub({ states, answers, name, shell, onOpen, onResults, onClose }: {
+  states: SectionState[]; answers: Answers; name?: string; shell: string;
   onOpen: (key: ChapterKey) => void; onResults: () => void; onClose: () => void;
 }) {
   const doneCount = states.filter((s) => s.done).length;
@@ -48,15 +50,13 @@ export function SectionHub({ states, name, shell, onOpen, onResults, onClose }: 
 
       <div className="mt-6"><Guide key={doneCount} lines={lines} /></div>
 
-      <div className="mt-6" role="progressbar" aria-valuemin={0} aria-valuemax={states.length} aria-valuenow={doneCount} aria-label={`${doneCount} of ${states.length} sections done`}>
-        <div className="flex gap-1.5">
-          {states.map((s) => (
-            <span key={s.key} className="relative h-2 flex-1 overflow-hidden rounded-full bg-line">
-              <span className="absolute inset-y-0 left-0 rounded-full bg-ink transition-[width] duration-500" style={{ width: `${s.done ? 100 : s.total ? Math.round((s.answered / s.total) * 100) : 0}%` }} />
-            </span>
-          ))}
+      <div className="mt-6 flex items-center gap-4 rounded-[24px] border border-white bg-surface/80 p-4 shadow-[var(--shadow-sm)]">
+        <BodyProgress done={Object.fromEntries(states.map((x) => [x.key, x.done])) as Record<ChapterKey, boolean>} current={allDone ? null : next?.key ?? null}
+          className="h-[104px] w-[84px] shrink-0" label={`${doneCount} of ${states.length} sections done`} />
+        <div>
+          <p className="text-[17px] leading-snug font-semibold">{allDone ? "Your body is all filled in" : `${doneCount} of ${states.length} sections done`}</p>
+          <p className="mt-1 text-[14px] leading-snug text-muted">{allDone ? "Every result is ready to see." : "Each section lights up a part. Fill them all to see your results."}</p>
         </div>
-        <p className="mt-2 text-[13px] font-semibold text-muted">{doneCount} of {states.length} sections done</p>
       </div>
 
       <ul className="mt-5 flex flex-col gap-2.5">
@@ -74,7 +74,7 @@ export function SectionHub({ states, name, shell, onOpen, onResults, onClose }: 
                 <span className="min-w-0 flex-1">
                   <span className="block text-[16px] leading-snug font-semibold">{CHAPTERS[s.index].title}</span>
                   <span className="mt-0.5 block text-[13px] leading-snug text-muted">
-                    {s.done ? "Done · tap to change your answers"
+                    {s.done ? `${sectionTeaser(s.key, answers)[0]} is ready · tap to change answers`
                       : locked ? "Opens after About you"
                       : s.started ? `${s.answered} of ${s.total} answered · about ${s.minutes} min left`
                       : `${ABOUT[s.key]} · about ${s.minutes} min`}

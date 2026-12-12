@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { beatsAt, buildScreens, chapterOf, CHAPTERS, factsFor, minutesLeft, words } from "./chapters";
-import { nextSection, sectionStates } from "./sections";
+import { nextSection, sectionStates, sectionTeaser } from "./sections";
 import { QUESTIONS, visibleQuestions } from "./questions";
 
 describe("sections", () => {
@@ -18,6 +18,16 @@ describe("sections", () => {
     expect(st[0].done).toBe(true);
     expect(st[1].done).toBe(false);
     expect(nextSection(st)?.key).toBe("heart");
+  });
+});
+
+describe("section teasers", () => {
+  it("names heart age only when it can be worked out", () => {
+    expect(sectionTeaser("heart", { dob: "1980-01-01", bp_known: "yes", cvd_history: "no" })[0]).toBe("Your heart age");
+    expect(sectionTeaser("heart", { dob: "2005-01-01", bp_known: "yes", cvd_history: "no" })[0]).toBe("Your blood pressure check");
+    expect(sectionTeaser("heart", { dob: "1980-01-01", bp_known: "no" })[0]).toBe("Your blood pressure check");
+    expect(sectionTeaser("day", { drinks: "yes" })).toContain("Your drinking check");
+    expect(sectionTeaser("nights", { snore: "no" })).toEqual(["Your sleep score"]);
   });
 });
 

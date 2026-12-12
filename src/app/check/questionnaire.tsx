@@ -11,9 +11,10 @@ import { DobInput } from "@/components/dob-input";
 import { Icon } from "@/components/icons";
 import { Button, inputCls } from "@/components/ui";
 import { SupportScreen } from "@/components/support-screen";
-import { buildScreens, chapterOf, CHAPTERS, minutesLeft, type ChapterKey } from "@/lib/chapters";
+import { buildScreens, chapterOf, CHAPTERS, type ChapterKey } from "@/lib/chapters";
 import { sectionStates } from "@/lib/sections";
 import { SectionHub } from "./section-hub";
+import { BodyProgress } from "./body-progress";
 import { type Answers, type AnswerValue, type BpValue, type Question, QUESTIONS, pruneAnswers, visibleQuestions } from "@/lib/questions";
 import { loadProgress, saveProgress, type Progress } from "@/lib/storage";
 import { newCheckId, track, trackCheck } from "@/lib/track";
@@ -114,8 +115,6 @@ export function Questionnaire() {
   const screen = screens[index];
   const q = screen?.[0];
   const chapter = q ? chapterOf(q.topic) : 0;
-  const sectionList = screens.flat();
-  const questionsLeft = q ? sectionList.length - sectionList.indexOf(q) : 0;
   const isAnswered = (x: Question) => {
     const v = answers[x.id];
     return v !== undefined && !(Array.isArray(v) && v.length === 0);
@@ -242,13 +241,14 @@ export function Questionnaire() {
   if (brk) {
     const up = states.find((x) => !x.done);
     return (
-      <ChapterBreak key={brk.chapter} chapter={brk.chapter} done={states.map((x) => x.done)} answers={answers} questionsLeft={up ? up.total - up.answered : 0} onContinue={leaveBreak} onBack={() => setBrk(null)} name={progress.name ?? ""} />
+      <ChapterBreak key={brk.chapter} chapter={brk.chapter} done={states.map((x) => x.done)} answers={answers} onContinue={leaveBreak}
+        onNext={up ? () => { setBrk(null); openSection(up.key); } : undefined} onBack={() => setBrk(null)} name={progress.name ?? ""} />
     );
   }
 
   // The sections card: what's done and what's left.
   if (!section || !q) {
-    return <SectionHub states={states} name={name} shell={shell} onOpen={openSection} onResults={finish} onClose={() => router.push("/")} />;
+    return <SectionHub states={states} answers={answers} name={name} shell={shell} onOpen={openSection} onResults={finish} onClose={() => router.push("/")} />;
   }
 
   // The guide replies to the last answer (when moving forward within a chapter), then leads into this one.
@@ -276,9 +276,9 @@ export function Questionnaire() {
             <Icon name="arrowLeft" size={18} strokeWidth={2} />
           </button>
         )}
-        <span className="text-center text-sm font-medium text-muted tabular">
-          <span className="block text-xs font-semibold tracking-[0.06em] text-muted uppercase">{CHAPTERS[chapter].title}</span>
-          About {minutesLeft(questionsLeft)} min left
+        <span className="flex items-center gap-2">
+          <BodyProgress done={Object.fromEntries(states.map((x) => [x.key, x.done])) as Record<ChapterKey, boolean>} current={section} className="h-10 w-8" />
+          <span className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">{CHAPTERS[chapter].title}</span>
         </span>
         <Link href="/doctor" aria-label={HELP.label} className="flex h-11 items-center gap-1.5 rounded-full border border-line bg-surface pr-3.5 pl-1.5 text-[13px] font-medium hover:bg-surface-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white"><Icon name={HELP.icon} size={16} strokeWidth={2} /></span>{HELP.short}
@@ -315,8 +315,7 @@ export function Questionnaire() {
                 {screen.slice(0, shown).map((x, i) => (
                   <motion.div key={x.id} id={`step-${x.id}`} className={`scroll-mt-24 rounded-[var(--radius-lg)] border bg-surface p-4 ${i === shown - 1 && !isAnswered(x) ? "border-primary/50 shadow-[var(--shadow-md)]" : "border-line"}`}
                     initial={reduce || i === 0 ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-                    <p className="text-[12px] font-semibold text-subtle">{i + 1} of {screen.length}</p>
-                    <p id={`q-${x.id}`} className="mt-0.5 text-[16px] leading-snug font-semibold">{x.title}</p>
+                    <p id={`q-${x.id}`} className="text-[16px] leading-snug font-semibold">{x.title}</p>
                     {x.help && x.kind !== "choice" && <p className="mt-1 text-[13px] leading-snug text-muted">{x.help}</p>}
                     <div className="mt-3">
                       {x.kind === "choice" && x.group === "who5" ? (
