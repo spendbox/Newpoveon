@@ -61,13 +61,9 @@ export function ChildSteps({ member, kinds, months, today, given = [], finishLab
 
   return (
     <div className="w-full min-w-0">
-      <nav aria-label="Steps" className="min-w-0 sticky top-0 z-20 -mx-4 mb-5 border-b border-line bg-ground/95 px-4 pt-3 pb-3 backdrop-blur md:static md:mx-0 md:rounded-[var(--radius-lg)] md:border md:bg-surface md:px-4">
-        <div className="flex items-baseline justify-between gap-3">
-          <p className="text-sm font-semibold whitespace-nowrap">Step {i + 1} of {kinds.length}</p>
-          <p className="text-xs text-muted">{kinds.length - Object.keys(answers).length > 0 ? `${kinds.length - Object.keys(answers).length} to go` : "All done"}</p>
-        </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
-          <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${((i + (answers[k] ? 1 : 0)) / kinds.length) * 100}%` }} />
+      <nav aria-label="Steps" className="min-w-0 sticky top-0 z-20 -mx-5 mb-5 bg-ground/95 px-5 pt-3 pb-3 backdrop-blur md:static md:mx-0 md:rounded-[24px] md:border md:border-white md:bg-surface/80 md:px-4 md:shadow-[var(--shadow-sm)]">
+        <div className="h-2 overflow-hidden rounded-full bg-line" aria-hidden="true">
+          <div className="h-full rounded-full bg-ink transition-all duration-500" style={{ width: `${((i + (answers[k] ? 1 : 0)) / kinds.length) * 100}%` }} />
         </div>
         <ol ref={bar} className="relative mt-3 flex max-w-full gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]">
           {kinds.map((x, n) => {
@@ -76,9 +72,9 @@ export function ChildSteps({ member, kinds, months, today, given = [], finishLab
             return (
               <li key={x} className="shrink-0">
                 <button type="button" disabled={!can} onClick={() => go(n)} aria-current={n === i ? "step" : undefined}
-                  className={`flex min-h-[40px] items-center gap-2 rounded-full border py-1.5 pr-3.5 pl-1.5 text-sm font-semibold whitespace-nowrap transition ${state === "now" ? "border-ink bg-ink text-white" : state === "done" ? "border-primary/40 bg-primary-soft text-ink" : "border-line bg-surface text-subtle"} ${can && n !== i ? "hover:border-primary" : ""}`}>
-                  <span className={`flex h-7 w-7 items-center justify-center rounded-full text-[13px] ${state === "now" ? "bg-sun text-ink" : state === "done" ? "bg-primary text-white" : "bg-surface-2"}`}>
-                    {state === "done" ? <Icon name="check" size={14} strokeWidth={3} /> : n + 1}
+                  className={`flex min-h-[40px] items-center gap-2 rounded-full border py-1.5 pr-3.5 pl-1.5 text-sm font-semibold whitespace-nowrap transition ${state === "now" ? "border-ink bg-ink text-white" : state === "done" ? "border-white bg-primary-soft text-ink" : "border-line bg-surface text-subtle"} ${can && n !== i ? "hover:border-line-strong" : ""}`}>
+                  <span className={`flex h-7 w-7 items-center justify-center rounded-full ${state === "now" ? "bg-white/15 text-white" : state === "done" ? "bg-ink text-white" : "bg-surface-2"}`}>
+                    {state === "done" ? <Icon name="check" size={14} strokeWidth={3} /> : <Icon name={TOOLS[x].icon} size={15} strokeWidth={2.2} />}
                   </span>
                   {TOOLS[x].title}
                 </button>
@@ -88,7 +84,7 @@ export function ChildSteps({ member, kinds, months, today, given = [], finishLab
         </ol>
       </nav>
 
-      <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">{member.name} · step {i + 1}</p>
+      <p className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">{member.name}</p>
       <h2 className="mt-1 text-2xl font-bold">{TOOLS[k].title}</h2>
       <p className="mt-1 mb-5 text-[15px] text-muted">{TOOLS[k].blurb}</p>
 
@@ -156,8 +152,10 @@ function AdultStep({ member, submit, label }: { member: Member; submit: Submit; 
       <div className="grid gap-3">
         <p className="text-sm font-semibold">Who is answering?</p>
         {options.map(([m, t, d]) => (
-          <button key={m} type="button" onClick={() => setMode(m)} className="flex flex-col gap-1 rounded-[var(--radius-lg)] border border-line bg-surface p-4 text-left hover:border-primary hover:shadow-[var(--shadow-sm)]">
-            <span className="text-[17px] font-semibold">{t}</span><span className="text-[15px] text-muted">{d}</span>
+          <button key={m} type="button" onClick={() => setMode(m)} className="flex items-center gap-4 rounded-[22px] border border-line bg-surface p-4 text-left transition hover:border-line-strong hover:shadow-[var(--shadow-sm)] active:scale-[.99]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink"><Icon name={m === "together" ? "family" : "user"} size={22} strokeWidth={2} /></span>
+            <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold">{t}</span><span className="mt-0.5 block text-[15px] leading-snug text-muted">{d}</span></span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-white"><Icon name="arrowRight" size={16} strokeWidth={2.4} /></span>
           </button>
         ))}
       </div>

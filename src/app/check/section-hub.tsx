@@ -29,7 +29,6 @@ export function SectionHub({ states, answers, name, shell, onOpen, onResults, on
   const doneCount = states.filter((s) => s.done).length;
   const allDone = doneCount === states.length;
   const next = nextSection(states);
-  const youDone = states[0].done;
   const lines = allDone
     ? [`All done${name ? `, ${name}` : ""}! 🎉`, "Your results are ready. You can still change any section first."]
     : doneCount === 0
@@ -59,39 +58,7 @@ export function SectionHub({ states, answers, name, shell, onOpen, onResults, on
         </div>
       </div>
 
-      <ul className="mt-5 flex flex-col gap-2.5">
-        {states.map((s) => {
-          const locked = s.key !== "you" && !youDone;
-          const isNext = next?.key === s.key;
-          return (
-            <li key={s.key}>
-              <button type="button" disabled={locked} onClick={() => onOpen(s.key)}
-                className={`flex w-full items-center gap-3.5 rounded-[22px] border p-3.5 text-left transition active:scale-[.99] disabled:cursor-not-allowed ${
-                  isNext ? "border-ink/25 bg-surface shadow-[var(--shadow-md)]" : s.done ? "border-white bg-primary-soft" : "border-line bg-surface hover:border-line-strong"} ${locked ? "opacity-55" : ""}`}>
-                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${s.done ? "bg-ink text-white" : "bg-surface-2 text-ink"}`}>
-                  <Icon name={s.done ? "check" : locked ? "lock" : ICON[s.key]} size={20} strokeWidth={s.done ? 3 : 2} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[16px] leading-snug font-semibold">{CHAPTERS[s.index].title}</span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-muted">
-                    {s.done ? `${sectionTeaser(s.key, answers)[0]} is ready · tap to change answers`
-                      : locked ? "Opens after About you"
-                      : s.started ? `${s.answered} of ${s.total} answered · about ${s.minutes} min left`
-                      : `${ABOUT[s.key]} · about ${s.minutes} min`}
-                  </span>
-                </span>
-                {s.done ? (
-                  <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[12px] font-semibold text-ink">Done</span>
-                ) : !locked && (
-                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${isNext ? "bg-ink text-white" : "border border-line-strong text-ink"}`}>
-                    <Icon name="arrowRight" size={16} strokeWidth={2.4} />
-                  </span>
-                )}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <SectionList className="mt-5" states={states} answers={answers} onOpen={onOpen} />
 
       <div className="mt-6">
         {allDone ? (
@@ -105,5 +72,53 @@ export function SectionHub({ states, answers, name, shell, onOpen, onResults, on
       </div>
       <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-subtle"><Icon name="shield" size={14} strokeWidth={2} /> Saved privately on this phone as you go</p>
     </div>
+  );
+}
+
+/** The list of sections with what's done, what's next and what's left. Shared with the family checks. */
+export function SectionList({ states, answers, onOpen, lockAfterYou = true, about, className = "" }: {
+  states: SectionState[]; answers: Answers; onOpen: (key: ChapterKey) => void;
+  /** Lock the other sections until About you is done (the main check needs age and sex first). */
+  lockAfterYou?: boolean;
+  /** A different line for a section that hasn't started (for example, about someone else). */
+  about?: (key: ChapterKey) => string | undefined;
+  className?: string;
+}) {
+  const next = nextSection(states);
+  const youDone = states.find((x) => x.key === "you")?.done ?? true;
+  return (
+    <ul className={`flex flex-col gap-2.5 ${className}`}>
+      {states.map((s) => {
+        const locked = lockAfterYou && s.key !== "you" && !youDone;
+        const isNext = next?.key === s.key;
+        return (
+          <li key={s.key}>
+            <button type="button" disabled={locked} onClick={() => onOpen(s.key)}
+              className={`flex w-full items-center gap-3.5 rounded-[22px] border p-3.5 text-left transition active:scale-[.99] disabled:cursor-not-allowed ${
+                isNext ? "border-ink/25 bg-surface shadow-[var(--shadow-md)]" : s.done ? "border-white bg-primary-soft" : "border-line bg-surface hover:border-line-strong"} ${locked ? "opacity-55" : ""}`}>
+              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${s.done ? "bg-ink text-white" : "bg-surface-2 text-ink"}`}>
+                <Icon name={s.done ? "check" : locked ? "lock" : ICON[s.key]} size={20} strokeWidth={s.done ? 3 : 2} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[16px] leading-snug font-semibold">{s.title}</span>
+                <span className="mt-0.5 block text-[13px] leading-snug text-muted">
+                  {s.done ? `${sectionTeaser(s.key, answers)[0]} is ready · tap to change answers`
+                    : locked ? "Opens after About you"
+                    : s.started ? `${s.answered} of ${s.total} answered · about ${s.minutes} min left`
+                    : `${about?.(s.key) ?? ABOUT[s.key]} · about ${s.minutes} min`}
+                </span>
+              </span>
+              {s.done ? (
+                <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[12px] font-semibold text-ink">Done</span>
+              ) : !locked && (
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${isNext ? "bg-ink text-white" : "border border-line-strong text-ink"}`}>
+                  <Icon name="arrowRight" size={16} strokeWidth={2.4} />
+                </span>
+              )}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
