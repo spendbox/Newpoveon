@@ -308,3 +308,13 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 .pv-range::-moz-range-progress { height: 8px; border-radius: 99px; background: var(--color-primary); }
 .pv-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%; background: #fff; border: 2px solid var(--color-primary); box-shadow: var(--shadow-md); }
 .pv-range::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid var(--color-primary); box-shadow: var(--shadow-md); }
+
+/* Body map: the picked bubble grows into a close-up */
+.bm-pop { transform-box: fill-box; transform-origin: center; animation: bm-pop .45s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes bm-pop { from { transform: scale(.45); opacity: .4 } to { transform: scale(1); opacity: 1 } }
+.bm-halo { transform-box: fill-box; transform-origin: center; animation: bm-halo 2.4s ease-in-out infinite; }
+@keyframes bm-halo { 0%,100% { transform: scale(1); opacity: .14 } 50% { transform: scale(1.12); opacity: .05 } }
+.bm-bubble .bm-ring { transition: stroke .15s; }
+.bm-bubble:hover .bm-ring { stroke: var(--color-line-strong); }
+.bm-bubble:focus-visible .bm-ring, .bm-pop:focus-visible circle:nth-of-type(2) { stroke: var(--color-ink); stroke-width: 3; }
+.bm-pop { outline: none; }
