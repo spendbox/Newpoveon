@@ -18,8 +18,8 @@ WARM = {"stability": 0.55, "similarity_boost": 0.8, "style": 0.2, "use_speaker_b
 CALM = {"stability": 0.75, "similarity_boost": 0.8, "style": 0.1, "use_speaker_boost": True, "speed": 0.82}
 ctx = ssl.create_default_context(cafile=os.environ.get("SSL_CERT_FILE") or os.environ.get("REQUESTS_CA_BUNDLE"))
 
-# The brand name is said "Pov-ee-on". Left alone, the voice swallows the middle "e".
-voiced = lambda s: s.replace("Poveon", "Povv-ee-on")
+# The brand name is said "Pov-eon" (short, no gap). Left alone, the voice drops the "e".
+voiced = lambda s: s.replace("Poveon", "Pov-eon")
 fp = lambda s: hashlib.sha1(voiced(s).encode()).hexdigest()[:10]
 
 def tts(text, settings, prev=None, nxt=None):

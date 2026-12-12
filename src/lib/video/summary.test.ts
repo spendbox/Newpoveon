@@ -120,6 +120,6 @@ describe("card videos", () => {
     expect(forSpeech("Below 120/80 is ideal.")).toBe("Below 120 over 80 is ideal.");
     expect(forSpeech("Losing 5% helps")).toBe("Losing 5 percent helps");
     expect(forSpeech("Ask for an HbA1c test")).toBe("Ask for an H B A 1 C test");
-    expect(forSpeech("With Poveon, you see it")).toBe("With Pov-ee-on, you see it");
+    expect(forSpeech("With Poveon, you see it")).toBe("With Pov-eon, you see it");
   });
 });

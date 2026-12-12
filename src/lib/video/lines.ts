@@ -184,7 +184,7 @@ export function forSpeech(s: string): string {
     .replace(/\bPSA\b/g, "P S A")
     .replace(/\bHPV\b/g, "H P V")
     .replace(/\bHIV\b/g, "H I V")
-    .replace(/\bPoveon\b/g, "Pov-ee-on")
+    .replace(/\bPoveon\b/g, "Pov-eon")
     .replace(/\bWHO\b/g, "World Health Organization")
     .replace(/(\d+)\s?kg\b/g, "$1 kilograms")
     .replace(/(\d+)\s?cm\b/g, "$1 centimetres")
