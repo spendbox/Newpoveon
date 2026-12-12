@@ -42,6 +42,7 @@ export function minutesLeft(questionsLeft: number): number {
 }
 
 // ---------------------------------------------------------------- Personal numbers
+
 const DAY = 864e5;
 const SLEEP_HOURS: Record<string, number> = { lt6: 5.5, "6-7": 6.5, "7-9": 8, gt9: 9.5 };
 const PLACES: [number, string][] = [[130, "Lagos to Ibadan"], [320, "Lagos to Benin City"], [640, "Lagos to Benin City and back"], [760, "Lagos to Abuja"]];

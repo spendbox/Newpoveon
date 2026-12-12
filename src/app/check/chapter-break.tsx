@@ -37,10 +37,12 @@ function planLine(chapter: number, a: Answers): string {
 }
 
 /** A ring and checklist: how close we are to understanding them and making their personal plan. */
-function PlanProgress({ chapter, answers, chip, soft, tick, next }: { chapter: number; answers: Answers; chip: string; soft: string; tick: string; next: string | null }) {
+function PlanProgress({ chapter, done, answers, chip, soft, tick, next }: { chapter: number; done: boolean[]; answers: Answers; chip: string; soft: string; tick: string; next: string | null }) {
   const reduce = useReducedMotion();
-  const pct = Math.round(((chapter + 1) / CHAPTERS.length) * 100);
-  const before = Math.round((chapter / CHAPTERS.length) * 100);
+  const count = done.filter(Boolean).length;
+  const pct = Math.round((count / CHAPTERS.length) * 100);
+  const before = Math.round(((count - 1) / CHAPTERS.length) * 100);
+  const upNext = done.findIndex((d) => !d);
   const r = 34, c = 2 * Math.PI * r;
   return (
     <div className={`mt-8 rounded-[var(--radius-xl)] ${chip} p-5 md:mt-0 md:p-7`}>
@@ -60,14 +62,14 @@ function PlanProgress({ chapter, answers, chip, soft, tick, next }: { chapter: n
       </div>
       <ul className="mt-4 flex flex-col gap-2" aria-label="What we've learned so far">
         {LEARNED.map((t, i) => (
-          <motion.li key={t} className={`flex items-center gap-2.5 text-[15px] ${i <= chapter ? "font-semibold" : soft}`}
+          <motion.li key={t} className={`flex items-center gap-2.5 text-[15px] ${done[i] ? "font-semibold" : soft}`}
             initial={reduce ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1 + i * 0.08, duration: 0.35 }}>
-            <motion.span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${i <= chapter ? "bg-current" : "border-2 border-current opacity-40"}`}
+            <motion.span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${done[i] ? "bg-current" : "border-2 border-current opacity-40"}`}
               initial={reduce || i !== chapter ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14, delay: 1.9 }}>
-              {i <= chapter && <span style={{ color: tick }} className="flex"><Icon name="check" size={14} strokeWidth={3} /></span>}
+              {done[i] && <span style={{ color: tick }} className="flex"><Icon name="check" size={14} strokeWidth={3} /></span>}
             </motion.span>
             <span>{t}</span>
-            {i === chapter + 1 && <span className={`ml-auto text-[12px] ${soft}`}>Next</span>}
+            {i === upNext && <span className={`ml-auto text-[12px] ${soft}`}>Next</span>}
           </motion.li>
         ))}
       </ul>
@@ -175,17 +177,20 @@ function SoundToggle({ on, onChange, chip }: { on: boolean; onChange: (v: boolea
  * The pause between chapters: a cheerful screen with fun, personal numbers (never health risks), how
  * close we are to making their personal plan, and what's next. It stays until the person taps Continue.
  */
-export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBack, name = "" }: {
+export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBack, name = "", done: doneIn }: {
   chapter: number; answers: Answers; questionsLeft: number; onContinue: () => void; onBack: () => void; name?: string;
+  /** Which sections are done (sections can be answered in any order). Defaults to every one up to this. */
+  done?: boolean[];
 }) {
   const reduce = useReducedMotion();
   const key = CHAPTERS[chapter].key;
   const look = LOOK[key];
-  const final = chapter === CHAPTERS.length - 1;
+  const done = doneIn ?? CHAPTERS.map((_, i) => i <= chapter);
+  const final = done.every(Boolean);
   const [now] = useState(() => new Date());
   const f = factsFor(answers, now);
   const beats = useLiveBeats(answers.dob);
-  const next = CHAPTERS[chapter + 1];
+  const next = CHAPTERS[done.findIndex((d) => !d)];
   const [leaving, setLeaving] = useState(false);
   const age = f.days ? Math.floor(f.days / 365.25) : null;
   const showFace = key === "you" && age !== null && (answers.sex === "female" || answers.sex === "male");
@@ -220,7 +225,12 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
     head = f.sleepYears ? <>You&apos;ve spent about <CountUp to={f.sleepYears} decimals={1} /> years of your life asleep</> : <>Sleep chapter done</>;
     lines = [f.days ? `That's ${big(f.days)} nights of dreams.` : null];
     if (f.sleepYears) fact = { kind: "sleep", n: factN("sleep", f.sleepYears) };
-  } else {
+  } else if (!final) {
+    head = <>Thank you for sharing how you&apos;ve been feeling</>;
+    lines = ["It takes courage. Your plan will look after your mind as well as your body."];
+  }
+  if (final) {
+    fact = null;
     head = <>That&apos;s everything!</>;
     lines = [f.days ? `You've seen ${big(f.days)} sunrises, and today's one counts.` : "Thank you for sharing all of that.", "Here's your body in numbers, free to share. Your results are ready on the next screen."];
   }
@@ -232,12 +242,12 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
       {final && !reduce && <Confetti />}
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[1040px] flex-col px-6 pt-6 md:px-10 md:pt-8 md:pb-10">
         <motion.div className="flex items-center justify-between" {...rise(0, -12)}>
-          <span className={`rounded-full ${look.chip} px-3.5 py-1.5 text-[14px] font-semibold`}>Chapter {chapter + 1} of {CHAPTERS.length} done</span>
+          <span className={`rounded-full ${look.chip} px-3.5 py-1.5 text-[14px] font-semibold`}>{done.filter(Boolean).length} of {CHAPTERS.length} sections done</span>
           <span className="flex items-center gap-3">
           <SoundToggle on={sound} onChange={toggleSound} chip={look.chip} />
           <span className="flex gap-2" aria-hidden="true">
             {CHAPTERS.map((c, i) => (
-              <motion.span key={c.key} className={`h-3 w-3 rounded-full bg-current ${i <= chapter ? "" : "opacity-25"}`}
+              <motion.span key={c.key} className={`h-3 w-3 rounded-full bg-current ${done[i] ? "" : "opacity-25"}`}
                 initial={reduce || i !== chapter ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 12, delay: 0.6 }} />
             ))}
           </span>
@@ -295,7 +305,7 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
               <p className={`mt-3 text-[14px] ${look.soft}`}>Post it to your Status. It never shows your age or health.</p>
             </div>
           ) : (
-          <PlanProgress chapter={chapter} answers={answers} chip={look.chip} soft={look.soft} tick={look.hex} next={next ? `${next.title} · about ${minutesLeft(questionsLeft)} min` : null} />
+          <PlanProgress chapter={chapter} done={done} answers={answers} chip={look.chip} soft={look.soft} tick={look.hex} next={next ? `${next.title} · about ${minutesLeft(questionsLeft)} min` : null} />
           )}
           </motion.div>
         </div>
@@ -306,7 +316,7 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
           </button>
           <Button className="min-h-[56px] flex-1 text-[17px]" disabled={leaving} iconRight="arrowRight"
             onClick={() => { if (final) setLeaving(true); onContinue(); }}>
-            {final ? (leaving ? "Opening…" : "See my results") : "Continue"}
+            {final ? (leaving ? "Opening…" : "See my results") : "Back to my sections"}
           </Button>
         </motion.div>
       </div>

@@ -4,6 +4,7 @@
  * Nothing here ever goes into a URL.
  */
 import type { Answers } from "./questions";
+import type { ChapterKey } from "./chapters";
 
 const KEY = "hc.progress.v1";
 const SAVED_KEY = "hc.saved.v1";
@@ -17,6 +18,8 @@ export interface Progress {
   name?: string;
   /** A random id for this attempt, for the anonymous drop-off report. */
   sessionId?: string;
+  /** The section being answered right now, or null on the sections card. The check is answered one section at a time. */
+  section?: ChapterKey | null;
 }
 
 function safeGet<T>(key: string): T | null {
