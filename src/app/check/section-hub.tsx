@@ -51,7 +51,7 @@ export function SectionHub({ states, answers, name, shell, onOpen, onResults, on
 
       <div className="mt-6 flex items-center gap-4 rounded-[24px] border border-white bg-surface/80 p-4 shadow-[var(--shadow-sm)]">
         <BodyProgress done={Object.fromEntries(states.map((x) => [x.key, x.done])) as Record<ChapterKey, boolean>} current={allDone ? null : next?.key ?? null}
-          className="h-[104px] w-[84px] shrink-0" label={`${doneCount} of ${states.length} sections done`} />
+          className="h-[150px] w-[56px] shrink-0" label={`${doneCount} of ${states.length} sections done`} />
         <div>
           <p className="text-[17px] leading-snug font-semibold">{allDone ? "Your body is all filled in" : `${doneCount} of ${states.length} sections done`}</p>
           <p className="mt-1 text-[14px] leading-snug text-muted">{allDone ? "Every result is ready to see." : "Each section lights up a part. Fill them all to see your results."}</p>

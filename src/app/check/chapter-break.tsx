@@ -36,7 +36,7 @@ function SectionReward({ chapter, done, answers }: { chapter: number; done: bool
   return (
     <div className="mt-8 rounded-[28px] bg-white p-5 text-ink shadow-[0_20px_50px_rgba(22,27,34,0.18)] md:mt-0 md:p-6">
       <div className="flex items-center gap-4">
-        <BodyProgress done={doneMap} glow={key} className="h-[96px] w-[78px] shrink-0" label={`${done.filter(Boolean).length} of ${CHAPTERS.length} sections done`} />
+        <BodyProgress done={doneMap} glow={key} className="h-[140px] w-[52px] shrink-0" label={`${done.filter(Boolean).length} of ${CHAPTERS.length} sections done`} />
         <div>
           <p className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">Ready for you</p>
           <p className="mt-1 text-[17px] leading-snug font-semibold">{left === 0 ? "Everything is ready." : left === 1 ? "One more section and it's all yours." : `Waiting at the end, after ${left} more sections.`}</p>
