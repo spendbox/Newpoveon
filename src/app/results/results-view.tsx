@@ -21,6 +21,8 @@ import { LoginForm } from "@/app/login/login-form";
 import type { Discount } from "@/lib/plan/perks";
 import { Steps } from "@/components/steps";
 import { isComplete } from "@/lib/questions";
+import { sectionStates } from "@/lib/sections";
+import { CHAPTERS } from "@/lib/chapters";
 import { computeResults, displayValue, type Results } from "@/lib/scoring/results";
 import { loadMe, loadPrefill, loadProgress, loadSaved, rememberMe, saveSaved, type Progress, type SavedScreening } from "@/lib/storage";
 
@@ -81,7 +83,7 @@ export function ResultsView({ offer, signedInEmail = null }: { offer: Offer; sig
       <div className="mx-auto w-full max-w-[430px] px-6 pt-10">
         <IllustrationCard name="checklist" />
         <h1 className="mt-5 text-[27px]">Let&apos;s finish your check first</h1>
-        <p className="mt-2 text-muted">Answer the questions and your results will appear here.</p>
+        <p className="mt-2 text-muted">{progress ? `${sectionStates(progress.answers).filter((x) => x.done).length} of ${CHAPTERS.length} sections done. Answer the rest, one at a time, and your results will appear here.` : "Answer the questions and your results will appear here."}</p>
         <ButtonLink href="/check" className="mt-6 w-full" iconRight="arrowRight">{progress ? "Carry on" : "Let's start"}</ButtonLink>
       </div>
     );

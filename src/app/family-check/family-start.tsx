@@ -66,7 +66,7 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
         <div className="pv-photo mb-6 aspect-[16/9] md:aspect-[2/1]">
           <Image src="/photos/baby-hat.jpg" alt="A smiling baby in a pink knitted hat" fill priority sizes="(min-width: 768px) 672px, 100vw" className="object-cover object-[62%_35%]" />
         </div>
-        <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">For the people you love</p>
+        <p className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">For the people you love</p>
         <h1 className="mt-2 text-[34px] leading-[1.05] font-bold md:text-[44px]">Check on someone you love</h1>
         <p className="mt-3 text-[17px] text-muted">Mom, Dad, your partner or your child. Answer together or for them. Start now, no account needed.</p>
         <ul className="mt-5 grid gap-2 text-[15px] sm:grid-cols-3">
@@ -75,7 +75,7 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
             ["/photos/papa-hat.jpg", "50% 15%", "An older man in a hat, smiling", "Parents 60+", "Strength, falls, medicines, eyes and ears"],
             ["/photos/baby-sleeping.jpg", "35% 50%", "A newborn baby sleeping, wrapped in a blanket", "Children", "Growth, vaccines, milestones, habits"],
           ].map(([src, pos, alt, t, d]) => (
-            <li key={t} className="flex items-center gap-3 overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface p-2.5 sm:flex-col sm:items-stretch sm:p-0">
+            <li key={t} className="flex items-center gap-3 overflow-hidden rounded-[20px] border border-white bg-surface/80 p-2.5 shadow-[var(--shadow-sm)] sm:flex-col sm:items-stretch sm:p-0">
               <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[var(--radius-md)] sm:aspect-[4/3] sm:h-auto sm:w-full sm:rounded-none">
                 <Image src={src} alt={alt} fill sizes="(min-width: 640px) 220px, 64px" className="object-cover" style={{ objectPosition: pos }} />
               </span>
@@ -83,7 +83,7 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
             </li>
           ))}
         </ul>
-        <section className="mt-6 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-6">
+        <section className="mt-6 rounded-[28px] border border-white bg-surface/80 p-5 shadow-[var(--shadow-sm)] md:p-6">
           <h2 className="mb-5 text-2xl font-semibold">Who are you checking on?</h2>
           <MemberForm onDraft={(d) => { setMember(d); setKind(null); setData(null); setMore([]); go(toolsFor(d).length > 1 ? "answer" : "tool"); }} />
         </section>
@@ -114,10 +114,10 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
         <div className="mt-5 grid gap-3">
           {tools.map((k) => (
             <button key={k} type="button" onClick={() => { setKind(k); go(k === "adult" ? "mode" : "answer"); }}
-              className="flex items-center gap-4 rounded-[var(--radius-lg)] border border-line bg-surface p-4 text-left hover:border-primary hover:shadow-[var(--shadow-sm)]">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary-soft text-primary"><Icon name={TOOLS[k].icon} size={22} strokeWidth={2} /></span>
+              className="flex items-center gap-4 rounded-[22px] border border-line bg-surface p-4 text-left transition hover:border-line-strong hover:shadow-[var(--shadow-sm)] active:scale-[.99]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink"><Icon name={TOOLS[k].icon} size={22} strokeWidth={2} /></span>
               <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold">{TOOLS[k].title}</span><span className="block text-sm text-muted">{TOOLS[k].blurb} · about {TOOLS[k].minutes} min</span></span>
-              <Icon name="arrowRight" size={18} strokeWidth={2} />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-white"><Icon name="arrowRight" size={16} strokeWidth={2.4} /></span>
             </button>
           ))}
         </div>
@@ -132,8 +132,10 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
         <h1 className="text-[30px] leading-[1.1] font-bold">Who is answering?</h1>
         <div className="mt-5 grid gap-3">
           {([["together", `${n} and me, together`, `Sit with ${n} and go through it on this phone. ${n} answers the questions about feelings too.`], ["proxy", `Me, for ${n}`, `You answer what you know. Questions about feelings are left out, since only ${n} can answer those.`]] as const).map(([md, t, d]) => (
-            <button key={md} type="button" onClick={() => { setMode(md); go("answer"); }} className="flex flex-col gap-1 rounded-[var(--radius-lg)] border border-line bg-surface p-4 text-left hover:border-primary hover:shadow-[var(--shadow-sm)]">
-              <span className="text-[17px] font-semibold">{t}</span><span className="text-[15px] text-muted">{d}</span>
+            <button key={md} type="button" onClick={() => { setMode(md); go("answer"); }} className="flex items-center gap-4 rounded-[22px] border border-line bg-surface p-4 text-left transition hover:border-line-strong hover:shadow-[var(--shadow-sm)] active:scale-[.99]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink"><Icon name={md === "together" ? "family" : "user"} size={22} strokeWidth={2} /></span>
+              <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold">{t}</span><span className="mt-0.5 block text-[15px] leading-snug text-muted">{d}</span></span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-white"><Icon name="arrowRight" size={16} strokeWidth={2.4} /></span>
             </button>
           ))}
         </div>
@@ -147,7 +149,7 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
     return (
       <>
         {back(kind === "adult" ? "mode" : "tool")}
-        <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">{n}</p>
+        <p className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">{n}</p>
         <h1 className="mt-1 mb-5 text-[30px] leading-[1.1] font-bold">{TOOLS[kind].title}</h1>
         {kind === "adult" && <AdultRunner member={member} mode={mode} submitLabel={label} submit={async (a: Answers) => { await answered(a, mode); return {}; }} />}
         {kind === "elder" && <ElderForm member={m} submit={answered} saveLabel={label} />}
@@ -174,14 +176,14 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
   return (
     <>
       {back("answer", "Change answers")}
-      <section className="rounded-[var(--radius-xl)] bg-ink px-6 pt-6 pb-7 text-center text-white">
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold whitespace-nowrap"><Icon name="check" size={14} strokeWidth={3} /> Hard part done</p>
-        <h1 className="mt-4 text-[28px] leading-tight font-bold text-white">{n}&apos;s results are ready</h1>
-        <p className="mt-2 text-[15px] text-white/75">Save them to see everything, with what to do next.</p>
+      <section className="rounded-[28px] border border-white bg-primary-soft px-6 pt-6 pb-7 text-center">
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1 text-[13px] font-semibold whitespace-nowrap text-white"><Icon name="check" size={14} strokeWidth={3} /> Hard part done</p>
+        <h1 className="mt-4 text-[28px] leading-tight font-bold">{n}&apos;s results are ready</h1>
+        <p className="mt-2 text-[15px] text-muted">Save them to see everything, with what to do next.</p>
       </section>
       <div className="mt-5 grid grid-cols-2 gap-2.5">
         {items.map((x) => (
-          <div key={x.title} className="relative rounded-[var(--radius-lg)] border border-line bg-surface p-3.5">
+          <div key={x.title} className="relative rounded-[20px] border border-line bg-surface p-3.5">
             <p className="pr-5 text-[13px] font-medium text-muted">{x.title}</p>
             <p className="mt-1 h-5 w-20 rounded-md bg-gradient-to-r from-line via-surface-2 to-line blur-[3px]" aria-label="Locked" />
             <p className="mt-2"><StatusLabel status={x.status} /></p>
@@ -197,7 +199,7 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
           <div className="grid gap-3">{feelings.map((x) => <ResultCard key={x.id} card={x} />)}</div>
         </section>
       )}
-      <section className="mt-6 rounded-[var(--radius-xl)] border-2 border-primary bg-surface p-5">
+      <section className="mt-6 rounded-[28px] border border-white bg-surface/80 p-5 shadow-[var(--shadow-sm)]">
         <h2 className="text-xl font-semibold">Save {n}&apos;s results</h2>
         <p className="mt-1 text-[15px] text-muted">{ngn(price)} covers {n} for a month: these results in full, plus every other check that fits {n}&apos;s age, as often as you like. Nothing renews automatically.</p>
         <div className="mt-4 flex flex-col gap-3">

@@ -4,7 +4,7 @@ import { animate, motion, useReducedMotion } from "framer-motion";
 import { site } from "@/config/site";
 import { Icon, type IconName } from "@/components/icons";
 import { Button } from "@/components/ui";
-import { beatsAt, big, CHAPTERS, factsFor, minutesLeft, words, type ChapterKey } from "@/lib/chapters";
+import { beatsAt, big, CHAPTERS, factsFor, words, type ChapterKey } from "@/lib/chapters";
 import type { Answers } from "@/lib/questions";
 import { ShareRow } from "@/components/share-row";
 import { factMessage, factN, factUrl, type FactKind } from "@/lib/share/facts";
@@ -13,6 +13,8 @@ import { AgeFace, SleepyFace } from "./age-face";
 import { HeartPump } from "./heart-pump";
 import { celebrate, chime, footstep, lullaby, setSoundOn, soundOn } from "@/lib/sound";
 import { Walker } from "./walker";
+import { BodyProgress } from "./body-progress";
+import { sectionTeaser } from "@/lib/sections";
 
 const LOOK: Record<ChapterKey, { bg: string; hex: string; ink: string; soft: string; chip: string; icon: IconName }> = {
   you: { bg: "bg-[#FFD166]", hex: "#FFD166", ink: "text-ink", soft: "text-ink/70", chip: "bg-ink/10", icon: "user" },
@@ -22,56 +24,34 @@ const LOOK: Record<ChapterKey, { bg: string; hex: string; ink: string; soft: str
   mind: { bg: "bg-[#161B22]", hex: "#161B22", ink: "text-white", soft: "text-white/75", chip: "bg-white/12", icon: "mind" },
 };
 
-/** What we've learned in each chapter, for the "your plan is X% ready" checklist. */
-const LEARNED = ["Your age and body", "Your heart and health", "Your daily routine", "Your sleep", "How you've been feeling"];
-
-/** One line about how their own answers shape their plan. Kind, never about risk. */
-function planLine(chapter: number, a: Answers): string {
-  switch (CHAPTERS[chapter].key) {
-    case "you": return "Your plan will be made for you, not copied from everyone else's.";
-    case "heart": return "Your plan can now include steps to look after your heart and health.";
-    case "day": return a.active_days === "5+" || a.active_days === "2-4" ? "We'll build on how active you already are." : "We'll start with small, easy steps you can actually keep.";
-    case "nights": return a.sleep_hours === "lt6" ? "We'll help you get more rest, without slowing your hustle." : a.sleep_hours === "7-9" ? "We'll protect the good sleep you already get." : "We'll fit your plan around your sleep.";
-    default: return "Next: your body in numbers, then your results.";
-  }
-}
-
-/** A ring and checklist: how close we are to understanding them and making their personal plan. */
-function PlanProgress({ chapter, answers, chip, soft, tick, next }: { chapter: number; answers: Answers; chip: string; soft: string; tick: string; next: string | null }) {
+/**
+ * What this section has worked out, locked until the end (curiosity, never the result itself),
+ * and the little body with this section's part lighting up.
+ */
+function SectionReward({ chapter, done, answers }: { chapter: number; done: boolean[]; answers: Answers }) {
   const reduce = useReducedMotion();
-  const pct = Math.round(((chapter + 1) / CHAPTERS.length) * 100);
-  const before = Math.round((chapter / CHAPTERS.length) * 100);
-  const r = 34, c = 2 * Math.PI * r;
+  const key = CHAPTERS[chapter].key;
+  const left = done.filter((d) => !d).length;
+  const doneMap = Object.fromEntries(CHAPTERS.map((c, i) => [c.key, done[i]])) as Record<ChapterKey, boolean>;
   return (
-    <div className={`mt-8 rounded-[var(--radius-xl)] ${chip} p-5 md:mt-0 md:p-7`}>
+    <div className="mt-8 rounded-[28px] bg-white p-5 text-ink shadow-[0_20px_50px_rgba(22,27,34,0.18)] md:mt-0 md:p-6">
       <div className="flex items-center gap-4">
-        <span className="relative h-[84px] w-[84px] shrink-0" aria-hidden="true">
-          <svg viewBox="0 0 84 84" width="84" height="84" className="-rotate-90">
-            <circle cx="42" cy="42" r={r} fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="8" />
-            <motion.circle cx="42" cy="42" r={r} fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeDasharray={c}
-              initial={{ strokeDashoffset: c * (1 - (reduce ? pct : before) / 100) }} animate={{ strokeDashoffset: c * (1 - pct / 100) }} transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }} />
-          </svg>
-          <span className={`absolute inset-0 flex items-center justify-center font-display font-bold ${pct === 100 ? "text-[18px]" : "text-[22px]"}`}>{pct}%</span>
-        </span>
-        <span>
-          <b className="block text-[17px] leading-tight md:text-[19px]">{pct === 100 ? "We know you well enough to make your plan" : `Your personal plan is ${pct}% ready`}</b>
-          <span className={`mt-1 block text-[14px] leading-snug ${soft}`}>{planLine(chapter, answers)}</span>
-        </span>
+        <BodyProgress done={doneMap} glow={key} className="h-[96px] w-[78px] shrink-0" label={`${done.filter(Boolean).length} of ${CHAPTERS.length} sections done`} />
+        <div>
+          <p className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">Ready for you</p>
+          <p className="mt-1 text-[17px] leading-snug font-semibold">{left === 0 ? "Everything is ready." : left === 1 ? "One more section and it's all yours." : `Waiting at the end, after ${left} more sections.`}</p>
+        </div>
       </div>
-      <ul className="mt-4 flex flex-col gap-2" aria-label="What we've learned so far">
-        {LEARNED.map((t, i) => (
-          <motion.li key={t} className={`flex items-center gap-2.5 text-[15px] ${i <= chapter ? "font-semibold" : soft}`}
-            initial={reduce ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1 + i * 0.08, duration: 0.35 }}>
-            <motion.span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${i <= chapter ? "bg-current" : "border-2 border-current opacity-40"}`}
-              initial={reduce || i !== chapter ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14, delay: 1.9 }}>
-              {i <= chapter && <span style={{ color: tick }} className="flex"><Icon name="check" size={14} strokeWidth={3} /></span>}
-            </motion.span>
-            <span>{t}</span>
-            {i === chapter + 1 && <span className={`ml-auto text-[12px] ${soft}`}>Next</span>}
+      <ul className="mt-4 flex flex-col gap-2">
+        {sectionTeaser(key, answers).map((t, i) => (
+          <motion.li key={t} className="flex items-center gap-3 rounded-[16px] bg-surface-2 px-3.5 py-3"
+            initial={reduce ? false : { opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1 + i * 0.12, duration: 0.35 }}>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-white"><Icon name="lock" size={14} strokeWidth={2.4} /></span>
+            <span className="min-w-0 flex-1 text-[15px] font-semibold">{t}</span>
+            <span className="rounded-full bg-white px-2 py-0.5 font-display text-[15px] font-bold tracking-[0.2em] text-subtle blur-[3px] select-none" aria-hidden="true">88</span>
           </motion.li>
         ))}
       </ul>
-      {next && <p className={`mt-4 text-[13px] ${soft}`}>Next: {next}</p>}
     </div>
   );
 }
@@ -175,17 +155,22 @@ function SoundToggle({ on, onChange, chip }: { on: boolean; onChange: (v: boolea
  * The pause between chapters: a cheerful screen with fun, personal numbers (never health risks), how
  * close we are to making their personal plan, and what's next. It stays until the person taps Continue.
  */
-export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBack, name = "" }: {
-  chapter: number; answers: Answers; questionsLeft: number; onContinue: () => void; onBack: () => void; name?: string;
+export function ChapterBreak({ chapter, answers, onContinue, onNext, onBack, name = "", done: doneIn }: {
+  chapter: number; answers: Answers; onContinue: () => void; onBack: () => void; name?: string;
+  /** Go straight into the next section (instead of back to the sections card). */
+  onNext?: () => void;
+  /** Which sections are done (sections can be answered in any order). Defaults to every one up to this. */
+  done?: boolean[];
 }) {
   const reduce = useReducedMotion();
   const key = CHAPTERS[chapter].key;
   const look = LOOK[key];
-  const final = chapter === CHAPTERS.length - 1;
+  const done = doneIn ?? CHAPTERS.map((_, i) => i <= chapter);
+  const final = done.every(Boolean);
   const [now] = useState(() => new Date());
   const f = factsFor(answers, now);
   const beats = useLiveBeats(answers.dob);
-  const next = CHAPTERS[chapter + 1];
+  const next = CHAPTERS[done.findIndex((d) => !d)];
   const [leaving, setLeaving] = useState(false);
   const age = f.days ? Math.floor(f.days / 365.25) : null;
   const showFace = key === "you" && age !== null && (answers.sex === "female" || answers.sex === "male");
@@ -220,7 +205,12 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
     head = f.sleepYears ? <>You&apos;ve spent about <CountUp to={f.sleepYears} decimals={1} /> years of your life asleep</> : <>Sleep chapter done</>;
     lines = [f.days ? `That's ${big(f.days)} nights of dreams.` : null];
     if (f.sleepYears) fact = { kind: "sleep", n: factN("sleep", f.sleepYears) };
-  } else {
+  } else if (!final) {
+    head = <>Thank you for sharing how you&apos;ve been feeling</>;
+    lines = ["It takes courage. Your plan will look after your mind as well as your body."];
+  }
+  if (final) {
+    fact = null;
     head = <>That&apos;s everything!</>;
     lines = [f.days ? `You've seen ${big(f.days)} sunrises, and today's one counts.` : "Thank you for sharing all of that.", "Here's your body in numbers, free to share. Your results are ready on the next screen."];
   }
@@ -232,12 +222,12 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
       {final && !reduce && <Confetti />}
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[1040px] flex-col px-6 pt-6 md:px-10 md:pt-8 md:pb-10">
         <motion.div className="flex items-center justify-between" {...rise(0, -12)}>
-          <span className={`rounded-full ${look.chip} px-3.5 py-1.5 text-[14px] font-semibold`}>Chapter {chapter + 1} of {CHAPTERS.length} done</span>
+          <span className={`rounded-full ${look.chip} px-3.5 py-1.5 text-[14px] font-semibold`}>{done.filter(Boolean).length} of {CHAPTERS.length} sections done</span>
           <span className="flex items-center gap-3">
           <SoundToggle on={sound} onChange={toggleSound} chip={look.chip} />
           <span className="flex gap-2" aria-hidden="true">
             {CHAPTERS.map((c, i) => (
-              <motion.span key={c.key} className={`h-3 w-3 rounded-full bg-current ${i <= chapter ? "" : "opacity-25"}`}
+              <motion.span key={c.key} className={`h-3 w-3 rounded-full bg-current ${done[i] ? "" : "opacity-25"}`}
                 initial={reduce || i !== chapter ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 12, delay: 0.6 }} />
             ))}
           </span>
@@ -295,19 +285,26 @@ export function ChapterBreak({ chapter, answers, questionsLeft, onContinue, onBa
               <p className={`mt-3 text-[14px] ${look.soft}`}>Post it to your Status. It never shows your age or health.</p>
             </div>
           ) : (
-          <PlanProgress chapter={chapter} answers={answers} chip={look.chip} soft={look.soft} tick={look.hex} next={next ? `${next.title} · about ${minutesLeft(questionsLeft)} min` : null} />
+          <SectionReward chapter={chapter} done={done} answers={answers} />
           )}
           </motion.div>
         </div>
 
-        <motion.div {...rise(5, 20)} className={`sticky bottom-0 -mx-6 flex gap-3 px-6 pt-3 pb-5 md:static md:mx-0 md:ml-auto md:w-[420px] md:px-0 md:pt-0 md:pb-0 ${look.bg}`}>
-          <button type="button" onClick={onBack} className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${look.chip}`} aria-label="Back to the last question">
-            <Icon name="arrowLeft" size={20} strokeWidth={2} />
-          </button>
-          <Button className="min-h-[56px] flex-1 text-[17px]" disabled={leaving} iconRight="arrowRight"
-            onClick={() => { if (final) setLeaving(true); onContinue(); }}>
-            {final ? (leaving ? "Opening…" : "See my results") : "Continue"}
-          </Button>
+        <motion.div {...rise(5, 20)} className={`sticky bottom-0 -mx-6 px-6 pt-3 pb-4 md:static md:mx-0 md:ml-auto md:w-[420px] md:px-0 md:pt-0 md:pb-0 ${look.bg}`}>
+          <div className="flex gap-3">
+            <button type="button" onClick={onBack} className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${look.chip}`} aria-label="Back to the last question">
+              <Icon name="arrowLeft" size={20} strokeWidth={2} />
+            </button>
+            <Button className="min-h-[56px] flex-1 text-[17px]" disabled={leaving} iconRight="arrowRight"
+              onClick={() => { if (final) { setLeaving(true); onContinue(); } else if (next && onNext) onNext(); else onContinue(); }}>
+              {final ? (leaving ? "Opening…" : "See my results") : next && onNext ? `Next: ${next.title}` : "Back to my sections"}
+            </Button>
+          </div>
+          {!final && next && onNext && (
+            <button type="button" onClick={onContinue} className={`mx-auto mt-1.5 flex min-h-[40px] items-center gap-1.5 px-4 text-[15px] font-semibold underline-offset-4 hover:underline ${look.soft}`}>
+              <Icon name="clock" size={16} strokeWidth={2} /> Later: back to my sections
+            </button>
+          )}
         </motion.div>
       </div>
     </motion.section>

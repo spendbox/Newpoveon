@@ -16,7 +16,7 @@ export default async function FamilyCheckPage() {
   const [s, user] = await Promise.all([loadPlanSettings().catch(() => null), currentUser().catch(() => null)]);
   return (
     <>
-      <div className="bg-[#161B22]"><SiteHeader back /></div>
+      <SiteHeader back light />
       <main className="mx-auto w-full max-w-2xl min-w-0 px-5 pt-4 pb-24">
         <FamilyStart price={s?.familyPrice ?? 750} signedInEmail={user?.email ?? null} today={lagosDay()} />
       </main>

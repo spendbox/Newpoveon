@@ -11,8 +11,11 @@ import { DobInput } from "@/components/dob-input";
 import { Icon } from "@/components/icons";
 import { Button, inputCls } from "@/components/ui";
 import { SupportScreen } from "@/components/support-screen";
-import { buildScreens, chapterOf, CHAPTERS, minutesLeft } from "@/lib/chapters";
-import { type Answers, type AnswerValue, type BpValue, type Question, pruneAnswers, visibleQuestions } from "@/lib/questions";
+import { buildScreens, chapterOf, CHAPTERS, type ChapterKey } from "@/lib/chapters";
+import { sectionStates } from "@/lib/sections";
+import { SectionHub } from "./section-hub";
+import { BodyProgress } from "./body-progress";
+import { type Answers, type AnswerValue, type BpValue, type Question, QUESTIONS, pruneAnswers, visibleQuestions } from "@/lib/questions";
 import { loadProgress, saveProgress, type Progress } from "@/lib/storage";
 import { newCheckId, track, trackCheck } from "@/lib/track";
 import { ChapterBreak } from "./chapter-break";
@@ -20,28 +23,30 @@ import { Guide } from "./guide";
 import { cleanName, GUIDE_NAME, leadIn, reaction } from "@/lib/chat";
 
 function cheerFor(f: number) {
-  if (f <= 0) return "New chapter";
+  if (f <= 0) return "New section";
   if (f < 0.4) return "Nice, keep going";
-  if (f < 0.6) return "Halfway through this chapter";
+  if (f < 0.6) return "Halfway through this section";
   if (f < 0.9) return "You're doing great";
-  return "Chapter almost done!";
+  return "Section almost done!";
 }
 
-/** Progress for the chapter you're in: 5 segments, the current one filling up as you answer. */
-function ChapterProgress({ chapter, fraction }: { chapter: number; fraction: number }) {
+/** Progress through the section being answered. */
+function SectionProgress({ fraction, title }: { fraction: number; title: string }) {
   const pct = Math.round(Math.max(0, Math.min(1, fraction)) * 100);
   return (
     <div className="mt-4">
-      <div className="flex gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`Chapter ${chapter + 1} of ${CHAPTERS.length}: ${pct}% done`}>
-        {CHAPTERS.map((c, i) => (
-          <span key={c.key} className={`relative overflow-hidden rounded-full bg-line ${i === chapter ? "h-2.5 flex-[3]" : "h-1.5 flex-1 self-center"}`}>
-            <span className="absolute inset-y-0 left-0 rounded-full bg-primary transition-[width] duration-500" style={{ width: i < chapter ? "100%" : i === chapter ? `${pct}%` : "0%" }} />
-          </span>
-        ))}
+      <div className="relative h-2.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`${title}: ${pct}% done`}>
+        <span className="absolute inset-y-0 left-0 rounded-full bg-ink transition-[width] duration-500" style={{ width: `${pct}%` }} />
       </div>
-      <p className="mt-2 text-[13px] font-semibold text-primary">{cheerFor(fraction)}</p>
+      <p className="mt-2 text-[13px] font-semibold text-muted">{cheerFor(fraction)}</p>
     </div>
   );
+}
+
+/** Which section a saved place belongs to (for progress saved before the check had sections). */
+function sectionOfQuestion(id: string | null): ChapterKey | null {
+  const q = id ? QUESTIONS.find((x) => x.id === id) : undefined;
+  return q ? CHAPTERS[chapterOf(q.topic)].key : null;
 }
 
 /** Titles for screens that hold several questions. */
@@ -81,9 +86,16 @@ export function Questionnaire() {
     const now = new Date().toISOString();
     // A finished check re-opens with the old answers filled in, so people can change just one thing.
     // Each new attempt gets a random id for the anonymous drop-off report (re-opening a finished check is a new attempt).
+    // Opening the check shows the sections card, unless they were part-way through a section.
+    const section = (base: Progress): ChapterKey | null => {
+      if (base.section !== undefined) return base.section;
+      const st = sectionStates(base.answers);
+      if (!st[0].done) return Object.keys(base.answers).length || base.name !== undefined ? "you" : null;
+      return sectionOfQuestion(base.currentId);
+    };
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setProgress(p ? (p.finished ? { ...p, finished: false, currentId: null, startedAt: now, sessionId: newCheckId() } : { ...p, sessionId: p.sessionId ?? newCheckId() })
-      : { answers: {}, currentId: null, startedAt: now, finished: false, sessionId: newCheckId() });
+    setProgress(p ? (p.finished ? { ...p, finished: false, currentId: null, section: null, startedAt: now, sessionId: newCheckId() } : { ...p, section: section(p), sessionId: p.sessionId ?? newCheckId() })
+      : { answers: {}, currentId: null, section: null, startedAt: now, finished: false, sessionId: newCheckId() });
     return () => {
       if (advanceTimer.current) clearTimeout(advanceTimer.current);
     };
@@ -91,13 +103,18 @@ export function Questionnaire() {
 
   const answers = useMemo(() => progress?.answers ?? {}, [progress]);
   const list = useMemo(() => visibleQuestions(answers), [answers]);
-  const screens = useMemo(() => buildScreens(list), [list]);
-  const found = progress?.currentId ? screens.findIndex((s) => s.some((x) => x.id === progress.currentId)) : 0;
-  const index = Math.max(0, found);
+  const states = useMemo(() => sectionStates(answers), [answers]);
+  const section = progress?.section ?? null;
+  const sectionIndex = section ? CHAPTERS.findIndex((c) => c.key === section) : -1;
+  /** Only the screens of the section being answered. */
+  const screens = useMemo(() => (sectionIndex < 0 ? [] : buildScreens(list).filter((s) => chapterOf(s[0].topic) === sectionIndex)), [list, sectionIndex]);
+  const found = progress?.currentId ? screens.findIndex((s) => s.some((x) => x.id === progress.currentId)) : -1;
+  // Opening a section starts at its first unanswered screen (or the start, if it's all answered).
+  const firstOpenScreen = screens.findIndex((s) => s.some((x) => { const v = answers[x.id]; return v === undefined || (Array.isArray(v) && v.length === 0); }));
+  const index = found >= 0 ? found : Math.max(0, firstOpenScreen);
   const screen = screens[index];
   const q = screen?.[0];
   const chapter = q ? chapterOf(q.topic) : 0;
-  const questionsLeft = q ? list.length - list.indexOf(q) : 0;
   const isAnswered = (x: Question) => {
     const v = answers[x.id];
     return v !== undefined && !(Array.isArray(v) && v.length === 0);
@@ -106,10 +123,8 @@ export function Questionnaire() {
   const firstOpen = screen ? screen.findIndex((x) => !isAnswered(x)) : -1;
   const lastDone = screen ? screen.reduce((m, x, i) => (isAnswered(x) ? i : m), -1) : -1;
   const shown = !screen ? 0 : firstOpen === -1 ? screen.length : Math.max(firstOpen + 1, lastDone + 1);
-  // Progress inside the current chapter, counting answered sub-steps.
-  const chapterScreens = screens.filter((s) => chapterOf(s[0].topic) === chapter);
-  const pos = screen ? chapterScreens.indexOf(screen) : 0;
-  const chapterFraction = screen ? (pos + screen.filter(isAnswered).length / screen.length) / Math.max(1, chapterScreens.length) : 0;
+  // Progress inside the section, counting answered sub-steps.
+  const chapterFraction = screen ? (index + screen.filter(isAnswered).length / screen.length) / Math.max(1, screens.length) : 0;
 
   // Bring a newly revealed sub-step into view.
   const lastShownId = screen && shown > 1 ? screen[shown - 1].id : null;
@@ -148,36 +163,47 @@ export function Questionnaire() {
     router.push("/results");
   }
 
-  /** Move to a screen. Going forward into a new chapter first shows the chapter break. */
+  /** The section's screens for a set of answers (visibility can change as people answer). */
+  const screensFor = (a: Answers) => buildScreens(visibleQuestions(a)).filter((sc) => chapterOf(sc[0].topic) === sectionIndex);
+
+  /** Open a section from the sections card. */
+  function openSection(key: ChapterKey) {
+    unlockSound();
+    setDir(1);
+    update({ section: key, currentId: null });
+    window.scrollTo({ top: 0 });
+  }
+
+  /** Back to the sections card. */
+  function toHub() {
+    setBrk(null);
+    update({ section: null, currentId: null });
+    window.scrollTo({ top: 0 });
+  }
+
+  /** Move to a screen in this section. Going past the last one shows the "section done" break. */
   function goTo(i: number, a: Answers = answers, { pause = true } = {}) {
     unlockSound();
-    const sc = buildScreens(visibleQuestions(a));
-    const fromChapter = q ? chapterOf(q.topic) : 0;
+    const sc = screensFor(a);
+    if (i < 0) return toHub();
     if (i >= sc.length) {
-      if (pause) setBrk({ chapter: fromChapter, next: i });
-      else finish();
+      if (pause) {
+        setBrk({ chapter: sectionIndex, next: i });
+        window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      } else toHub();
       return;
     }
-    const target = Math.max(0, i);
-    if (pause && target > index && chapterOf(sc[target][0].topic) !== fromChapter) {
-      setBrk({ chapter: fromChapter, next: target });
-      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-      return;
-    }
-    setDir(target > index ? 1 : -1);
-    update({ currentId: sc[target][0].id });
+    setDir(i > index ? 1 : -1);
+    update({ currentId: sc[i][0].id });
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }
 
+  /** After the "section done" break: the results if everything's answered, otherwise the sections card. */
   function leaveBreak() {
     if (!brk) return;
-    const sc = buildScreens(visibleQuestions(answers));
     // The last break stays on screen while the results page opens, so the last question never flashes back.
-    if (brk.next >= sc.length) return finish();
-    setBrk(null);
-    setDir(1);
-    update({ currentId: sc[brk.next][0].id });
-    window.scrollTo({ top: 0 });
+    if (sectionStates(answers).every((x) => x.done)) return finish();
+    toHub();
   }
 
   function choose(question: Question, value: string, single: boolean) {
@@ -193,30 +219,36 @@ export function Questionnaire() {
     if (!single) return;
     if (advanceTimer.current) clearTimeout(advanceTimer.current);
     advanceTimer.current = setTimeout(() => {
-      const sc = buildScreens(visibleQuestions(a));
+      const sc = screensFor(a);
       const i = sc.findIndex((s) => s.some((x) => x.id === question.id));
       goTo(i + 1, a);
     }, reduce ? 150 : 420);
   }
 
-  if (!progress || !q) {
+  if (!progress) {
     return <div className="mx-auto min-h-[70vh] w-full max-w-[430px]" aria-busy="true" />;
   }
 
   const shell = "mx-auto w-full max-w-[460px] px-5 pt-5 pb-8 md:my-10 md:rounded-[var(--radius-xl)] md:border md:border-line md:bg-surface md:px-8 md:pt-7 md:shadow-[var(--shadow-lg)]";
 
+  const name = progress.name || undefined;
+
+  // First visit: the guide says hello and asks what to call them (optional), then About you opens.
+  if (progress.name === undefined && Object.keys(answers).length === 0) {
+    return <Hello shell={shell} onDone={(n) => { unlockSound(); update({ name: n, section: "you", currentId: null }); }} onClose={() => router.push("/")} />;
+  }
+
   if (brk) {
-    const left = brk.next < screens.length ? list.length - list.indexOf(screens[brk.next][0]) : 0;
+    const up = states.find((x) => !x.done);
     return (
-      <ChapterBreak key={brk.chapter} chapter={brk.chapter} answers={answers} questionsLeft={left} onContinue={leaveBreak} onBack={() => setBrk(null)} name={progress.name ?? ""} />
+      <ChapterBreak key={brk.chapter} chapter={brk.chapter} done={states.map((x) => x.done)} answers={answers} onContinue={leaveBreak}
+        onNext={up ? () => { setBrk(null); openSection(up.key); } : undefined} onBack={() => setBrk(null)} name={progress.name ?? ""} />
     );
   }
 
-  const name = progress.name || undefined;
-
-  // First visit: the guide says hello and asks what to call them (optional).
-  if (progress.name === undefined && Object.keys(answers).length === 0) {
-    return <Hello shell={shell} onDone={(n) => { unlockSound(); update({ name: n }); }} onClose={() => router.push("/")} />;
+  // The sections card: what's done and what's left.
+  if (!section || !q) {
+    return <SectionHub states={states} answers={answers} name={name} shell={shell} onOpen={openSection} onResults={finish} onClose={() => router.push("/")} />;
   }
 
   // The guide replies to the last answer (when moving forward within a chapter), then leads into this one.
@@ -236,24 +268,24 @@ export function Questionnaire() {
       {support && <SupportScreen onClose={() => { setSupport(false); if (single) goTo(index + 1); }} />}
       <div className="flex h-11 items-center justify-between">
         {index === 0 ? (
-          <button type="button" onClick={() => router.push("/")} aria-label="Back to start" className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface hover:bg-surface-2">
-            <Icon name="close" size={18} strokeWidth={2} />
+          <button type="button" onClick={toHub} aria-label="Back to my sections" className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface hover:bg-surface-2">
+            <Icon name="arrowLeft" size={18} strokeWidth={2} />
           </button>
         ) : (
           <button type="button" onClick={() => goTo(index - 1, answers, { pause: false })} aria-label="Previous question" className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface hover:bg-surface-2">
             <Icon name="arrowLeft" size={18} strokeWidth={2} />
           </button>
         )}
-        <span className="text-center text-sm font-medium text-muted tabular">
-          <span className="block text-xs font-semibold tracking-[0.06em] text-primary uppercase">{CHAPTERS[chapter].title}</span>
-          Chapter {chapter + 1} of {CHAPTERS.length} · about {minutesLeft(questionsLeft)} min left
+        <span className="flex items-center gap-2">
+          <BodyProgress done={Object.fromEntries(states.map((x) => [x.key, x.done])) as Record<ChapterKey, boolean>} current={section} className="h-10 w-8" />
+          <span className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">{CHAPTERS[chapter].title}</span>
         </span>
         <Link href="/doctor" aria-label={HELP.label} className="flex h-11 items-center gap-1.5 rounded-full border border-line bg-surface pr-3.5 pl-1.5 text-[13px] font-medium hover:bg-surface-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white"><Icon name={HELP.icon} size={16} strokeWidth={2} /></span>{HELP.short}
         </Link>
       </div>
 
-      <ChapterProgress chapter={chapter} fraction={chapterFraction} />
+      <SectionProgress fraction={chapterFraction} title={CHAPTERS[chapter].title} />
 
       <AnimatePresence mode="wait" initial={false} custom={dir}>
         <motion.section
@@ -283,8 +315,7 @@ export function Questionnaire() {
                 {screen.slice(0, shown).map((x, i) => (
                   <motion.div key={x.id} id={`step-${x.id}`} className={`scroll-mt-24 rounded-[var(--radius-lg)] border bg-surface p-4 ${i === shown - 1 && !isAnswered(x) ? "border-primary/50 shadow-[var(--shadow-md)]" : "border-line"}`}
                     initial={reduce || i === 0 ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-                    <p className="text-[12px] font-semibold text-subtle">{i + 1} of {screen.length}</p>
-                    <p id={`q-${x.id}`} className="mt-0.5 text-[16px] leading-snug font-semibold">{x.title}</p>
+                    <p id={`q-${x.id}`} className="text-[16px] leading-snug font-semibold">{x.title}</p>
                     {x.help && x.kind !== "choice" && <p className="mt-1 text-[13px] leading-snug text-muted">{x.help}</p>}
                     <div className="mt-3">
                       {x.kind === "choice" && x.group === "who5" ? (
@@ -310,12 +341,15 @@ export function Questionnaire() {
 
           {(single ? q.kind !== "choice" || answered : answered) && (
             <Button className="mt-6 w-full" disabled={!answered} onClick={() => goTo(index + 1)} iconRight="arrowRight">
-              {last ? "Finish" : "Continue"}
+              {last ? "Finish this section" : "Continue"}
             </Button>
           )}
         </motion.section>
       </AnimatePresence>
-      <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-subtle"><Icon name="shield" size={14} strokeWidth={2} /> Saved privately on this phone as you go</p>
+      <button type="button" onClick={toHub} className="mx-auto mt-4 flex min-h-[44px] items-center gap-1.5 px-4 text-[14px] font-medium text-muted hover:text-ink">
+        <Icon name="clock" size={16} strokeWidth={2} /> Finish later: back to my sections
+      </button>
+      <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-xs text-subtle"><Icon name="shield" size={14} strokeWidth={2} /> Saved privately on this phone as you go</p>
     </div>
   );
 }

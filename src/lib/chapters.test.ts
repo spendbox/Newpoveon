@@ -1,6 +1,35 @@
 import { describe, expect, it } from "vitest";
 import { beatsAt, buildScreens, chapterOf, CHAPTERS, factsFor, minutesLeft, words } from "./chapters";
+import { nextSection, sectionStates, sectionTeaser } from "./sections";
 import { QUESTIONS, visibleQuestions } from "./questions";
+
+describe("sections", () => {
+  it("starts with nothing done and About you next", () => {
+    const st = sectionStates({});
+    expect(st.map((s) => s.key)).toEqual(CHAPTERS.map((c) => c.key));
+    expect(st.every((s) => !s.done && !s.started)).toBe(true);
+    expect(nextSection(st)?.key).toBe("you");
+  });
+
+  it("marks a section done once every question in it is answered", () => {
+    const a: Record<string, unknown> = { sex: "male", dob: "1980-05-05" };
+    for (const q of visibleQuestions(a as never)) if (chapterOf(q.topic) === 0 && a[q.id] === undefined) a[q.id] = q.kind === "number" ? 70 : q.kind === "choice" || q.kind === "multi" ? (q.kind === "multi" ? [q.options[0].value] : q.options[0].value) : "x";
+    const st = sectionStates(a as never);
+    expect(st[0].done).toBe(true);
+    expect(st[1].done).toBe(false);
+    expect(nextSection(st)?.key).toBe("heart");
+  });
+});
+
+describe("section teasers", () => {
+  it("names heart age only when it can be worked out", () => {
+    expect(sectionTeaser("heart", { dob: "1980-01-01", bp_known: "yes", cvd_history: "no" })[0]).toBe("Your heart age");
+    expect(sectionTeaser("heart", { dob: "2005-01-01", bp_known: "yes", cvd_history: "no" })[0]).toBe("Your blood pressure check");
+    expect(sectionTeaser("heart", { dob: "1980-01-01", bp_known: "no" })[0]).toBe("Your blood pressure check");
+    expect(sectionTeaser("day", { drinks: "yes" })).toContain("Your drinking check");
+    expect(sectionTeaser("nights", { snore: "no" })).toEqual(["Your sleep score"]);
+  });
+});
 
 describe("chapters", () => {
   it("every topic belongs to a chapter, and questions run in chapter order", () => {
