@@ -18,7 +18,9 @@ WARM = {"stability": 0.55, "similarity_boost": 0.8, "style": 0.2, "use_speaker_b
 CALM = {"stability": 0.75, "similarity_boost": 0.8, "style": 0.1, "use_speaker_boost": True, "speed": 0.82}
 ctx = ssl.create_default_context(cafile=os.environ.get("SSL_CERT_FILE") or os.environ.get("REQUESTS_CA_BUNDLE"))
 
-fp = lambda s: hashlib.sha1(s.encode()).hexdigest()[:10]
+# The brand name is said "Pov-ee-on". Left alone, the voice swallows the middle "e".
+voiced = lambda s: s.replace("Poveon", "Povv-ee-on")
+fp = lambda s: hashlib.sha1(voiced(s).encode()).hexdigest()[:10]
 
 def tts(text, settings, prev=None, nxt=None):
     body = {"text": text, "model_id": "eleven_multilingual_v2", "voice_settings": settings}
@@ -63,7 +65,7 @@ def explainers():
                 out.append(got[i]); continue
             prev = lines[i - 1]["say"] if i else None
             nxt = lines[i + 1]["say"] if i + 1 < len(lines) else None
-            tidy(tts(ln["say"], WARM, prev, nxt), path)
+            tidy(tts(voiced(ln["say"]), WARM, prev and voiced(prev), nxt and voiced(nxt)), path)
             out.append({"d": dur(path), "fp": f})
             print("recorded", slug, i)
         man[slug] = out
@@ -77,7 +79,7 @@ def cues():
     for key, text in cues.items():
         path = f"{ROOT}/public/audio/tools/cues/{key}.mp3"
         if man.get(key) == fp(text) and os.path.exists(path): continue
-        tidy(tts(text, CALM), path)
+        tidy(tts(voiced(text), CALM), path)
         man[key] = fp(text)
         print("recorded cue", key)
     json.dump(man, open(man_path, "w"), indent=1)

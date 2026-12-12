@@ -1,9 +1,31 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Pove } from "@/app/check/pove";
 import { Icon } from "@/components/icons";
 import { CHAT_THEMES, type ChatTheme } from "./themes";
+
+/**
+ * On a phone, the keyboard covers the bottom of the page without resizing it, which would hide the
+ * reply box. This follows the part of the screen that is actually visible (above the keyboard) so
+ * the chat can fit exactly into it. It returns nothing while the keyboard is closed.
+ */
+function useKeyboardFit(enabled: boolean): { top: number; height: number } | null {
+  const [fit, setFit] = useState<{ top: number; height: number } | null>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!enabled || !vv) return;
+    const update = () => {
+      const covered = window.innerHeight - vv.height;
+      // A keyboard takes a big bite; small changes are just the browser bar sliding away.
+      setFit(window.innerWidth < 768 && covered > 120 ? { top: vv.offsetTop, height: vv.height } : null);
+    };
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => { vv.removeEventListener("resize", update); vv.removeEventListener("scroll", update); };
+  }, [enabled]);
+  return fit;
+}
 
 /**
  * The chat frame: a header with Pove, the conversation on the chosen background, and the answer
@@ -21,6 +43,9 @@ export function ChatShell({ theme, onTheme, left, right, subtitle, typing, banne
   const scroller = useRef<HTMLDivElement>(null);
   const [picker, setPicker] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const answer = useRef<HTMLDivElement>(null);
+  const kb = useKeyboardFit(fill);
+  const kbHeight = kb?.height ?? 0;
 
   // Inside a page (family checks), bring the whole chat into view when it opens.
   useEffect(() => {
@@ -32,11 +57,17 @@ export function ChatShell({ theme, onTheme, left, right, subtitle, typing, banne
     if (!el) return;
     const t = setTimeout(() => el.scrollTo({ top: el.scrollHeight, behavior: reduce ? "auto" : "smooth" }), 60);
     return () => clearTimeout(t);
-  }, [scrollKey, reduce]);
+  }, [scrollKey, reduce, kbHeight]);
+
+  // When a reply box is tapped, make sure it ends up fully above the keyboard (the page case).
+  const onFocus = () => {
+    window.setTimeout(() => answer.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" }), 320);
+  };
+  const lifted: CSSProperties | undefined = kb ? { position: "fixed", top: kb.top, left: 0, right: 0, height: kb.height } : undefined;
 
   return (
     <div ref={root} className={`relative flex scroll-mt-3 flex-col overflow-hidden ${fill ? "h-[100dvh] md:my-6 md:h-[min(880px,calc(100dvh-48px))] md:rounded-[32px] md:shadow-[var(--shadow-lg)]" : "h-[min(760px,calc(100dvh-120px))] min-h-[520px] rounded-[28px] shadow-[var(--shadow-md)]"} mx-auto w-full max-w-[520px]`}
-      style={{ background: theme.bg, color: theme.botText }}>
+      style={{ background: theme.bg, color: theme.botText, ...lifted }}>
       {/* Header */}
       <div className={`relative z-10 flex items-center gap-2.5 px-3 py-2.5 backdrop-blur-md ${theme.dark ? "bg-[#0b131b]/80 text-white" : "bg-white/85 text-ink"} shadow-[0_1px_0_rgba(22,27,34,0.06)]`}>
         {left}
@@ -59,7 +90,7 @@ export function ChatShell({ theme, onTheme, left, right, subtitle, typing, banne
       </div>
 
       {/* Answer area */}
-      <div className={`relative z-10 border-t px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] ${theme.dark ? "border-white/10 bg-[#0b131b]/90" : "border-line bg-white/92"} backdrop-blur-md`}>
+      <div ref={answer} onFocusCapture={onFocus} className={`relative z-10 border-t px-3 pt-3 ${kb ? "pb-3" : "pb-[max(12px,env(safe-area-inset-bottom))]"} ${theme.dark ? "border-white/10 bg-[#0b131b]/90" : "border-line bg-white/92"} backdrop-blur-md`}>
         <div className="mx-auto max-w-[480px]">{composer}</div>
       </div>
 
