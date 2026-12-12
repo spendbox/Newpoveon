@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Button, Notice, ResultCard } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { SupportScreen } from "@/components/support-screen";
-import { Editor } from "@/app/account/edit/edit-answers";
+import { ChatSection } from "@/components/chat/chat-section";
 import { BodyProgress } from "@/app/check/body-progress";
 import { SectionList } from "@/app/check/section-hub";
 import { adultQuestions, withProfile } from "@/lib/family/adult";
@@ -203,41 +203,32 @@ export function AdultRunner({ member, mode, submit, submitLabel = "See results",
     );
   }
 
-  /* ---------------- Answering a section ---------------- */
+  /* ---------------- Answering a section: a chat with Pove ---------------- */
   const sec = sections.find((s) => s.key === view.key) ?? sections[0];
-  const step = Math.min(view.step, sec.screens.length - 1);
-  const screen = sec.screens[step];
-  const answered = screen.qs.every(isAnswered);
-  const last = step === sec.screens.length - 1;
-  const fraction = (step + screen.qs.filter(isAnswered).length / screen.qs.length) / sec.screens.length;
+  const forOther = mode !== "link";
+  const firstTime = !sec.qs.some(isAnswered);
+  const intro = !firstTime ? [] : mode === "proxy"
+    ? [`We're answering for ${member.name} today.`, `When a question says "you", it means ${member.name}. Your best guess is fine.`]
+    : mode === "together"
+      ? [`Sit with ${member.name} and read each question out.`, `Let ${member.name} choose the answer, and tap it for them.`]
+      : [];
+  const pct = Math.round((sec.qs.filter(isAnswered).length / sec.qs.length) * 100);
   return (
-    <div className="flex flex-col gap-4 pb-10">
+    <div className="pb-6">
       {support && <SupportScreen onClose={() => setSupport(false)} />}
-      <div className="flex items-center gap-3">
-        <button type="button" onClick={() => (step === 0 ? show({ kind: "hub" }) : show({ ...view, step: step - 1 }))} aria-label={step === 0 ? "Back to the sections" : "Back"}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface hover:bg-surface-2">
-          <Icon name="arrowLeft" size={18} strokeWidth={2} />
-        </button>
-        <BodyProgress done={bodyDone} current={sec.key} className="h-12 w-5 shrink-0" />
-        <span className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">{sec.title}</span>
-      </div>
-      <div className="relative h-2.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fraction * 100)} aria-label={`${sec.title}: ${Math.round(fraction * 100)}% done`}>
-        <span className="absolute inset-y-0 left-0 rounded-full bg-ink transition-[width] duration-500" style={{ width: `${Math.round(fraction * 100)}%` }} />
-      </div>
-      {screen.qs.map((q) => (
-        <section key={q.id} className="rounded-[22px] border border-line bg-surface p-4" aria-labelledby={`fq-${q.id}`}>
-          <h2 id={`fq-${q.id}`} className="text-[18px] leading-snug font-semibold">{q.title}</h2>
-          {q.help && <p className="mt-1 text-sm text-muted">{q.help}</p>}
-          <div className="mt-3"><Editor q={q} value={answers[q.id]} onChange={(v) => set(q.id, v)} /></div>
-        </section>
-      ))}
-      <Button className="w-full" disabled={!answered} iconRight="arrowRight"
-        onClick={() => (last ? show({ kind: "done", key: sec.key }) : show({ ...view, step: step + 1 }))}>
-        {last ? "Finish this section" : "Continue"}
-      </Button>
-      <button type="button" onClick={() => show({ kind: "hub" })} className="mx-auto flex min-h-[44px] items-center gap-1.5 px-4 text-[14px] font-medium text-muted hover:text-ink">
-        <Icon name="clock" size={16} strokeWidth={2} /> Finish later: back to the sections
-      </button>
+      <ChatSection key={sec.key} questions={sec.qs} answers={answers} onAnswer={(id, v) => set(id, v)} title={sec.title}
+        other={forOther ? member.name : undefined} intro={intro}
+        onDone={() => show({ kind: "done", key: sec.key })} onLater={() => show({ kind: "hub" })}
+        left={<button type="button" onClick={() => show({ kind: "hub" })} aria-label="Back to the sections" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-black/5"><Icon name="arrowLeft" size={20} strokeWidth={2} /></button>}
+        banner={
+          <div className="flex items-center gap-2.5 px-4 py-1.5">
+            <BodyProgress done={bodyDone} current={sec.key} className="h-9 w-4 shrink-0" />
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`${sec.title}: ${pct}% done`}>
+              <span className="block h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${pct}%` }} />
+            </span>
+            {forOther && <span className="max-w-[45%] truncate rounded-full bg-sun-soft px-2.5 py-0.5 text-[11.5px] font-bold text-ink">{mode === "proxy" ? `Answering for ${member.name}` : `With ${member.name}`}</span>}
+          </div>
+        } />
     </div>
   );
 }
