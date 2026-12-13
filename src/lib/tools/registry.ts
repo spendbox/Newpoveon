@@ -10,7 +10,7 @@
  */
 import type { IconName } from "@/components/icons";
 
-export type ToolNeed = "stress" | "sleep" | "heart" | "food" | "habits" | "family" | "ears";
+export type ToolNeed = "unwell" | "stress" | "sleep" | "heart" | "food" | "habits" | "family" | "ears";
 export type ToolAccess = "free" | "preview" | "plus";
 
 export interface Tool {
@@ -37,6 +37,7 @@ export interface Tool {
 }
 
 export const NEEDS: { id: ToolNeed; title: string; sub: string }[] = [
+  { id: "unwell", title: "Not feeling well?", sub: "Find out if it can wait, and what to do next." },
   { id: "stress", title: "Stress and mood", sub: "Calm down now, and feel better over weeks." },
   { id: "sleep", title: "Sleep", sub: "Fall asleep faster and wake up rested." },
   { id: "heart", title: "Heart and blood pressure", sub: "Know your real numbers and bring them down." },
@@ -47,6 +48,12 @@ export const NEEDS: { id: ToolNeed; title: string; sub: string }[] = [
 ];
 
 export const TOOLS: Tool[] = [
+  {
+    slug: "symptom-check", name: "Symptom Check", tagline: "Not feeling well? Find out if you need a doctor.", need: "unwell", icon: "stethoscope",
+    tint: "#E6F0FB", ink: "#1F5FA8", time: "2 min", access: "free", forOthers: true,
+    why: "A few questions about your main symptom, then a clear answer: emergency now, a doctor today, a doctor in a few days, or home care. It uses fixed safety rules (no AI), always leans towards caution, and lists common causes and what to tell the doctor.",
+    source: "Built on WHO danger signs and emergency triage principles (IMAI/IMCI, ETAT). The rules are to be reviewed by a Nigerian doctor before launch.",
+  },
   {
     slug: "calm-meter", name: "Calm Meter", tagline: "See your heart slow down in 3 minutes.", need: "stress", icon: "heart",
     tint: "#FFECE6", ink: "#C2410C", time: "3 min", access: "free",
