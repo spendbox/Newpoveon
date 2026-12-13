@@ -13,7 +13,7 @@ import { BodyMap } from "@/components/body-map";
 import { CountUp, Reveal } from "@/components/reveal";
 import { ExplainerVideo } from "@/components/explainer-video";
 import { SiteHeader } from "@/components/page-hero";
-import { toolBySlug } from "@/lib/tools/registry";
+import { READY_TOOLS } from "@/lib/tools/registry";
 import { cardImage, PERSONALITIES, type PersonalityId } from "@/lib/personality";
 
 const FINDINGS: [string, string][] = [
@@ -30,7 +30,7 @@ const FINDINGS: [string, string][] = [
 const STATS: { big: string; small: string; dot: string }[] = [
   { big: "10", small: "minutes, on your phone", dot: "bg-[#FFC23D]" },
   { big: "8", small: "results, in plain words", dot: "bg-[#E2553A]" },
-  { big: "50", small: "health personalities to discover", dot: "bg-[#5B7FBF]" },
+  { big: String(READY_TOOLS.length), small: "health tools to feel better", dot: "bg-[#5B7FBF]" },
   { big: "0", small: "needles. Just questions", dot: "bg-brand" },
 ];
 
@@ -51,7 +51,6 @@ const lightBtn = "inline-flex min-h-[52px] items-center justify-center gap-2 rou
 const wrap = "mx-auto w-full max-w-6xl px-5 md:px-8";
 
 
-const HOME_TOOLS = ["calm-meter", "bp-week", "sleep-reset", "genotype"].map((x) => toolBySlug(x)!);
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
@@ -211,12 +210,12 @@ export default async function HomePage() {
       {/* ---------------- Tools ---------------- */}
       <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="tools">
         <Reveal>
-          <p className={label}>Free health tools</p>
+          <p className={label}>Health tools</p>
           <h2 id="tools" className={`${h2} max-w-2xl`}>Feel the difference in 3 minutes.</h2>
-          <p className="mt-4 max-w-xl text-[17px] text-muted">Watch your heart slow down as you breathe. Find your true blood pressure. Sleep better in 6 weeks. Each tool uses a method doctors trust.</p>
+          <p className="mt-4 max-w-xl text-[17px] text-muted">Watch your heart slow down as you breathe. Find your true blood pressure. Sleep better in 6 weeks. Each tool uses a method doctors trust. Here is everything you can use today.</p>
         </Reveal>
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {HOME_TOOLS.map((t) => (
+          {READY_TOOLS.map((t) => (
             <Link key={t.slug} href={`/tools/${t.slug}`} className={`${panel} group flex items-center gap-4 p-4 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)] sm:flex-col sm:items-start sm:p-5`}>
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px]" style={{ background: t.tint, color: t.ink }}><Icon name={t.icon} size={24} strokeWidth={2.2} /></span>
               <span className="min-w-0 flex-1"><span className="block text-[18px] font-bold">{t.name}</span><span className="mt-0.5 block text-[14px] leading-snug text-muted">{t.tagline}</span></span>
