@@ -31,7 +31,7 @@ const STATS: { big: string; small: string; dot: string }[] = [
   { big: "10", small: "minutes, on your phone", dot: "bg-[#FFC23D]" },
   { big: "8", small: "results, in plain words", dot: "bg-[#E2553A]" },
   { big: String(READY_TOOLS.length), small: "health tools to feel better", dot: "bg-[#5B7FBF]" },
-  { big: "0", small: "needles. Just questions", dot: "bg-brand" },
+  { big: "1", small: "place for the whole family's health", dot: "bg-brand" },
 ];
 
 const SHOWCASE: PersonalityId[] = ["sunny-lion", "cool-owl", "jollof-baobab", "curious-cheetah"];
@@ -71,10 +71,7 @@ export default async function HomePage() {
       {/* ---------------- Hero: light and calm, one real photo ---------------- */}
       <section className={`${wrap} grid items-center gap-10 pt-4 pb-12 md:grid-cols-[1.1fr_1fr] md:gap-14 md:pt-10 md:pb-20`}>
         <div>
-          <p style={{ "--d": "40ms" } as React.CSSProperties} className="pv-rise inline-flex items-center gap-2 rounded-full border border-white bg-surface/75 px-3.5 py-1.5 text-[13px] font-semibold text-muted">
-            <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" /> Free · 10 minutes · No needles
-          </p>
-          <h1 style={{ "--d": "80ms" } as React.CSSProperties} className="pv-rise mt-5 text-[48px] leading-[0.98] font-bold tracking-[-0.03em] text-ink md:text-[80px]">
+          <h1 style={{ "--d": "80ms" } as React.CSSProperties} className="pv-rise text-[48px] leading-[0.98] font-bold tracking-[-0.03em] text-ink md:text-[80px]">
             How healthy are you, <span className="text-subtle">really?</span>
           </h1>
           <p style={{ "--d": "180ms" } as React.CSSProperties} className="pv-rise mt-6 max-w-md text-[18px] leading-relaxed text-muted md:text-[20px]">
@@ -271,12 +268,12 @@ export default async function HomePage() {
           <Reveal>
             <p className={label}>For the people you love</p>
             <h2 id="family" className={h2}>Do it for yourself. And do it for your family member.</h2>
-            <p className="mt-4 max-w-md text-[17px] leading-relaxed text-muted">The people who raised you deserve to walk into their next check-up knowing what to ask. Ten minutes, no needles, and the questions are simple enough to answer together.</p>
+            <p className="mt-4 max-w-md text-[17px] leading-relaxed text-muted">The people who raised you deserve to walk into their next check-up knowing what to ask. The questions take about ten minutes and are simple enough to answer together.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/family-check" className={darkBtn}>
                 <Icon name="family" size={20} strokeWidth={2} /> Check on someone you love
               </Link>
-              <a href={whatsappShareLink(`I just checked my health on ${site.appName}. Ten minutes, no needles. Do yours too: ${site.siteUrl}`)} target="_blank" rel="noopener noreferrer" className={lightBtn}>
+              <a href={whatsappShareLink(`I just checked my health on ${site.appName}. Do yours too: ${site.siteUrl}`)} target="_blank" rel="noopener noreferrer" className={lightBtn}>
                 <Icon name="whatsapp" className="h-5 w-5" /> Send it on WhatsApp
               </a>
             </div>
