@@ -147,7 +147,7 @@ function TodayRating({ ratings, onRate }: { ratings: { day: string; v: number }[
       <div className="mt-3 grid grid-cols-11 gap-1" role="radiogroup" aria-label="Bother today">
         {Array.from({ length: 11 }, (_, v) => (
           <button key={v} type="button" role="radio" aria-checked={mine?.v === v} onClick={() => onRate(v)}
-            className={`h-11 rounded-[var(--radius-sm)] border text-[15px] font-bold ${mine?.v === v ? "border-primary bg-primary text-white" : "border-line-strong bg-surface"}`}>{v}</button>
+            className={`flex h-11 items-center justify-center rounded-[var(--radius-sm)] border text-[15px] font-bold ${mine?.v === v ? "border-primary bg-primary text-white" : "border-line-strong bg-surface"}`}>{v}</button>
         ))}
       </div>
       {recent.length > 1 && (

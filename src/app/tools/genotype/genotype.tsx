@@ -15,7 +15,7 @@ function Picker({ label, value, onChange }: { label: string; value: Genotype | n
     <div>
       <p className="mb-2 text-[15px] font-semibold">{label}</p>
       <div className="grid grid-cols-6 gap-1.5" role="radiogroup" aria-label={label}>
-        {GENOTYPES.map((g) => <button key={g} type="button" role="radio" aria-checked={value === g} onClick={() => onChange(g)} className={`min-h-[48px] rounded-[var(--radius-md)] border font-display text-[17px] font-bold transition active:scale-95 ${value === g ? "border-ink bg-ink text-white" : "border-line-strong bg-surface"}`}>{g}</button>)}
+        {GENOTYPES.map((g) => <button key={g} type="button" role="radio" aria-checked={value === g} onClick={() => onChange(g)} className={`flex min-h-[48px] items-center justify-center rounded-[var(--radius-md)] border font-display text-[17px] font-bold transition active:scale-95 ${value === g ? "border-ink bg-ink text-white" : "border-line-strong bg-surface"}`}>{g}</button>)}
       </div>
     </div>
   );
