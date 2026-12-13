@@ -108,7 +108,7 @@ function DiaryForm({ onSave }: { onSave: (n: Night) => void }) {
       <Choices label="Awake in the night" cols={3} value={String(n.wakeMins)} onChange={(v) => setN({ ...n, wakeMins: Number(v) })} options={[{ value: "0", label: "None" }, { value: "20", label: "20 min" }, { value: "60", label: "1 hr+" }]} />
       <p className="mt-5 mb-2 text-sm font-semibold">How rested do you feel?</p>
       <div className="flex gap-2" role="radiogroup" aria-label="How rested">
-        {[1, 2, 3, 4, 5].map((q) => <button key={q} type="button" role="radio" aria-checked={n.quality === q} onClick={() => setN({ ...n, quality: q })} className={`h-12 flex-1 rounded-[var(--radius-md)] border text-[17px] font-bold ${n.quality === q ? "border-primary bg-primary text-white" : "border-line-strong bg-surface"}`}>{q}</button>)}
+        {[1, 2, 3, 4, 5].map((q) => <button key={q} type="button" role="radio" aria-checked={n.quality === q} onClick={() => setN({ ...n, quality: q })} className={`flex h-12 flex-1 items-center justify-center rounded-[var(--radius-md)] border text-[17px] font-bold ${n.quality === q ? "border-primary bg-primary text-white" : "border-line-strong bg-surface"}`}>{q}</button>)}
       </div>
       <div className="mt-1 flex justify-between text-[12px] text-subtle"><span>Exhausted</span><span>Fully rested</span></div>
       <p className="mt-4 rounded-[var(--radius-md)] bg-surface-2 p-3 text-[14px]">About <b>{hm(s.asleep)}</b> asleep out of {hm(s.inBed)} in bed.</p>
