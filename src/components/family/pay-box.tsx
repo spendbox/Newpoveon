@@ -42,7 +42,7 @@ export function Paywall({ memberId, name, wall, onBack }: { memberId: string; na
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const price = `₦${wall.price.toLocaleString("en-NG")}`;
-  const perks = [`See ${name}'s results now`, "Saved to your family record", `Every check that fits ${name}'s age, for a month`, "Nothing renews automatically"];
+  const perks = [`See ${name}'s results now`, "Saved to your family record", "Access to all the Poveon health tools", `Every check that fits ${name}'s age, for a month`, "Nothing renews automatically"];
   return (
     <section className="relative overflow-hidden rounded-[var(--radius-xl)] bg-ink p-6 text-white md:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-primary/40" />
