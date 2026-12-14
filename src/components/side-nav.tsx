@@ -12,12 +12,15 @@ export type NavGroup = { title: string; items: [href: string, label: string, ico
  * App menu: a sidebar on large screens, a hamburger with a slide-in drawer on phones.
  * Used by the admin area and by the signed-in dashboard.
  */
-export function SideNav({ email, appName, badge, home, groups, tabs, logoutAction, logoutLabel = "Log out", menuTab = true }: {
+export function SideNav({ email, appName, badge, home, groups, tabs, logoutAction, logoutLabel = "Log out", menuTab = true, topBar = true, bareOnPhone = [] }: {
   email: string; appName: string; badge?: string; home: string; groups: NavGroup[]; tabs?: NavGroup["items"]; logoutAction: string; logoutLabel?: string;
   /** Adds a "Menu" button to the bottom bar. The top bar always has one. */ menuTab?: boolean;
+  /** Show the phone top bar (pages that bring their own header turn it off). */ topBar?: boolean;
+  /** Pages (regular expressions, as text) where the phone bars are hidden, such as the full-screen chat with Pove. */ bareOnPhone?: string[];
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const bare = bareOnPhone.some((r) => new RegExp(r).test(path));
   // eslint-disable-next-line react-hooks/set-state-in-effect -- close the drawer after navigating
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
@@ -74,7 +77,7 @@ export function SideNav({ email, appName, badge, home, groups, tabs, logoutActio
   return (
     <>
       {/* Phone top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface/95 px-4 backdrop-blur md:hidden">
+      <header className={`sticky top-0 z-30 h-14 items-center justify-between border-b border-line bg-surface/95 px-4 backdrop-blur md:hidden ${topBar && !bare ? "flex" : "hidden"}`}>
         {brand}
         <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="side-drawer"
           className="flex h-11 w-11 items-center justify-center rounded-lg transition hover:bg-ground active:scale-95 active:bg-line">
@@ -83,7 +86,7 @@ export function SideNav({ email, appName, badge, home, groups, tabs, logoutActio
       </header>
 
       {/* Phone bottom tabs: a floating light bar; the page you're on is a small dark pill */}
-      {tabs && (
+      {tabs && !bare && (
         <nav aria-label="Main" className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 rounded-full border border-line bg-surface/95 p-1.5 shadow-[var(--shadow-md)] backdrop-blur md:hidden">
           <ul className="flex h-[52px] gap-1">
             {tabs.map(([href, label, icon]) => {

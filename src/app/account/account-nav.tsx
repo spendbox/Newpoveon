@@ -17,6 +17,9 @@ const TABS: NavGroup["items"] = [
   consultsOn ? ["/account/bookings", "Doctor", "stethoscope"] : ["/doctor", "Get help", "chat"],
 ];
 
-export function AccountNav({ email, appName }: { email: string; appName: string }) {
-  return <SideNav email={email} appName={appName} home="/account" groups={GROUPS} tabs={TABS} menuTab={false} logoutAction="/auth/signout" />;
+/** Full-screen chats with Pove: no bars on a phone, so the whole chat fits. */
+const BARE = ["^/account/family/[^/]+/(check|adult)"];
+
+export function AccountNav({ email, appName, topBar = true }: { email: string; appName: string; topBar?: boolean }) {
+  return <SideNav email={email} appName={appName} home="/account" groups={GROUPS} tabs={TABS} menuTab={false} topBar={topBar} bareOnPhone={BARE} logoutAction="/auth/signout" />;
 }
