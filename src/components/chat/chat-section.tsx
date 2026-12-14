@@ -19,7 +19,7 @@ const OTHER_REPLIES = ["Got it.", "Thanks.", "Noted.", "Okay, thanks."];
  * reply, and tapping a reply lets you change it. The conversation is worked out from the saved
  * answers every time (see lib/chat-thread), so it always shows exactly what is saved.
  */
-export function ChatSection({ questions, answers, onAnswer, title, name, other, intro = [], left, right, banner, onDone, onLater, doneLabel = "Finish this section", fill = false }: {
+export function ChatSection({ questions, answers, onAnswer, title, name, other, intro = [], left, right, banner, onDone, onLater, doneLabel = "Finish this section", fill = false, voiceOn }: {
   questions: Question[];
   answers: Answers;
   /** Save one answer. Called once per reply. */
@@ -32,6 +32,8 @@ export function ChatSection({ questions, answers, onAnswer, title, name, other, 
   intro?: string[];
   left?: ReactNode; right?: ReactNode; banner?: ReactNode;
   onDone: () => void; onLater: () => void; doneLabel?: string; fill?: boolean;
+  /** Let Pove read the questions aloud. Defaults to on when answering for yourself. */
+  voiceOn?: boolean;
 }) {
   const reduce = useReducedMotion();
   const [theme, setTheme] = useChatTheme();
@@ -63,7 +65,8 @@ export function ChatSection({ questions, answers, onAnswer, title, name, other, 
 
   // Pove reads each new question aloud (the person chose audio on the welcome screen), with a short
   // touch before it now and then ("Nearly there"). Switching the voice off stops it at once.
-  const voice = useVoice(!other);
+  const canSpeak = voiceOn ?? !other;
+  const voice = useVoice(canSpeak);
   const lineFor = (q: Question) => {
     const stem = stemFor(q, past[past.length - 1]);
     return [...(stem ? [{ key: stemKey(stem), text: stem }] : []), { key: `q-${q.id}`, text: spokenQuestion(q) }];
@@ -118,7 +121,7 @@ export function ChatSection({ questions, answers, onAnswer, title, name, other, 
   const hideTail = typing;
 
   return (
-    <ChatShell theme={theme} onTheme={setTheme} left={left} right={<>{!other && voice.pref !== null && <VoiceToggle on={voice.pref === "on"} dark={theme.dark} onToggle={() => voice.choose(voice.pref !== "on")} />}{right}</>} subtitle={title} typing={typing} banner={banner} fill={fill}
+    <ChatShell theme={theme} onTheme={setTheme} left={left} right={<>{canSpeak && voice.pref !== null && <VoiceToggle on={voice.pref === "on"} dark={theme.dark} onToggle={() => voice.choose(voice.pref !== "on")} />}{right}</>} subtitle={title} typing={typing} banner={banner} fill={fill}
       scrollKey={`${past.length}-${step}-${typing}-${editing ?? ""}`}
       composer={
         editQ ? (
@@ -169,7 +172,7 @@ export function ChatSection({ questions, answers, onAnswer, title, name, other, 
         <Fragment key={current.id}>
           {lastPast && lastPast.topic !== current.topic && <ChatDivider theme={theme}>{current.topic}</ChatDivider>}
           {ask(current, lastPast, past.length > 0)}
-          {!other && !typing && voice.pref !== null && hasClip(`q-${current.id}`, spokenQuestion(current)) && (
+          {canSpeak && !typing && voice.pref !== null && hasClip(`q-${current.id}`, spokenQuestion(current)) && (
             <button type="button" onClick={() => (voice.playing ? voice.stop() : voice.say(lineFor(current)))}
               className={`ml-11 inline-flex min-h-[36px] items-center gap-1.5 self-start rounded-full px-3 text-[13px] font-semibold ${theme.dark ? "bg-white/10 text-white" : "bg-white/80 text-ink shadow-sm"}`}>
               <Icon name="sound" size={15} strokeWidth={2.2} />{voice.playing ? "Stop" : "Listen"}

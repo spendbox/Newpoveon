@@ -1,0 +1,370 @@
+[
+ {
+  "key": "welcome",
+  "text": "Hi, I'm Pove. I'll guide you through your health check. I can read each question out loud, like a quick phone call. Would you like to continue with audio?"
+ },
+ {
+  "key": "hello",
+  "text": "Lovely. There are no wrong answers, and you can stop and come back whenever you like. First, what should I call you?"
+ },
+ {
+  "key": "ack-0",
+  "text": "Okay, thank you."
+ },
+ {
+  "key": "ack-1",
+  "text": "Alright, noted."
+ },
+ {
+  "key": "ack-2",
+  "text": "Thanks for telling me."
+ },
+ {
+  "key": "ack-3",
+  "text": "Got it, thanks."
+ },
+ {
+  "key": "m-halfway",
+  "text": "You're about halfway through this section."
+ },
+ {
+  "key": "m-nearly",
+  "text": "Nearly there. Just a couple more."
+ },
+ {
+  "key": "m-last",
+  "text": "Last one in this section."
+ },
+ {
+  "key": "m-done",
+  "text": "That's this section done. Well done."
+ },
+ {
+  "key": "q-dob",
+  "text": "What's your date of birth? We use it to work out your age, so your results stay right every time you check."
+ },
+ {
+  "key": "q-sex",
+  "text": "What sex are you? The heart and diabetes formulas we use are different for men and women."
+ },
+ {
+  "key": "q-height",
+  "text": "How tall are you?"
+ },
+ {
+  "key": "q-weight",
+  "text": "How much do you weigh? A rough number is fine. Your best guess is better than nothing."
+ },
+ {
+  "key": "q-waist",
+  "text": "What's your waist size?"
+ },
+ {
+  "key": "q-cvd_history",
+  "text": "Has a doctor ever told you that you had a heart attack or a stroke?"
+ },
+ {
+  "key": "q-smoking",
+  "text": "Do you smoke or use tobacco? Cigarettes, shisha, snuff or chewing tobacco all count."
+ },
+ {
+  "key": "q-bp_known",
+  "text": "Do you know your blood pressure numbers? From a check in the last 12 months, for example 120 over 80."
+ },
+ {
+  "key": "q-bp",
+  "text": "What was your last reading? The top number is systolic, the bottom is diastolic."
+ },
+ {
+  "key": "q-told_high_bp",
+  "text": "Do you have, or are you being treated for, high blood pressure?"
+ },
+ {
+  "key": "q-bp_meds",
+  "text": "Have you ever taken medication for high blood pressure on a regular basis?"
+ },
+ {
+  "key": "q-diabetes_dx",
+  "text": "Has a doctor told you that you have diabetes?"
+ },
+ {
+  "key": "q-high_sugar",
+  "text": "Have you ever been found to have high blood sugar? For example in a health check, during an illness or during pregnancy."
+ },
+ {
+  "key": "q-family_diabetes",
+  "text": "Has anyone in your family had diabetes?"
+ },
+ {
+  "key": "q-veg_daily",
+  "text": "How often do you eat vegetables, fruit or berries?"
+ },
+ {
+  "key": "q-kidney_conditions",
+  "text": "Has a doctor ever told you that you have any of these? Tap all that apply. These help us check your kidneys."
+ },
+ {
+  "key": "q-family_kidney",
+  "text": "Has anyone in your close family had kidney failure or needed dialysis? A parent, brother, sister or child."
+ },
+ {
+  "key": "q-checks",
+  "text": "Which of these have you already had? Tap all that apply."
+ },
+ {
+  "key": "q-checks_women",
+  "text": "And which of these women's checks have you had? Tap all that apply."
+ },
+ {
+  "key": "q-signs",
+  "text": "In the last month, have you noticed any of these? Tap any that apply. Most have everyday causes, but they're worth getting checked."
+ },
+ {
+  "key": "q-signs_women",
+  "text": "In the last month, have you noticed any of these? Tap any that apply. Most have everyday causes, but they're worth getting checked."
+ },
+ {
+  "key": "q-family_cancer",
+  "text": "Which of these are true for your family? Tap all that apply. First-degree relatives are your parents, brothers, sisters and children."
+ },
+ {
+  "key": "q-hepb_result",
+  "text": "What did your hepatitis B test show? Long-term hepatitis B raises the risk of liver cancer, so it changes which checks you need."
+ },
+ {
+  "key": "q-cigs_day",
+  "text": "When you smoked the most, about how many cigarettes a day? This tells us if a lung check is worth asking about."
+ },
+ {
+  "key": "q-smoke_years",
+  "text": "For how many years in total have you smoked?"
+ },
+ {
+  "key": "q-quit_ago",
+  "text": "How long ago did you quit?"
+ },
+ {
+  "key": "q-checks_cancer",
+  "text": "Which of these cancer checks have you had? Tap all that apply."
+ },
+ {
+  "key": "q-active_daily",
+  "text": "Do you usually have at least 30 minutes of physical activity every day? At work or in your free time. Walking to the market counts."
+ },
+ {
+  "key": "q-active_days",
+  "text": "In a usual week, on how many days do you move briskly for 30 minutes or more? Brisk means you breathe faster but can still talk."
+ },
+ {
+  "key": "q-drinks",
+  "text": "Do you drink alcohol? Beer, wine, spirits, palm wine or local gin all count."
+ },
+ {
+  "key": "q-audit1",
+  "text": "How often do you have a drink containing alcohol?"
+ },
+ {
+  "key": "q-audit2",
+  "text": "How many standard drinks containing alcohol do you have on a typical day?"
+ },
+ {
+  "key": "q-audit3",
+  "text": "How often do you have six or more drinks on one occasion?"
+ },
+ {
+  "key": "q-sleep_hours",
+  "text": "How many hours do you usually sleep at night?"
+ },
+ {
+  "key": "q-snore",
+  "text": "Do you snore loudly? Louder than talking, or loud enough to be heard through a closed door."
+ },
+ {
+  "key": "q-tired",
+  "text": "Do you often feel tired, fatigued or sleepy during the daytime?"
+ },
+ {
+  "key": "q-observed",
+  "text": "Has anyone seen you stop breathing or choking or gasping during your sleep?"
+ },
+ {
+  "key": "q-neck",
+  "text": "Is your neck size more than 40 cm (about 16 inches)? Measure around your neck, or check your shirt collar size."
+ },
+ {
+  "key": "q-who1",
+  "text": "I have felt cheerful and in good spirits"
+ },
+ {
+  "key": "q-who2",
+  "text": "I have felt calm and relaxed"
+ },
+ {
+  "key": "q-who3",
+  "text": "I have felt active and vigorous"
+ },
+ {
+  "key": "q-who4",
+  "text": "I woke up feeling fresh and rested"
+ },
+ {
+  "key": "q-who5",
+  "text": "My daily life has been filled with things that interest me"
+ },
+ {
+  "key": "q-phq1",
+  "text": "Little interest or pleasure in doing things"
+ },
+ {
+  "key": "q-phq2",
+  "text": "Feeling down, depressed, or hopeless"
+ },
+ {
+  "key": "q-phq3",
+  "text": "Trouble falling or staying asleep, or sleeping too much"
+ },
+ {
+  "key": "q-phq4",
+  "text": "Feeling tired or having little energy"
+ },
+ {
+  "key": "q-phq5",
+  "text": "Poor appetite or overeating"
+ },
+ {
+  "key": "q-phq6",
+  "text": "Feeling bad about yourself, or that you are a failure or have let yourself or your family down"
+ },
+ {
+  "key": "q-phq7",
+  "text": "Trouble concentrating on things, such as reading the newspaper or watching television"
+ },
+ {
+  "key": "q-phq8",
+  "text": "Moving or speaking so slowly that other people could have noticed. Or the opposite: being so fidgety or restless that you have been moving around a lot more than usual"
+ },
+ {
+  "key": "q-phq9",
+  "text": "Thoughts that you would be better off dead, or of hurting yourself in some way"
+ },
+ {
+  "key": "q-gad1",
+  "text": "Feeling nervous, anxious, or on edge"
+ },
+ {
+  "key": "q-gad2",
+  "text": "Not being able to stop or control worrying"
+ },
+ {
+  "key": "q-gad3",
+  "text": "Worrying too much about different things"
+ },
+ {
+  "key": "q-gad4",
+  "text": "Trouble relaxing"
+ },
+ {
+  "key": "q-gad5",
+  "text": "Being so restless that it is hard to sit still"
+ },
+ {
+  "key": "q-gad6",
+  "text": "Becoming easily annoyed or irritable"
+ },
+ {
+  "key": "q-gad7",
+  "text": "Feeling afraid, as if something awful might happen"
+ },
+ {
+  "key": "q-el-fatigue",
+  "text": "In the past 4 weeks, how much of the time did you feel tired?"
+ },
+ {
+  "key": "q-el-stairs",
+  "text": "By yourself and without aids, do you have any difficulty walking up 10 steps without resting?"
+ },
+ {
+  "key": "q-el-walk",
+  "text": "By yourself and without aids, do you have any difficulty walking several hundred metres? About the length of three football pitches."
+ },
+ {
+  "key": "q-el-ill",
+  "text": "Has a doctor ever told you that you have any of these? Tick all that apply."
+ },
+ {
+  "key": "q-el-wnow",
+  "text": "What do you weigh now?"
+ },
+ {
+  "key": "q-el-wago",
+  "text": "About what did you weigh a year ago?"
+ },
+ {
+  "key": "q-el-s1",
+  "text": "I have fallen in the past year. Is this true for you?"
+ },
+ {
+  "key": "q-el-s2",
+  "text": "I use or have been advised to use a cane or walker to get around safely. Is this true for you?"
+ },
+ {
+  "key": "q-el-s3",
+  "text": "Sometimes I feel unsteady when I am walking. Is this true for you?"
+ },
+ {
+  "key": "q-el-s4",
+  "text": "I steady myself by holding onto furniture when walking at home. Is this true for you?"
+ },
+ {
+  "key": "q-el-s5",
+  "text": "I am worried about falling. Is this true for you?"
+ },
+ {
+  "key": "q-el-s6",
+  "text": "I need to push with my hands to stand up from a chair. Is this true for you?"
+ },
+ {
+  "key": "q-el-s7",
+  "text": "I have some trouble stepping up onto a curb. Is this true for you?"
+ },
+ {
+  "key": "q-el-s8",
+  "text": "I often have to rush to the toilet. Is this true for you?"
+ },
+ {
+  "key": "q-el-s9",
+  "text": "I have lost some feeling in my feet. Is this true for you?"
+ },
+ {
+  "key": "q-el-s10",
+  "text": "I take medicine that sometimes makes me feel light-headed or more tired than usual. Is this true for you?"
+ },
+ {
+  "key": "q-el-s11",
+  "text": "I take medicine to help me sleep or improve my mood. Is this true for you?"
+ },
+ {
+  "key": "q-el-s12",
+  "text": "I often feel sad or depressed. Is this true for you?"
+ },
+ {
+  "key": "q-el-meds",
+  "text": "How many different medicines do you take regularly? Count tablets, injections, inhalers and herbal medicines."
+ },
+ {
+  "key": "q-el-see",
+  "text": "Do you have trouble seeing, even with glasses?"
+ },
+ {
+  "key": "q-el-hear",
+  "text": "Do you have trouble hearing, like asking people to repeat things or turning the TV up loud?"
+ },
+ {
+  "key": "s-442021221",
+  "text": "Over the last two weeks:"
+ },
+ {
+  "key": "s-2612344324",
+  "text": "Over the last 2 weeks, how often have you been bothered by:"
+ }
+]

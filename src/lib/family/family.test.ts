@@ -231,3 +231,27 @@ describe("family plan", () => {
     expect(weekOf("2026-12-13")).toBe("2026-12-07");
   });
 });
+
+describe("elder chat", () => {
+  it("turns chat answers into a valid elder check, same score as the form", async () => {
+    const { elderQuestions, elderFromAnswers, elderPrefill } = await import("./elder-chat");
+    const { cleanElder, scoreElder } = await import("./elder");
+    const qs = elderQuestions("proxy", "Mama", { weight: 70 });
+    expect(qs.some((q) => q.id === "el-wnow")).toBe(false);
+    const a: Record<string, string | number | string[]> = { ...elderPrefill({ weight: 70, illnesses: ["hypertension"] }), "el-fatigue": "most", "el-stairs": "yes", "el-walk": "no", "el-wago": 76, "el-meds": "5-9", "el-see": "yes", "el-hear": "no" };
+    for (const [id] of (await import("./elder")).STEADI) a[`el-${id}`] = id === "s1" || id === "s3" ? "yes" : "no";
+    const clean = cleanElder(elderFromAnswers(a));
+    expect(clean).not.toBeNull();
+    const r = scoreElder(clean!);
+    expect(r.falls).toBe(3);
+    expect(r.frail).toBe(3);
+    // "None of these" means no illnesses.
+    expect(cleanElder(elderFromAnswers({ ...a, "el-ill": ["none"] }))?.illnesses).toEqual([]);
+  });
+  it("talks to the older person as 'you' when together, by name for a relative", async () => {
+    const { elderQuestions } = await import("./elder-chat");
+    expect(elderQuestions("together", "Mama")[0].title).toMatch(/did you feel/);
+    expect(elderQuestions("proxy", "Mama")[0].title).toMatch(/did Mama feel/);
+    expect(elderQuestions("together").every((q) => !/Mama|them\b/.test(q.title))).toBe(true);
+  });
+});

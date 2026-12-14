@@ -64,8 +64,10 @@ function RelationCards({ value, onChange, quiet = false }: { value: Relation | n
 }
 
 /** Add someone, or change their details. */
-export function MemberForm({ member, onDone, onDraft }: {
+export function MemberForm({ member, onDone, onDraft, familyId }: {
   member?: Member; onDone?: () => void;
+  /** Add the new person straight into this family. */
+  familyId?: string;
   /** Before having an account: hand the details back instead of saving them. */
   onDraft?: (m: Omit<Member, "id">) => void;
 }) {
@@ -85,7 +87,7 @@ export function MemberForm({ member, onDone, onDraft }: {
   async function save() {
     setError(null);
     if (onDraft && relation && dob && sex) return onDraft({ name: clean, relation, dob, sex, genotype });
-    const body = { id: member?.id, name: clean, relation, dob, sex, genotype: genotype ?? undefined, consent };
+    const body = { id: member?.id, name: clean, relation, dob, sex, genotype: genotype ?? undefined, consent, familyId };
     const r = await send(member ? "PATCH" : "POST", body);
     if (!r.ok) return setError(r.error ?? null);
     if (member) {
