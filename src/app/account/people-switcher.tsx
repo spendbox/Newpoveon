@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import type { Member } from "@/lib/family/members";
+import { ProfileArt } from "@/components/profile-art";
 
 /** Each person keeps the same colour everywhere, picked from their id. */
 const COLOURS = ["bg-[#FFD166] text-[#161B22]", "bg-[#8FD3BF] text-[#161B22]", "bg-[#D9452B] text-white", "bg-[#1D2A4D] text-white", "bg-[#7C6CF0] text-white", "bg-[#3FA88A] text-white"];
@@ -11,7 +12,8 @@ export function colourFor(id: string): string {
 }
 const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "?";
 
-export function Avatar({ id, name, size = 56, me = false }: { id: string; name: string; size?: number; me?: boolean }) {
+export function Avatar({ id, name, size = 56, me = false, art }: { id: string; name: string; size?: number; me?: boolean; art?: string | null }) {
+  if (art) return <ProfileArt id={art} size={size} />;
   return (
     <span className={`flex shrink-0 items-center justify-center rounded-full font-display font-bold ${me ? "bg-[#DFE6F3] text-ink" : colourFor(id)}`} style={{ width: size, height: size, fontSize: size * 0.36 }} aria-hidden="true">
       {me ? <Icon name="user" size={size * 0.42} strokeWidth={2.2} /> : initials(name)}

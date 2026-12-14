@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken, sha256 } from "@/lib/tokens";
 import { AGREEMENT_VERSION } from "./agreement";
 import { summaryFromElder, summaryFromResults, type PersonView } from "./summary";
+import { cleanProfileArt } from "@/components/profile-art";
 import { cleanIcon, cleanLabel, cleanName, emailOk, maskEmail, sameEmail, type FamilyIcon } from "./util";
 export { cleanIcon, cleanLabel, cleanName, emailOk, maskEmail, sameEmail };
 
@@ -51,17 +52,19 @@ export async function getFamily(familyId: string): Promise<Family | null> {
   return f[0] ?? null;
 }
 
-export interface Person { user_id: string; name: string; role: "owner" | "member"; label: string | null; share_summary: boolean; joined_at: string }
+export interface Person { user_id: string; avatar: string | null; name: string; role: "owner" | "member"; label: string | null; share_summary: boolean; joined_at: string }
 
 /** Everyone who has joined, with a name to show (their full name, else the start of their email). */
 export async function peopleIn(familyId: string): Promise<Person[]> {
   const { data: ms } = await db().from("family_memberships").select("user_id, role, label, share_summary, joined_at").eq("family_id", familyId).eq("status", "joined").order("joined_at");
   const ids = (ms ?? []).map((m) => m.user_id);
-  const { data: profs } = ids.length ? await db().from("profiles").select("id, full_name, email").in("id", ids) : { data: [] };
+  let pr = ids.length ? await db().from("profiles").select("id, full_name, email, avatar").in("id", ids) : { data: [], error: null };
+  if (pr.error) pr = (await db().from("profiles").select("id, full_name, email").in("id", ids)) as typeof pr;
+  const profs = pr.data;
   const by = new Map((profs ?? []).map((p) => [p.id, p]));
   return (ms ?? []).map((m) => {
     const p = by.get(m.user_id);
-    return { ...m, name: (p?.full_name as string | null)?.trim() || (p?.email as string | undefined)?.split("@")[0] || "Family member" } as Person;
+    return { ...m, avatar: cleanProfileArt((p as { avatar?: unknown } | undefined)?.avatar), name: (p?.full_name as string | null)?.trim() || (p?.email as string | undefined)?.split("@")[0] || "Family member" } as Person;
   });
 }
 
@@ -225,7 +228,7 @@ export async function familyView(familyId: string, viewerId: string, pre?: { peo
   for (const p of people) {
     const hidden = !p.share_summary;
     const row = latest.get(p.user_id);
-    out.push({ key: p.user_id, name: p.name, note: p.label, you: p.user_id === viewerId, hidden, areas: hidden || !row ? [] : summaryFromResults(row.results), checkedAt: hidden ? null : row?.created_at ?? null });
+    out.push({ key: p.user_id, avatar: p.avatar, name: p.name, note: p.label, you: p.user_id === viewerId, hidden, areas: hidden || !row ? [] : summaryFromResults(row.results), checkedAt: hidden ? null : row?.created_at ?? null });
   }
   for (const d of deps) {
     const hidden = !!hiddenBy.get(d.owner_id);

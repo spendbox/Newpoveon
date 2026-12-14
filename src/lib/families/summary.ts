@@ -50,6 +50,8 @@ export interface PersonView {
   checkedAt: string | null;
   /** Where to open this person (only for people you look after yourself). */
   href?: string;
+  /** The picture they chose for themselves (people who joined only). */
+  avatar?: string | null;
 }
 
 export interface Suggestion { id: string; tone: "act" | "check"; title: string; note: string; href: string }

@@ -12,6 +12,7 @@ import { supabaseConfigured } from "@/lib/supabase/server";
 import { getUser } from "../../data";
 import { PageHead } from "../../panels";
 import { InviteForm } from "../forms";
+import { ProfileArt } from "@/components/profile-art";
 import { IconPicker } from "../icon-picker";
 import { assignAction, iconAction, deleteFamilyAction, leaveFamilyAction, removeMemberAction, revokeInviteAction, shareAction } from "../actions";
 
@@ -86,7 +87,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <ul className="mt-3 divide-y divide-line">
           {people.map((p) => (
             <li key={p.user_id} className="flex items-center gap-3 py-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft font-display font-bold text-primary">{p.name.slice(0, 1).toUpperCase()}</span>
+              {p.avatar ? <ProfileArt id={p.avatar} size={40} /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft font-display font-bold text-primary">{p.name.slice(0, 1).toUpperCase()}</span>}
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{p.name}{p.user_id === user.id && " (you)"}</span>
                 <span className="block text-[13px] text-muted">{[p.label, p.role === "owner" ? "Created the family" : null].filter(Boolean).join(" · ") || "Member"}{!p.share_summary && " · summary hidden"}</span>

@@ -12,12 +12,12 @@ export type Loose = { member: Member; flag: Flag };
 const FLAG = { act: "bg-[#D9452B]", start: "bg-[#FFC23D]", renew: "bg-[#FFC23D]" } as const;
 const worst = (p: PersonView): Flag => (p.areas.some((a) => a.status === "act") ? "act" : p.areas.some((a) => a.status === "check") ? "renew" : null);
 
-function Chip({ href, active, id, name, flag, hidden }: { href: string; active?: boolean; id: string; name: string; flag: Flag; hidden?: boolean }) {
+function Chip({ href, active, id, name, flag, hidden, art }: { href: string; active?: boolean; id: string; name: string; flag: Flag; hidden?: boolean; art?: string | null }) {
   return (
     <li className="shrink-0">
       <Link href={href} scroll={false} aria-current={active ? "page" : undefined} className="group flex w-[62px] flex-col items-center gap-1 text-center">
         <span className={`relative rounded-full p-[3px] transition ${active ? "ring-2 ring-ink" : "ring-2 ring-surface group-hover:ring-line-strong"} ${hidden ? "opacity-50" : ""}`}>
-          <Avatar id={id} name={name} size={42} />
+          <Avatar id={id} name={name} size={42} art={art} />
           {flag && <span className={`absolute -right-1 -bottom-1 h-[18px] w-[18px] rounded-full border-2 border-ground ${FLAG[flag]}`} aria-label={flag === "act" ? "Needs attention" : "Worth a look"} />}
         </span>
         <span className={`w-full truncate text-[12px] leading-tight ${active ? "font-semibold text-ink" : "text-muted"}`}>{name.split(" ")[0]}</span>
@@ -31,13 +31,13 @@ function Chip({ href, active, id, name, flag, hidden }: { href: string; active?:
  * people in it), then anyone you look after who isn't in a family yet. Tap a person to switch the
  * dashboard to them (people you look after) or to open the family (people who joined).
  */
-export function FamilySwitcher({ families, loose, selected, flags }: { families: HomeFamily[]; loose: Loose[]; selected: string | null; flags: Record<string, Flag> }) {
+export function FamilySwitcher({ families, loose, selected, flags, meArt }: { families: HomeFamily[]; loose: Loose[]; selected: string | null; flags: Record<string, Flag>; meArt?: string | null }) {
   return (
     <nav aria-label="Whose dashboard" className="mb-5 flex flex-col gap-3">
       <ul className="flex items-start gap-2">
         <li className="shrink-0">
           <Link href="/account" scroll={false} aria-current={!selected ? "page" : undefined} className="group flex w-[62px] flex-col items-center gap-1 text-center">
-            <span className={`rounded-full p-[3px] ${!selected ? "ring-2 ring-ink" : "ring-2 ring-surface"}`}><Avatar id="me" name="Me" me size={42} /></span>
+            <span className={`rounded-full p-[3px] ${!selected ? "ring-2 ring-ink" : "ring-2 ring-surface"}`}><Avatar id="me" name="Me" me size={42} art={meArt} /></span>
             <span className={`text-[12px] ${!selected ? "font-semibold text-ink" : "text-muted"}`}>Me</span>
           </Link>
         </li>
@@ -57,7 +57,7 @@ export function FamilySwitcher({ families, loose, selected, flags }: { families:
             </Link>
             <ul className="mt-2 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none]">
               {others.map((p) => (
-                <Chip key={p.key} href={p.href ?? `/account/families/${f.id}`} active={!!p.href && selected === p.key} id={p.key} name={p.name} flag={p.href ? flags[p.key] ?? null : worst(p)} hidden={p.hidden} />
+                <Chip key={p.key} href={p.href ?? `/account/families/${f.id}`} active={!!p.href && selected === p.key} id={p.key} name={p.name} flag={p.href ? flags[p.key] ?? null : worst(p)} hidden={p.hidden} art={p.avatar} />
               ))}
               <li className="shrink-0">
                 <Link href={`/account/family?add=1&family=${f.id}`} className="flex w-[62px] flex-col items-center gap-1 text-center">
