@@ -181,21 +181,6 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       </div>
       {active && <div className="mt-4">{hasPrefs(prefs) ? <TodayChecklist cards={cards.today} day={today} userKey={user.id} goals={prefs.goals} /> : <SetUpPlan />}</div>}
       <div className="mt-4"><NeedsYou needs={waiting} /></div>
-      <ToolsForYou person={tools} className="mt-10" />
-      <nav aria-label="More" className="mt-10">
-        <h2 className="mb-3 text-[17px] font-semibold">More for you</h2>
-        <ul className="flex flex-wrap gap-2">
-          {([["/account/progress", "Progress", "chart"], ["/account/bio-age", "Biological age", "dna"], ["/home-tests", "Lab tests at home", "flask"], ["/medication", "Medicines delivered", "box"], [numbersHref, "Your body in numbers", "heart"]] as const).map(([href, label, icon]) => (
-            <li key={href}><Link href={href} className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white bg-surface/75 px-4 text-[14px] font-semibold transition hover:bg-surface"><Icon name={icon} size={16} strokeWidth={2.2} />{label}</Link></li>
-          ))}
-        </ul>
-      </nav>
-      {!family.length && (
-        <div className="mt-10">
-          <h2 className="mb-3 text-[17px] font-semibold">Look after your family too</h2>
-          <FamilyBoxes members={family} today={today} price={familyPrice} />
-        </div>
-      )}
     </>
   );
 }

@@ -50,7 +50,7 @@ export const NEEDS: { id: ToolNeed; title: string; sub: string }[] = [
 export const TOOLS: Tool[] = [
   {
     slug: "challenges", name: "My Health Challenges", tagline: "Tell us what you're dealing with. Get a plan for each.", need: "start", icon: "clipboard",
-    tint: "#E3F2EC", ink: "#136F58", time: "1 min", access: "free", forOthers: true,
+    tint: "#E3F2EC", ink: "#136F58", time: "1 min", access: "free", forOthers: false,
     why: "Search for the health problems you or your family face, from high blood pressure and diabetes to sexual health and the cost of medicine, and add them to your list. Each one has a plain-language card: what to do first, what is going on, when to get urgent help, how to spend less, and what to tell the doctor.",
     source: "Each card names its sources, such as WHO, NICE, ESH and ADA guidelines. Cards are being reviewed by doctors.",
   },
