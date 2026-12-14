@@ -1,16 +1,18 @@
-export type GroupId = "heart" | "sugar" | "breath" | "sexual" | "mind" | "pain" | "blood" | "stomach" | "family" | "cost";
+export type GroupId = "heart" | "sugar" | "breath" | "sexual" | "mind" | "pain" | "blood" | "stomach" | "family" | "cost" | "infection" | "senses";
 
 export const GROUPS: { id: GroupId; title: string; tint: string; ink: string }[] = [
-  { id: "heart", title: "Heart and blood pressure", tint: "#FFECE6", ink: "#C2410C" },
+  { id: "heart", title: "Heart, blood pressure and stroke", tint: "#FFECE6", ink: "#C2410C" },
   { id: "sugar", title: "Diabetes and weight", tint: "#FFF5DB", ink: "#7A4A00" },
   { id: "breath", title: "Breathing", tint: "#E6F0FB", ink: "#1F5FA8" },
   { id: "sexual", title: "Sexual and reproductive health", tint: "#FDE9F1", ink: "#A21E5A" },
-  { id: "mind", title: "Mind and sleep", tint: "#EFEDFE", ink: "#4B3FC2" },
+  { id: "mind", title: "Mind, brain and sleep", tint: "#EFEDFE", ink: "#4B3FC2" },
   { id: "pain", title: "Pain and body", tint: "#E3F2EC", ink: "#136F58" },
   { id: "blood", title: "Blood and genes", tint: "#FDE9E4", ink: "#9A2E14" },
-  { id: "stomach", title: "Stomach", tint: "#FFF5DB", ink: "#7A4A00" },
+  { id: "stomach", title: "Stomach, liver and kidneys", tint: "#FFF5DB", ink: "#7A4A00" },
   { id: "family", title: "Family", tint: "#E3F2EC", ink: "#136F58" },
+  { id: "infection", title: "Infections and prevention", tint: "#FFF0E2", ink: "#A14700" },
   { id: "cost", title: "Cost and access", tint: "#EFEDFE", ink: "#4B3FC2" },
+  { id: "senses", title: "Skin, eyes and teeth", tint: "#E6F0FB", ink: "#1F5FA8" },
 ];
 
 /**

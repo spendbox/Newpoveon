@@ -1,12 +1,15 @@
 import { dataA } from "./data-a";
 import { dataB } from "./data-b";
 import { dataC } from "./data-c";
+import { dataD } from "./data-d";
+import { dataE } from "./data-e";
+import { dataF } from "./data-f";
 import type { Challenge } from "./types";
 
 export * from "./types";
 
-/** The first 30 cards, in the order shown to people. ADD NEW ONES AT THE END of each file. */
-export const CHALLENGES: Challenge[] = [...dataA, ...dataB, ...dataC];
+/** The cards, in the order shown to people. ADD NEW ONES AT THE END of each file. */
+export const CHALLENGES: Challenge[] = [...dataA, ...dataB, ...dataC, ...dataD, ...dataE, ...dataF];
 
 export const challengeBySlug = (slug: string) => CHALLENGES.find((c) => c.slug === slug) ?? null;
 

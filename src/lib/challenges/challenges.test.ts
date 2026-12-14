@@ -3,9 +3,9 @@ import { CHALLENGES, GROUPS, challengeBySlug, searchChallenges } from "./index";
 import { toolBySlug } from "@/lib/tools/registry";
 
 describe("health challenge cards", () => {
-  it("there are 30, with unique slugs", () => {
-    expect(CHALLENGES.length).toBe(30);
-    expect(new Set(CHALLENGES.map((c) => c.slug)).size).toBe(30);
+  it("there are 60, with unique slugs", () => {
+    expect(CHALLENGES.length).toBe(60);
+    expect(new Set(CHALLENGES.map((c) => c.slug)).size).toBe(60);
   });
   it("every card has all its sections", () => {
     for (const c of CHALLENGES) {
