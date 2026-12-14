@@ -446,5 +446,37 @@
       "say": "Start with the check. The sounds are free.",
       "show": "Start today"
     }
+  ],
+  "bio-age": [
+    {
+      "scene": "hook",
+      "say": "How old is your body, really? Not the age on your ID card. The age your blood says.",
+      "show": "How old is your body, really?"
+    },
+    {
+      "scene": "step1",
+      "say": "First, a trained health worker takes a small blood sample, at your home.",
+      "show": "A small blood sample, at home"
+    },
+    {
+      "scene": "step2",
+      "say": "Nine routine blood results go into a formula built from studies of thousands of people.",
+      "show": "Nine results, one formula"
+    },
+    {
+      "scene": "step3",
+      "say": "Then you see your biological age, and what is making it higher or lower.",
+      "show": "See your age, and what shapes it"
+    },
+    {
+      "scene": "why",
+      "say": "Two people the same age can have very different bodies. Blood results show which one you are, and what to change.",
+      "show": "Same age on paper. Very different bodies."
+    },
+    {
+      "scene": "cta",
+      "say": "Book your test on WhatsApp, and test again in six to twelve months to see what changed.",
+      "show": "Book your test on WhatsApp"
+    }
   ]
 }
