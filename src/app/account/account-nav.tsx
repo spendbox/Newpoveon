@@ -4,7 +4,7 @@ import { consultsOn } from "@/lib/help";
 const GROUPS: NavGroup[] = [
   { title: "", items: [["/account", "Overview", "home"]] },
   { title: "My health", items: [["/account/results", "Results", "clipboard"], ["/account/progress", "Progress", "gauge"], ["/account/tests", "Tests", "flask"]] },
-  { title: "Care", items: [["/account/family", "My family", "family"], ...(consultsOn ? [["/account/bookings", "Doctor bookings", "stethoscope"] as NavGroup["items"][number]] : []), ...(!consultsOn ? [["/doctor", "Chat with our team", "chat"] as NavGroup["items"][number]] : [])] },
+  { title: "Care", items: [["/account/families", "Family", "family"], ...(consultsOn ? [["/account/bookings", "Doctor bookings", "stethoscope"] as NavGroup["items"][number]] : []), ...(!consultsOn ? [["/doctor", "Chat with our team", "chat"] as NavGroup["items"][number]] : [])] },
   { title: "Account", items: [["/account/edit", "My answers", "edit"], ["/account/settings", "Settings", "user"]] },
 ];
 
@@ -13,7 +13,7 @@ const TABS: NavGroup["items"] = [
   ["/account", "Home", "home"],
   ["/account/tests", "Tests", "flask"],
   ["/account/results", "Results", "clipboard"],
-  ["/account/family", "Family", "family"],
+  ["/account/families", "Family", "family"],
   consultsOn ? ["/account/bookings", "Doctor", "stethoscope"] : ["/doctor", "Get help", "chat"],
 ];
 

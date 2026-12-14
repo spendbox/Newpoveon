@@ -478,5 +478,37 @@
       "say": "Book your test on WhatsApp, and test again in six to twelve months to see what changed.",
       "show": "Book your test on WhatsApp"
     }
+  ],
+  "family-sync": [
+    {
+      "scene": "hook",
+      "say": "Looking after family is easier when everyone can see the same few basics.",
+      "show": "One family. The same few basics."
+    },
+    {
+      "scene": "step1",
+      "say": "Someone in your family invites you by email, and you confirm that it's really you.",
+      "show": "Confirm it's you, by email"
+    },
+    {
+      "scene": "step2",
+      "say": "You read what is shared, in plain words, and choose whether to join.",
+      "show": "Read what's shared, then choose"
+    },
+    {
+      "scene": "step3",
+      "say": "Family members see a basic summary of each other's health. No numbers, and no private details.",
+      "show": "A basic summary. Nothing too revealing."
+    },
+    {
+      "scene": "why",
+      "say": "You stay in charge. Hide your summary, or leave the family, at any time, and it disappears from everyone's screen.",
+      "show": "Hide it or leave, any time."
+    },
+    {
+      "scene": "cta",
+      "say": "Watch to the end, read the agreement, and then join.",
+      "show": "Then join your family"
+    }
   ]
 }

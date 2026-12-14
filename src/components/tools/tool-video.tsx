@@ -121,7 +121,7 @@ function Draw({ tool, lines, tl, t }: { tool: Tool; lines: ScriptLine[]; tl: Tim
 }
 
 /** The "Watch how it works" button under a tool's name, and the video it opens. */
-export function ToolVideo({ tool }: { tool: Tool }) {
+export function ToolVideo({ tool, onEnded, label = "Watch how it works" }: { tool: Tool; onEnded?: () => void; label?: string }) {
   const [open, setOpen] = useState(false);
   const lines = SCRIPTS[tool.slug];
   const tl = useMemo(() => (lines ? timelineFor(tool.slug) : null), [lines, tool.slug]);
@@ -132,9 +132,9 @@ export function ToolVideo({ tool }: { tool: Tool }) {
       <button type="button" onClick={() => { primeAudio(); setOpen(true); }}
         className="group mt-3 inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-ink py-1.5 pr-4 pl-1.5 text-[14px] font-semibold text-white transition hover:bg-[#161B22] active:scale-[.98]">
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFD166] text-ink transition-transform group-hover:scale-105"><PlayGlyph size={13} /></span>
-        Watch how it works <span className="font-normal text-white/60">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}</span>
+        {label} <span className="font-normal text-white/60">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}</span>
       </button>
-      {open && <VideoPlayer timeline={tl} bg={tool.tint} label={`How ${tool.name} works`} onClose={() => setOpen(false)} render={(t) => <Draw tool={tool} lines={lines} tl={tl} t={t} />} />}
+      {open && <VideoPlayer timeline={tl} bg={tool.tint} label={`How ${tool.name} works`} onClose={() => setOpen(false)} onEnded={onEnded} render={(t) => <Draw tool={tool} lines={lines} tl={tl} t={t} />} />}
     </>
   );
 }
