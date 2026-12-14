@@ -391,3 +391,23 @@ export async function saveChallengeReview(f: FormData) {
   revalidatePath("/tools/challenges");
   revalidatePath(`/tools/challenges/${slug}`);
 }
+
+/** Approve many health challenge cards at once. Keeps any rewording, notes and hidden flags; skips cards marked "needs changes". */
+export async function approveAllChallenges(f: FormData) {
+  await requireAdmin();
+  const { CHALLENGES } = await import("@/lib/challenges");
+  const reviewer = str(f, "reviewer", 80) || null;
+  const sb = supabaseAdmin();
+  const { data, error: readErr } = await sb.from("challenge_reviews").select("*");
+  if (readErr) throw new Error(/relation|does not exist/i.test(readErr.message) ? "Run SQL 28 (health challenge reviews) in Supabase first." : readErr.message);
+  const have = new Map((data ?? []).map((r: { slug: string }) => [r.slug, r as Record<string, unknown>]));
+  const now = new Date().toISOString();
+  const rows = CHALLENGES.filter((c) => have.get(c.slug)?.status !== "changes").map((c) => {
+    const r = have.get(c.slug);
+    return { slug: c.slug, status: "approved", reviewer: reviewer ?? (r?.reviewer as string | null) ?? null, notes: (r?.notes as string | null) ?? null, edits: (r?.edits as object) ?? {}, hidden: (r?.hidden as boolean) ?? false, reviewed_at: now, updated_at: now };
+  });
+  const { error } = await sb.from("challenge_reviews").upsert(rows);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/challenges");
+  revalidatePath("/tools/challenges", "layout");
+}

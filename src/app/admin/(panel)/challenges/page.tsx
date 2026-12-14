@@ -3,13 +3,13 @@ import Link from "next/link";
 import { SubmitButton } from "@/components/buttons";
 import { CHALLENGES, GROUPS, type GroupId } from "@/lib/challenges";
 import { loadReviews, withReview, type ReviewStatus } from "@/lib/challenges/live";
-import { saveChallengeReview } from "../../actions";
+import { approveAllChallenges, saveChallengeReview } from "../../actions";
 import { aBtn, aBtnQuiet, aInput, Badge, Card, H1 } from "../../ui";
 
 const STATUS: { id: ReviewStatus; label: string }[] = [
   { id: "draft", label: "Not reviewed" },
   { id: "changes", label: "Needs changes" },
-  { id: "approved", label: "Approved by a doctor" },
+  { id: "approved", label: "Approved" },
 ];
 const lines = (v?: string[]) => (v ?? []).join("\n");
 const rowsFor = (v?: string[]) => Math.min(12, Math.max(3, (v ?? []).reduce((n, l) => n + 1 + Math.floor(l.length / 70), 0)));
@@ -42,8 +42,12 @@ export default async function ChallengesAdmin({ searchParams }: { searchParams: 
 
   return (
     <>
-      <H1 sub={<>The {CHALLENGES.length} health challenge cards people can add to their list. A doctor reads each one here and approves it, or asks for changes. A card shows &ldquo;Reviewed by a doctor&rdquo; to the public only once it is approved. You can also reword a card or hide it. Approved: {count("approved")} · Needs changes: {count("changes")} · Not reviewed: {count("draft")}.</>}>Health challenges</H1>
+      <H1 sub={<>The {CHALLENGES.length} health challenge cards people can add to their list. A doctor reads each one here and approves it, or asks for changes. A card shows &ldquo;Reviewed and approved&rdquo; to the public only once it is approved. You can also reword a card or hide it. Approved: {count("approved")} · Needs changes: {count("changes")} · Not reviewed: {count("draft")}.</>}>Health challenges</H1>
 
+      <form action={approveAllChallenges} className="mb-4 flex flex-col gap-2 rounded-xl border border-line bg-surface p-3 sm:flex-row">
+        <input name="reviewer" placeholder="Approved by (name, optional)" className={aInput} />
+        <SubmitButton className="min-h-[40px] shrink-0 rounded-lg bg-[#136F58] px-4 text-sm font-semibold text-white flex items-center justify-center">Approve all cards ({all.length - count("approved") - count("changes")} left)</SubmitButton>
+      </form>
       <form className="mb-3 flex gap-2" action="/admin/challenges">
         <input name="q" defaultValue={q} placeholder="Search a title or word, e.g. asthma" className={aInput} />
         <button className={aBtn}>Search</button>

@@ -81,7 +81,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
           )}
         </div>
         <p className="mt-8 text-center text-[13px] leading-5 text-subtle">
-          Guidance, not a diagnosis. It never replaces your doctor, and you should never start, stop or change a medicine without them. Sources: {c.sources}{c.reviewed ? ` Reviewed by a doctor${reviewer ? `: ${reviewer}` : ""}.` : ""}
+          Guidance, not a diagnosis. It never replaces your doctor, and you should never start, stop or change a medicine without them. Sources: {c.sources}{c.reviewed ? ` Reviewed and approved${reviewer ? ` by ${reviewer}` : " by the Poveon team"}.` : ""}
         </p>
       </main>
     </div>
