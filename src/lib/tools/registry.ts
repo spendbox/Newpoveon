@@ -10,7 +10,7 @@
  */
 import type { IconName } from "@/components/icons";
 
-export type ToolNeed = "stress" | "sleep" | "heart" | "food" | "habits" | "family" | "ears";
+export type ToolNeed = "start" | "stress" | "sleep" | "heart" | "food" | "habits" | "family" | "ears";
 export type ToolAccess = "free" | "preview" | "plus";
 
 export interface Tool {
@@ -37,6 +37,7 @@ export interface Tool {
 }
 
 export const NEEDS: { id: ToolNeed; title: string; sub: string }[] = [
+  { id: "start", title: "Start here", sub: "Tell us what you are dealing with and get a plan." },
   { id: "stress", title: "Stress and mood", sub: "Calm down now, and feel better over weeks." },
   { id: "sleep", title: "Sleep", sub: "Fall asleep faster and wake up rested." },
   { id: "heart", title: "Heart and blood pressure", sub: "Know your real numbers and bring them down." },
@@ -47,6 +48,12 @@ export const NEEDS: { id: ToolNeed; title: string; sub: string }[] = [
 ];
 
 export const TOOLS: Tool[] = [
+  {
+    slug: "challenges", name: "My Health Challenges", tagline: "Tell us what you're dealing with. Get a plan for each.", need: "start", icon: "clipboard",
+    tint: "#E3F2EC", ink: "#136F58", time: "1 min", access: "free", forOthers: true,
+    why: "Search for the health problems you or your family face, from high blood pressure and diabetes to sexual health and the cost of medicine, and add them to your list. Each one has a plain-language card: what to do first, what is going on, when to get urgent help, how to spend less, and what to tell the doctor.",
+    source: "Each card names its sources, such as WHO, NICE, ESH and ADA guidelines. Cards are being reviewed by doctors.",
+  },
   {
     slug: "calm-meter", name: "Calm Meter", tagline: "See your heart slow down in 3 minutes.", need: "stress", icon: "heart",
     tint: "#FFECE6", ink: "#C2410C", time: "3 min", access: "free",

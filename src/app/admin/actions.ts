@@ -355,3 +355,39 @@ export async function saveCardOverride(f: FormData) {
   revalidatePath("/account");
   revalidatePath(`/card/${id}`);
 }
+
+/* ---------------- Health challenge cards ---------------- */
+/** Approves a card, asks for changes, rewords it, hides it, or puts the default back. Only differences from the default are stored. */
+export async function saveChallengeReview(f: FormData) {
+  await requireAdmin();
+  const { CHALLENGES } = await import("@/lib/challenges");
+  const { TEXT_FIELDS, LIST_FIELDS } = await import("@/lib/challenges/live");
+  const slug = str(f, "slug", 60);
+  const card = CHALLENGES.find((c) => c.slug === slug);
+  if (!card) throw new Error("Unknown card");
+  const sb = supabaseAdmin();
+
+  const statusIn = f.get("approve") === "1" ? "approved" : str(f, "status", 12);
+  const status = ["draft", "approved", "changes"].includes(statusIn) ? statusIn : "draft";
+  const reviewer = str(f, "reviewer", 80) || null;
+  const notes = str(f, "notes", 2000) || null;
+  const edits: Record<string, string | string[]> = {};
+  for (const k of TEXT_FIELDS) {
+    const v = str(f, k, 300).replace(/\s+/g, " ");
+    if (v && v !== card[k]) edits[k] = v;
+  }
+  for (const k of LIST_FIELDS) {
+    const lines = String(f.get(k) ?? "").split(/\r?\n/).map((l) => l.trim().replace(/\s+/g, " ").slice(0, 700)).filter(Boolean).slice(0, 8);
+    const base = (card[k] as string[] | undefined) ?? [];
+    if (lines.length && JSON.stringify(lines) !== JSON.stringify(base)) edits[k] = lines;
+  }
+  const hidden = f.get("hidden") === "on";
+  const blank = status === "draft" && !reviewer && !notes && !hidden && !Object.keys(edits).length;
+  const { error } = f.get("reset") === "1" || blank
+    ? await sb.from("challenge_reviews").delete().eq("slug", slug)
+    : await sb.from("challenge_reviews").upsert({ slug, status, reviewer, notes, edits, hidden, reviewed_at: status === "approved" ? new Date().toISOString() : null, updated_at: new Date().toISOString() });
+  if (error) throw new Error(/relation|does not exist/i.test(error.message) ? "Run SQL 28 (health challenge reviews) in Supabase first." : error.message);
+  revalidatePath("/admin/challenges");
+  revalidatePath("/tools/challenges");
+  revalidatePath(`/tools/challenges/${slug}`);
+}

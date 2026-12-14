@@ -81,6 +81,9 @@ export default async function HomePage() {
           <Link href="/family-check" style={{ "--d": "320ms" } as React.CSSProperties} className="pv-rise mt-3 flex max-w-md min-h-[54px] items-center justify-center gap-2 rounded-[var(--radius-md)] border border-line-strong bg-surface px-6 text-[16px] font-semibold whitespace-nowrap text-ink transition hover:bg-surface-2">
             <Icon name="family" size={20} strokeWidth={2} /> Check a family member
           </Link>
+          <Link href="/tools/challenges" style={{ "--d": "340ms" } as React.CSSProperties} className="pv-rise mt-3 flex max-w-md min-h-[54px] items-center justify-center gap-2 rounded-[var(--radius-md)] border border-line-strong bg-surface/80 px-5 text-[16px] font-semibold text-ink">
+            <Icon name="clipboard" size={20} strokeWidth={2} /> Dealing with a health problem? Get a plan
+          </Link>
           <p style={{ "--d": "360ms" } as React.CSSProperties} className="pv-rise mt-5 flex items-center gap-2 text-[13px] text-subtle">
             <Icon name="shield" size={16} strokeWidth={2} /> Built on WHO screening tools. Private. Not a diagnosis.
           </p>

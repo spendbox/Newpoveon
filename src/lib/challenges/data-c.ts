@@ -1,0 +1,307 @@
+import type { Challenge } from "./types";
+
+/** Pain and body, blood and genes, stomach, family, cost and access. */
+export const dataC: Challenge[] = [
+  {
+    slug: "back-pain", group: "pain", title: "Back or waist pain", reviewed: false,
+    intro: "Most back pain is muscle strain and gets better by itself within weeks. Staying active helps more than resting.",
+    words: ["backache", "waist", "waist pain", "lower back", "spine", "sciatica", "lumbago", "back pain", "waist is paining"],
+    first: [
+      "Keep moving gently. Walk a little every few hours. Bed rest for more than a day or two makes back pain last longer.",
+      "Use warmth: a hot water bottle or warm cloth for 15 to 20 minutes can ease muscle spasm.",
+      "A painkiller can help, taken as the label says and with food: paracetamol, or ibuprofen if you have no ulcer, kidney disease or asthma that it triggers.",
+    ],
+    understand: [
+      "Lifting with a bent back, sitting for long hours, a weak core, extra weight, and poor sleep all play a part.",
+      "Most people feel clearly better within 2 to 6 weeks.",
+      "Pain down one leg, with tingling, can mean a pinched nerve (sciatica). It also usually improves with time and movement.",
+      "In sickle cell disease, back pain can be part of a pain crisis. Follow your crisis plan and see your doctor.",
+      "Avoid forceful twisting or 'cracking' of the neck or back by untrained people. It can cause injury.",
+    ],
+    urgent: [
+      "Weakness or numbness in a leg, numbness around the buttocks or private parts, or trouble controlling urine or stool: go to a hospital now.",
+      "Back pain after a fall or accident, with fever, with unexplained weight loss, or severe pain at night that does not ease: see a doctor today.",
+    ],
+    save: [
+      "Walking and simple stretches are free. A physiotherapist can teach you exercises in one or two visits.",
+      "Most back pain does not need an X-ray or MRI first. Ask whether a scan is really needed before paying for it.",
+    ],
+    tools: ["morning"],
+    tell: ["When it started, and whether a fall, lift or accident caused it", "Whether the pain goes down a leg", "Any numbness, weakness or problems passing urine", "Fever, weight loss or night pain"],
+    sources: "NICE guideline NG59 on low back pain; WHO guideline on chronic primary low back pain 2023.",
+  },
+  {
+    slug: "joint-pain", group: "pain", title: "Joint pain or arthritis", reviewed: false,
+    intro: "Joint pain has many causes, from wear and tear to gout to infection. Most can be eased, and a few need to be seen quickly.",
+    words: ["arthritis", "knee", "knee pain", "joints", "gout", "rheumatism", "swollen joint", "stiff", "osteoarthritis", "body pain", "toe"],
+    first: [
+      "Keep the joint moving gently. Short walks and gentle exercise strengthen the muscles around it and lessen pain over time. Rest only when it flares.",
+      "Try warmth for stiffness and a cold pack for a swollen, hot joint. A painkiller such as paracetamol, taken as the label says, is a safe place to start.",
+      "If you are overweight, losing even 5 kg takes real pressure off your knees and hips.",
+    ],
+    understand: [
+      "Wear and tear (osteoarthritis) is the commonest: aching joints that stiffen after rest, and are worse by evening.",
+      "Gout is a sudden, very painful, red, swollen joint, often the big toe, often at night. A doctor can confirm it and prescribe treatment.",
+      "Rheumatoid arthritis causes stiff, swollen joints on both sides, with morning stiffness lasting more than 30 minutes. Treat it early to protect the joints.",
+      "In sickle cell disease, joint and bone pain can be a pain crisis.",
+      "Don't take steroid tablets or injections from chemists or unlicensed sellers for joint pain. They give fast relief but can cause serious harm, including diabetes, stomach bleeding and weak bones.",
+    ],
+    urgent: [
+      "One joint that is hot, red, swollen and very painful, especially with a fever: see a doctor today. It could be an infection of the joint.",
+      "Pain after a fall where you can't put weight on the leg: go to a hospital today.",
+    ],
+    save: [
+      "Exercise and weight loss are free and are the main treatment.",
+      "Avoid costly 'joint supplements' and creams that promise a cure. Evidence for most is weak.",
+    ],
+    tools: ["morning"],
+    tell: ["Which joints, and whether both sides are affected", "Morning stiffness and how long it lasts", "Swelling, redness or fever", "Every medicine, including injections and herbs"],
+    sources: "NICE guideline NG226 on osteoarthritis; EULAR recommendations; ACR gout guideline 2020.",
+  },
+  {
+    slug: "frequent-headaches", group: "pain", title: "Frequent headaches or migraine", reviewed: false,
+    intro: "Most headaches are not dangerous and have a pattern you can learn. A few signs mean you should be seen quickly.",
+    words: ["headache", "migraine", "head pain", "head is paining", "head ache", "heavy head", "tension headache", "head"],
+    first: [
+      "Keep a headache diary for 2 to 4 weeks: when it starts, how bad, what you ate, how you slept, and what helped. Patterns often show up.",
+      "Check the basics: drink water, eat regular meals, sleep 7 hours, take screen breaks, and have your blood pressure and eyes checked.",
+      "For pain, take paracetamol or ibuprofen as the label says, early in the headache. Don't take painkillers on more than 2 or 3 days a week, or the headaches can come back more often.",
+    ],
+    understand: [
+      "Tension headaches feel like a tight band and are the commonest. Stress, poor sleep and skipped meals bring them on.",
+      "Migraines throb, often on one side, with sickness and sensitivity to light or sound. They run in families, and triggers include missed meals, poor sleep, and some foods.",
+      "Fever with a headache is often malaria. Get a test.",
+      "High blood pressure and needing glasses are two easily fixed causes.",
+    ],
+    urgent: [
+      "A sudden, severe headache that is the worst of your life; with a stiff neck and fever; after a blow to the head; or with weakness, confusion, trouble speaking or loss of sight: go to a hospital now.",
+      "A new headache after age 50, a headache in pregnancy with high blood pressure or blurred vision, or a headache that keeps getting worse over days: see a doctor today.",
+    ],
+    save: [
+      "Regular sleep, meals and water cost nothing and prevent many headaches.",
+      "A pharmacy blood pressure check and a basic eye test are cheap and find common causes before costly scans.",
+    ],
+    tools: ["bp-week", "calm-kit", "sleep-reset"],
+    tell: ["How often, how long and how bad", "Warning signs like vomiting or sight changes", "Your blood pressure readings", "How many painkillers you take each week"],
+    sources: "International Headache Society ICHD-3; NICE guideline CG150 on headaches; WHO.",
+  },
+  {
+    slug: "sickle-cell", group: "blood", title: "Sickle cell: living with it", reviewed: false,
+    intro: "Sickle cell disease is lifelong, but with good routine care many people stay well, work, study and raise families. Prevention is the key.",
+    words: ["sickle cell", "ss", "sc", "crisis", "sickler", "sickle", "pain crisis", "genotype ss", "haemoglobin"],
+    first: [
+      "Take your daily medicines as prescribed, usually folic acid and sometimes hydroxyurea, and your malaria prevention. Ask your doctor about hydroxyurea. It reduces crises in many people.",
+      "Drink plenty of water every day, about 2 to 3 litres. Avoid getting too cold, too hot, or exhausted.",
+      "See your sickle cell clinic at least once or twice a year. Keep vaccines up to date, and give children their penicillin tablets as prescribed until age 5.",
+    ],
+    understand: [
+      "Triggers for a pain crisis: dehydration, cold, infection, stress and exhaustion.",
+      "At the first sign of a crisis: drink plenty of fluids, stay warm, rest, and take your prescribed pain medicine. If the pain is not controlled, go to a hospital.",
+      "Infections are more dangerous in sickle cell, especially malaria and chest infections. Treat any fever as an emergency.",
+      "Keep a short note in your phone with your genotype, your medicines and your doctor's number to show at any hospital.",
+    ],
+    urgent: [
+      "A fever of 38°C or higher, chest pain or trouble breathing, signs of a stroke (face drooping, weakness, slurred speech), severe belly pain, a painful erection lasting more than 4 hours, or sudden severe tiredness and paleness: go to a hospital now.",
+      "Pain that is not controlled by your usual medicines: go to a hospital the same day.",
+    ],
+    save: [
+      "Folic acid and basic medicines are low cost. Never skip them to save money. Prevention costs far less than a hospital stay.",
+      "Ask your clinic about hydroxyurea, which can reduce crises and hospital visits, and check where it is available.",
+      "Sickle cell clinics at teaching hospitals often have lower fees. Ask about patient support schemes.",
+    ],
+    tools: ["genotype"],
+    tell: ["Your genotype and your last haemoglobin level", "How many crises or hospital visits in the last year", "Your daily medicines", "Any fever, chest symptoms or leg ulcers"],
+    sources: "WHO sickle cell disease fact sheet; NHLBI expert panel report 2014; WHO Africa sickle cell strategy.",
+  },
+  {
+    slug: "genotype-and-marriage", group: "blood", title: "Genotype and marriage", reviewed: false,
+    intro: "Knowing both genotypes before a baby is planned lets a couple make informed decisions together. The choice is always yours.",
+    words: ["genotype", "as", "aa", "ss", "ac", "sc", "marriage", "partner", "compatibility", "sickle cell test", "children", "relationship", "wedding"],
+    first: [
+      "Confirm each person's genotype with a proper haemoglobin electrophoresis test at a good laboratory. Quick 'strip' tests can be wrong, especially for AS and AC.",
+      "Use the Genotype Match tool to see the chance of each genotype in every child.",
+      "If both are carriers (for example AS and AS), speak to a doctor or genetic counsellor before big decisions. They can explain the options.",
+    ],
+    understand: [
+      "Each parent passes one of their two genes to each child. The chances are the same in every pregnancy.",
+      "AS with AS: each child has a 1 in 4 chance of SS (sickle cell disease), 1 in 2 of AS, and 1 in 4 of AA.",
+      "AA with anyone: no child can have sickle cell disease, though children can be carriers.",
+      "AS with SS: each child has a 1 in 2 chance of SS. SS with SS: every child has SS.",
+      "AC with AS can have a child with SC disease. Carriers (AS, AC) are healthy.",
+      "Couples who are both carriers have options, including testing in pregnancy and other family planning choices. A counsellor can walk you through them.",
+    ],
+    urgent: [
+      "There is no medical urgency, but test before you plan a pregnancy, not after.",
+    ],
+    save: [
+      "The test is a one-time cost, about ₦3,000 to ₦5,000 at a good lab. Knowing early avoids a far bigger cost later.",
+      "Newborn testing for sickle cell lets treatment start early. Ask for it at birth.",
+    ],
+    tools: ["genotype"],
+    tell: ["Both genotypes and how they were tested", "Any family history of sickle cell disease", "Whether you are planning, or already expecting, a baby"],
+    sources: "WHO sickle cell disease fact sheet; Mendelian inheritance of haemoglobin variants.",
+  },
+  {
+    slug: "anaemia", group: "blood", title: "Low blood (anaemia)", reviewed: false,
+    intro: "Anaemia means too little healthy red blood. It is very common, especially in women, children and pregnancy, and it is usually treatable once the cause is found.",
+    words: ["anemia", "low blood", "blood", "pale", "weak", "tired", "pcv", "haemoglobin", "hb", "blood level", "tiredness", "dizzy"],
+    first: [
+      "Get a blood count (PCV or haemoglobin) and ask the doctor to find out why. Anaemia is a sign of something else, not a diagnosis on its own.",
+      "Eat iron-rich foods every day: beans, liver and red meat, fish, eggs, and green leafy vegetables such as ugu and spinach. Add a citrus fruit for vitamin C to absorb more.",
+      "Avoid tea and coffee with meals, because they block iron absorption.",
+    ],
+    understand: [
+      "Common causes: not enough iron, heavy periods, pregnancy, malaria, worms, sickle cell disease, bleeding from an ulcer or piles, and long-term illness.",
+      "Signs: tiredness, a pale look, dizziness, a fast heartbeat, breathlessness on effort, and headaches.",
+      "Iron tablets work, but they must be prescribed for the right cause and taken for months. Dark stools are normal on iron.",
+      "Treating the cause is as important as the iron. Deworming and malaria prevention matter.",
+    ],
+    urgent: [
+      "Breathlessness at rest, chest pain, fainting or a very fast heartbeat: go to a hospital now.",
+      "Anaemia in pregnancy, or black or bloody stool: see a doctor today.",
+    ],
+    save: [
+      "Iron-rich local foods such as beans, ugu and liver cost little.",
+      "Iron tablets are low cost. Avoid expensive 'blood tonics' without a test. Many contain little iron.",
+    ],
+    tools: ["lab-explainer"],
+    tell: ["Your blood count result and date", "Heavy periods, pregnancy or recent illness", "Any black stool, piles or stomach pain", "Whether you have sickle cell disease or a family history"],
+    sources: "WHO guidelines on haemoglobin concentrations and iron supplementation; NICE clinical knowledge summary on anaemia.",
+  },
+  {
+    slug: "ulcer-and-acid", group: "stomach", title: "Ulcer, acid or heartburn", reviewed: false,
+    intro: "Burning in the stomach or chest is very common. Most of the time it is acid or an ulcer, and both can be treated and often cured.",
+    words: ["stomach", "belle", "ulcer", "gastritis", "acid", "heartburn", "reflux", "stomach pain", "burning", "bloating", "h pylori", "indigestion", "belly pain"],
+    first: [
+      "Eat smaller meals at regular times, and finish eating at least 3 hours before bed. Raise the head of your bed on blocks or with a pillow.",
+      "Cut back on what triggers it: very spicy or oily food, alcohol, smoking, large meals, and coffee for some people.",
+      "Avoid painkillers like diclofenac, ibuprofen and aspirin unless your doctor has said so. They can cause ulcers. Paracetamol is gentler.",
+    ],
+    understand: [
+      "Many ulcers are caused by a germ called H. pylori. A simple stool or breath test finds it, and a short course of antibiotics from a doctor can cure it.",
+      "Burning behind the breastbone, worse after meals or lying down, is usually acid reflux.",
+      "Antacids bring brief relief but don't fix the cause. Needing them for more than 2 weeks means you should see a doctor.",
+      "Stress and skipped meals make it worse.",
+    ],
+    urgent: [
+      "Vomiting blood, or black, tarry stool: go to a hospital now.",
+      "Severe sudden belly pain, trouble or pain swallowing, repeated vomiting, weight loss without trying, or looking pale: see a doctor today.",
+      "New indigestion that does not go away after age 55: see a doctor within a few days.",
+    ],
+    save: [
+      "Test for H. pylori once and treat it. It costs less than years of buying antacids.",
+      "Cutting out painkillers and triggers is free and often enough.",
+    ],
+    tools: ["calm-kit"],
+    tell: ["How long it has been going on and what it is like", "Painkillers or herbal remedies you use", "Vomiting, black stool or weight loss", "Whether you have been tested for H. pylori"],
+    sources: "NICE guideline CG184 on dyspepsia and GORD; WHO; ACG guideline on H. pylori.",
+  },
+  {
+    slug: "caring-for-elderly-parent", group: "family", title: "Looking after an elderly parent", reviewed: false,
+    intro: "Caring for a parent, close by or from far away, is love in action. A few steady routines keep them safer and make you less anxious.",
+    words: ["mum", "mother", "dad", "father", "parents", "elderly", "old", "aged", "grandparent", "carer", "caregiver", "senior", "ageing"],
+    first: [
+      "Make one list: every medicine they take, with the dose and the reason. Take it to every visit. Cut out any they no longer need, only on a doctor's advice.",
+      "Check blood pressure and blood sugar regularly, a few times a week if they have high blood pressure or diabetes, and share the readings with family. Family Watch lets everyone see them.",
+      "Prevent falls: clear walkways, good lighting, non-slip floors, sturdy shoes. Check eyesight and hearing every year.",
+    ],
+    understand: [
+      "Sudden confusion, one-sided weakness, a fall or not eating are signs of illness. Don't put them down to 'old age'.",
+      "Many older people take several medicines. Mix-ups and missed doses are a leading cause of avoidable hospital visits. A pill box helps.",
+      "Loneliness affects health. Regular calls, visits and a routine matter.",
+      "Look after yourself too. Caring is tiring, and a worn-out carer cannot help for long.",
+    ],
+    urgent: [
+      "Sudden confusion, face drooping, weakness on one side or slurred speech; chest pain; a fall with a head injury or hip pain; trouble breathing; or refusing food and drink: go to a hospital now.",
+    ],
+    save: [
+      "Ask a doctor to review all medicines once a year. Stopping ones that are no longer needed saves money and side effects.",
+      "Ask for generics, and for 3-month refills where allowed.",
+      "Family members can share the cost of a home blood pressure monitor and a pill organiser.",
+    ],
+    tools: ["family-watch", "bp-week", "lab-explainer"],
+    tell: ["The full list of medicines", "Recent falls, memory changes or changes in appetite", "Blood pressure and sugar readings", "Any worries about eyesight, hearing or mood"],
+    sources: "WHO Integrated Care for Older People (ICOPE) guidance; NICE guidance on medicines optimisation.",
+  },
+  {
+    slug: "expensive-medication", group: "cost", title: "Expensive medication", reviewed: false,
+    intro: "Medicine costs are one of the biggest reasons people stop treatment. There are often safe ways to pay less. Talk about cost with your doctor and pharmacist before you cut back.",
+    words: ["drugs", "expensive drugs", "cost", "price", "cheap", "afford", "money", "tablets", "pharmacy", "generic", "cannot afford medicine", "costly"],
+    first: [
+      "Write down every medicine, its dose and what it is for. Ask your doctor or pharmacist which are essential and which could be stopped or swapped.",
+      "Ask for the generic version of each one. A generic has the same active ingredient and works the same way, and is often much cheaper than the brand.",
+      "Ask whether one combination tablet, or a once-a-day tablet, could replace several. Compare prices at 2 or 3 registered pharmacies.",
+    ],
+    understand: [
+      "Never stop, skip or halve your tablets to save money. For blood pressure, diabetes, asthma, HIV, TB and epilepsy, stopping can be dangerous.",
+      "Tell your doctor honestly that cost is a problem. They can often prescribe a cheaper option, but only if they know.",
+      "Buy only from registered pharmacies and check the NAFDAC number on the pack. Very cheap medicine from roadside sellers or online is often fake or weak.",
+      "Some treatments are free through national programmes: HIV, TB, malaria treatment in pregnancy, and childhood vaccines.",
+    ],
+    urgent: [
+      "If you have already run out of a vital medicine (insulin, a heart, blood pressure, HIV or epilepsy tablet), go to a clinic or hospital today. Don't wait to find the money.",
+    ],
+    save: [
+      "Buy a month at a time at the pharmacy that is cheapest, and ask for a small discount for a long supply.",
+      "Lifestyle changes like less salt, walking and weight loss can reduce the amount of medicine you need over time. Never cut tablets yourself. Talk to your doctor first.",
+      "Ask about government or teaching hospital pharmacies, which are often cheaper for long-term medicines.",
+    ],
+    tools: ["lab-explainer"],
+    tell: ["That cost is a problem for you", "Every medicine and its monthly cost", "Any medicines you've already cut back or stopped"],
+    sources: "WHO essential medicines and generic medicines guidance; WHO guidance on access to medicines.",
+  },
+  {
+    slug: "cannot-afford-care", group: "cost", title: "Can't afford a doctor or hospital bills", reviewed: false,
+    intro: "Worrying about cost keeps many people from getting care until it is an emergency. There are cheaper starting points, and treating problems early nearly always costs less.",
+    words: ["money", "afford", "bills", "cost", "hospital bill", "no money", "cheap hospital", "cannot pay", "expensive hospital", "poor", "debt"],
+    first: [
+      "Start at a government primary health centre. It is usually the cheapest place to be seen, and it can refer you if you need more. Ask the price before you are treated.",
+      "Use the free programmes: HIV, TB and childhood vaccines are free. Antenatal care and family planning are often free or low cost.",
+      "Don't wait. Serious problems found late cost far more to treat. Chest pain, bleeding, breathing trouble or a fit should always be taken to the nearest hospital.",
+    ],
+    understand: [
+      "Ask whether the hospital has a social welfare unit, payment plans, or fee waivers. Teaching hospitals often do.",
+      "Ask for an itemised bill, and ask whether each test and medicine is necessary. It is fair to ask.",
+      "Health insurance spreads the cost. See the 'No health insurance' card.",
+      "Avoid high-interest loan apps for health costs. Try family, church, mosque or community groups, and ask the hospital first.",
+    ],
+    urgent: [
+      "In an emergency, go to the nearest hospital or call 112 first. Sort out the money after.",
+    ],
+    save: [
+      "Treat problems early. A blood pressure check is cheap, or free at many pharmacies. Treating a stroke costs far more.",
+      "Ask your doctor to avoid repeat tests you've already done. Take your old results along.",
+      "Use generic medicines and registered pharmacies.",
+    ],
+    tools: ["lab-explainer", "bp-week"],
+    tell: ["Honestly, how much you can pay, so they can plan with you", "Past test results, to avoid repeating them"],
+    sources: "WHO universal health coverage guidance; Nigeria national health financing policy.",
+  },
+  {
+    slug: "no-health-insurance", group: "cost", title: "No health insurance", reviewed: false,
+    intro: "Health insurance means a small regular payment instead of a huge bill when someone falls ill. There are more options than most people know.",
+    words: ["insurance", "nhia", "nhis", "hmo", "health plan", "cover", "no insurance", "register", "health insurance", "lashma", "premium"],
+    first: [
+      "If you are employed, ask your employer or HR about enrolling in the national scheme (run by the National Health Insurance Authority, NHIA) or a company HMO. Many workers are entitled to this and don't know.",
+      "If you are self-employed or work informally, ask your state health insurance agency about the state scheme. Many states run low-cost schemes for residents. Search for your state's name plus 'health insurance scheme'.",
+      "Ask an HMO or your state agency for the list of covered services and the hospitals near you before signing up.",
+    ],
+    understand: [
+      "Check what is covered, what is excluded, whether long-term conditions like diabetes and high blood pressure are covered, and whether there is a waiting period.",
+      "Make sure the hospitals near your home or work are in the plan. A plan with no nearby hospital is no use.",
+      "A family plan often costs less per person than separate plans.",
+      "Keep your policy number and card on your phone and at home. Know which hospital you are registered with.",
+    ],
+    urgent: [
+      "Don't delay emergency care while checking insurance. Go to the nearest hospital first.",
+    ],
+    save: [
+      "Premiums are usually far lower than one hospital stay. Compare at least 2 plans.",
+      "Pay on time. A lapsed policy can mean a gap in cover, or a new waiting period.",
+      "Rules, prices and schemes change by state and over time. Check the details with the scheme before you pay.",
+    ],
+    tools: [],
+    tell: ["Your state and whether you work formally or informally", "Any long-term conditions you want covered", "How many people you want on the plan"],
+    sources: "National Health Insurance Authority Act 2022; WHO universal health coverage guidance. Scheme details change: confirm with the scheme.",
+  },
+];
