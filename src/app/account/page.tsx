@@ -37,6 +37,7 @@ import { suggestTools } from "@/lib/tools/suggest";
 import { toolBySlug } from "@/lib/tools/registry";
 import { loadPeople } from "@/lib/tools/people-server";
 import { myFamilies, familyView } from "@/lib/families/server";
+import { myDoctorCount } from "@/lib/doctors/server";
 import { getAvatar } from "@/lib/profile/avatar";
 import { FamilySwitcher, type HomeFamily } from "./families-home";
 import { familySuggestions } from "@/lib/families/summary";
@@ -78,7 +79,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     return { member: m, latest, paid, started, plan, flag };
   }));
   const chosen = typeof p === "string" ? people.find((x) => x.member.id === p) : undefined;
-  const meArt = await getAvatar(user.id).catch(() => null);
+  const [meArt, doctorCount] = await Promise.all([getAvatar(user.id).catch(() => null), myDoctorCount(user.id).catch(() => 0)]);
   // Families first: each one is a group in the row at the top, with the people in it.
   const homeFamilies: HomeFamily[] = await (async () => {
     try {
@@ -88,7 +89,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   })();
   const placed = new Set(homeFamilies.flatMap((f) => f.people.map((x) => x.key)));
   const flags = Object.fromEntries(people.map(({ member, flag }) => [member.id, flag]));
-  const switcher = <FamilySwitcher families={homeFamilies} loose={people.filter(({ member }) => !placed.has(member.id)).map(({ member, flag }) => ({ member, flag }))} selected={chosen?.member.id ?? null} flags={flags} meArt={meArt} />;
+  const switcher = <FamilySwitcher families={homeFamilies} loose={people.filter(({ member }) => !placed.has(member.id)).map(({ member, flag }) => ({ member, flag }))} selected={chosen?.member.id ?? null} flags={flags} meArt={meArt} doctors={doctorCount} />;
 
   // A loved one is selected: the whole dashboard is about them.
   if (chosen) {
