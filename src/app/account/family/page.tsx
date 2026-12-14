@@ -11,7 +11,7 @@ import { listMembers } from "@/lib/family/server";
 import { lagosDay } from "@/lib/plan/engine";
 import { loadPlanSettings } from "@/lib/plan/settings";
 import { supabaseConfigured } from "@/lib/supabase/server";
-import { getAccount } from "../data";
+import { getUser } from "../data";
 import { myFamilies } from "@/lib/families/server";
 import { CreateFamilyForm } from "../families/forms";
 import { PageHead } from "../panels";
@@ -21,7 +21,7 @@ const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", 
 
 export default async function FamilyPage({ searchParams }: PageProps<"/account/family">) {
   if (!supabaseConfigured()) redirect("/account");
-  const { user } = await getAccount();
+  const user = await getUser();
   const [members, settings, fams] = await Promise.all([listMembers(user.id).catch(() => []), loadPlanSettings(), myFamilies(user.id).catch(() => [])]);
   const sp = await searchParams;
   const adding = sp.add === "1" || members.length === 0;

@@ -5,31 +5,39 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken, sha256 } from "@/lib/tokens";
 import { AGREEMENT_VERSION } from "./agreement";
 import { summaryFromElder, summaryFromResults, type PersonView } from "./summary";
-import { cleanLabel, cleanName, emailOk, maskEmail, sameEmail } from "./util";
-export { cleanLabel, cleanName, emailOk, maskEmail, sameEmail };
+import { cleanProfileArt } from "@/components/profile-art";
+import { cleanIcon, cleanLabel, cleanName, emailOk, maskEmail, sameEmail, type FamilyIcon } from "./util";
+export { cleanIcon, cleanLabel, cleanName, emailOk, maskEmail, sameEmail };
 
 export const INVITE_DAYS = 14;
 const TOKEN_OK = /^[A-Za-z0-9_-]{20,64}$/;
 const ID_OK = /^[0-9a-f-]{36}$/i;
 
-export interface Family { id: string; name: string; owner_id: string; created_at: string }
+export interface Family { id: string; name: string; owner_id: string; created_at: string; icon: FamilyIcon }
 export interface Membership { family_id: string; user_id: string; role: "owner" | "member"; label: string | null; share_summary: boolean; joined_at: string; agreed_at: string | null }
 export interface Invite { id: string; family_id: string; email: string; label: string | null; status: string; expires_at: string; created_at: string }
 
 const db = () => supabaseAdmin();
+
+/** Families by id. Works before SQL 30 is run (no icon column yet): they just get the default icon. */
+async function selectFamilies(ids: string[]): Promise<Family[]> {
+  let r = await db().from("families").select("id, name, owner_id, created_at, icon").in("id", ids);
+  if (r.error) r = (await db().from("families").select("id, name, owner_id, created_at").in("id", ids)) as typeof r;
+  return ((r.data ?? []) as Omit<Family, "icon">[] & { icon?: string }[]).map((f) => ({ ...(f as Family), icon: cleanIcon((f as { icon?: unknown }).icon) }));
+}
 
 /** Families this account has joined. */
 export async function myFamilies(userId: string): Promise<(Family & { role: "owner" | "member"; members: number })[]> {
   const { data: ms } = await db().from("family_memberships").select("family_id, role").eq("user_id", userId).eq("status", "joined");
   const ids = (ms ?? []).map((m) => m.family_id);
   if (!ids.length) return [];
-  const [{ data: fams }, { data: all }] = await Promise.all([
-    db().from("families").select("id, name, owner_id, created_at").in("id", ids),
+  const [fams, { data: all }] = await Promise.all([
+    selectFamilies(ids),
     db().from("family_memberships").select("family_id").in("family_id", ids).eq("status", "joined"),
   ]);
   const count = new Map<string, number>();
   for (const r of all ?? []) count.set(r.family_id, (count.get(r.family_id) ?? 0) + 1);
-  return ((fams ?? []) as Family[]).map((f) => ({ ...f, role: ms!.find((m) => m.family_id === f.id)!.role as "owner" | "member", members: count.get(f.id) ?? 1 })).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  return fams.map((f) => ({ ...f, role: ms!.find((m) => m.family_id === f.id)!.role as "owner" | "member", members: count.get(f.id) ?? 1 })).sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 
 export async function myMembership(userId: string, familyId: string): Promise<Membership | null> {
@@ -40,21 +48,23 @@ export async function myMembership(userId: string, familyId: string): Promise<Me
 
 export async function getFamily(familyId: string): Promise<Family | null> {
   if (!ID_OK.test(familyId)) return null;
-  const { data } = await db().from("families").select("id, name, owner_id, created_at").eq("id", familyId).maybeSingle();
-  return (data as Family) ?? null;
+  const f = await selectFamilies([familyId]);
+  return f[0] ?? null;
 }
 
-export interface Person { user_id: string; name: string; role: "owner" | "member"; label: string | null; share_summary: boolean; joined_at: string }
+export interface Person { user_id: string; avatar: string | null; name: string; role: "owner" | "member"; label: string | null; share_summary: boolean; joined_at: string }
 
 /** Everyone who has joined, with a name to show (their full name, else the start of their email). */
 export async function peopleIn(familyId: string): Promise<Person[]> {
   const { data: ms } = await db().from("family_memberships").select("user_id, role, label, share_summary, joined_at").eq("family_id", familyId).eq("status", "joined").order("joined_at");
   const ids = (ms ?? []).map((m) => m.user_id);
-  const { data: profs } = ids.length ? await db().from("profiles").select("id, full_name, email").in("id", ids) : { data: [] };
+  let pr = ids.length ? await db().from("profiles").select("id, full_name, email, avatar").in("id", ids) : { data: [], error: null };
+  if (pr.error) pr = (await db().from("profiles").select("id, full_name, email").in("id", ids)) as typeof pr;
+  const profs = pr.data;
   const by = new Map((profs ?? []).map((p) => [p.id, p]));
   return (ms ?? []).map((m) => {
     const p = by.get(m.user_id);
-    return { ...m, name: (p?.full_name as string | null)?.trim() || (p?.email as string | undefined)?.split("@")[0] || "Family member" } as Person;
+    return { ...m, avatar: cleanProfileArt((p as { avatar?: unknown } | undefined)?.avatar), name: (p?.full_name as string | null)?.trim() || (p?.email as string | undefined)?.split("@")[0] || "Family member" } as Person;
   });
 }
 
@@ -63,12 +73,13 @@ export async function displayName(userId: string): Promise<string> {
   return (data?.full_name as string | null)?.trim() || (data?.email as string | undefined)?.split("@")[0] || "Someone";
 }
 
-export async function createFamily(userId: string, name: string): Promise<string> {
+export async function createFamily(userId: string, name: string, icon?: string): Promise<string> {
   const n = cleanName(name);
   if (n.length < 2) throw new Error("Give the family a name, like “The Okafors”.");
-  const { data: mine } = await db().from("families").select("id").eq("owner_id", userId);
-  if ((mine?.length ?? 0) >= 5) throw new Error("You can create up to 5 families.");
-  const { data, error } = await db().from("families").insert({ owner_id: userId, name: n }).select("id").single();
+  const { count } = await db().from("families").select("id", { count: "exact", head: true }).eq("owner_id", userId);
+  if ((count ?? 0) >= 5) throw new Error("You can create up to 5 families.");
+  let { data, error } = await db().from("families").insert({ owner_id: userId, name: n, icon: cleanIcon(icon) }).select("id").single();
+  if (error) ({ data, error } = await db().from("families").insert({ owner_id: userId, name: n }).select("id").single());
   if (error || !data) throw new Error("Couldn't create the family. Please try again.");
   const now = new Date().toISOString();
   await db().from("family_memberships").insert({ family_id: data.id, user_id: userId, role: "owner", agreed_at: now, agreement_version: AGREEMENT_VERSION, video_at: now });
@@ -189,38 +200,45 @@ export async function assignDependant(ownerId: string, memberId: string, familyI
  * What this viewer may see of the family: one row per joined person and per person they look after.
  * Hidden summaries come back with no areas at all. Worked out fresh each time, so it is always in sync.
  */
-export async function familyView(familyId: string, viewerId: string): Promise<PersonView[]> {
-  const [people, deps] = await Promise.all([peopleIn(familyId), dependantsIn(familyId)]);
+export async function familyView(familyId: string, viewerId: string, pre?: { people: Person[]; deps: Awaited<ReturnType<typeof dependantsIn>> }): Promise<PersonView[]> {
+  const [people, deps] = pre ? [pre.people, pre.deps] : await Promise.all([peopleIn(familyId), dependantsIn(familyId)]);
   const hiddenBy = new Map(people.map((p) => [p.user_id, !p.share_summary]));
   const nameOf = new Map(people.map((p) => [p.user_id, p.name]));
   const out: PersonView[] = [];
 
   const ids = people.filter((p) => p.share_summary).map((p) => p.user_id);
+  const shownDeps = deps.filter((d) => !hiddenBy.get(d.owner_id));
   const latest = new Map<string, { results: unknown; created_at: string }>();
-  if (ids.length) {
-    const q = await db().from("screenings").select("user_id, results, created_at").in("user_id", ids).eq("paid", true).order("created_at", { ascending: false });
-    const rows = q.error ? (await db().from("screenings").select("user_id, results, created_at").in("user_id", ids).order("created_at", { ascending: false })).data : q.data;
-    for (const r of rows ?? []) if (r.user_id && !latest.has(r.user_id)) latest.set(r.user_id, r);
-  }
+  const entries = new Map<string, { result: unknown; created_at: string }>();
+  const elders = new Map<string, { result: unknown; created_at: string }>();
+  // Both lookups at once: fewer round trips, a faster page.
+  await Promise.all([
+    (async () => {
+      if (!ids.length) return;
+      const q = await db().from("screenings").select("user_id, results, created_at").in("user_id", ids).eq("paid", true).order("created_at", { ascending: false });
+      const rows = q.error ? (await db().from("screenings").select("user_id, results, created_at").in("user_id", ids).order("created_at", { ascending: false })).data : q.data;
+      for (const r of rows ?? []) if (r.user_id && !latest.has(r.user_id)) latest.set(r.user_id, r);
+    })(),
+    (async () => {
+      if (!shownDeps.length) return;
+      const { data } = await db().from("family_entries").select("member_id, kind, result, created_at").in("member_id", shownDeps.map((d) => d.id)).in("kind", ["adult", "elder"]).order("created_at", { ascending: false });
+      for (const e of data ?? []) { const m = e.kind === "adult" ? entries : elders; if (!m.has(e.member_id)) m.set(e.member_id, e); }
+    })(),
+  ]);
   for (const p of people) {
     const hidden = !p.share_summary;
     const row = latest.get(p.user_id);
-    out.push({ key: p.user_id, name: p.name, note: p.label, you: p.user_id === viewerId, hidden, areas: hidden || !row ? [] : summaryFromResults(row.results), checkedAt: hidden ? null : row?.created_at ?? null });
-  }
-
-  const shownDeps = deps.filter((d) => !hiddenBy.get(d.owner_id));
-  const entries = new Map<string, { result: unknown; created_at: string }>();
-  const elders = new Map<string, { result: unknown; created_at: string }>();
-  if (shownDeps.length) {
-    const { data } = await db().from("family_entries").select("member_id, result, created_at").in("member_id", shownDeps.map((d) => d.id)).eq("kind", "adult").order("created_at", { ascending: false });
-    for (const e of data ?? []) if (!entries.has(e.member_id)) entries.set(e.member_id, e);
-    const { data: el } = await db().from("family_entries").select("member_id, result, created_at").in("member_id", shownDeps.map((d) => d.id)).eq("kind", "elder").order("created_at", { ascending: false });
-    for (const e of el ?? []) if (!elders.has(e.member_id)) elders.set(e.member_id, e);
+    out.push({ key: p.user_id, avatar: p.avatar, name: p.name, note: p.label, you: p.user_id === viewerId, hidden, areas: hidden || !row ? [] : summaryFromResults(row.results), checkedAt: hidden ? null : row?.created_at ?? null });
   }
   for (const d of deps) {
     const hidden = !!hiddenBy.get(d.owner_id);
     const e = entries.get(d.id);
-    out.push({ key: d.id, name: d.name, note: `Looked after by ${nameOf.get(d.owner_id) ?? "a family member"}`, you: false, hidden, areas: hidden ? [] : [...(e ? summaryFromResults(e.result) : []), ...summaryFromElder(elders.get(d.id)?.result)], checkedAt: hidden ? null : e?.created_at ?? elders.get(d.id)?.created_at ?? null });
+    out.push({ key: d.id, name: d.name, note: `Looked after by ${nameOf.get(d.owner_id) ?? "a family member"}`, you: false, hidden, href: d.owner_id === viewerId ? `/account?p=${d.id}` : undefined, areas: hidden ? [] : [...(e ? summaryFromResults(e.result) : []), ...summaryFromElder(elders.get(d.id)?.result)], checkedAt: hidden ? null : e?.created_at ?? elders.get(d.id)?.created_at ?? null });
   }
   return out;
+}
+
+/** The creator picks the family's picture. */
+export async function setFamilyIcon(ownerId: string, familyId: string, icon: string) {
+  await db().from("families").update({ icon: cleanIcon(icon) }).eq("id", familyId).eq("owner_id", ownerId);
 }

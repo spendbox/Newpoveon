@@ -9,10 +9,12 @@ import { dependantsIn, familyView, getFamily, myMembership, peopleIn, pendingInv
 import { listMembers } from "@/lib/family/server";
 import { RELATION_LABEL } from "@/lib/family/members";
 import { supabaseConfigured } from "@/lib/supabase/server";
-import { getAccount } from "../../data";
+import { getUser } from "../../data";
 import { PageHead } from "../../panels";
 import { InviteForm } from "../forms";
-import { assignAction, deleteFamilyAction, leaveFamilyAction, removeMemberAction, revokeInviteAction, shareAction } from "../actions";
+import { ProfileArt } from "@/components/profile-art";
+import { IconPicker } from "../icon-picker";
+import { assignAction, iconAction, deleteFamilyAction, leaveFamilyAction, removeMemberAction, revokeInviteAction, shareAction } from "../actions";
 
 export const metadata: Metadata = { title: "Family", robots: { index: false } };
 const quiet = "min-h-[40px] rounded-full border border-line-strong px-4 text-[14px] font-semibold hover:bg-ground";
@@ -21,12 +23,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (!supabaseConfigured()) redirect("/account");
   const { id } = await params;
   const err = (await searchParams).err;
-  const { user } = await getAccount();
-  const mine = await myMembership(user.id, id);
-  const family = mine ? await getFamily(id) : null;
+  const user = await getUser();
+  // Everything at once: each lookup waiting for the last is what made this page slow.
+  const [mine, family, people, invites, inFamily, looked] = await Promise.all([myMembership(user.id, id), getFamily(id), peopleIn(id), pendingInvites(id), dependantsIn(id), listMembers(user.id)]);
   if (!mine || !family) notFound();
   const owner = mine.role === "owner";
-  const [people, invites, inFamily, looked, view] = await Promise.all([peopleIn(id), pendingInvites(id), dependantsIn(id), listMembers(user.id), familyView(id, user.id).catch(() => [] as PersonView[])]);
+  const view = await familyView(id, user.id, { people, deps: inFamily }).catch(() => [] as PersonView[]);
   const next = familySuggestions(view, id);
   const mineIn = new Set(inFamily.map((d) => d.id));
   const addable = looked.filter((m) => !mineIn.has(m.id));
@@ -36,6 +38,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <Link href="/account/families" className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> Families</Link>
       <PageHead eyebrow="Family" title={family.name} sub={`${people.length} ${people.length === 1 ? "person has" : "people have"} joined.`} />
       {typeof err === "string" && <p role="alert" className="mb-4 rounded-[var(--radius-md)] bg-act-bg px-4 py-3 text-[14px] font-semibold text-act-text">{err}</p>}
+
+      {owner && (
+        <details className="mb-5 rounded-[var(--radius-xl)] border border-line bg-surface p-4">
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-3 font-semibold [&::-webkit-details-marker]:hidden"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-soft text-primary"><Icon name={family.icon} size={20} strokeWidth={2} /></span> Change the family icon</summary>
+          <form action={iconAction} className="mt-3 flex flex-col gap-3"><input type="hidden" name="family" value={id} /><IconPicker value={family.icon} /><SubmitButton className={quiet}>Save icon</SubmitButton></form>
+        </details>
+      )}
 
       <section aria-labelledby="how" className="rounded-[var(--radius-xl)] border border-line bg-surface p-5">
         <h2 id="how" className="text-xl font-semibold">How everyone is doing</h2>
@@ -78,7 +87,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <ul className="mt-3 divide-y divide-line">
           {people.map((p) => (
             <li key={p.user_id} className="flex items-center gap-3 py-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft font-display font-bold text-primary">{p.name.slice(0, 1).toUpperCase()}</span>
+              {p.avatar ? <ProfileArt id={p.avatar} size={40} /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft font-display font-bold text-primary">{p.name.slice(0, 1).toUpperCase()}</span>}
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{p.name}{p.user_id === user.id && " (you)"}</span>
                 <span className="block text-[13px] text-muted">{[p.label, p.role === "owner" ? "Created the family" : null].filter(Boolean).join(" · ") || "Member"}{!p.share_summary && " · summary hidden"}</span>

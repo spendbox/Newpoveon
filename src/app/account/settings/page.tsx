@@ -8,20 +8,34 @@ import { LoginForm } from "@/app/login/login-form";
 import { DeleteAccount } from "../account-actions";
 import { getAccount } from "../data";
 import { PageHead } from "../panels";
+import { ArtPicker, ProfileArt } from "@/components/profile-art";
+import { SubmitButton } from "@/components/buttons";
+import { getAvatar } from "@/lib/profile/avatar";
+import { pictureAction } from "./actions";
 import { MemberId } from "@/components/member-id";
 import { myMemberCode } from "@/lib/bioage/server";
 
 export const metadata: Metadata = { title: "Settings", robots: { index: false } };
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!supabaseConfigured()) redirect("/account");
   const { user } = await getAccount();
-  const code = await myMemberCode(user.id);
+  const [code, art, sp] = await Promise.all([myMemberCode(user.id), getAvatar(user.id), searchParams]);
   return (
     <>
       <PageHead eyebrow="Account" title="Settings" />
       <div className="flex flex-col gap-4">
         {code && <MemberId code={code} />}
+        <section className="rounded-[var(--radius-xl)] border border-line bg-surface p-5">
+          <h2 className="flex items-center gap-3 text-lg font-semibold">{art && <ProfileArt id={art} size={40} />} Your picture</h2>
+          <p className="mt-1 text-[15px] text-muted">Pick the picture that shows beside your name. Your family sees it too.</p>
+          {typeof sp.err === "string" && <p role="alert" className="mt-2 text-[14px] font-semibold text-act-text">{sp.err}</p>}
+          {sp.saved === "1" && <p className="mt-2 text-[14px] font-semibold text-good-text">Saved.</p>}
+          <form action={pictureAction} className="mt-4 flex flex-col gap-4">
+            <ArtPicker value={art} />
+            <SubmitButton className="flex min-h-[50px] items-center justify-center rounded-full bg-ink px-6 text-[16px] font-semibold text-white">Save my picture</SubmitButton>
+          </form>
+        </section>
         <section className="rounded-[var(--radius-xl)] border border-line bg-surface p-5">
           <h2 className="text-lg font-semibold">Your login</h2>
           <p className="mt-1 text-[15px] text-muted">You log in with <b className="text-ink">{user.email}</b> and your password.</p>

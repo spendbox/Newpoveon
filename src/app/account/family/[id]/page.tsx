@@ -15,7 +15,7 @@ import { getMember, isPaid, latestByKind } from "@/lib/family/server";
 import { paystackConfigured } from "@/lib/paystack";
 import { loadPlanSettings } from "@/lib/plan/settings";
 import { supabaseConfigured } from "@/lib/supabase/server";
-import { getAccount } from "../../data";
+import { getUser } from "../../data";
 import { PageHead } from "../../panels";
 
 export const metadata: Metadata = { title: "Family", robots: { index: false } };
@@ -25,7 +25,7 @@ export default async function MemberPage({ params, searchParams }: PageProps<"/a
   if (!supabaseConfigured()) redirect("/account");
   const { id } = await params;
   const { reference, saved } = await searchParams;
-  const { user } = await getAccount();
+  const user = await getUser();
   // Back from Paystack: confirm the payment straight away (the webhook may not have arrived yet).
   const justPaid = isFamilyReference(reference) && paystackConfigured() ? (await confirmFamilyPayment(reference, "verify").catch(() => null))?.paid : undefined;
   const member = await getMember(user.id, id);

@@ -4,10 +4,16 @@ import { redirect } from "next/navigation";
 import { currentUser, supabaseUser } from "@/lib/supabase/server";
 import type { Booking, Row } from "./panels";
 
-/** The signed-in person's checks and bookings, loaded once per request. Row-level security keeps it to their own data. */
-export const getAccount = cache(async () => {
+/** Just who is signed in (no history): cheap, and shared by everything on the page. */
+export const getUser = cache(async () => {
   const user = await currentUser();
   if (!user) redirect("/login?next=/account");
+  return user;
+});
+
+/** The signed-in person's checks and bookings, loaded once per request. Row-level security keeps it to their own data. */
+export const getAccount = cache(async () => {
+  const user = await getUser();
   const sb = await supabaseUser();
   // Only unlocked (paid) checks count; falls back gracefully on a database without SQL 16.
   const cols = "id, created_at, heart_age, risk_percent, results, answers, consent_text";

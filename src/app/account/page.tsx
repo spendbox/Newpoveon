@@ -27,7 +27,7 @@ import { familyPlan } from "@/lib/family/plan";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { FamilyBoxes } from "./family-boxes";
-import { Avatar, PeopleSwitcher } from "./people-switcher";
+import { Avatar } from "./people-switcher";
 import { NeedsYou, type Need } from "./needs-you";
 import { MemberOverview } from "./family/member-overview";
 import { ToolsForYou } from "./tools-for-you";
@@ -37,7 +37,8 @@ import { suggestTools } from "@/lib/tools/suggest";
 import { toolBySlug } from "@/lib/tools/registry";
 import { loadPeople } from "@/lib/tools/people-server";
 import { myFamilies, familyView } from "@/lib/families/server";
-import { FamiliesOnHome, type HomeFamily } from "./families-home";
+import { getAvatar } from "@/lib/profile/avatar";
+import { FamilySwitcher, type HomeFamily } from "./families-home";
 import { familySuggestions } from "@/lib/families/summary";
 
 export const metadata: Metadata = { title: "My dashboard", robots: { index: false } };
@@ -77,7 +78,17 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     return { member: m, latest, paid, started, plan, flag };
   }));
   const chosen = typeof p === "string" ? people.find((x) => x.member.id === p) : undefined;
-  const switcher = <PeopleSwitcher people={people.map(({ member, flag }) => ({ member, flag }))} selected={chosen?.member.id ?? null} />;
+  const meArt = await getAvatar(user.id).catch(() => null);
+  // Families first: each one is a group in the row at the top, with the people in it.
+  const homeFamilies: HomeFamily[] = await (async () => {
+    try {
+      const fams = await myFamilies(user.id);
+      return await Promise.all(fams.map(async (f) => ({ id: f.id, name: f.name, icon: f.icon, people: await familyView(f.id, user.id) })));
+    } catch { return []; }
+  })();
+  const placed = new Set(homeFamilies.flatMap((f) => f.people.map((x) => x.key)));
+  const flags = Object.fromEntries(people.map(({ member, flag }) => [member.id, flag]));
+  const switcher = <FamilySwitcher families={homeFamilies} loose={people.filter(({ member }) => !placed.has(member.id)).map(({ member, flag }) => ({ member, flag }))} selected={chosen?.member.id ?? null} flags={flags} meArt={meArt} />;
 
   // A loved one is selected: the whole dashboard is about them.
   if (chosen) {
@@ -111,12 +122,6 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     return top ? [{ href, person, title: top.title.includes(m.name) ? top.title : `${m.name}: ${top.title}`, note: top.detail, tone: top.tone === "act" ? "act" : "check" }] : [];
   });
   // What the people you share a family with have chosen to show: the top suggestion per family.
-  const homeFamilies: HomeFamily[] = await (async () => {
-    try {
-      const fams = await myFamilies(user.id);
-      return await Promise.all(fams.map(async (f) => ({ id: f.id, name: f.name, people: await familyView(f.id, user.id) })));
-    } catch { return []; }
-  })();
   const circleNeeds: Need[] = homeFamilies.flatMap((f): Need[] => {
     const s = familySuggestions(f.people, f.id)[0];
     return s ? [{ href: s.href, title: s.title, note: `${f.name} · ${s.note}`, icon: "family", tone: s.tone }] : [];
@@ -199,7 +204,6 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       </div>
       {active && <div className="mt-4">{hasPrefs(prefs) ? <TodayChecklist cards={cards.today} day={today} userKey={user.id} goals={prefs.goals} /> : <SetUpPlan />}</div>}
       <div className="mt-4"><NeedsYou needs={waiting} /></div>
-      <FamiliesOnHome families={homeFamilies} />
       <Link href="/account/bio-age" className="mt-4 flex items-center gap-4 rounded-[var(--radius-xl)] border border-line bg-surface p-4 transition hover:shadow-[var(--shadow-md)]">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-primary-soft text-primary"><Icon name="dna" size={24} strokeWidth={2} /></span>
         <span className="min-w-0 flex-1">
