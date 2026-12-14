@@ -19,7 +19,7 @@ export async function createFamilyAction(_: FormState, f: FormData): Promise<For
   let id: string;
   try { id = await createFamily(u.id, text(f, "name", 60)); } catch (e) { return { error: (e as Error).message }; }
   revalidatePath("/account/families");
-  redirect(`/account/families/${id}`);
+  redirect(f.get("then") === "add" ? `/account/family?add=1&family=${id}` : `/account/families/${id}`);
 }
 
 export async function inviteAction(_: FormState, f: FormData): Promise<FormState> {
