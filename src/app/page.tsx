@@ -4,7 +4,7 @@ import { TrustedTools } from "@/components/trusted-tools";
 import { BioAgeTeaser } from "@/components/bio-age-teaser";
 import { currentUser } from "@/lib/supabase/server";
 import { consultsOn } from "@/lib/help";
-import { features, site } from "@/config/site";
+import { site } from "@/config/site";
 import { whatsappShareLink } from "@/lib/whatsapp";
 import { Icon } from "@/components/icons";
 import { StartButton } from "./start-button";
@@ -14,7 +14,6 @@ import { CountUp, Reveal } from "@/components/reveal";
 import { ExplainerVideo } from "@/components/explainer-video";
 import { SiteHeader } from "@/components/page-hero";
 import { READY_TOOLS } from "@/lib/tools/registry";
-import { cardImage, PERSONALITIES, type PersonalityId } from "@/lib/personality";
 
 const FINDINGS: [string, string][] = [
   ["Wellbeing (last 2 weeks)", "How you've really been feeling, out of 100."],
@@ -33,8 +32,6 @@ const STATS: { big: string; small: string; dot: string }[] = [
   { big: String(READY_TOOLS.length), small: "health tools to feel better", dot: "bg-[#5B7FBF]" },
   { big: "1", small: "place for the whole family's health", dot: "bg-brand" },
 ];
-
-const SHOWCASE: PersonalityId[] = ["sunny-lion", "cool-owl", "jollof-baobab", "curious-cheetah"];
 
 const PARTNERS = [
   { name: "SYNLAB", style: "font-display font-extrabold tracking-[0.08em]" },
@@ -56,13 +53,6 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   // The Biological Age Check is only teased here: no price or booking until people log in.
   const loggedIn = !!(await currentUser().catch(() => null));
-  const services = [
-    { href: "/doctor", short: consultsOn ? "Get help" : "Chat with our team", title: consultsOn ? "Get help with a concern" : "Chat with our team", text: consultsOn ? "We match you with the right doctor, at a time that suits you." : "Questions about your results, a symptom, a test or a medicine? Message us on WhatsApp.", chip: "bg-brand" },
-    { href: "/home-tests", short: "Lab tests", title: "Lab tests at home", text: "Full health checks, heart, diabetes, fertility and more. Samples collected at your door.", chip: "bg-[#FFC23D]" },
-    { href: "/medication", short: "Medicines", title: "Medication delivery", text: "Any medicine, even rare or imported ones, sourced by our partners.", chip: "bg-[#E2553A]" },
-    ...(features.familyCare ? [{ href: "/family", short: "Family care", title: "Care for parents in Nigeria", text: "A named doctor, checks at home and a monthly report, for family living abroad.", chip: "bg-[#5B7FBF]" }] : []),
-  ];
-
 
   return (
     <main className="w-full pb-10">
@@ -78,22 +68,9 @@ export default async function HomePage() {
             Your wellbeing, heart age, diabetes and kidney risk, and more. Ten minutes, on your phone.
           </p>
           <div style={{ "--d": "280ms" } as React.CSSProperties} className="pv-rise mt-8 max-w-md"><StartButton /></div>
-          <Link href="/family-check" style={{ "--d": "320ms" } as React.CSSProperties} className="pv-rise mt-3 flex max-w-md min-h-[54px] items-center justify-center gap-2 rounded-[var(--radius-md)] border border-line-strong bg-surface px-6 text-[16px] font-semibold whitespace-nowrap text-ink transition hover:bg-surface-2">
-            <Icon name="family" size={20} strokeWidth={2} /> Check a family member
-          </Link>
-          <Link href="/tools/challenges" style={{ "--d": "340ms" } as React.CSSProperties} className="pv-rise mt-3 flex max-w-md min-h-[54px] items-center justify-center gap-2 rounded-[var(--radius-md)] border border-line-strong bg-surface/80 px-5 text-[16px] font-semibold text-ink">
-            <Icon name="clipboard" size={20} strokeWidth={2} /> Dealing with a health problem? Get a plan
-          </Link>
           <p style={{ "--d": "360ms" } as React.CSSProperties} className="pv-rise mt-5 flex items-center gap-2 text-[13px] text-subtle">
             <Icon name="shield" size={16} strokeWidth={2} /> Built on WHO screening tools. Private. Not a diagnosis.
           </p>
-          <nav style={{ "--d": "420ms" } as React.CSSProperties} className="pv-rise mt-6 flex flex-wrap gap-2 md:hidden" aria-label="Other ways we help">
-            {services.map((s) => (
-              <Link key={s.href} href={s.href} className="inline-flex items-center gap-2 rounded-full border border-white bg-surface/80 px-3.5 py-2 text-[14px] font-medium whitespace-nowrap text-ink active:bg-surface-2">
-                <span className={`h-2 w-2 rounded-full ${s.chip}`} aria-hidden="true" />{s.short}
-              </Link>
-            ))}
-          </nav>
         </div>
 
         {/* A real person, with fun facts people find out along the way */}
@@ -178,54 +155,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ---------------- Personalities and Body in numbers: two pale boxes ---------------- */}
-      <section className={`${wrap} grid gap-4 pt-16 md:grid-cols-2 md:pt-24`} aria-label="More to explore">
-        <Reveal className="flex flex-col overflow-hidden rounded-[32px] border border-white bg-calm-blue-soft p-6 md:p-9" >
-          <p className={label}>Just for you</p>
-          <h2 id="personalities" className="mt-3 text-[28px] leading-[1.08] font-bold tracking-[-0.02em] text-ink md:text-[38px]">Which of 50 health personalities are you?</h2>
-          <p className="mt-3 max-w-md text-[16px] text-muted">Worked out from your everyday habits. A card you&apos;ll actually want to share, with none of your health details on it.</p>
-          <div className="group mt-8 flex justify-center pb-2">
-            {SHOWCASE.map((id, i) => (
-              <Image key={id} src={cardImage(id, true)} alt={PERSONALITIES[id].name} width={540} height={960}
-                className={`w-[27%] max-w-[150px] rounded-[16px] shadow-[0_18px_36px_rgba(22,27,34,0.22)] ring-4 ring-white transition-transform duration-500 ease-out [transform:rotate(var(--r))_translateY(var(--y))] group-hover:[transform:rotate(calc(var(--r)*1.6))_translateY(calc(var(--y)-10px))] motion-reduce:transition-none ${i ? "-ml-[6%]" : ""}`}
-                style={{ "--r": `${[-8, -2, 4, 10][i]}deg`, "--y": `${[10, -6, -6, 10][i]}px` } as React.CSSProperties} />
-            ))}
-          </div>
-        </Reveal>
-        <Reveal delay={120} className="grid items-center gap-6 overflow-hidden rounded-[32px] border border-white bg-sun-soft p-6 sm:grid-cols-[1.2fr_1fr] md:p-9">
-          <div>
-            <p className={label}>30 seconds, no sign-up</p>
-            <h2 id="numbers" className="mt-3 text-[28px] leading-[1.08] font-bold tracking-[-0.02em] text-ink md:text-[38px]">How many times has your heart beaten?</h2>
-            <p className="mt-3 text-[16px] text-muted">Breaths, blinks, how far you&apos;ve walked and more, worked out from your birthday. Your age never shows.</p>
-            <Link href="/numbers" className={`${darkBtn} mt-6`}>Show my numbers <Icon name="arrowRight" size={18} strokeWidth={2.4} /></Link>
-          </div>
-          <div className="flex justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element -- a generated example card */}
-            <img src="/numbers/image?d=1994-07-21&s=some&z=7&f=story" alt="An example body in numbers card: 1.2 billion heartbeats, breaths, distance walked and more" width={1080} height={1920} loading="lazy"
-              className="w-[180px] rotate-[3deg] rounded-[20px] shadow-[0_20px_44px_rgba(22,27,34,0.22)] ring-4 ring-white md:w-[200px]" />
-          </div>
-        </Reveal>
-      </section>
-
-      {/* ---------------- Tools ---------------- */}
-      <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="tools">
-        <Reveal>
-          <p className={label}>Health tools</p>
-          <h2 id="tools" className={`${h2} max-w-2xl`}>Feel the difference in 3 minutes.</h2>
-          <p className="mt-4 max-w-xl text-[17px] text-muted">Watch your heart slow down as you breathe. Find your true blood pressure. Sleep better in 6 weeks. Each tool uses a method doctors trust. Here is everything you can use today.</p>
-        </Reveal>
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {READY_TOOLS.map((t) => (
-            <Link key={t.slug} href={`/tools/${t.slug}`} className={`${panel} group flex items-center gap-4 p-4 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)] sm:flex-col sm:items-start sm:p-5`}>
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px]" style={{ background: t.tint, color: t.ink }}><Icon name={t.icon} size={24} strokeWidth={2.2} /></span>
-              <span className="min-w-0 flex-1"><span className="block text-[18px] font-bold">{t.name}</span><span className="mt-0.5 block text-[14px] leading-snug text-muted">{t.tagline}</span></span>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-white sm:hidden"><Icon name="arrowRight" size={16} strokeWidth={2.4} /></span>
-            </Link>
-          ))}
-        </div>
-        <Link href="/tools" className={`${lightBtn} mt-6`}>See all tools <Icon name="arrowRight" size={18} strokeWidth={2.4} /></Link>
-      </section>
-
       {/* ---------------- Body map ---------------- */}
       <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="explore">
         <div className={`${panel} p-5 md:p-10`}>
@@ -304,30 +233,6 @@ export default async function HomePage() {
       <div className={wrap}>
         <Reveal><BioAgeTeaser loggedIn={loggedIn} className="pt-16 md:pt-24" photo={{ src: "/photos/women-flex.jpg", alt: "Two women flexing their arms and smiling" }} /></Reveal>
       </div>
-
-      {/* ---------------- Services ---------------- */}
-      <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="services">
-        <Reveal>
-          <p className={label}>Care when you need it</p>
-          <h2 id="services" className={h2}>From results to real help.</h2>
-        </Reveal>
-        <ul className="mt-8 grid gap-3">
-          {services.map((s, i) => (
-            <Reveal as="li" key={s.href} delay={i * 90}>
-              <Link href={s.href} className={`${panel} group flex items-center gap-4 p-4 transition hover:shadow-[var(--shadow-md)] md:gap-8 md:p-6`}>
-                <span className={`h-10 w-2.5 shrink-0 rounded-full md:h-12 ${s.chip}`} aria-hidden="true" />
-                <span className="min-w-0 flex-1 md:flex md:items-center md:gap-8">
-                  <span className="block font-display text-[21px] leading-tight font-bold tracking-tight md:w-[22rem] md:shrink-0 md:text-[28px]">{s.title}</span>
-                  <span className="mt-1 block text-[15px] text-muted md:mt-0 md:text-[16px]">{s.text}</span>
-                </span>
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-transform group-hover:translate-x-0.5">
-                  <Icon name="arrowRight" size={18} strokeWidth={2.2} />
-                </span>
-              </Link>
-            </Reveal>
-          ))}
-        </ul>
-      </section>
 
       {/* ---------------- Lab partners (names as text, not their official logos) ---------------- */}
       <section className={`${wrap} py-14 md:py-20`} aria-labelledby="partners">
