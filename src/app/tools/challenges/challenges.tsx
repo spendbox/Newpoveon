@@ -7,19 +7,20 @@ import { teamChat } from "@/components/tools/ui";
 import { usePerson } from "@/lib/tools/person-context";
 import { callName } from "@/lib/tools/people";
 import { useToolState } from "@/lib/tools/store";
-import { CHALLENGES, GROUPS, challengeBySlug, searchChallenges, type Challenge } from "@/lib/challenges";
+import { GROUPS, searchChallenges, type Challenge } from "@/lib/challenges";
 
 /** What to show before anything is typed: the most searched problems first. */
 const POPULAR = ["blood-pressure-wont-come-down", "type-2-diabetes", "expensive-medication", "erection-problems", "stress-and-anxiety", "cant-sleep", "asthma", "sickle-cell"];
 
-export function Challenges() {
+export function Challenges({ list }: { list: Challenge[] }) {
+  const bySlug = (s: string) => list.find((c) => c.slug === s) ?? null;
   const ctx = usePerson();
   const person = ctx?.person;
   const self = !person || person.id === "me";
   const name = person ? callName(person) : "you";
   const [saved, setSaved, ready] = useToolState<{ ids: string[] }>("challenges", { ids: [] });
   const [text, setText] = useState("");
-  const mine = useMemo(() => saved.ids.map((s) => challengeBySlug(s)).filter((c): c is Challenge => !!c), [saved.ids]);
+  const mine = useMemo(() => saved.ids.map((s) => list.find((c) => c.slug === s)).filter((c): c is Challenge => !!c), [saved.ids, list]);
   const has = (slug: string) => saved.ids.includes(slug);
   const toggle = (slug: string) => setSaved({ ids: has(slug) ? saved.ids.filter((s) => s !== slug) : [...saved.ids, slug] });
 
@@ -31,13 +32,13 @@ export function Challenges() {
     if (!add) return;
     url.searchParams.delete("add");
     window.history.replaceState(window.history.state, "", url);
-    if (challengeBySlug(add) && !saved.ids.includes(add)) setSaved({ ids: [...saved.ids, add] });
+    if (bySlug(add) && !saved.ids.includes(add)) setSaved({ ids: [...saved.ids, add] });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once when the saved list has loaded
   }, [ready]);
 
   const typed = text.trim().length >= 2;
-  const found = typed ? searchChallenges(text) : [];
-  const shown = typed ? found.slice(0, 8) : POPULAR.map((s) => challengeBySlug(s)!).filter(Boolean);
+  const found = typed ? searchChallenges(text, list) : [];
+  const shown = typed ? found.slice(0, 8) : POPULAR.map(bySlug).filter((c): c is Challenge => !!c);
 
   if (!ready) return <div className="h-60 animate-pulse rounded-[var(--radius-xl)] bg-surface-2" />;
 
@@ -91,14 +92,15 @@ export function Challenges() {
         <h2 className="text-[20px] font-bold">Browse everything</h2>
         <div className="mt-3 flex flex-col gap-2">
           {GROUPS.map((g) => {
-            const list = CHALLENGES.filter((c) => c.group === g.id);
+            const inGroup = list.filter((c) => c.group === g.id);
+            if (!inGroup.length) return null;
             return (
               <details key={g.id} className="group rounded-[var(--radius-lg)] border border-line bg-surface p-4 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex min-h-[28px] cursor-pointer list-none items-center justify-between gap-3 text-[16px] font-semibold">
-                  <span>{g.title} <span className="text-[13px] font-medium text-subtle">{list.length}</span></span>
+                  <span>{g.title} <span className="text-[13px] font-medium text-subtle">{inGroup.length}</span></span>
                   <Icon name="arrowRight" size={16} strokeWidth={2} className="transition-transform group-open:rotate-90" />
                 </summary>
-                <div className="mt-3 flex flex-wrap gap-2">{list.map((c) => <AddChip key={c.slug} c={c} on={has(c.slug)} onToggle={() => toggle(c.slug)} />)}</div>
+                <div className="mt-3 flex flex-wrap gap-2">{inGroup.map((c) => <AddChip key={c.slug} c={c} on={has(c.slug)} onToggle={() => toggle(c.slug)} />)}</div>
               </details>
             );
           })}

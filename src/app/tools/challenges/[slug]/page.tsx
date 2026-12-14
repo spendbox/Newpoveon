@@ -3,17 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { ToolsHeader } from "@/components/tools/shell";
-import { CHALLENGES, GROUPS, challengeBySlug } from "@/lib/challenges";
+import { GROUPS } from "@/lib/challenges";
+import { liveChallenges, reviewerFor } from "@/lib/challenges/live";
 import { toolBySlug } from "@/lib/tools/registry";
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return CHALLENGES.map((c) => ({ slug: c.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const c = challengeBySlug(slug);
+  const c = (await liveChallenges()).find((x) => x.slug === slug);
   return c ? { title: `${c.title}: what to do`, description: c.intro } : {};
 }
 
@@ -31,10 +29,12 @@ const Bullets = ({ items, icon = "check" }: { items: string[]; icon?: Parameters
 
 export default async function ChallengePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const c = challengeBySlug(slug);
+  const all = await liveChallenges();
+  const c = all.find((x) => x.slug === slug);
   if (!c) notFound();
+  const reviewer = c.reviewed ? await reviewerFor(slug) : null;
   const g = GROUPS.find((x) => x.id === c.group)!;
-  const related = CHALLENGES.filter((x) => x.group === c.group && x.slug !== c.slug).slice(0, 3);
+  const related = all.filter((x) => x.group === c.group && x.slug !== c.slug).slice(0, 3);
   const tools = (c.tools ?? []).map((s) => toolBySlug(s)).filter((t) => !!t);
   return (
     <div className="flex flex-1 flex-col bg-ground">
@@ -81,7 +81,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
           )}
         </div>
         <p className="mt-8 text-center text-[13px] leading-5 text-subtle">
-          Guidance, not a diagnosis. It never replaces your doctor, and you should never start, stop or change a medicine without them. Sources: {c.sources}{c.reviewed ? " Reviewed by a doctor." : ""}
+          Guidance, not a diagnosis. It never replaces your doctor, and you should never start, stop or change a medicine without them. Sources: {c.sources}{c.reviewed ? ` Reviewed by a doctor${reviewer ? `: ${reviewer}` : ""}.` : ""}
         </p>
       </main>
     </div>
