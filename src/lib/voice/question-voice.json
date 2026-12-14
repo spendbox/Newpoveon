@@ -1,4 +1,14 @@
 {
+ "welcome": "Hi, I'm Pove. I'll guide you through your health check. I can read each question out loud, like a quick phone call. Would you like to continue with audio?",
+ "hello": "Lovely. There are no wrong answers, and you can stop and come back whenever you like. First, what should I call you?",
+ "ack-0": "Okay, thank you.",
+ "ack-1": "Alright, noted.",
+ "ack-2": "Thanks for telling me.",
+ "ack-3": "Got it, thanks.",
+ "m-halfway": "You're about halfway through this section.",
+ "m-nearly": "Nearly there. Just a couple more.",
+ "m-last": "Last one in this section.",
+ "m-done": "That's this section done. Well done.",
  "q-dob": "What's your date of birth? We use it to work out your age, so your results stay right every time you check.",
  "q-sex": "What sex are you? The heart and diabetes formulas we use are different for men and women.",
  "q-height": "How tall are you?",
@@ -59,15 +69,5 @@
  "q-gad6": "Becoming easily annoyed or irritable",
  "q-gad7": "Feeling afraid, as if something awful might happen",
  "s-442021221": "Over the last two weeks:",
- "s-2612344324": "Over the last 2 weeks, how often have you been bothered by:",
- "welcome": "Hi, I'm Pove. I'll guide you through your health check. I can read each question out loud, like a quick phone call. Would you like to continue with audio?",
- "hello": "Lovely. There are no wrong answers, and you can stop and come back whenever you like. First, what should I call you?",
- "ack-0": "Okay, thank you.",
- "ack-1": "Alright, noted.",
- "ack-2": "Thanks for telling me.",
- "ack-3": "Got it, thanks.",
- "m-halfway": "You're about halfway through this section.",
- "m-nearly": "Nearly there. Just a couple more.",
- "m-last": "Last one in this section.",
- "m-done": "That's this section done. Well done."
+ "s-2612344324": "Over the last 2 weeks, how often have you been bothered by:"
 }

@@ -12,8 +12,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 import tools  # noqa: E402  (shares the ElevenLabs helpers)
 
 ROOT = tools.ROOT
-VOICE_ID = "nPczCjzI2devNBz1zQrb"  # Brian: calm, warm male voice
-SETTINGS = {"stability": 0.5, "similarity_boost": 0.8, "style": 0.25, "use_speaker_boost": True, "speed": 0.95}
+VOICE_ID = "bIHbv24MWmeRgasZH58o"  # Will: friendly, relaxed male voice
+SETTINGS = {"stability": 0.35, "similarity_boost": 0.8, "style": 0.6, "use_speaker_boost": True, "speed": 1.0}
 OUT = f"{ROOT}/public/voice/questions"
 MAN = f"{ROOT}/src/lib/voice/question-voice.json"
 
