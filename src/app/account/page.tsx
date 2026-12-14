@@ -37,6 +37,7 @@ import { suggestTools } from "@/lib/tools/suggest";
 import { toolBySlug } from "@/lib/tools/registry";
 import { loadPeople } from "@/lib/tools/people-server";
 import { myFamilies, familyView } from "@/lib/families/server";
+import { FamiliesOnHome, type HomeFamily } from "./families-home";
 import { familySuggestions } from "@/lib/families/summary";
 
 export const metadata: Metadata = { title: "My dashboard", robots: { index: false } };
@@ -110,13 +111,16 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     return top ? [{ href, person, title: top.title.includes(m.name) ? top.title : `${m.name}: ${top.title}`, note: top.detail, tone: top.tone === "act" ? "act" : "check" }] : [];
   });
   // What the people you share a family with have chosen to show: the top suggestion per family.
-  const circleNeeds: Need[] = await (async () => {
+  const homeFamilies: HomeFamily[] = await (async () => {
     try {
       const fams = await myFamilies(user.id);
-      const lists = await Promise.all(fams.map(async (f) => ({ f, s: familySuggestions(await familyView(f.id, user.id), f.id)[0] })));
-      return lists.filter((x) => x.s).map(({ f, s }): Need => ({ href: s.href, title: s.title, note: `${f.name} · ${s.note}`, icon: "family", tone: s.tone }));
+      return await Promise.all(fams.map(async (f) => ({ id: f.id, name: f.name, people: await familyView(f.id, user.id) })));
     } catch { return []; }
   })();
+  const circleNeeds: Need[] = homeFamilies.flatMap((f): Need[] => {
+    const s = familySuggestions(f.people, f.id)[0];
+    return s ? [{ href: s.href, title: s.title, note: `${f.name} · ${s.note}`, icon: "family", tone: s.tone }] : [];
+  });
   const answers = (latest?.answers ?? {}) as Answers;
   const dob = typeof answers.dob === "string" && validDob(answers.dob, today) ? answers.dob : null;
   const numbersHref = dob ? `/numbers?d=${dob}` : "/numbers";
@@ -195,6 +199,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       </div>
       {active && <div className="mt-4">{hasPrefs(prefs) ? <TodayChecklist cards={cards.today} day={today} userKey={user.id} goals={prefs.goals} /> : <SetUpPlan />}</div>}
       <div className="mt-4"><NeedsYou needs={waiting} /></div>
+      <FamiliesOnHome families={homeFamilies} />
       <Link href="/account/bio-age" className="mt-4 flex items-center gap-4 rounded-[var(--radius-xl)] border border-line bg-surface p-4 transition hover:shadow-[var(--shadow-md)]">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-primary-soft text-primary"><Icon name="dna" size={24} strokeWidth={2} /></span>
         <span className="min-w-0 flex-1">

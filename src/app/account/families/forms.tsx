@@ -7,10 +7,11 @@ import { createFamilyAction, inviteAction, type FormState } from "./actions";
 const input = "min-h-[50px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-4 text-[16px] outline-none focus:border-primary";
 const primary = "flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-ink px-6 text-[16px] font-semibold text-white disabled:opacity-60";
 
-export function CreateFamilyForm() {
+export function CreateFamilyForm({ then }: { then?: "add" }) {
   const [state, action, pending] = useActionState<FormState, FormData>(createFamilyAction, null);
   return (
     <form action={action} className="flex flex-col gap-3">
+      {then && <input type="hidden" name="then" value={then} />}
       <label className="text-[15px] font-semibold" htmlFor="fam-name">Name your family</label>
       <input id="fam-name" name="name" required minLength={2} maxLength={40} placeholder="e.g. The Okafors" autoComplete="off" className={input} />
       {state?.error && <p role="alert" className="text-[14px] font-semibold text-act-text">{state.error}</p>}

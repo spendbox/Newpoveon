@@ -97,7 +97,7 @@ export function MemberForm({ member, onDone, onDraft, familyId }: {
     }
     // New person: nothing is charged yet. Their page opens, a check is filled in, then the pay screen.
     // Several checks (a child, or a parent 60+): straight into the full check. Otherwise their page.
-    router.push(dob && sex && toolsFor({ dob, sex }).length > 1 ? `/account/family/${r.id}/check` : `/account/family/${r.id}`);
+    router.push(dob && isChild(dob) && sex && toolsFor({ dob, sex }).length > 1 ? `/account/family/${r.id}/check` : `/account/family/${r.id}`);
     router.refresh();
   }
 

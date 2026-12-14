@@ -12,6 +12,8 @@ import { lagosDay } from "@/lib/plan/engine";
 import { loadPlanSettings } from "@/lib/plan/settings";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getAccount } from "../data";
+import { myFamilies } from "@/lib/families/server";
+import { CreateFamilyForm } from "../families/forms";
 import { PageHead } from "../panels";
 
 export const metadata: Metadata = { title: "My family", robots: { index: false } };
@@ -20,10 +22,10 @@ const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", 
 export default async function FamilyPage({ searchParams }: PageProps<"/account/family">) {
   if (!supabaseConfigured()) redirect("/account");
   const { user } = await getAccount();
-  const [members, settings] = await Promise.all([listMembers(user.id).catch(() => []), loadPlanSettings()]);
+  const [members, settings, fams] = await Promise.all([listMembers(user.id).catch(() => []), loadPlanSettings(), myFamilies(user.id).catch(() => [])]);
   const sp = await searchParams;
   const adding = sp.add === "1" || members.length === 0;
-  const intoFamily = typeof sp.family === "string" && /^[0-9a-f-]{36}$/i.test(sp.family) ? sp.family : undefined;
+  const intoFamily = typeof sp.family === "string" ? fams.find((f) => f.id === sp.family) : undefined;
   const today = lagosDay();
   const price = settings.familyPrice;
   return (
@@ -61,7 +63,27 @@ export default async function FamilyPage({ searchParams }: PageProps<"/account/f
           )}
           <h2 className="text-2xl font-semibold">Add someone</h2>
           <p className="mt-1 mb-5 text-[15px] text-muted">Only you can see who you add and what&apos;s saved for them. Adding is free. Fill in a check for them, then pay ₦{price.toLocaleString("en-NG")} when you&apos;re ready to see the results.</p>
-          <MemberForm familyId={intoFamily} />
+          {intoFamily ? (
+            <>
+              <p className="mb-4 flex items-center gap-2 rounded-[var(--radius-md)] bg-primary-soft px-4 py-2.5 text-[15px]"><Icon name="family" size={18} strokeWidth={2} /> Adding to <b>{intoFamily.name}</b> <Link href="/account/family?add=1" className="ml-auto text-sm font-semibold text-primary underline">Change</Link></p>
+              <MemberForm familyId={intoFamily.id} />
+            </>
+          ) : (
+            <div>
+              <h3 className="text-lg font-semibold">Which family is this person in?</h3>
+              {fams.length > 0 && (
+                <ul className="mt-3 flex flex-col gap-2">
+                  {fams.map((f) => (
+                    <li key={f.id}><Link href={`/account/family?add=1&family=${f.id}`} className="flex min-h-[56px] items-center gap-3 rounded-[var(--radius-md)] border border-line-strong px-4 font-semibold hover:border-primary"><Icon name="family" size={20} strokeWidth={2} /><span className="min-w-0 flex-1 truncate">{f.name}</span><span className="text-[13px] font-normal text-muted">{f.members} joined</span><Icon name="arrowRight" size={16} strokeWidth={2} /></Link></li>
+                  ))}
+                </ul>
+              )}
+              <div className="mt-4 rounded-[var(--radius-md)] border border-dashed border-line-strong p-4">
+                <p className="mb-2 text-[15px] font-semibold">{fams.length ? "Or start a new family" : "Start by creating your family"}</p>
+                <CreateFamilyForm then="add" />
+              </div>
+            </div>
+          )}
         </section>
       ) : (
         <Link href="/account/family?add=1" className="mt-4 flex min-h-[56px] items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-dashed border-line-strong text-[16px] font-semibold whitespace-nowrap hover:border-primary hover:text-primary">
