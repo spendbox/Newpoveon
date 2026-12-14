@@ -131,7 +131,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             ))}
           </ul>
         ) : null}
-        <Link href="/account/family?add=1" className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-primary hover:underline"><Icon name="user" size={16} strokeWidth={2} /> Add a new person to look after</Link>
+        <Link href={`/account/family?add=1&family=${id}`} className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-primary hover:underline"><Icon name="user" size={16} strokeWidth={2} /> Add a child or parent to look after</Link>
       </section>
 
       <section aria-labelledby="mine" className="mt-5 rounded-[var(--radius-xl)] border border-line bg-surface p-5">

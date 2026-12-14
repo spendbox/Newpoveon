@@ -1,5 +1,6 @@
 import { handleError, json, readJson } from "@/lib/http";
 import { cleanMember, consentText, isChild } from "@/lib/family/members";
+import { assignDependant } from "@/lib/families/server";
 import { currentUser, supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 
 const isId = (s: unknown): s is string => typeof s === "string" && /^[0-9a-f-]{36}$/i.test(s);
@@ -27,6 +28,8 @@ export async function POST(req: Request) {
       console.error("[family]", error.message);
       return json({ error: "We couldn't save that just now. Please try again later." }, 500);
     }
+    // Added from a family's page: put them in that family (only if you belong to it).
+    if (isId(body.familyId)) await assignDependant(o.user.id, data.id, body.familyId).catch(() => {});
     return json({ id: data.id });
   } catch (e) {
     return handleError(e);

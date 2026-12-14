@@ -1,8 +1,7 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "@/lib/router";
 import { Button, Notice, inputCls } from "@/components/ui";
-import { FATIGUE_OPTIONS, ILLNESSES, MEDS_OPTIONS, STEADI } from "@/lib/family/elder";
 import { habitsFor, sleepRange } from "@/lib/family/habits";
 import { AREA_LABEL, checkpointFor, CHECKPOINTS, type MilestoneAnswer } from "@/lib/family/milestones";
 import type { EntryKind, EntryMode, Member } from "@/lib/family/members";
@@ -11,6 +10,10 @@ import { vaccineStatus } from "@/lib/family/vaccines";
 import type { Answers } from "@/lib/questions";
 import type { Results } from "@/lib/scoring/results";
 import { AdultRunner } from "./adult-runner";
+import { Icon } from "@/components/icons";
+import { ChatSection } from "@/components/chat/chat-section";
+import { useVoice } from "@/components/chat/voice";
+import { elderFromAnswers, elderPrefill, elderQuestions } from "@/lib/family/elder-chat";
 import { Paywall, type Wall } from "./pay-box";
 
 /** Instead of saving to the account: hand the answers back (used before someone has an account). Returns an error, or null. */
@@ -85,97 +88,60 @@ function Footer({ error, disabled, onSave, label = "Save", wall }: { error: stri
   );
 }
 
-function ModePicker({ mode, setMode, name }: { mode: EntryMode; setMode: (m: EntryMode) => void; name: string }) {
-  return (
-    <Q title="Who is answering?">
-      <Seg label="Who is answering" options={[{ value: "together", label: `${name} and me, together` }, { value: "proxy", label: `Me, for ${name}` }]} value={mode} onChange={setMode} />
-    </Q>
-  );
-}
-
 /* ---------------------------------------------------------------- Elder */
 
 /** What the health check already asked, so this part doesn't ask it again. */
 export type ElderKnown = { mode?: EntryMode; weight?: number; illnesses?: string[] };
 
+const ASK = "flex min-h-[56px] items-center justify-center rounded-[var(--radius-md)] border border-line-strong px-4 py-3 text-center text-[16px] leading-snug font-semibold hover:bg-ground";
+
 export function ElderForm({ member, submit, saveLabel, known = {} }: { member: Member; submit?: Submit; saveLabel?: string; known?: ElderKnown }) {
   const { save, error, wall } = useSave(member, "elder", submit);
-  const [picked, setMode] = useState<EntryMode>("together");
-  const mode = known.mode ?? picked;
-  const [fatigue, setFatigue] = useState<string>();
-  const [stairs, setStairs] = useState<YN>();
-  const [walk, setWalk] = useState<YN>();
-  const [ill, setIll] = useState<string[]>(known.illnesses ?? []);
-  const [wNow, setWNow] = useState(known.weight ? String(known.weight) : "");
-  const [wAgo, setWAgo] = useState("");
-  const [steadi, setSteadi] = useState<Record<string, YN>>({});
-  const [meds, setMeds] = useState<string>();
-  const [seeing, setSeeing] = useState<YN>();
-  const [hearing, setHearing] = useState<YN>();
+  const voice = useVoice();
+  const [mode, setMode] = useState<EntryMode | null>(known.mode ?? null);
+  const [answers, setAnswers] = useState<Answers>(() => elderPrefill(known));
+  const [phase, setPhase] = useState<"ask" | "chat" | "save">("ask");
   const n = member.name;
-  const ready = fatigue && stairs && walk && meds && seeing && hearing && STEADI.every(([id]) => steadi[id]);
+  const questions = useMemo(() => (mode ? elderQuestions(mode, n, known) : []), [mode, n, known]);
+  // Answers that no longer fit the questions (after a change of who is answering) are simply ignored by the chat.
+  const ready = questions.length > 0 && questions.every((q) => answers[q.id] !== undefined && !(Array.isArray(answers[q.id]) && (answers[q.id] as unknown[]).length === 0));
 
+  if (phase === "ask") {
+    const start = (m: EntryMode, audio: boolean | null) => {
+      if (audio !== null) voice.choose(audio);
+      setMode(m);
+      setPhase("chat");
+    };
+    return (
+      <section className="rounded-[var(--radius-xl)] border border-line bg-surface p-5">
+        <h2 className="text-xl font-semibold">A few questions with Pove</h2>
+        <p className="mt-1 text-[15px] text-muted">About strength, balance, medicines, eyes and ears. It takes about 5 minutes. Who is answering?</p>
+        <div className="mt-4 flex flex-col gap-2">
+          {known.mode !== "proxy" && <>
+            <button type="button" onClick={() => start("together", true)} className="flex min-h-[56px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary px-4 py-3 text-center text-[16px] leading-snug font-semibold text-white hover:bg-primary-hover"><Icon name="sound" size={18} strokeWidth={2.2} />{n} and me, together, with Pove reading aloud</button>
+            <button type="button" onClick={() => start("together", false)} className={ASK}>{n} and me, together, no voice</button>
+          </>}
+          {known.mode !== "together" && <button type="button" onClick={() => start("proxy", null)} className={ASK}>Me, for {n}</button>}
+        </div>
+        <p className="mt-3 text-[13px] text-subtle">With the voice, Pove speaks to {n} directly and reads each question. A screening only, not a diagnosis.</p>
+      </section>
+    );
+  }
+  if (phase === "save") {
+    return (
+      <div className="flex flex-col gap-4 pb-10">
+        <Notice tone="good">All answered. Check them in the chat, or save to see the results.</Notice>
+        <Button variant="secondary" onClick={() => setPhase("chat")} icon="arrowLeft">Back to the chat</Button>
+        <Footer error={error} wall={wall} disabled={!ready} label={saveLabel ?? "Save and see results"} onSave={() => save(elderFromAnswers(answers), mode ?? "proxy")} />
+      </div>
+    );
+  }
   return (
-    <div className="flex flex-col gap-4 pb-10">
-      {!known.mode && <ModePicker mode={mode} setMode={setMode} name={n} />}
-      <h2 className="mt-2 text-xl font-semibold">Strength and energy</h2>
-      <Q title={`In the past 4 weeks, how much of the time did ${n} feel tired?`}>
-        <Seg label="Tiredness" options={FATIGUE_OPTIONS} value={fatigue as never} onChange={setFatigue} />
-      </Q>
-      <Q title={`By themself and without aids, does ${n} have any difficulty walking up 10 steps without resting?`}>
-        <Seg label="Steps" options={YES_NO} value={stairs} onChange={setStairs} />
-      </Q>
-      <Q title={`By themself and without aids, does ${n} have any difficulty walking several hundred metres?`} help="About the length of three football pitches.">
-        <Seg label="Walking" options={YES_NO} value={walk} onChange={setWalk} />
-      </Q>
-      <Q title={`Has a doctor ever told ${n} they have any of these?`} help={known.illnesses?.length ? "We've ticked what the health check already told us. Add any others." : "Tick all that apply. Leave blank if none."}>
-        <div className="flex flex-wrap gap-2">
-          {ILLNESSES.map(([id, label]) => {
-            const on = ill.includes(id);
-            return (
-              <button key={id} type="button" role="checkbox" aria-checked={on} onClick={() => setIll(on ? ill.filter((x) => x !== id) : [...ill, id])}
-                className={`min-h-[44px] rounded-full border px-4 text-[15px] font-medium ${on ? "border-primary bg-primary-soft shadow-[0_0_0_1px_var(--color-primary)]" : "border-line-strong bg-surface hover:bg-surface-2"}`}>
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      </Q>
-      {known.weight ? (
-        <Q title={`About what did ${n} weigh a year ago?`} help={`Now: ${known.weight} kg, from the health check. Leave blank if you don't know.`}>
-          <label className="block max-w-[200px] text-sm font-semibold">A year ago (kg)<input inputMode="decimal" className={`${inputCls} mt-1`} value={wAgo} onChange={(e) => setWAgo(e.target.value.replace(/[^\d.]/g, ""))} placeholder="e.g. 72" /></label>
-        </Q>
-      ) : (
-      <Q title={`What does ${n} weigh now, and about a year ago?`} help="Leave blank if you don't know.">
-        <div className="grid grid-cols-2 gap-3">
-          <label className="text-sm font-semibold">Now (kg)<input inputMode="decimal" className={`${inputCls} mt-1`} value={wNow} onChange={(e) => setWNow(e.target.value.replace(/[^\d.]/g, ""))} placeholder="e.g. 68" /></label>
-          <label className="text-sm font-semibold">A year ago (kg)<input inputMode="decimal" className={`${inputCls} mt-1`} value={wAgo} onChange={(e) => setWAgo(e.target.value.replace(/[^\d.]/g, ""))} placeholder="e.g. 72" /></label>
-        </div>
-      </Q>
-      )}
-
-      <h2 className="mt-4 text-xl font-semibold">Staying steady</h2>
-      <p className="-mt-2 text-[15px] text-muted">Read each sentence out to {n}, or answer as {n} would. Is it true?</p>
-      {STEADI.map(([id, text]) => (
-        <Q key={id} title={text}>
-          <Seg label={text} options={YES_NO} value={steadi[id]} onChange={(v) => setSteadi({ ...steadi, [id]: v })} />
-        </Q>
-      ))}
-
-      <h2 className="mt-4 text-xl font-semibold">Medicines, eyes and ears</h2>
-      <Q title={`How many different medicines does ${n} take regularly?`} help="Count tablets, injections, inhalers and herbal medicines.">
-        <Seg label="Medicines" options={MEDS_OPTIONS} value={meds as never} onChange={setMeds} />
-      </Q>
-      <Q title={`Does ${n} have trouble seeing, even with glasses?`}>
-        <Seg label="Seeing" options={YES_NO} value={seeing} onChange={setSeeing} />
-      </Q>
-      <Q title={`Does ${n} have trouble hearing, like asking people to repeat things or turning the TV up loud?`}>
-        <Seg label="Hearing" options={YES_NO} value={hearing} onChange={setHearing} />
-      </Q>
-      <Footer error={error} wall={wall} disabled={!ready} label={saveLabel ?? "Save and see results"} onSave={() => save({
-        fatigue, stairs: stairs === "yes", walk: walk === "yes", illnesses: ill, weightNow: wNow || undefined, weightYearAgo: wAgo || undefined,
-        steadi: Object.fromEntries(STEADI.map(([id]) => [id, steadi[id] === "yes"])), meds, seeing: seeing === "yes", hearing: hearing === "yes",
-      }, mode)} />
+    <div className="pb-6">
+      <ChatSection key={mode} questions={questions} answers={answers} onAnswer={(id, v) => setAnswers((a) => ({ ...a, [id]: v }))}
+        title="Strength and steadiness" name={mode === "together" ? n : undefined} other={mode === "proxy" ? n : undefined} voiceOn={mode === "together"}
+        onDone={() => setPhase("save")} onLater={() => setPhase("ask")} doneLabel="Finish"
+        left={<button type="button" onClick={() => setPhase("ask")} aria-label="Back" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-black/5"><Icon name="arrowLeft" size={20} strokeWidth={2} /></button>} />
     </div>
   );
 }

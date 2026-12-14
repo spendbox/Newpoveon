@@ -5,10 +5,10 @@
  */
 export type Status = "good" | "check" | "act";
 
-export const SHARED_AREAS = ["heart", "bp", "diabetes", "body", "sleep", "activity"] as const;
+export const SHARED_AREAS = ["heart", "bp", "diabetes", "body", "sleep", "activity", "steady"] as const;
 export type Area = (typeof SHARED_AREAS)[number];
 
-export const AREA_LABEL: Record<Area, string> = { heart: "Heart", bp: "Blood pressure", diabetes: "Diabetes risk", body: "Weight", sleep: "Sleep", activity: "Moving" };
+export const AREA_LABEL: Record<Area, string> = { heart: "Heart", bp: "Blood pressure", diabetes: "Diabetes risk", body: "Weight", sleep: "Sleep", activity: "Moving", steady: "Balance and falls" };
 export const STATUS_LABEL: Record<Status, string> = { good: "Looking good", check: "Worth a look", act: "Needs action" };
 
 export interface AreaStatus { area: Area; status: Status }
@@ -28,6 +28,14 @@ export function summaryFromResults(results: unknown): AreaStatus[] {
     if (!had || rank[c.status] > rank[had]) worst.set(a, c.status);
   }
   return SHARED_AREAS.filter((a) => worst.has(a)).map((a) => ({ area: a, status: worst.get(a)! }));
+}
+
+/** The falls part of an older person's strength and steadiness check, as one shareable area. */
+export function summaryFromElder(result: unknown): AreaStatus[] {
+  const parts = (result as { parts?: unknown } | null)?.parts;
+  if (!Array.isArray(parts)) return [];
+  const f = (parts as { id?: unknown; status?: unknown }[]).find((p) => p?.id === "falls");
+  return f && isStatus(f.status) ? [{ area: "steady", status: f.status }] : [];
 }
 
 export interface PersonView {
@@ -64,8 +72,10 @@ export function familySuggestions(people: PersonView[], familyId: string): Sugge
     const bp = st("bp"), dia = st("diabetes"), heart = st("heart");
     if (bp === "act" || bp === "check") out.push({ id: `${p.key}:bp`, tone: bp === "act" ? "act" : "check", title: `${n}'s blood pressure is worth a look`, note: "A home reading and a clinic visit can help", href: "/tools/family-watch" });
     if (dia === "act" || dia === "check") out.push({ id: `${p.key}:dia`, tone: dia === "act" ? "act" : "check", title: `${n}: a blood sugar test could help`, note: "A simple test at home or a lab", href: "/home-tests" });
+    const steady = st("steady");
+    if (steady === "act" || steady === "check") out.push({ id: `${p.key}:steady`, tone: steady === "act" ? "act" : "check", title: `${n} may be at risk of falling`, note: "Clear floors, good lighting, and ask a doctor to check balance and medicines", href });
     if (heart === "act") out.push({ id: `${p.key}:heart`, tone: "act", title: `${n}'s heart area needs attention`, note: "A doctor visit is a good next step", href });
-    const soft = (["body", "sleep", "activity"] as Area[]).filter((a) => st(a) === "act");
+    const soft = (["body", "sleep", "activity", "steady"] as Area[]).filter((a) => st(a) === "act");
     if (soft.length && !out.some((o) => o.id.startsWith(`${p.key}:`))) out.push({ id: `${p.key}:soft`, tone: "check", title: `Encourage ${n} on ${AREA_LABEL[soft[0]].toLowerCase()}`, note: "Small steps together work best", href });
   }
   out.sort((a, b) => (a.tone === b.tone ? 0 : a.tone === "act" ? -1 : 1));

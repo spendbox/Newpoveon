@@ -4,7 +4,7 @@ import { sendEmail, esc, layout, button } from "@/lib/email";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken, sha256 } from "@/lib/tokens";
 import { AGREEMENT_VERSION } from "./agreement";
-import { summaryFromResults, type PersonView } from "./summary";
+import { summaryFromElder, summaryFromResults, type PersonView } from "./summary";
 import { cleanLabel, cleanName, emailOk, maskEmail, sameEmail } from "./util";
 export { cleanLabel, cleanName, emailOk, maskEmail, sameEmail };
 
@@ -210,14 +210,17 @@ export async function familyView(familyId: string, viewerId: string): Promise<Pe
 
   const shownDeps = deps.filter((d) => !hiddenBy.get(d.owner_id));
   const entries = new Map<string, { result: unknown; created_at: string }>();
+  const elders = new Map<string, { result: unknown; created_at: string }>();
   if (shownDeps.length) {
     const { data } = await db().from("family_entries").select("member_id, result, created_at").in("member_id", shownDeps.map((d) => d.id)).eq("kind", "adult").order("created_at", { ascending: false });
     for (const e of data ?? []) if (!entries.has(e.member_id)) entries.set(e.member_id, e);
+    const { data: el } = await db().from("family_entries").select("member_id, result, created_at").in("member_id", shownDeps.map((d) => d.id)).eq("kind", "elder").order("created_at", { ascending: false });
+    for (const e of el ?? []) if (!elders.has(e.member_id)) elders.set(e.member_id, e);
   }
   for (const d of deps) {
     const hidden = !!hiddenBy.get(d.owner_id);
     const e = entries.get(d.id);
-    out.push({ key: d.id, name: d.name, note: `Looked after by ${nameOf.get(d.owner_id) ?? "a family member"}`, you: false, hidden, areas: hidden || !e ? [] : summaryFromResults(e.result), checkedAt: hidden ? null : e?.created_at ?? null });
+    out.push({ key: d.id, name: d.name, note: `Looked after by ${nameOf.get(d.owner_id) ?? "a family member"}`, you: false, hidden, areas: hidden ? [] : [...(e ? summaryFromResults(e.result) : []), ...summaryFromElder(elders.get(d.id)?.result)], checkedAt: hidden ? null : e?.created_at ?? elders.get(d.id)?.created_at ?? null });
   }
   return out;
 }

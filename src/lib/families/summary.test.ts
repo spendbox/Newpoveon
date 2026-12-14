@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { familySuggestions, summaryFromResults, type PersonView } from "./summary";
+import { familySuggestions, summaryFromElder, summaryFromResults, type PersonView } from "./summary";
 
 const card = (id: string, status: string) => ({ id, status, value: "secret 123", summary: "private words" });
 const person = (o: Partial<PersonView>): PersonView => ({ key: "k", name: "Ada Obi", note: null, you: false, hidden: false, areas: [], checkedAt: null, ...o });
@@ -27,5 +27,11 @@ describe("family summary", () => {
     expect(list.some((s) => s.title.startsWith("Me"))).toBe(false);
     expect(list.some((s) => s.title.includes("Ada's blood pressure"))).toBe(true);
     expect(list.some((s) => s.title.includes("Invite Emeka"))).toBe(true);
+  });
+  it("shares only the falls status from the older person's check", () => {
+    const a = summaryFromElder({ parts: [{ id: "frail", status: "act", summary: "x" }, { id: "falls", status: "act", value: "May be at risk", summary: "private" }, { id: "meds", status: "check" }] });
+    expect(a).toEqual([{ area: "steady", status: "act" }]);
+    const s = familySuggestions([person({ key: "m", name: "Mama", areas: a })], "f");
+    expect(s[0].title).toMatch(/risk of falling/);
   });
 });
