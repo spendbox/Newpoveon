@@ -20,6 +20,9 @@ import { ChatSection } from "@/components/chat/chat-section";
 import { BotBubble, ChatDivider, ChatShell } from "@/components/chat/chat-ui";
 import { TextReply } from "@/components/chat/composers";
 import { useChatTheme } from "@/components/chat/themes";
+import { useVoice, VoiceToggle } from "@/components/chat/voice";
+import { HELLO } from "@/lib/voice/lines";
+import { VoiceIntro } from "./voice-intro";
 
 /** Which section a saved place belongs to (for progress saved before the check had sections). */
 function sectionOfQuestion(id: string | null): ChapterKey | null {
@@ -32,6 +35,7 @@ export function Questionnaire() {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [support, setSupport] = useState(false);
   const [brk, setBrk] = useState<{ chapter: number; next: number } | null>(null);
+  const voice = useVoice();
 
   // Load saved progress (after first render: browser storage isn't available on the server).
   useEffect(() => {
@@ -117,6 +121,9 @@ export function Questionnaire() {
     return <div className="mx-auto min-h-[70vh] w-full max-w-[430px]" aria-busy="true" />;
   }
 
+  // Before the check starts: Pove says hello and asks whether to continue with audio.
+  if (voice.ready && voice.pref === null) return <VoiceIntro onClose={() => router.push("/")} />;
+
   const shell = "mx-auto w-full max-w-[460px] px-5 pt-5 pb-8 md:my-10 md:rounded-[var(--radius-xl)] md:border md:border-line md:bg-surface md:px-8 md:pt-7 md:shadow-[var(--shadow-lg)]";
 
   const name = progress.name || undefined;
@@ -163,10 +170,14 @@ export function Questionnaire() {
 /** Pove says hello in the chat and asks for a first name. Skipping is fine; it's only used on this phone. */
 function Hello({ onDone, onClose }: { onDone: (name: string) => void; onClose: () => void }) {
   const [theme, setTheme] = useChatTheme();
+  const voice = useVoice();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- read the greeting once when the chat opens
+  useEffect(() => { if (voice.ready && voice.pref === "on") voice.say([{ key: "hello", text: HELLO }]); }, [voice.ready, voice.pref]);
   return (
     <ChatShell fill theme={theme} onTheme={setTheme} subtitle="Your health check" scrollKey="hello"
       left={<button type="button" onClick={onClose} aria-label="Back to start" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-black/5"><Icon name="close" size={20} strokeWidth={2} /></button>}
-      composer={<TextReply theme={theme} label="Your first name" placeholder="Type your first name" autoComplete="given-name" clean={cleanName} onSend={onDone} onSkip={() => onDone("")} />}>
+      right={voice.pref !== null ? <VoiceToggle on={voice.pref === "on"} dark={theme.dark} onToggle={() => voice.choose(voice.pref !== "on")} /> : undefined}
+      composer={<TextReply theme={theme} label="Your first name" placeholder="Type your first name" autoComplete="given-name" clean={cleanName} onSend={(n) => { voice.stop(); onDone(n); }} onSkip={() => { voice.stop(); onDone(""); }} />}>
       <ChatDivider theme={theme}>Today</ChatDivider>
       <BotBubble theme={theme} animate>Hi! I&apos;m {GUIDE_NAME} 👋</BotBubble>
       <BotBubble theme={theme} animate>We&apos;ll have a quick chat about you, a few sections at a time. There are no wrong answers, and you can stop and come back whenever you like.</BotBubble>

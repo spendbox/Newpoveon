@@ -11,7 +11,7 @@ const GROUPS: NavGroup[] = [
 /** The five places people go most, as a bar at the bottom of phone screens. The menu button at the top opens the rest. */
 const TABS: NavGroup["items"] = [
   ["/account", "Home", "home"],
-  ["/tools", "Tools", "grid"],
+  ["/account/tests", "Tests", "flask"],
   ["/account/results", "Results", "clipboard"],
   ["/account/family", "Family", "family"],
   consultsOn ? ["/account/bookings", "Doctor", "stethoscope"] : ["/doctor", "Get help", "chat"],
