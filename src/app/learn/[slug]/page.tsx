@@ -11,6 +11,7 @@ import { WhatsAppButton } from "@/components/whatsapp-catalog";
 import { STATUS_LABEL, type ResultCard, type Results } from "@/lib/scoring/results";
 import { currentUser, supabaseConfigured, supabaseUser } from "@/lib/supabase/server";
 import { YourResult } from "./your-result";
+import { ToolsThatHelp } from "@/components/tools-that-help";
 
 export function generateStaticParams() {
   return LEARN_ORDER.map((slug) => ({ slug }));
@@ -53,6 +54,8 @@ export default async function LearnPage({ params }: PageProps<"/learn/[slug]">) 
       <div className={`${WRAP} mt-10 grid gap-6 md:mt-14 md:grid-cols-[1fr_320px]`}>
         <div className="flex flex-col gap-6">
           <section className="md:hidden"><YourResult slug={t.slug} saved={saved} /></section>
+
+          <ToolsThatHelp resultId={t.slug} />
 
           <section className="rounded-[var(--radius-xl)] border border-line bg-surface p-6" aria-labelledby="what">
             <h2 id="what" className="text-2xl font-semibold">What it is</h2>

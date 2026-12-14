@@ -2,8 +2,8 @@ import { SideNav, type NavGroup } from "@/components/side-nav";
 import { consultsOn } from "@/lib/help";
 
 const GROUPS: NavGroup[] = [
-  { title: "", items: [["/account", "Overview", "home"], ["/account/plan", "My plan", "target"]] },
-  { title: "My health", items: [["/account/results", "Results", "clipboard"], ["/account/checkin", "Check-ins", "calendar"], ["/account/progress", "Progress", "gauge"], ["/account/checkups", "Check-ups", "shield"]] },
+  { title: "", items: [["/account", "Overview", "home"]] },
+  { title: "My health", items: [["/account/results", "Results", "clipboard"], ["/account/progress", "Progress", "gauge"], ["/account/tests", "Tests", "flask"]] },
   { title: "Care", items: [["/account/family", "My family", "family"], ...(consultsOn ? [["/account/bookings", "Doctor bookings", "stethoscope"] as NavGroup["items"][number]] : []), ...(!consultsOn ? [["/doctor", "Chat with our team", "chat"] as NavGroup["items"][number]] : [])] },
   { title: "Account", items: [["/account/edit", "My answers", "edit"], ["/account/settings", "Settings", "user"]] },
 ];
@@ -11,7 +11,7 @@ const GROUPS: NavGroup[] = [
 /** The five places people go most, as a bar at the bottom of phone screens. The menu button at the top opens the rest. */
 const TABS: NavGroup["items"] = [
   ["/account", "Home", "home"],
-  ["/account/checkin", "Check-ins", "calendar"],
+  ["/tools", "Tools", "grid"],
   ["/account/results", "Results", "clipboard"],
   ["/account/family", "Family", "family"],
   consultsOn ? ["/account/bookings", "Doctor", "stethoscope"] : ["/doctor", "Get help", "chat"],

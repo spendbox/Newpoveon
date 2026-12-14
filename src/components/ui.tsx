@@ -6,6 +6,7 @@ import { PoveonMark } from "./poveon-mark";
 import { HomeLink } from "./home-link";
 import { site } from "@/config/site";
 import type { ResultCard as ResultCardData, Status } from "@/lib/scoring/results";
+import { firstToolFor } from "@/lib/tools/result-map";
 import { displayValue, STATUS_LABEL } from "@/lib/scoring/results";
 
 export { Button, ButtonLink, SubmitButton, Spinner } from "./buttons";
@@ -52,6 +53,7 @@ export function nextStepHref(next: ResultCardData["next"], cardId?: string): str
 
 export function ResultCard({ card }: { card: ResultCardData }) {
   const href = nextStepHref(card.next, card.id);
+  const tool = firstToolFor(card.id);
   return (
     <article className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-line bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
@@ -75,6 +77,13 @@ export function ResultCard({ card }: { card: ResultCardData }) {
           How to improve it <Icon name="arrowRight" size={14} strokeWidth={2} />
         </Link>
       </div>
+      {tool && (
+        <Link href={`/tools/${tool.slug}`} className="mt-1 flex items-center gap-2.5 rounded-[var(--radius-md)] bg-surface-2 px-3 py-2 text-sm font-semibold hover:bg-ground">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" style={{ background: tool.tint, color: tool.ink }}><Icon name={tool.icon} size={15} strokeWidth={2.2} /></span>
+          <span className="min-w-0 flex-1 truncate">Try: {tool.name}</span>
+          <Icon name="arrowRight" size={14} strokeWidth={2.2} className="shrink-0 text-primary" />
+        </Link>
+      )}
     </article>
   );
 }

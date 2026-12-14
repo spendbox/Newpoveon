@@ -19,6 +19,8 @@ import { lagosDay } from "@/lib/plan/engine";
 import type { Answers } from "@/lib/questions";
 import { profileFrom } from "@/lib/cards/pick";
 import { checkinStatus } from "@/lib/checkins";
+import { myBioAges } from "@/lib/bioage/server";
+import { CheckinList } from "./checkin-list";
 import { latestByKind, listMembers } from "@/lib/family/server";
 import { ageText, memberActive, RELATION_LABEL, toolsFor } from "@/lib/family/members";
 import { familyPlan } from "@/lib/family/plan";
@@ -141,7 +143,9 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   const prefs = await loadPrefs(user.id);
   const cards = cardsFor(answers, r, user.id, today, respectKeeps(await liveLibrary(), prefs?.keep), goalTopics(prefs?.goals));
   const todayCard = cards.today[0];
-  const due = checkinStatus(history, profileFrom(answers, r)).filter((x) => x.due).length;
+  const checkins = checkinStatus(history, profileFrom(answers, r));
+  const due = checkins.filter((x) => x.due).length;
+  const bio = (await myBioAges().catch(() => []))[0] ?? null;
   const checkupsDue = r.reminders.filter((x) => !x.done).length;
   const tools = toolPerson("me");
   const topTool = tools ? suggestTools(tools)[0] : undefined;
@@ -149,8 +153,8 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   // Waiting for you: your own to-dos first, then one line per loved one.
   const myNeeds: Need[] = [
     ...r.cards.filter((c) => c.status === "act").slice(0, 2).map((c): Need => ({ href: "/account/results", icon: "alert", title: `Look at your ${c.topic.toLowerCase()} result`, note: c.next.label, tone: "act" })),
-    ...(due ? [{ href: "/account/checkin", icon: "calendar", title: `${due} check-in${due === 1 ? "" : "s"} due`, note: "A minute or two each", tone: "check" } as Need] : []),
-    ...(checkupsDue ? [{ href: "/account/checkups", icon: "shield", title: `${checkupsDue} check-up${checkupsDue === 1 ? "" : "s"} worth booking`, note: "Tests for your age and sex", tone: "check" } as Need] : []),
+    ...(due ? [{ href: "#checkins", icon: "calendar", title: `${due} check-in${due === 1 ? "" : "s"} due`, note: "A minute or two each", tone: "check" } as Need] : []),
+    ...(checkupsDue ? [{ href: "/account/tests", icon: "flask", title: `${checkupsDue} test${checkupsDue === 1 ? "" : "s"} worth doing`, note: "Tests for your age and sex", tone: "check" } as Need] : []),
     ...(!active ? [{ href: "/account/retake", icon: "target", title: "Renew your plan", note: perk ? `Daily cards, check-ins and ${perk}` : "Daily cards, check-ins and perks", tone: "check" } as Need] : []),
   ];
 
@@ -181,6 +185,20 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       </div>
       {active && <div className="mt-4">{hasPrefs(prefs) ? <TodayChecklist cards={cards.today} day={today} userKey={user.id} goals={prefs.goals} /> : <SetUpPlan />}</div>}
       <div className="mt-4"><NeedsYou needs={waiting} /></div>
+      <Link href="/account/bio-age" className="mt-4 flex items-center gap-4 rounded-[var(--radius-xl)] border border-line bg-surface p-4 transition hover:shadow-[var(--shadow-md)]">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-primary-soft text-primary"><Icon name="dna" size={24} strokeWidth={2} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-semibold text-muted">Biological age</span>
+          <span className="block font-display text-[20px] leading-tight font-bold">{bio ? `${Math.round(bio.pheno_age)} years` : "How old is your body, really?"}</span>
+          <span className="block text-[13px] text-muted">{bio ? `Real age ${Math.floor(bio.age_years)}. Tap to see what shapes it.` : "Find out from a simple blood test."}</span>
+        </span>
+        <Icon name="arrowRight" size={18} strokeWidth={2.2} className="shrink-0 text-primary" />
+      </Link>
+      <section id="checkins" className="mt-8 scroll-mt-20" aria-labelledby="ci-h">
+        <h2 id="ci-h" className="mb-1 text-[22px] font-bold">Check-ins</h2>
+        <p className="mb-3 text-[14px] text-muted">A minute or two each, to see how you are doing over time.</p>
+        <CheckinList items={checkins} />
+      </section>
     </>
   );
 }
