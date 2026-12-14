@@ -3,7 +3,7 @@
  * and bump AGREEMENT_VERSION: every new joiner is recorded against the version they agreed to.
  * A lawyer should read this before launch.
  */
-export const AGREEMENT_VERSION = "2026-12-v1";
+export const AGREEMENT_VERSION = "2026-12-v2";
 
 export interface AgreementPart { title: string; points: string[] }
 
@@ -28,6 +28,7 @@ export const AGREEMENT: AgreementPart[] = [
   { title: "What is never shared", points: NOT_SHARED },
   { title: "You are in charge", points: [
     "You can hide your summary from the family at any time. Suggestions that depend on it are hidden too.",
+    "If you hide your summary, the summaries of the people you look after are hidden too.",
     "You can leave the family at any time, with no reason needed. Your summary disappears from everyone’s screen straight away.",
     "Your own account and results stay yours when you leave.",
   ] },

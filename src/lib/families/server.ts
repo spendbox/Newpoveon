@@ -4,6 +4,7 @@ import { sendEmail, esc, layout, button } from "@/lib/email";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken, sha256 } from "@/lib/tokens";
 import { AGREEMENT_VERSION } from "./agreement";
+import { summaryFromResults, type PersonView } from "./summary";
 import { cleanLabel, cleanName, emailOk, maskEmail, sameEmail } from "./util";
 export { cleanLabel, cleanName, emailOk, maskEmail, sameEmail };
 
@@ -182,4 +183,41 @@ export async function assignDependant(ownerId: string, memberId: string, familyI
   if (!ID_OK.test(memberId)) throw new Error("Not allowed.");
   if (familyId && !(await myMembership(ownerId, familyId))) throw new Error("You can only add people to a family you belong to.");
   await db().from("family_members").update({ family_id: familyId }).eq("id", memberId).eq("owner_id", ownerId);
+}
+
+/**
+ * What this viewer may see of the family: one row per joined person and per person they look after.
+ * Hidden summaries come back with no areas at all. Worked out fresh each time, so it is always in sync.
+ */
+export async function familyView(familyId: string, viewerId: string): Promise<PersonView[]> {
+  const [people, deps] = await Promise.all([peopleIn(familyId), dependantsIn(familyId)]);
+  const hiddenBy = new Map(people.map((p) => [p.user_id, !p.share_summary]));
+  const nameOf = new Map(people.map((p) => [p.user_id, p.name]));
+  const out: PersonView[] = [];
+
+  const ids = people.filter((p) => p.share_summary).map((p) => p.user_id);
+  const latest = new Map<string, { results: unknown; created_at: string }>();
+  if (ids.length) {
+    const q = await db().from("screenings").select("user_id, results, created_at").in("user_id", ids).eq("paid", true).order("created_at", { ascending: false });
+    const rows = q.error ? (await db().from("screenings").select("user_id, results, created_at").in("user_id", ids).order("created_at", { ascending: false })).data : q.data;
+    for (const r of rows ?? []) if (r.user_id && !latest.has(r.user_id)) latest.set(r.user_id, r);
+  }
+  for (const p of people) {
+    const hidden = !p.share_summary;
+    const row = latest.get(p.user_id);
+    out.push({ key: p.user_id, name: p.name, note: p.label, you: p.user_id === viewerId, hidden, areas: hidden || !row ? [] : summaryFromResults(row.results), checkedAt: hidden ? null : row?.created_at ?? null });
+  }
+
+  const shownDeps = deps.filter((d) => !hiddenBy.get(d.owner_id));
+  const entries = new Map<string, { result: unknown; created_at: string }>();
+  if (shownDeps.length) {
+    const { data } = await db().from("family_entries").select("member_id, result, created_at").in("member_id", shownDeps.map((d) => d.id)).eq("kind", "adult").order("created_at", { ascending: false });
+    for (const e of data ?? []) if (!entries.has(e.member_id)) entries.set(e.member_id, e);
+  }
+  for (const d of deps) {
+    const hidden = !!hiddenBy.get(d.owner_id);
+    const e = entries.get(d.id);
+    out.push({ key: d.id, name: d.name, note: `Looked after by ${nameOf.get(d.owner_id) ?? "a family member"}`, you: false, hidden, areas: hidden || !e ? [] : summaryFromResults(e.result), checkedAt: hidden ? null : e?.created_at ?? null });
+  }
+  return out;
 }

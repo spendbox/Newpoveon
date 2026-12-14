@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { SubmitButton } from "@/components/buttons";
-import { dependantsIn, getFamily, myMembership, peopleIn, pendingInvites } from "@/lib/families/server";
+import { familySuggestions, AREA_LABEL, STATUS_LABEL, type PersonView } from "@/lib/families/summary";
+import { dependantsIn, familyView, getFamily, myMembership, peopleIn, pendingInvites } from "@/lib/families/server";
 import { listMembers } from "@/lib/family/server";
 import { RELATION_LABEL } from "@/lib/family/members";
 import { supabaseConfigured } from "@/lib/supabase/server";
@@ -25,7 +26,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const family = mine ? await getFamily(id) : null;
   if (!mine || !family) notFound();
   const owner = mine.role === "owner";
-  const [people, invites, inFamily, looked] = await Promise.all([peopleIn(id), pendingInvites(id), dependantsIn(id), listMembers(user.id)]);
+  const [people, invites, inFamily, looked, view] = await Promise.all([peopleIn(id), pendingInvites(id), dependantsIn(id), listMembers(user.id), familyView(id, user.id).catch(() => [] as PersonView[])]);
+  const next = familySuggestions(view, id);
   const mineIn = new Set(inFamily.map((d) => d.id));
   const addable = looked.filter((m) => !mineIn.has(m.id));
 
@@ -35,7 +37,43 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <PageHead eyebrow="Family" title={family.name} sub={`${people.length} ${people.length === 1 ? "person has" : "people have"} joined.`} />
       {typeof err === "string" && <p role="alert" className="mb-4 rounded-[var(--radius-md)] bg-act-bg px-4 py-3 text-[14px] font-semibold text-act-text">{err}</p>}
 
-      <section aria-labelledby="who" className="rounded-[var(--radius-xl)] border border-line bg-surface p-5">
+      <section aria-labelledby="how" className="rounded-[var(--radius-xl)] border border-line bg-surface p-5">
+        <h2 id="how" className="text-xl font-semibold">How everyone is doing</h2>
+        <p className="mt-1 text-[14px] text-muted">A basic summary only. No numbers and no answers. Each person chooses whether to share theirs.</p>
+        <ul className="mt-3 divide-y divide-line">
+          {view.map((p) => (
+            <li key={p.key} className="py-3">
+              <p className="font-semibold">{p.name}{p.you && " (you)"} {p.note && <span className="text-[13px] font-normal text-muted">· {p.note}</span>}</p>
+              {p.hidden ? (
+                <p className="mt-1 text-[14px] text-muted">{p.you ? "You are hiding your summary from the family." : "Summary hidden."}</p>
+              ) : p.areas.length ? (
+                <ul className="mt-2 flex flex-wrap gap-1.5">
+                  {p.areas.map((a) => (
+                    <li key={a.area} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${a.status === "act" ? "bg-act-bg text-act-text" : a.status === "check" ? "bg-sun-soft text-[#8A5A00]" : "bg-calm-blue-soft text-ink"}`}>{AREA_LABEL[a.area]}: {STATUS_LABEL[a.status]}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-[14px] text-muted">Hasn&apos;t done a health check yet.</p>
+              )}
+              {!p.hidden && p.checkedAt && <p className="mt-1.5 text-[12px] text-subtle">Last check {new Date(p.checkedAt).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {next.length > 0 && (
+        <section aria-labelledby="next" className="mt-5 rounded-[var(--radius-xl)] border border-line bg-surface p-5">
+          <h2 id="next" className="text-xl font-semibold">What&apos;s next for the family</h2>
+          <ul className="mt-3 flex flex-col gap-2">
+            {next.map((s) => (
+              <li key={s.id}><Link href={s.href} className="block rounded-[var(--radius-md)] bg-ground p-3 hover:shadow-[var(--shadow-md)]"><span className="block font-semibold">{s.title}</span><span className="text-[13px] text-muted">{s.note}</span></Link></li>
+            ))}
+          </ul>
+          <p className="mt-3 text-[12px] text-subtle">These come from what people chose to share. A guide only, not medical advice.</p>
+        </section>
+      )}
+
+      <section aria-labelledby="who" className="mt-5 rounded-[var(--radius-xl)] border border-line bg-surface p-5">
         <h2 id="who" className="text-xl font-semibold">Who has joined</h2>
         <ul className="mt-3 divide-y divide-line">
           {people.map((p) => (
