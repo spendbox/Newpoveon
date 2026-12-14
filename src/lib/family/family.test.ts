@@ -181,8 +181,9 @@ describe("paying per family member", () => {
   });
   it("knows when checks are open", () => {
     expect(memberActive({ paid_until: "2026-12-07" }, "2026-12-07")).toBe(true);
-    expect(memberActive({ paid_until: "2026-12-06" }, "2026-12-07")).toBe(false);
-    expect(memberActive({ paid_until: null }, "2026-12-07")).toBe(false);
+    // Checks and results are free now, so a family member is always open.
+    expect(memberActive({ paid_until: "2026-12-06" }, "2026-12-07")).toBe(true);
+    expect(memberActive({ paid_until: null }, "2026-12-07")).toBe(true);
   });
   it("only accepts a complete draft started without an account", () => {
     const papa = { name: "Papa", relation: "father", dob: "1955-02-02", sex: "male" };

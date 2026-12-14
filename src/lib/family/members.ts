@@ -26,7 +26,8 @@ export interface Member {
 }
 
 /** Checks can be run while their month is paid. What's saved can always be viewed. */
-export const memberActive = (m: Pick<Member, "paid_until">, today: string) => !!m.paid_until && m.paid_until >= today;
+/** Checks and results for people you look after are free now, so everyone counts as active. */
+export const memberActive = (_m: Pick<Member, "paid_until">, _today: string) => true;
 
 /** Paying again adds a month on top of any time left, so nobody loses days by renewing early. */
 export function extendPaidUntil(current: string | null | undefined, today: string, months = 1): string {

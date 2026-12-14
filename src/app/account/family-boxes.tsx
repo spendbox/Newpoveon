@@ -10,7 +10,7 @@ export function FamilyBoxes({ members, today, price }: { members: Member[]; toda
     const active = memberActive(m, today);
     return {
       href: `/account/family/${m.id}`, icon: "user", label: `${RELATION_LABEL[m.relation]} · ${ageText(m.dob)}`, value: m.name,
-      note: active ? `Active until ${when.format(new Date(`${m.paid_until}T12:00:00Z`))}` : m.paid_until ? "Month ended · renew" : "Pay to start checks",
+      note: active && m.paid_until ? `Active until ${when.format(new Date(`${m.paid_until}T12:00:00Z`))}` : "Free to use",
       look: active ? undefined : "sun",
     };
   });
