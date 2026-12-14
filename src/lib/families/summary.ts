@@ -48,6 +48,8 @@ export interface PersonView {
   hidden: boolean;
   areas: AreaStatus[];
   checkedAt: string | null;
+  /** Where to open this person (only for people you look after yourself). */
+  href?: string;
 }
 
 export interface Suggestion { id: string; tone: "act" | "check"; title: string; note: string; href: string }

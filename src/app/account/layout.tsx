@@ -1,13 +1,13 @@
 import { site } from "@/config/site";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { AccountNav } from "./account-nav";
-import { getAccount } from "./data";
+import { getUser } from "./data";
 import { RememberMe } from "@/components/remember-me";
 
 /** Signed-in area: a calm sidebar on computers, a hamburger menu on phones, one topic per page. */
 export default async function AccountLayout({ children }: LayoutProps<"/account">) {
   if (!supabaseConfigured()) return children;
-  const { user } = await getAccount();
+  const user = await getUser();
   return (
     <div className="min-h-screen md:flex">
       <RememberMe email={user.email ?? ""} />

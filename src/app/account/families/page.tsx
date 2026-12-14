@@ -6,7 +6,7 @@ import { Icon } from "@/components/icons";
 import { invitesForEmail, myFamilies } from "@/lib/families/server";
 import { listMembers } from "@/lib/family/server";
 import { supabaseConfigured } from "@/lib/supabase/server";
-import { getAccount } from "../data";
+import { getUser } from "../data";
 import { PageHead } from "../panels";
 import { CreateFamilyForm } from "./forms";
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Families", robots: { index: false } 
 
 export default async function Page() {
   if (!supabaseConfigured()) redirect("/account");
-  const { user } = await getAccount();
+  const user = await getUser();
   const [families, looked, invites] = await Promise.all([
     myFamilies(user.id).catch(() => []), listMembers(user.id).catch(() => []), user.email ? invitesForEmail(user.email).catch(() => []) : Promise.resolve([]),
   ]);

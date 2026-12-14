@@ -9,7 +9,7 @@ import { ageInMonths, toolsFor } from "@/lib/family/members";
 import { getMember, isPaid, listEntries } from "@/lib/family/server";
 import { loadPlanSettings } from "@/lib/plan/settings";
 import { supabaseConfigured } from "@/lib/supabase/server";
-import { getAccount } from "../../../data";
+import { getUser } from "../../../data";
 import { PageHead } from "../../../panels";
 
 export const metadata: Metadata = { title: "Family", robots: { index: false } };
@@ -19,7 +19,7 @@ const lagosToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: site.timeZ
 export default async function FullCheckPage({ params }: PageProps<"/account/family/[id]/check">) {
   if (!supabaseConfigured()) redirect("/account");
   const { id } = await params;
-  const { user } = await getAccount();
+  const user = await getUser();
   const member = await getMember(user.id, id);
   if (!member) notFound();
   const kinds = toolsFor(member);

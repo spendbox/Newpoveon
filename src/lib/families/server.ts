@@ -66,8 +66,8 @@ export async function displayName(userId: string): Promise<string> {
 export async function createFamily(userId: string, name: string): Promise<string> {
   const n = cleanName(name);
   if (n.length < 2) throw new Error("Give the family a name, like “The Okafors”.");
-  const { data: mine } = await db().from("families").select("id").eq("owner_id", userId);
-  if ((mine?.length ?? 0) >= 5) throw new Error("You can create up to 5 families.");
+  const { count } = await db().from("families").select("id", { count: "exact", head: true }).eq("owner_id", userId);
+  if ((count ?? 0) >= 5) throw new Error("You can create up to 5 families.");
   const { data, error } = await db().from("families").insert({ owner_id: userId, name: n }).select("id").single();
   if (error || !data) throw new Error("Couldn't create the family. Please try again.");
   const now = new Date().toISOString();
@@ -189,38 +189,40 @@ export async function assignDependant(ownerId: string, memberId: string, familyI
  * What this viewer may see of the family: one row per joined person and per person they look after.
  * Hidden summaries come back with no areas at all. Worked out fresh each time, so it is always in sync.
  */
-export async function familyView(familyId: string, viewerId: string): Promise<PersonView[]> {
-  const [people, deps] = await Promise.all([peopleIn(familyId), dependantsIn(familyId)]);
+export async function familyView(familyId: string, viewerId: string, pre?: { people: Person[]; deps: Awaited<ReturnType<typeof dependantsIn>> }): Promise<PersonView[]> {
+  const [people, deps] = pre ? [pre.people, pre.deps] : await Promise.all([peopleIn(familyId), dependantsIn(familyId)]);
   const hiddenBy = new Map(people.map((p) => [p.user_id, !p.share_summary]));
   const nameOf = new Map(people.map((p) => [p.user_id, p.name]));
   const out: PersonView[] = [];
 
   const ids = people.filter((p) => p.share_summary).map((p) => p.user_id);
+  const shownDeps = deps.filter((d) => !hiddenBy.get(d.owner_id));
   const latest = new Map<string, { results: unknown; created_at: string }>();
-  if (ids.length) {
-    const q = await db().from("screenings").select("user_id, results, created_at").in("user_id", ids).eq("paid", true).order("created_at", { ascending: false });
-    const rows = q.error ? (await db().from("screenings").select("user_id, results, created_at").in("user_id", ids).order("created_at", { ascending: false })).data : q.data;
-    for (const r of rows ?? []) if (r.user_id && !latest.has(r.user_id)) latest.set(r.user_id, r);
-  }
+  const entries = new Map<string, { result: unknown; created_at: string }>();
+  const elders = new Map<string, { result: unknown; created_at: string }>();
+  // Both lookups at once: fewer round trips, a faster page.
+  await Promise.all([
+    (async () => {
+      if (!ids.length) return;
+      const q = await db().from("screenings").select("user_id, results, created_at").in("user_id", ids).eq("paid", true).order("created_at", { ascending: false });
+      const rows = q.error ? (await db().from("screenings").select("user_id, results, created_at").in("user_id", ids).order("created_at", { ascending: false })).data : q.data;
+      for (const r of rows ?? []) if (r.user_id && !latest.has(r.user_id)) latest.set(r.user_id, r);
+    })(),
+    (async () => {
+      if (!shownDeps.length) return;
+      const { data } = await db().from("family_entries").select("member_id, kind, result, created_at").in("member_id", shownDeps.map((d) => d.id)).in("kind", ["adult", "elder"]).order("created_at", { ascending: false });
+      for (const e of data ?? []) { const m = e.kind === "adult" ? entries : elders; if (!m.has(e.member_id)) m.set(e.member_id, e); }
+    })(),
+  ]);
   for (const p of people) {
     const hidden = !p.share_summary;
     const row = latest.get(p.user_id);
     out.push({ key: p.user_id, name: p.name, note: p.label, you: p.user_id === viewerId, hidden, areas: hidden || !row ? [] : summaryFromResults(row.results), checkedAt: hidden ? null : row?.created_at ?? null });
   }
-
-  const shownDeps = deps.filter((d) => !hiddenBy.get(d.owner_id));
-  const entries = new Map<string, { result: unknown; created_at: string }>();
-  const elders = new Map<string, { result: unknown; created_at: string }>();
-  if (shownDeps.length) {
-    const { data } = await db().from("family_entries").select("member_id, result, created_at").in("member_id", shownDeps.map((d) => d.id)).eq("kind", "adult").order("created_at", { ascending: false });
-    for (const e of data ?? []) if (!entries.has(e.member_id)) entries.set(e.member_id, e);
-    const { data: el } = await db().from("family_entries").select("member_id, result, created_at").in("member_id", shownDeps.map((d) => d.id)).eq("kind", "elder").order("created_at", { ascending: false });
-    for (const e of el ?? []) if (!elders.has(e.member_id)) elders.set(e.member_id, e);
-  }
   for (const d of deps) {
     const hidden = !!hiddenBy.get(d.owner_id);
     const e = entries.get(d.id);
-    out.push({ key: d.id, name: d.name, note: `Looked after by ${nameOf.get(d.owner_id) ?? "a family member"}`, you: false, hidden, areas: hidden ? [] : [...(e ? summaryFromResults(e.result) : []), ...summaryFromElder(elders.get(d.id)?.result)], checkedAt: hidden ? null : e?.created_at ?? elders.get(d.id)?.created_at ?? null });
+    out.push({ key: d.id, name: d.name, note: `Looked after by ${nameOf.get(d.owner_id) ?? "a family member"}`, you: false, hidden, href: d.owner_id === viewerId ? `/account?p=${d.id}` : undefined, areas: hidden ? [] : [...(e ? summaryFromResults(e.result) : []), ...summaryFromElder(elders.get(d.id)?.result)], checkedAt: hidden ? null : e?.created_at ?? elders.get(d.id)?.created_at ?? null });
   }
   return out;
 }

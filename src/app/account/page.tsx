@@ -38,6 +38,7 @@ import { toolBySlug } from "@/lib/tools/registry";
 import { loadPeople } from "@/lib/tools/people-server";
 import { myFamilies, familyView } from "@/lib/families/server";
 import { FamiliesOnHome, type HomeFamily } from "./families-home";
+import type { PersonView } from "@/lib/families/summary";
 import { familySuggestions } from "@/lib/families/summary";
 
 export const metadata: Metadata = { title: "My dashboard", robots: { index: false } };
@@ -117,6 +118,11 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       return await Promise.all(fams.map(async (f) => ({ id: f.id, name: f.name, people: await familyView(f.id, user.id) })));
     } catch { return []; }
   })();
+  const placed = new Set(homeFamilies.flatMap((f) => f.people.map((p) => p.key)));
+  const unplaced: PersonView[] = people.filter(({ member: m }) => !placed.has(m.id)).map(({ member: m, started, paid, plan }) => ({
+    key: m.id, name: m.name, note: RELATION_LABEL[m.relation], you: false, hidden: false, href: `/account?p=${m.id}`, checkedAt: null,
+    areas: started && paid ? [{ area: "heart" as const, status: plan.some((x) => x.tone === "act") ? "act" as const : plan.some((x) => x.tone === "check") ? "check" as const : "good" as const }] : [],
+  }));
   const circleNeeds: Need[] = homeFamilies.flatMap((f): Need[] => {
     const s = familySuggestions(f.people, f.id)[0];
     return s ? [{ href: s.href, title: s.title, note: `${f.name} · ${s.note}`, icon: "family", tone: s.tone }] : [];
@@ -189,7 +195,6 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   return (
     <>
       <Greeting sub={whyLabel(prefs) ? `You're doing this to: ${whyLabel(prefs)}` : undefined} />
-      {switcher}
       <div className="grid gap-3 md:grid-cols-[1.35fr_1fr] md:gap-4">
         <NextCard next={next} />
         <div className="flex flex-col gap-3 md:gap-4">
@@ -199,7 +204,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       </div>
       {active && <div className="mt-4">{hasPrefs(prefs) ? <TodayChecklist cards={cards.today} day={today} userKey={user.id} goals={prefs.goals} /> : <SetUpPlan />}</div>}
       <div className="mt-4"><NeedsYou needs={waiting} /></div>
-      <FamiliesOnHome families={homeFamilies} />
+      <FamiliesOnHome families={homeFamilies} unplaced={unplaced} />
       <Link href="/account/bio-age" className="mt-4 flex items-center gap-4 rounded-[var(--radius-xl)] border border-line bg-surface p-4 transition hover:shadow-[var(--shadow-md)]">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-primary-soft text-primary"><Icon name="dna" size={24} strokeWidth={2} /></span>
         <span className="min-w-0 flex-1">

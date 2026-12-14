@@ -9,7 +9,7 @@ import { dependantsIn, familyView, getFamily, myMembership, peopleIn, pendingInv
 import { listMembers } from "@/lib/family/server";
 import { RELATION_LABEL } from "@/lib/family/members";
 import { supabaseConfigured } from "@/lib/supabase/server";
-import { getAccount } from "../../data";
+import { getUser } from "../../data";
 import { PageHead } from "../../panels";
 import { InviteForm } from "../forms";
 import { assignAction, deleteFamilyAction, leaveFamilyAction, removeMemberAction, revokeInviteAction, shareAction } from "../actions";
@@ -21,12 +21,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (!supabaseConfigured()) redirect("/account");
   const { id } = await params;
   const err = (await searchParams).err;
-  const { user } = await getAccount();
-  const mine = await myMembership(user.id, id);
-  const family = mine ? await getFamily(id) : null;
+  const user = await getUser();
+  // Everything at once: each lookup waiting for the last is what made this page slow.
+  const [mine, family, people, invites, inFamily, looked] = await Promise.all([myMembership(user.id, id), getFamily(id), peopleIn(id), pendingInvites(id), dependantsIn(id), listMembers(user.id)]);
   if (!mine || !family) notFound();
   const owner = mine.role === "owner";
-  const [people, invites, inFamily, looked, view] = await Promise.all([peopleIn(id), pendingInvites(id), dependantsIn(id), listMembers(user.id), familyView(id, user.id).catch(() => [] as PersonView[])]);
+  const view = await familyView(id, user.id, { people, deps: inFamily }).catch(() => [] as PersonView[]);
   const next = familySuggestions(view, id);
   const mineIn = new Set(inFamily.map((d) => d.id));
   const addable = looked.filter((m) => !mineIn.has(m.id));

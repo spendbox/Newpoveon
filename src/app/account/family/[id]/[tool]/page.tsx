@@ -15,7 +15,7 @@ import { getMember, isPaid, listEntries } from "@/lib/family/server";
 import { confirmFamilyPayment, isFamilyReference } from "@/lib/family/payment";
 import { paystackConfigured } from "@/lib/paystack";
 import { supabaseConfigured } from "@/lib/supabase/server";
-import { getAccount } from "../../../data";
+import { getUser } from "../../../data";
 import { PageHead } from "../../../panels";
 
 export const metadata: Metadata = { title: "Family", robots: { index: false } };
@@ -29,7 +29,7 @@ export default async function ToolPage({ params, searchParams }: PageProps<"/acc
   const sp = await searchParams;
   if (!ENTRY_KINDS.includes(tool as EntryKind)) notFound();
   const kind = tool as EntryKind;
-  const { user } = await getAccount();
+  const user = await getUser();
   // Back from Paystack: confirm straight away, which also saves the answers filled in before paying.
   const justPaid = isFamilyReference(sp.reference) && paystackConfigured() ? (await confirmFamilyPayment(sp.reference, "verify").catch(() => null))?.paid : undefined;
   const member = await getMember(user.id, id);
