@@ -12,7 +12,8 @@ import { supabaseConfigured } from "@/lib/supabase/server";
 import { getUser } from "../../data";
 import { PageHead } from "../../panels";
 import { InviteForm } from "../forms";
-import { assignAction, deleteFamilyAction, leaveFamilyAction, removeMemberAction, revokeInviteAction, shareAction } from "../actions";
+import { IconPicker } from "../icon-picker";
+import { assignAction, iconAction, deleteFamilyAction, leaveFamilyAction, removeMemberAction, revokeInviteAction, shareAction } from "../actions";
 
 export const metadata: Metadata = { title: "Family", robots: { index: false } };
 const quiet = "min-h-[40px] rounded-full border border-line-strong px-4 text-[14px] font-semibold hover:bg-ground";
@@ -36,6 +37,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <Link href="/account/families" className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> Families</Link>
       <PageHead eyebrow="Family" title={family.name} sub={`${people.length} ${people.length === 1 ? "person has" : "people have"} joined.`} />
       {typeof err === "string" && <p role="alert" className="mb-4 rounded-[var(--radius-md)] bg-act-bg px-4 py-3 text-[14px] font-semibold text-act-text">{err}</p>}
+
+      {owner && (
+        <details className="mb-5 rounded-[var(--radius-xl)] border border-line bg-surface p-4">
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-3 font-semibold [&::-webkit-details-marker]:hidden"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-soft text-primary"><Icon name={family.icon} size={20} strokeWidth={2} /></span> Change the family icon</summary>
+          <form action={iconAction} className="mt-3 flex flex-col gap-3"><input type="hidden" name="family" value={id} /><IconPicker value={family.icon} /><SubmitButton className={quiet}>Save icon</SubmitButton></form>
+        </details>
+      )}
 
       <section aria-labelledby="how" className="rounded-[var(--radius-xl)] border border-line bg-surface p-5">
         <h2 id="how" className="text-xl font-semibold">How everyone is doing</h2>

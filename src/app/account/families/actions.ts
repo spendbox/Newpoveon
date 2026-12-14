@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
-import { assignDependant, createFamily, deleteFamily, inviteToFamily, leaveFamily, removeFromFamily, revokeInvite, setShareSummary } from "@/lib/families/server";
+import { assignDependant, createFamily, deleteFamily, inviteToFamily, leaveFamily, removeFromFamily, revokeInvite, setFamilyIcon, setShareSummary } from "@/lib/families/server";
 
 export type FormState = { error?: string; link?: string; emailed?: boolean; to?: string } | null;
 
@@ -17,7 +17,7 @@ const back = (id: string, err?: string) => redirect(`/account/families/${id}${er
 export async function createFamilyAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await me();
   let id: string;
-  try { id = await createFamily(u.id, text(f, "name", 60)); } catch (e) { return { error: (e as Error).message }; }
+  try { id = await createFamily(u.id, text(f, "name", 60), text(f, "icon", 20)); } catch (e) { return { error: (e as Error).message }; }
   revalidatePath("/account/families");
   redirect(f.get("then") === "add" ? `/account/family?add=1&family=${id}` : `/account/families/${id}`);
 }
@@ -68,4 +68,11 @@ export async function assignAction(f: FormData) {
   const u = await me(); const fam = text(f, "family", 40);
   try { await assignDependant(u.id, text(f, "member", 40), f.get("remove") === "1" ? null : fam); } catch (e) { return back(fam, (e as Error).message); }
   revalidatePath(`/account/families/${fam}`);
+}
+
+export async function iconAction(f: FormData) {
+  const u = await me(); const fam = text(f, "family", 40);
+  await setFamilyIcon(u.id, fam, text(f, "icon", 20));
+  revalidatePath(`/account/families/${fam}`);
+  revalidatePath("/account");
 }

@@ -1,62 +1,91 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import type { PersonView } from "@/lib/families/summary";
+import type { FamilyIcon } from "@/lib/families/util";
+import type { Member } from "@/lib/family/members";
+import { Avatar } from "./people-switcher";
 
-export interface HomeFamily { id: string; name: string; people: PersonView[] }
+export interface HomeFamily { id: string; name: string; icon: FamilyIcon; people: PersonView[] }
+type Flag = "act" | "start" | "renew" | null;
+export type Loose = { member: Member; flag: Flag };
 
-const dot = { act: "bg-[#B23A1E]", check: "bg-[#D99A1E]", good: "bg-[#2E9E6B]" } as const;
-const worst = (p: PersonView) => (p.areas.some((a) => a.status === "act") ? "act" : p.areas.some((a) => a.status === "check") ? "check" : p.areas.length ? "good" : null);
+const FLAG = { act: "bg-[#D9452B]", start: "bg-[#FFC23D]", renew: "bg-[#FFC23D]" } as const;
+const worst = (p: PersonView): Flag => (p.areas.some((a) => a.status === "act") ? "act" : p.areas.some((a) => a.status === "check") ? "renew" : null);
 
-function RowLink({ href, className, children }: { href?: string; className: string; children: React.ReactNode }) {
-  return href ? <Link href={href} className={className}>{children}</Link> : <div className={className}>{children}</div>;
+function Chip({ href, active, id, name, flag, hidden }: { href: string; active?: boolean; id: string; name: string; flag: Flag; hidden?: boolean }) {
+  return (
+    <li className="shrink-0">
+      <Link href={href} scroll={false} aria-current={active ? "page" : undefined} className="group flex w-[62px] flex-col items-center gap-1 text-center">
+        <span className={`relative rounded-full p-[3px] transition ${active ? "ring-2 ring-ink" : "ring-2 ring-surface group-hover:ring-line-strong"} ${hidden ? "opacity-50" : ""}`}>
+          <Avatar id={id} name={name} size={42} />
+          {flag && <span className={`absolute -right-1 -bottom-1 h-[18px] w-[18px] rounded-full border-2 border-ground ${FLAG[flag]}`} aria-label={flag === "act" ? "Needs attention" : "Worth a look"} />}
+        </span>
+        <span className={`w-full truncate text-[12px] leading-tight ${active ? "font-semibold text-ink" : "text-muted"}`}>{name.split(" ")[0]}</span>
+      </Link>
+    </li>
+  );
 }
 
-/** Your families on the home page: one card each, tap to see who is in it and how they are doing. */
-export function FamiliesOnHome({ families, unplaced = [] }: { families: HomeFamily[]; unplaced?: PersonView[] }) {
-  const groups: (HomeFamily & { loose?: boolean })[] = [...families, ...(unplaced.length ? [{ id: "loose", name: "Not in a family yet", people: unplaced, loose: true }] : [])];
-  if (!groups.length) return null;
+/**
+ * The top of the dashboard: you, then each family as its own group (its icon, its name, and the
+ * people in it), then anyone you look after who isn't in a family yet. Tap a person to switch the
+ * dashboard to them (people you look after) or to open the family (people who joined).
+ */
+export function FamilySwitcher({ families, loose, selected, flags }: { families: HomeFamily[]; loose: Loose[]; selected: string | null; flags: Record<string, Flag> }) {
   return (
-    <section aria-labelledby="fam-h" className="mt-6">
-      <h2 id="fam-h" className="mb-2 flex items-baseline justify-between px-1 text-[17px] font-semibold">Your families <Link href="/account/families" className="text-[13px] font-semibold text-primary">Manage</Link></h2>
-      <ul className="flex flex-col gap-2">
-        {groups.map((f) => (
-          <li key={f.id}>
-            <details className="group rounded-[24px] border border-white bg-surface/80 shadow-[var(--shadow-sm)]">
-              <summary className="flex min-h-[64px] cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><Icon name="family" size={22} strokeWidth={2} /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[17px] font-semibold">{f.name}</span>
-                  <span className="block text-[13px] text-muted">{f.people.length} {f.people.length === 1 ? "person" : "people"} · tap to see</span>
-                </span>
-                <Icon name="arrowRight" size={18} strokeWidth={2} />
-              </summary>
-              <div className="border-t border-line px-4 pb-4">
-                <ul className="divide-y divide-line">
-                  {f.people.map((p) => {
-                    const w = worst(p);
-                    return (
-                      <li key={p.key}>
-                       <RowLink href={p.href} className="flex items-center gap-3 py-2.5">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[15px] font-bold text-primary">{p.name.slice(0, 1).toUpperCase()}</span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[15px] font-semibold">{p.name}{p.you && " (you)"}</span>
-                          <span className="block truncate text-[12.5px] text-muted">{p.hidden ? "Summary hidden" : w === "act" ? "Needs action" : w === "check" ? "Worth a look" : w === "good" ? "Looking good" : "Not started yet"}{p.note ? ` · ${p.note}` : ""}</span>
-                        </span>
-                        {w && !p.hidden && <span aria-hidden="true" className={`h-3 w-3 shrink-0 rounded-full ${dot[w]}`} />}
-                        {p.href && <Icon name="arrowRight" size={15} strokeWidth={2} />}
-                       </RowLink>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {f.loose
-                  ? <Link href="/account/families" className="mt-2 flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-line-strong text-[14px] font-semibold hover:bg-ground">Put them in a family</Link>
-                  : <Link href={`/account/families/${f.id}`} className="mt-2 flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-line-strong text-[14px] font-semibold hover:bg-ground">Open {f.name}</Link>}
-              </div>
-            </details>
-          </li>
-        ))}
+    <nav aria-label="Whose dashboard" className="mb-5 flex flex-col gap-3">
+      <ul className="flex items-start gap-2">
+        <li className="shrink-0">
+          <Link href="/account" scroll={false} aria-current={!selected ? "page" : undefined} className="group flex w-[62px] flex-col items-center gap-1 text-center">
+            <span className={`rounded-full p-[3px] ${!selected ? "ring-2 ring-ink" : "ring-2 ring-surface"}`}><Avatar id="me" name="Me" me size={42} /></span>
+            <span className={`text-[12px] ${!selected ? "font-semibold text-ink" : "text-muted"}`}>Me</span>
+          </Link>
+        </li>
       </ul>
-    </section>
+
+      {families.map((f) => {
+        const others = f.people.filter((p) => !p.you);
+        return (
+          <section key={f.id} aria-label={f.name} className="rounded-[24px] border border-white bg-surface/80 p-3 shadow-[var(--shadow-sm)]">
+            <Link href={`/account/families/${f.id}`} className="flex min-h-[44px] items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><Icon name={f.icon} size={21} strokeWidth={2} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[16px] leading-tight font-semibold">{f.name}</span>
+                <span className="block text-[12.5px] text-muted">{f.people.length} {f.people.length === 1 ? "person" : "people"}</span>
+              </span>
+              <Icon name="arrowRight" size={16} strokeWidth={2} />
+            </Link>
+            <ul className="mt-2 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none]">
+              {others.map((p) => (
+                <Chip key={p.key} href={p.href ?? `/account/families/${f.id}`} active={!!p.href && selected === p.key} id={p.key} name={p.name} flag={p.href ? flags[p.key] ?? null : worst(p)} hidden={p.hidden} />
+              ))}
+              <li className="shrink-0">
+                <Link href={`/account/family?add=1&family=${f.id}`} className="flex w-[62px] flex-col items-center gap-1 text-center">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-line-strong text-muted" aria-hidden="true"><Icon name="plus" size={20} strokeWidth={2} /></span>
+                  <span className="text-[12px] text-muted">Add</span>
+                </Link>
+              </li>
+            </ul>
+          </section>
+        );
+      })}
+
+      {loose.length > 0 && (
+        <section aria-label="Not in a family yet" className="rounded-[24px] border border-dashed border-line-strong p-3">
+          <Link href="/account/families" className="flex min-h-[40px] items-center gap-3 text-[14px] font-semibold text-muted">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface text-muted"><Icon name="user" size={18} strokeWidth={2} /></span>
+            <span className="min-w-0 flex-1">Not in a family yet</span>
+            <span className="text-[12.5px] font-semibold text-primary">Put in a family</span>
+          </Link>
+          <ul className="mt-1 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none]">
+            {loose.map(({ member: m, flag }) => <Chip key={m.id} href={`/account?p=${m.id}`} active={selected === m.id} id={m.id} name={m.name} flag={flag} />)}
+          </ul>
+        </section>
+      )}
+
+      {families.length === 0 && loose.length === 0 && (
+        <Link href="/account/families" className="flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-dashed border-line-strong text-[15px] font-semibold text-muted"><Icon name="family" size={18} strokeWidth={2} /> Create your family</Link>
+      )}
+    </nav>
   );
 }

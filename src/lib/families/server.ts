@@ -5,31 +5,38 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken, sha256 } from "@/lib/tokens";
 import { AGREEMENT_VERSION } from "./agreement";
 import { summaryFromElder, summaryFromResults, type PersonView } from "./summary";
-import { cleanLabel, cleanName, emailOk, maskEmail, sameEmail } from "./util";
-export { cleanLabel, cleanName, emailOk, maskEmail, sameEmail };
+import { cleanIcon, cleanLabel, cleanName, emailOk, maskEmail, sameEmail, type FamilyIcon } from "./util";
+export { cleanIcon, cleanLabel, cleanName, emailOk, maskEmail, sameEmail };
 
 export const INVITE_DAYS = 14;
 const TOKEN_OK = /^[A-Za-z0-9_-]{20,64}$/;
 const ID_OK = /^[0-9a-f-]{36}$/i;
 
-export interface Family { id: string; name: string; owner_id: string; created_at: string }
+export interface Family { id: string; name: string; owner_id: string; created_at: string; icon: FamilyIcon }
 export interface Membership { family_id: string; user_id: string; role: "owner" | "member"; label: string | null; share_summary: boolean; joined_at: string; agreed_at: string | null }
 export interface Invite { id: string; family_id: string; email: string; label: string | null; status: string; expires_at: string; created_at: string }
 
 const db = () => supabaseAdmin();
+
+/** Families by id. Works before SQL 30 is run (no icon column yet): they just get the default icon. */
+async function selectFamilies(ids: string[]): Promise<Family[]> {
+  let r = await db().from("families").select("id, name, owner_id, created_at, icon").in("id", ids);
+  if (r.error) r = (await db().from("families").select("id, name, owner_id, created_at").in("id", ids)) as typeof r;
+  return ((r.data ?? []) as Omit<Family, "icon">[] & { icon?: string }[]).map((f) => ({ ...(f as Family), icon: cleanIcon((f as { icon?: unknown }).icon) }));
+}
 
 /** Families this account has joined. */
 export async function myFamilies(userId: string): Promise<(Family & { role: "owner" | "member"; members: number })[]> {
   const { data: ms } = await db().from("family_memberships").select("family_id, role").eq("user_id", userId).eq("status", "joined");
   const ids = (ms ?? []).map((m) => m.family_id);
   if (!ids.length) return [];
-  const [{ data: fams }, { data: all }] = await Promise.all([
-    db().from("families").select("id, name, owner_id, created_at").in("id", ids),
+  const [fams, { data: all }] = await Promise.all([
+    selectFamilies(ids),
     db().from("family_memberships").select("family_id").in("family_id", ids).eq("status", "joined"),
   ]);
   const count = new Map<string, number>();
   for (const r of all ?? []) count.set(r.family_id, (count.get(r.family_id) ?? 0) + 1);
-  return ((fams ?? []) as Family[]).map((f) => ({ ...f, role: ms!.find((m) => m.family_id === f.id)!.role as "owner" | "member", members: count.get(f.id) ?? 1 })).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  return fams.map((f) => ({ ...f, role: ms!.find((m) => m.family_id === f.id)!.role as "owner" | "member", members: count.get(f.id) ?? 1 })).sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 
 export async function myMembership(userId: string, familyId: string): Promise<Membership | null> {
@@ -40,8 +47,8 @@ export async function myMembership(userId: string, familyId: string): Promise<Me
 
 export async function getFamily(familyId: string): Promise<Family | null> {
   if (!ID_OK.test(familyId)) return null;
-  const { data } = await db().from("families").select("id, name, owner_id, created_at").eq("id", familyId).maybeSingle();
-  return (data as Family) ?? null;
+  const f = await selectFamilies([familyId]);
+  return f[0] ?? null;
 }
 
 export interface Person { user_id: string; name: string; role: "owner" | "member"; label: string | null; share_summary: boolean; joined_at: string }
@@ -63,12 +70,13 @@ export async function displayName(userId: string): Promise<string> {
   return (data?.full_name as string | null)?.trim() || (data?.email as string | undefined)?.split("@")[0] || "Someone";
 }
 
-export async function createFamily(userId: string, name: string): Promise<string> {
+export async function createFamily(userId: string, name: string, icon?: string): Promise<string> {
   const n = cleanName(name);
   if (n.length < 2) throw new Error("Give the family a name, like “The Okafors”.");
   const { count } = await db().from("families").select("id", { count: "exact", head: true }).eq("owner_id", userId);
   if ((count ?? 0) >= 5) throw new Error("You can create up to 5 families.");
-  const { data, error } = await db().from("families").insert({ owner_id: userId, name: n }).select("id").single();
+  let { data, error } = await db().from("families").insert({ owner_id: userId, name: n, icon: cleanIcon(icon) }).select("id").single();
+  if (error) ({ data, error } = await db().from("families").insert({ owner_id: userId, name: n }).select("id").single());
   if (error || !data) throw new Error("Couldn't create the family. Please try again.");
   const now = new Date().toISOString();
   await db().from("family_memberships").insert({ family_id: data.id, user_id: userId, role: "owner", agreed_at: now, agreement_version: AGREEMENT_VERSION, video_at: now });
@@ -225,4 +233,9 @@ export async function familyView(familyId: string, viewerId: string, pre?: { peo
     out.push({ key: d.id, name: d.name, note: `Looked after by ${nameOf.get(d.owner_id) ?? "a family member"}`, you: false, hidden, href: d.owner_id === viewerId ? `/account?p=${d.id}` : undefined, areas: hidden ? [] : [...(e ? summaryFromResults(e.result) : []), ...summaryFromElder(elders.get(d.id)?.result)], checkedAt: hidden ? null : e?.created_at ?? elders.get(d.id)?.created_at ?? null });
   }
   return out;
+}
+
+/** The creator picks the family's picture. */
+export async function setFamilyIcon(ownerId: string, familyId: string, icon: string) {
+  await db().from("families").update({ icon: cleanIcon(icon) }).eq("id", familyId).eq("owner_id", ownerId);
 }

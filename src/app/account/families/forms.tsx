@@ -2,6 +2,7 @@
 import { useActionState, useState } from "react";
 import { Icon } from "@/components/icons";
 import { whatsappShareLink } from "@/lib/whatsapp";
+import { IconPicker } from "./icon-picker";
 import { createFamilyAction, inviteAction, type FormState } from "./actions";
 
 const input = "min-h-[50px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-4 text-[16px] outline-none focus:border-primary";
@@ -14,6 +15,7 @@ export function CreateFamilyForm({ then }: { then?: "add" }) {
       {then && <input type="hidden" name="then" value={then} />}
       <label className="text-[15px] font-semibold" htmlFor="fam-name">Name your family</label>
       <input id="fam-name" name="name" required minLength={2} maxLength={40} placeholder="e.g. The Okafors" autoComplete="off" className={input} />
+      <IconPicker />
       {state?.error && <p role="alert" className="text-[14px] font-semibold text-act-text">{state.error}</p>}
       <button disabled={pending} className={primary}>{pending ? "Creating…" : "Create family"}</button>
     </form>
