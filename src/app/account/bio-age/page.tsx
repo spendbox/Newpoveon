@@ -11,6 +11,14 @@ import { getAccount } from "../data";
 import { PageHead } from "../panels";
 import { BioAgeStudy } from "@/components/bio-age-study";
 import { Intro, Latest } from "./parts";
+import { ToolVideo } from "@/components/tools/tool-video";
+import type { Tool } from "@/lib/tools/registry";
+
+/** The biological age page has its own explainer, drawn like the tool videos. */
+const BIO_VIDEO: Tool = {
+  slug: "bio-age", name: "Biological Age", tagline: "How old your body seems, from a blood test.", need: "heart", icon: "dna", tint: "#E3F2EC", ink: "#136F58", time: "1 blood test", access: "free",
+  why: "", source: "Method: PhenoAge, from Levine and colleagues, 2018. Nine routine blood results plus age.",
+};
 
 export const metadata: Metadata = { title: "Biological age", robots: { index: false } };
 
@@ -29,6 +37,7 @@ export default async function BioAgePage() {
   return (
     <>
       <PageHead eyebrow="My health" title="Biological age" sub="How old your body seems, from nine routine blood results." />
+      <div className="-mt-3 mb-5"><ToolVideo tool={BIO_VIDEO} /></div>
       <div className="flex flex-col gap-6">
         {latest ? <Latest row={latest} /> : <Intro />}
 
