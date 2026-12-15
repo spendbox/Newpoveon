@@ -32,7 +32,7 @@ export interface Summary {
 
 /** today: once, as soon as possible. daily: every day of the plan. this_week: once, in the next few days. */
 export type PlanWhen = "today" | "daily" | "this_week";
-export interface PlanItem { task: string; when: PlanWhen; person?: string; why?: string; tool?: string }
+export interface PlanItem { task: string; when: PlanWhen; person?: string; why?: string; how?: string; tool?: string }
 export interface PlanRow { key: string; task: string; when: PlanWhen; done: boolean }
 export interface PlanView { day: number; days: number; today: PlanRow[]; week: PlanRow[]; done: number; total: number }
 
@@ -127,13 +127,17 @@ export function takeSentences(buf: string, all = false): { out: string[]; rest: 
 export const APP_LINKS = ["none", "/account/edit", "/account/settings", "/account/results", "/account/progress", "/account/tests", "/account/families", "/account/plan", "/account/dr-pove", "/account/dr-pove#past", "/doctor"] as const;
 export type AppLink = (typeof APP_LINKS)[number];
 
-export type TaskDraft = { title: string; detail: string | null; href: string | null; person: string | null; repeat: "once" | "daily" | "week"; source: "call" | "request" | "test" };
+export type TaskDraft = { title: string; body?: string | null; detail: string | null; href: string | null; person: string | null; repeat: "once" | "daily" | "week"; source: "call" | "request" | "test" };
 
 /** What a call adds to the checklist: the plan, the patient's requests, and suggested tests. Exported for tests. */
 export function tasksFromSummary(s: Summary, seeDoctor: SeeDoctor | null): TaskDraft[] {
   const link = (l: unknown) => (typeof l === "string" && l !== "none" && (APP_LINKS as readonly string[]).includes(l) ? l : null);
+  const signs = Array.isArray(s.warning_signs) ? s.warning_signs.filter(Boolean) : [];
   const out: TaskDraft[] = planItems(s, seeDoctor).map((p) => ({
-    title: p.task.trim(), detail: p.why?.trim() || null, href: p.tool && /^[a-z-]{2,30}$/.test(p.tool) && p.tool !== "none" ? `/tools/${p.tool}` : null, person: p.person?.trim() || null,
+    title: p.task.trim(),
+    // What exactly to do. "Watch for warning signs" always lists the signs themselves.
+    body: p.how?.trim() || (/warning|sign|watch for/i.test(p.task) && signs.length ? `Go to hospital or call 112 straight away if you notice: ${signs.join("; ")}.` : null),
+    detail: p.why?.trim() || null, href: p.tool && /^[a-z-]{2,30}$/.test(p.tool) && p.tool !== "none" ? `/tools/${p.tool}` : null, person: p.person?.trim() || null,
     repeat: p.when === "daily" ? "daily" : p.when === "today" ? "once" : "week", source: "call",
   }));
   for (const r of Array.isArray(s.requests) ? s.requests.slice(0, 5) : []) {

@@ -72,7 +72,7 @@ export async function applyCallActions(userId: string, callId: string, s: Summar
     const { changed, skipped } = await saveAnswerEdits(userId, Array.isArray(s.answer_updates) ? s.answer_updates : []);
     if (changed.length) done.push(`Updated your health check: ${changed.join("; ")}.`);
     const drafts = tasksFromSummary(s, seeDoctor);
-    if (skipped.length) drafts.push({ title: "Finish updating your health check answers", detail: "A change you asked for opens new questions only you can answer.", href: "/account/edit", person: null, repeat: "week", source: "request" });
+    if (skipped.length) drafts.push({ title: "Finish updating your health check answers", body: null, detail: "A change you asked for opens new questions only you can answer.", href: "/account/edit", person: null, repeat: "week", source: "request" });
     if (drafts.length && !(await hasTasksForCall(callId))) {
       const n = await addTasks(userId, callId, drafts, start, Number(s.plan_days) || 7);
       if (n) done.push(`Added ${n} item${n === 1 ? "" : "s"} to your checklist on Home.`);

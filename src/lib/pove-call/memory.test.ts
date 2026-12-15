@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildWeek, weekDays, type TaskRow } from "@/lib/checklist";
+import { buildWeek, everydayCards, sameKey, weekDays, type EverydayCard, type TaskRow } from "@/lib/checklist";
 import { applyEdits, parseAnswer, questionCatalog } from "./answer-edits";
 import { bodyLine, trendLines } from "./facts";
 import { memoryText, MemorySchema } from "./memory";
@@ -18,13 +18,46 @@ describe("the weekly checklist", () => {
     const today = w.days.find((d) => d.day === "2026-12-16")!.items;
     expect(today.map((i) => i.kind)).toEqual(["start"]);
   });
-  it("puts daily items on each day of the plan, with their own ticks", () => {
-    const w = buildWeek({ ...base, tasks: [task({ repeat: "daily", start_day: "2026-12-15", end_day: "2026-12-17", done_days: ["2026-12-15"] })] });
-    const on = (d: string) => w.days.find((x) => x.day === d)!.items.filter((i) => i.kind === "pove");
-    expect(on("2026-12-14")).toHaveLength(0);
-    expect(on("2026-12-15")[0].done).toBe(true);
-    expect(on("2026-12-16")[0].done).toBe(false);
-    expect(on("2026-12-18")).toHaveLength(0);
+  it("keeps everyday advice off the checklist", () => {
+    const w = buildWeek({ ...base, tasks: [task({ repeat: "daily", start_day: "2026-12-15", end_day: "2026-12-17" })] });
+    expect(w.days.flatMap((d) => d.items).filter((i) => i.taskId === "t1")).toHaveLength(0);
+    expect(w.week.filter((i) => i.taskId === "t1")).toHaveLength(0);
+  });
+  it("shows only one 'call 112' item, however it's worded", () => {
+    expect(sameKey("Call 112 if it gets worse")).toBe(sameKey("Go to hospital now if you faint"));
+    const w = buildWeek({ ...base, tasks: [task({ id: "a", title: "Call 112 if chest pain", start_day: "2026-12-16", end_day: "2026-12-16" }), task({ id: "b", title: "If it gets worse, call 112", start_day: "2026-12-16", end_day: "2026-12-16" })] });
+    expect(w.days.find((d) => d.day === "2026-12-16")!.items.filter((i) => i.kind === "pove")).toHaveLength(1);
+  });
+  it("turns everyday advice into everyday cards for the days of the plan, without repeats", () => {
+    const daily = (p: Partial<TaskRow>) => task({ repeat: "daily", start_day: "2026-12-15", end_day: "2026-12-17", ...p });
+    const lib: EverydayCard = { id: "c1", kind: "habit", topic: "daily", title: "Drink water", body: "Eight glasses", why: "Water helps", reason: null, from: "library" };
+    const cards = everydayCards([daily({ id: "a", title: "Drink water", detail: "Helps the headache" }), daily({ id: "b", title: "Drink water." }), daily({ id: "c", title: "Rest", end_day: "2026-12-15" })], "2026-12-16", [lib]);
+    expect(cards.map((c) => c.id)).toEqual(["pove-a"]);
+    expect(cards[0]).toMatchObject({ from: "pove", body: "Helps the headache", until: "2026-12-17" });
+    expect(everydayCards([daily({ id: "d", title: "Drink water", body: "Eight glasses", detail: "Helps the headache" })], "2026-12-16", [])[0].why).toBe("Helps the headache");
+  });
+  it("spells out the warning signs on a 'watch for warning signs' card", () => {
+    const t = task({ id: "w", repeat: "daily", call_id: "call1", title: "Watch for warning signs", start_day: "2026-12-16", end_day: "2026-12-18" });
+    const [c] = everydayCards([t], "2026-12-16", [], { call1: ["chest pain", "fainting"] });
+    expect(c.body).toContain("chest pain; fainting");
+    expect(c.kind).toBe("check");
+    const [own] = everydayCards([{ ...t, body: "Call 112 if your lips swell." }], "2026-12-16", []);
+    expect(own.body).toBe("Call 112 if your lips swell.");
+  });
+  it("folds every 'call 112' line into one 'when to get help' card, and keeps it off the checklist", () => {
+    const tasks = [
+      task({ id: "w", repeat: "daily", call_id: "call1", title: "Watch for warning signs", start_day: "2026-12-16", end_day: "2026-12-18" }),
+      task({ id: "x", repeat: "daily", title: "Call 112 if the pain gets worse", start_day: "2026-12-16", end_day: "2026-12-18" }),
+      task({ id: "y", title: "Call 112 now if you faint", start_day: "2026-12-16", end_day: "2026-12-16" }),
+    ];
+    const cards = everydayCards(tasks, "2026-12-16", [], { call1: ["chest pain"] });
+    expect(cards).toHaveLength(1);
+    expect(cards[0].title).toBe("When to get help fast");
+    expect(cards[0].body).toContain("chest pain");
+    expect(cards[0].body).toContain("pain gets worse");
+    expect(cards[0].body).toContain("if you faint");
+    const w = buildWeek({ ...base, tasks });
+    expect(w.days.flatMap((d) => d.items).some((i) => i.taskId === "y")).toBe(false);
   });
   it("carries an unfinished one-off item over to today", () => {
     const w = buildWeek({ ...base, tasks: [task({ start_day: "2026-12-14", end_day: "2026-12-14" })] });
@@ -57,6 +90,10 @@ describe("dr pove after a call", () => {
     expect(t[1].person).toBe("Mum");
     expect(t[2].href).toBe("/account/progress");
     expect(t[3].href).toBeNull();
+  });
+  it("gives a 'watch for warning signs' item the signs themselves", () => {
+    const s = { headline: "", summary: "", plan: [{ task: "Watch for warning signs", when: "daily" }], warning_signs: ["chest pain", "fainting"] } as unknown as Summary;
+    expect(tasksFromSummary(s, "routine")[0].body).toContain("chest pain; fainting");
   });
   it("reads changed answers only when they fit the question", () => {
     expect(parseAnswer(QUESTION_BY_ID.smoking, "former")).toBe("former");
