@@ -32,7 +32,7 @@ export default async function PlansPage() {
 
                   <div className="flex flex-col gap-4">
                     {gp.map(({ plan: p, items, price }) => (
-                      <Card key={p.id} className="bg-[#FBFCFC]">
+                      <Card key={p.id}>
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>
                             <p className="font-semibold">{p.name} {!p.active && <Badge tone="warn">hidden</Badge>}</p>

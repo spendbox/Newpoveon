@@ -23,6 +23,8 @@
   --color-primary-hover: #2c333d;
   --color-primary-soft: #e8f0ec;
   --color-brand: #136f58;
+  --color-accent: #136f58;
+  --color-accent-hover: #0f5a48;
   --color-calm-blue: #5b7fbf;
   --color-calm-blue-soft: #dfe6f3;
 
@@ -327,5 +329,46 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 .pv-mins:active::-webkit-slider-thumb { transform: scale(1.12); }
 .pv-mins::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--color-ink); border: 4px solid #ffd166; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 
+/* ---------------------------------------------------------------- Admin: light and dark */
 /* The admin area has its own menu, so the public footer is hidden there. */
 body:has([data-admin]) footer[data-site-footer] { display: none; }
+[data-admin] {
+  --admin-bg: #f2f3f5;
+  --chart-grid: #eceef1;
+  --chart-base: #d6dae0;
+  --chart-text: #6b7280;
+  --chart-ink: #161b22;
+}
+html[data-admin-theme="dark"] [data-admin] {
+  color-scheme: dark;
+  --admin-bg: #0d0e10;
+  --color-ground: #1b1d21;
+  --color-surface: #16181b;
+  --color-surface-2: #1f2226;
+  --color-line: #2a2d33;
+  --color-line-strong: #3b3f46;
+  --color-ink: #eef0f3;
+  --color-muted: #a2a8b2;
+  --color-subtle: #8a909a;
+  --color-primary: #eef0f3;
+  --color-primary-soft: #18342b;
+  --color-accent: #1f9a78;
+  --color-accent-hover: #23b08a;
+  --color-good-bg: #14322a;
+  --color-good-text: #7fdcb2;
+  --color-check-bg: #352a10;
+  --color-check-text: #f2c766;
+  --color-act-bg: #3a1c15;
+  --color-act-text: #ff9f86;
+  --color-coral-soft: #3a2018;
+  --color-sun-soft: #352c12;
+  --color-lavender-soft: #262242;
+  --color-calm-blue-soft: #1c2638;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px -10px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -16px rgb(0 0 0 / 0.7);
+  --chart-grid: #24272c;
+  --chart-base: #3b3f46;
+  --chart-text: #8a909a;
+  --chart-ink: #eef0f3;
+}

@@ -10,7 +10,8 @@ import { loadPayments, loadPoveUsage } from "@/lib/revenue-server";
 import { callSettings } from "@/lib/pove-call/server";
 import { TrendChart } from "../../charts";
 import { DropMenu } from "../../menu";
-import { aBtn, aBtnQuiet, aInput, Badge, Card, Donut, H1 } from "../../ui";
+import { type IconName } from "@/components/icons";
+import { aBtn, aBtnQuiet, aInput, Avatar, Badge, Card, Donut, H1, StatTile, type Tone } from "../../ui";
 import { deletePayment, recordPayment, setRefund } from "./actions";
 import { RevenueChart } from "./revenue-chart";
 
@@ -79,7 +80,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
   return (
     <>
       <span id="top" />
-      <H1 sub="Every payment, counted once: Dr Pove minutes, health checks, plans and consults paid on the website, and payments your team records from WhatsApp. Also how many Dr Pove minutes were used. Times are Lagos time.">Revenue</H1>
+      <H1 sub="Every payment, counted once: Dr Pove minutes, health checks, plans and consults paid on the website, and payments your team records from WhatsApp. Also how many Dr Pove minutes were used. Times are Lagos time." action={<><a href={`/admin/revenue/csv?${ret}`} className={aBtnQuiet}><Icon name="download" size={16} strokeWidth={2.2} />CSV</a><a href={`/admin/revenue?${ret}&add=1#record`} className={aBtn}><Icon name="plus" size={16} strokeWidth={2.6} />Record payment</a></>}>Revenue</H1>
 
       {needsSql && <p className="mb-4 rounded-lg bg-check-bg px-4 py-2 text-sm font-medium text-check-text">Run SQL 18 in Supabase to record WhatsApp payments and refunds. Website payments are already shown below.</p>}
       {sp.saved && <p className="mb-4 rounded-lg bg-good-bg px-4 py-2 text-sm font-medium text-good-text">Payment recorded.</p>}
@@ -121,13 +122,13 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
 
       {/* The headline numbers. */}
       <div className="mb-5 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-        <Stat label="Revenue" value={naira(s.netKobo)} change={growth(s.netKobo, b?.netKobo)} before={b ? naira(b.netKobo) : null} big
+        <Stat icon="coin" tone="green" label="Revenue" value={naira(s.netKobo)} change={growth(s.netKobo, b?.netKobo)} before={b ? naira(b.netKobo) : null}
           sub={s.refundKobo ? `${naira(s.grossKobo)} received, ${naira(s.refundKobo)} refunded` : "After refunds"} />
-        <Stat label="Payments" value={s.payments.toLocaleString("en-NG")} change={growth(s.payments, b?.payments)} before={b ? b.payments.toLocaleString("en-NG") : null}
+        <Stat icon="chart" tone="blue" label="Payments" value={s.payments.toLocaleString("en-NG")} change={growth(s.payments, b?.payments)} before={b ? b.payments.toLocaleString("en-NG") : null}
           sub={`Average ${naira(s.averageKobo)}`} />
-        <Stat label="Customers" value={s.customers.toLocaleString("en-NG")} change={growth(s.customers, b?.customers)} before={b ? b.customers.toLocaleString("en-NG") : null}
+        <Stat icon="user" tone="violet" label="Customers" value={s.customers.toLocaleString("en-NG")} change={growth(s.customers, b?.customers)} before={b ? b.customers.toLocaleString("en-NG") : null}
           sub={`${s.newCustomers.toLocaleString("en-NG")} paying for the first time`} />
-        <Stat label="Dr Pove minutes sold" value={mins(pove.boughtSeconds)} change={growth(s.bySource.dr_pove.netKobo, b?.bySource.dr_pove.netKobo)}
+        <Stat icon="phone" tone="amber" label="Dr Pove minutes sold" value={mins(pove.boughtSeconds)} change={growth(s.bySource.dr_pove.netKobo, b?.bySource.dr_pove.netKobo)}
           before={b ? naira(b.bySource.dr_pove.netKobo) : null} sub={`${naira(s.bySource.dr_pove.netKobo)} from ${s.bySource.dr_pove.payments.toLocaleString("en-NG")} payments`} />
       </div>
 
@@ -184,7 +185,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
       </Card>
 
       {/* Record a WhatsApp payment, in two short steps. */}
-      <details className="mb-5 rounded-xl border border-line bg-surface" open={!!sp.error && !sp.refunded}>
+      <details id="record" className="mb-5 rounded-2xl border border-line/60 bg-surface shadow-[0_1px_2px_rgb(16_24_40/0.04)]" open={(!!sp.error && !sp.refunded) || sp.add === "1"}>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4">
           <span>
             <span className="block text-lg font-semibold">Record a WhatsApp payment</span>
@@ -236,34 +237,41 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
         </form>
       </details>
 
-      {/* Every payment in the period. */}
-      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-lg font-semibold">Payments <span className="text-sm font-normal text-muted">({listed.length.toLocaleString("en-NG")}{q ? " matching" : ""})</span></h2>
+      {/* Every payment in the period, as a table. */}
+      <Card className="!p-0">
+      <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <h2 className="text-[17px] font-semibold">Payments <span className="text-sm font-normal text-muted">({listed.length.toLocaleString("en-NG")}{q ? " matching" : ""})</span></h2>
         <div className="flex gap-2">
           <form className="flex gap-2" role="search">
             {[...keep.entries()].filter(([k]) => k !== "q").map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
             <input name="q" defaultValue={q} placeholder="Name, email, ID or reference" className={aInput} aria-label="Search payments" />
             <SubmitButton className={aBtnQuiet}>Find</SubmitButton>
           </form>
-          <a href={`/admin/revenue/csv?${ret}`} className={`${aBtnQuiet} inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap`}><Icon name="download" size={16} strokeWidth={2.2} />CSV</a>
         </div>
       </div>
-      {listed.length === 0 ? <Card><p className="text-sm text-muted">No payments{q ? ` matching "${q}"` : ""} in this period.</p></Card> : (
-        <ul className="flex flex-col gap-2">
+      <div className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_90px_110px] gap-3 border-y border-line bg-surface-2/60 px-5 py-2.5 text-xs font-medium text-muted md:grid">
+        <span>Customer</span><span>What for</span><span>Paid</span><span>Status</span><span className="text-right">Amount</span>
+      </div>
+      {listed.length === 0 ? <p className="border-t border-line px-5 py-6 text-sm text-muted">No payments{q ? ` matching "${q}"` : ""} in this period.</p> : (
+        <ul className="divide-y divide-line border-t border-line md:border-t-0">
           {listed.slice(0, SHOW).map((p) => (
             <li key={`${p.table}-${p.id}`}>
-              <details className="rounded-xl border border-line bg-surface">
-                <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 p-3 sm:grid-cols-[150px_1fr_auto]">
-                  <span className="text-xs text-muted sm:text-sm">{lagosWhen(p.paidAt)}</span>
-                  <span className="col-start-1 row-start-2 min-w-0 truncate sm:col-start-2 sm:row-start-1">
-                    <b>{p.name || p.email || p.memberCode || p.phone || "Unknown"}</b> <span className="text-sm text-muted">· {SOURCE_LABEL[p.source]}</span>
+              <details className="group">
+                <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 transition hover:bg-surface-2/60 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_90px_110px] md:px-5">
+                  <span className="flex min-w-0 items-center gap-3">
+                    <Avatar name={p.name || p.email || "?"} size={34} />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold">{p.name || p.email || p.memberCode || p.phone || "Unknown"}</span>
+                      <span className="block truncate text-xs text-muted md:hidden">{SOURCE_LABEL[p.source]} · {lagosWhen(p.paidAt)}</span>
+                      <span className="hidden truncate text-xs text-muted md:block">{p.email || p.phone || p.memberCode || ""}</span>
+                    </span>
                   </span>
-                  <span className={`row-span-2 text-right font-semibold tabular sm:row-span-1 ${p.refundedAt ? "text-muted line-through" : ""}`}>
-                    {naira(p.amountKobo)}
-                    {p.refundedAt && <span className="ml-2 no-underline"><Badge tone="warn">Refunded</Badge></span>}
-                  </span>
+                  <span className="hidden min-w-0 truncate text-sm md:block"><span className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: SERIES_COLORS[seriesIndex(p.source)] }} aria-hidden="true" />{SOURCE_LABEL[p.source]}</span>
+                  <span className="hidden text-sm text-muted md:block">{lagosWhen(p.paidAt)}</span>
+                  <span className="hidden md:block">{p.refundedAt ? <Badge tone="bad">Refunded</Badge> : <Badge tone="good">Paid</Badge>}</span>
+                  <span className={`text-right text-sm font-semibold tabular ${p.refundedAt ? "text-muted line-through" : ""}`}>{naira(p.amountKobo)}</span>
                 </summary>
-                <div className="border-t border-line p-3 text-sm">
+                <div className="border-t border-line bg-surface-2/40 px-4 py-3 text-sm md:px-5">
                   <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-[140px_1fr]">
                     {p.description && <><dt className="text-muted">Details</dt><dd>{p.description}</dd></>}
                     {p.minutes ? <><dt className="text-muted">Minutes</dt><dd>{p.minutes} min, ₦{Math.round(p.amountKobo / 100 / p.minutes).toLocaleString("en-NG")} a minute</dd></> : null}
@@ -307,6 +315,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
           ))}
         </ul>
       )}
+      </Card>
       {listed.length > SHOW && <p className="mt-3 text-sm text-muted">Showing the newest {SHOW}. Download the CSV for all {listed.length.toLocaleString("en-NG")}, or narrow the dates.</p>}
       <p className="mt-6 text-xs text-subtle">Website payments come from Paystack and can&apos;t be changed here, only marked as refunded. Customers are counted once each, by email, member ID or phone.</p>
     </>
@@ -323,16 +332,13 @@ function Change({ value }: { value: number | null }) {
   );
 }
 
-function Stat({ label, value, sub, change, before, big }: { label: string; value: string; sub?: string; change: number | null; before: string | null; big?: boolean }) {
+function Stat({ label, value, sub, change, before, icon, tone }: { label: string; value: string; sub?: string; change: number | null; before: string | null; icon: IconName; tone: Tone }) {
   return (
-    <Card className={`min-w-0 !p-3 sm:!p-4 ${big ? "bg-[linear-gradient(135deg,#161B22,#136F58)] text-white" : ""}`}>
-      <p className={`text-sm font-medium ${big ? "text-white/75" : "text-muted"}`}>{label}</p>
-      <p className={`font-display font-semibold tabular text-xl sm:text-3xl`}>{value}</p>
-      {sub && <p className={`text-xs font-medium ${big ? "text-white/70" : "text-subtle"}`}>{sub}</p>}
-      <p className={`mt-2 flex flex-wrap items-center gap-1.5 text-xs ${big ? "text-white/70" : "text-subtle"}`}>
+    <StatTile icon={icon} tone={tone} title={label} value={value} note={sub}>
+      <p className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line pt-3 text-xs text-subtle">
         {before === null ? "Nothing to compare with" : <><Change value={change} /> {change === null ? `was ${before}` : `from ${before}`}</>}
       </p>
-    </Card>
+    </StatTile>
   );
 }
 

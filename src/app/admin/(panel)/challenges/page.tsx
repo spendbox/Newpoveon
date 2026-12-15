@@ -46,7 +46,7 @@ export default async function ChallengesAdmin({ searchParams }: { searchParams: 
 
       <form action={approveAllChallenges} className="mb-4 flex flex-col gap-2 rounded-xl border border-line bg-surface p-3 sm:flex-row">
         <input name="reviewer" placeholder="Approved by (name, optional)" className={aInput} />
-        <SubmitButton className="min-h-[40px] shrink-0 rounded-lg bg-[#136F58] px-4 text-sm font-semibold text-white flex items-center justify-center">Approve all cards ({all.length - count("approved") - count("changes")} left)</SubmitButton>
+        <SubmitButton className="min-h-[40px] shrink-0 rounded-lg bg-accent px-4 text-sm font-semibold text-white flex items-center justify-center">Approve all cards ({all.length - count("approved") - count("changes")} left)</SubmitButton>
       </form>
       <form className="mb-3 flex gap-2" action="/admin/challenges">
         <input name="q" defaultValue={q} placeholder="Search a title or word, e.g. asthma" className={aInput} />
@@ -120,7 +120,7 @@ export default async function ChallengesAdmin({ searchParams }: { searchParams: 
                 <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" name="hidden" defaultChecked={!!r?.hidden} /> Hide this card from the public</label>
                 <div className="flex flex-wrap gap-2">
                   <SubmitButton className={aBtn}>Save</SubmitButton>
-                  {st !== "approved" && <SubmitButton name="approve" value="1" className="min-h-[40px] rounded-lg bg-[#136F58] px-4 text-sm font-semibold text-white">Save and approve</SubmitButton>}
+                  {st !== "approved" && <SubmitButton name="approve" value="1" className="min-h-[40px] rounded-lg bg-accent px-4 text-sm font-semibold text-white">Save and approve</SubmitButton>}
                   {r && <SubmitButton name="reset" value="1" className={aBtnQuiet}>Reset to default</SubmitButton>}
                 </div>
               </form>

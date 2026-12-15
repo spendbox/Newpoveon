@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 import Link from "next/link";
-import { features, site } from "@/config/site";
+import { site } from "@/config/site";
 import { SubmitButton } from "@/components/buttons";
 import { consultsOn } from "@/lib/help";
 import { emailConfigured } from "@/lib/email";
@@ -13,25 +13,13 @@ import { paystackConfigured, paystackTestMode } from "@/lib/paystack";
 import { buckets, inRange, naira, resolveRange, SERIES_COLORS, summarise, usageBuckets } from "@/lib/revenue";
 import { loadPayments, loadPoveUsage } from "@/lib/revenue-server";
 import { TrendChart } from "../charts";
-import { aBtn, aInput, Card, H1 } from "../ui";
+import { ArrowLink, Avatar, aBtn, aInput, Badge, Card, CardHead, H1, StatTile } from "../ui";
 
 async function count(table: string, filter?: (q: any) => any) { // eslint-disable-line @typescript-eslint/no-explicit-any
   let q = supabaseAdmin().from(table).select("*", { count: "exact", head: true });
   if (filter) q = filter(q);
   const { count: c } = await q;
   return c ?? 0;
-}
-
-function Stat({ icon, label, value, sub, href, tint }: { icon: IconName; label: string; value: number; sub?: string; href?: string; tint: string }) {
-  const body = (
-    <Card className="h-full transition-shadow hover:shadow-[var(--shadow-md)]">
-      <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${tint}`}><Icon name={icon} size={18} strokeWidth={2} /></span>
-      <p className="mt-3 text-sm font-medium text-muted">{label}</p>
-      <p className="font-display text-2xl font-semibold tabular sm:text-3xl">{value.toLocaleString("en-NG")}</p>
-      {sub && <p className="text-xs font-medium text-subtle">{sub}</p>}
-    </Card>
-  );
-  return href ? <Link href={href} className="block">{body}</Link> : body;
 }
 
 /** The admin home: today at a glance. Counts and contact details only; no health answers. */
@@ -44,7 +32,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const since7 = new Date(now - 7 * 864e5).toISOString();
   const nowIso = new Date(now).toISOString();
   const sb = supabaseAdmin();
-  const [users, users7, completed, completed30, saved, paid, upcomingN, unpaid, newReqs, placeholders, upcoming, recentUsers, recentReqs, planMembers] = await Promise.all([
+  const [users, users7, completed, completed30, , paid, upcomingN, unpaid, newReqs, placeholders, upcoming, recentUsers, recentReqs] = await Promise.all([
     count("profiles"),
     count("profiles", (q) => q.gte("created_at", since7)),
     count("events", (q) => q.eq("type", "completed")),
@@ -65,6 +53,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     count("dr_pove_calls", (q) => q.neq("status", "pending").gte("created_at", since7)).catch(() => 0),
     count("family_members").catch(() => 0),
   ]);
+  const urgent7 = await count("dr_pove_calls", (q) => q.eq("urgent", true).gte("created_at", since7)).catch(() => 0);
   // Last 30 days, day by day, for the charts.
   const month = resolveRange("30d", new Date(now));
   const days = buckets([], month, "day");
@@ -98,138 +87,167 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const fmt = new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeZone: site.timeZone });
   const KIND: Record<string, string> = { home_test: "Lab test", medication: "Medication", family_care: "Family care" };
 
-  return (
-    <>
-      <H1 sub="Today at a glance. No health answers are shown here.">Overview</H1>
-      <div className="mb-5 flex flex-col gap-2">
-        {features.free && <p className="rounded-lg bg-good-bg px-4 py-2 text-sm font-medium text-good-text">Everything is free right now except Dr Pove calls, which are paid through Paystack.</p>}
-        {paystackTestMode() && <p className="rounded-lg bg-check-bg px-4 py-2 text-sm font-medium text-check-text">Paystack is in TEST mode: no real money is being taken.</p>}
-        {placeholders > 0 && <p className="rounded-lg bg-check-bg px-4 py-2 text-sm font-medium text-check-text">{placeholders} emergency contact placeholder(s) still need a real number. <Link href="/admin/contacts" className="underline">Fix it</Link></p>}
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon="user" label="Registered users" value={users} sub={features.free ? `${users7} new this week` : `${users7} new this week · ${planMembers} on a plan`} href="/admin/users" tint="bg-primary-soft text-primary" />
-        <Stat icon="clipboard" label="Checks completed" value={completed} sub={`${completed30} in the last 30 days · ${saved.toLocaleString("en-NG")} saved`} tint="bg-lavender-soft text-lavender" />
-        {consultsOn
-          ? <Stat icon="stethoscope" label="Upcoming consults" value={upcomingN} sub={`${paid} paid in total · ${unpaid} unpaid`} href="/admin/bookings" tint="bg-coral-soft text-act-text" />
-          : <Stat icon="phone" label="Dr Pove calls" value={calls} sub={`${calls7} this week · ${family} family members added`} href="/admin/dr-pove" tint="bg-coral-soft text-act-text" />}
-        <Stat icon="box" label="New requests" value={newReqs} sub="Lab tests, medicines and family care" href="/admin/requests" tint="bg-sun-soft text-check-text" />
-      </div>
-
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ChartCard title="Revenue" value={naira(money.netKobo)} sub={`${money.payments.toLocaleString("en-NG")} payments · last 30 days`} href="/admin/revenue" link="Open revenue">
-          <TrendChart name="Revenue" points={moneyLine} unit="money" color="#16705C" />
-        </ChartCard>
-        <ChartCard title="Dr Pove minutes used" value={`${Math.round(usedTotal).toLocaleString("en-NG")} min`} sub="Last 30 days" href="/admin/revenue?source=dr_pove" link="Details">
-          <TrendChart name="Dr Pove minutes used" points={usedLine} unit="minutes" color={SERIES_COLORS[0]} />
-        </ChartCard>
-        <ChartCard title="New users" value={joins.length.toLocaleString("en-NG")} sub="Last 30 days" href="/admin/users" link="All users">
-          <TrendChart name="New users" points={joinLine} unit="count" color="#257de0" />
-        </ChartCard>
-        <ChartCard title="Health checks finished" value={checks.length.toLocaleString("en-NG")} sub="Last 30 days" href="/admin/visitors" link="Drop-off">
-          <TrendChart name="Health checks finished" points={checkLine} unit="count" color="#f47230" />
-        </ChartCard>
-      </div>
-
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-{consultsOn ? (<>
-        <Card>
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Next consults</h2>
-            <Link href="/admin/bookings" className="text-sm font-semibold text-primary hover:underline">All bookings</Link>
-          </div>
-          {upcoming.length === 0 ? <p className="mt-3 text-sm text-muted">No paid consults coming up.</p> : (
-            <ul className="mt-3 divide-y divide-line">
-              {upcoming.map((b) => (
-                <li key={b.id} className="flex items-center justify-between gap-3 py-3">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold">{b.name}</p>
-                    <p className="truncate text-sm text-muted">{b.consult_type_name ?? "Consult"}</p>
-                  </div>
-                  <div className="shrink-0 text-right text-sm">
-                    <p className="font-medium">{b.slot_starts_at ? formatWhen(b.slot_starts_at) : "Call to agree a time"}</p>
-                    {b.needs_reschedule ? <p className="text-xs font-semibold text-act-text">Needs a new time</p> : <a href={`tel:${b.phone}`} className="text-xs font-semibold text-primary">Call {b.phone}</a>}
-                  </div>
+  const off = switches.filter(([, on]) => !on);
+  const attention: { icon: IconName; n: number; label: string; href: string }[] = [
+    { icon: "box", n: newReqs, label: "New requests", href: "/admin/requests" },
+    { icon: "alert", n: urgent7, label: "Emergencies flagged this week", href: "/admin/dr-pove" },
+    { icon: "phone", n: placeholders, label: "Contacts need a number", href: "/admin/contacts" },
+    { icon: "gauge", n: off.length, label: "Services not switched on", href: "#setup" },
+  ];
+  const first = attention.find((x) => x.n > 0);
+  // What needs you: the one bold card on the page (at the top on phones, on the right on computers).
+  const attentionCard = (
+          <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(150deg,#2FB08C_0%,#16705C_55%,#0E4F40_100%)] p-5 text-white shadow-[0_18px_40px_-18px_rgb(19_111_88/0.7)]">
+            <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-white/10" aria-hidden="true" />
+            <div className="relative mb-4 flex items-center justify-between">
+              <h2 className="text-[17px] font-semibold">Needs attention</h2>
+              <span className="rounded-lg bg-white/15 px-2 py-1 text-xs font-semibold">{attention.reduce((n, x) => n + x.n, 0)} items</span>
+            </div>
+            <ul className="relative grid grid-cols-2 gap-x-3 gap-y-4">
+              {attention.map((x) => (
+                <li key={x.label}>
+                  <Link href={x.href} className="flex items-start gap-2.5 rounded-xl transition hover:opacity-90">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20"><Icon name={x.icon} size={17} strokeWidth={2.3} /></span>
+                    <span className="min-w-0"><span className="block font-display text-lg leading-tight font-semibold tabular">{x.n}</span><span className="block text-xs leading-snug text-white/75">{x.label}</span></span>
+                  </Link>
                 </li>
               ))}
             </ul>
-          )}
-        </Card>
-        </>) : (
-        <Card>
-          <h2 className="text-lg font-semibold">Is everything switched on?</h2>
-          <ul className="mt-3 flex flex-col gap-2">
-            {switches.map(([label, on, fix]) => (
-              <li key={label} className="flex items-center gap-3 text-sm">
-                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${on ? "bg-good-bg text-good-text" : "bg-act-bg text-act-text"}`}><Icon name={on ? "check" : "alert"} size={15} strokeWidth={2.6} /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{label}</span>
-                  {!on && <span className="block text-xs font-semibold break-words text-act-text">{fix}</span>}
-                </span>
-                {on && <span className="shrink-0 text-xs font-semibold text-good-text">On</span>}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-5 border-t border-line pt-4">
-            <h3 className="text-base font-semibold">Test that emails arrive</h3>
-            <p className="mb-3 text-sm text-muted">If someone says no login code came, send a test here and read what it says.</p>
-            {typeof sp.mail === "string" && <p className="mb-3 rounded-lg bg-surface-2 px-3 py-2 text-sm font-semibold">{sp.mail}</p>}
-            <form action={testEmailAction} className="flex gap-2"><input name="to" type="email" required placeholder="Email to test" className={aInput} /><SubmitButton className={aBtn}>Send test</SubmitButton></form>
+            <p className="relative mt-4 flex items-start gap-2 rounded-xl bg-white/12 px-3 py-2.5 text-[13px] leading-snug ring-1 ring-white/15">
+              <Icon name="info" size={16} strokeWidth={2.3} className="mt-0.5 shrink-0" />
+              {first ? <span>Start with <b>{first.label.toLowerCase()}</b> ({first.n}).</span> : <span>All clear. Nothing needs you right now.</span>}
+            </p>
           </div>
-        </Card>
-        )}
+  );
 
-        <div className="flex flex-col gap-4">
-          <Card>
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Newest users</h2>
-              <Link href="/admin/users" className="text-sm font-semibold text-primary hover:underline">All users</Link>
-            </div>
-            {recentUsers.length === 0 ? <p className="mt-3 text-sm text-muted">No one has registered yet.</p> : (
-              <ul className="mt-3 flex flex-col gap-2.5">
-                {recentUsers.map((u) => (
-                  <li key={u.id} className="flex items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary uppercase">{(u.full_name || u.email).slice(0, 1)}</span>
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium">{u.full_name || u.email}</span>
-                    <span className="shrink-0 text-xs text-subtle">{fmt.format(new Date(u.created_at))}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-          <Card>
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">New requests</h2>
-              <Link href="/admin/requests" className="text-sm font-semibold text-primary hover:underline">Open</Link>
-            </div>
-            {recentReqs.length === 0 ? <p className="mt-3 text-sm text-muted">All caught up.</p> : (
-              <ul className="mt-3 flex flex-col gap-2">
-                {recentReqs.map((r) => (
-                  <li key={r.id} className="flex items-center justify-between gap-3 text-sm">
-                    <span className="min-w-0 truncate font-medium">{r.name}</span>
-                    <span className="shrink-0 rounded-full bg-ground px-2 py-0.5 text-xs font-semibold text-muted">{KIND[r.kind] ?? r.kind}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        </div>
+  return (
+    <>
+      <H1 sub="Today at a glance. No health answers are shown here." action={<Link href="/admin/revenue?add=1#record" className={aBtn}><Icon name="plus" size={16} strokeWidth={2.6} />Record payment</Link>}>Overview</H1>
+      <div className="mb-5 flex flex-col gap-2 empty:hidden">
+        {paystackTestMode() && <p className="rounded-xl bg-check-bg px-4 py-2.5 text-sm font-medium text-check-text">Paystack is in TEST mode: no real money is being taken.</p>}
       </div>
 
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="xl:hidden">{attentionCard}</div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatTile icon="user" tone="green" title="Users" value={users.toLocaleString("en-NG")} note={`${users7} new this week`} href="/admin/users" />
+            <StatTile icon="clipboard" tone="violet" title="Checks finished" value={completed.toLocaleString("en-NG")} note={`${completed30} in the last 30 days`} href="/admin/visitors" />
+            {consultsOn
+              ? <StatTile icon="stethoscope" tone="red" title="Upcoming consults" value={upcomingN} note={`${paid} paid · ${unpaid} unpaid`} href="/admin/bookings" />
+              : <StatTile icon="phone" tone="blue" title="Dr Pove calls" value={calls.toLocaleString("en-NG")} note={`${calls7} this week · ${family} family added`} href="/admin/dr-pove" />}
+            <StatTile icon="box" tone="amber" title="New requests" value={newReqs} note="Lab tests, medicines, family care" href="/admin/requests" />
+          </div>
+
+          <Card>
+            <CardHead title="Revenue" sub={`Last 30 days · ${money.payments.toLocaleString("en-NG")} payments`} href="/admin/revenue" />
+            <p className="-mt-2 mb-3 font-display text-[30px] font-semibold tabular">{naira(money.netKobo)}</p>
+            <TrendChart name="Revenue" points={moneyLine} unit="money" color="#1F9A78" height={220} />
+          </Card>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <ChartCard title="Dr Pove minutes used" value={`${Math.round(usedTotal).toLocaleString("en-NG")} min`} href="/admin/revenue?source=dr_pove">
+              <TrendChart name="Dr Pove minutes used" points={usedLine} unit="minutes" color={SERIES_COLORS[0]} height={150} />
+            </ChartCard>
+            <ChartCard title="New users" value={joins.length.toLocaleString("en-NG")} href="/admin/users">
+              <TrendChart name="New users" points={joinLine} unit="count" color="#3D7FE0" height={150} />
+            </ChartCard>
+            <ChartCard title="Checks finished" value={checks.length.toLocaleString("en-NG")} href="/admin/visitors">
+              <TrendChart name="Health checks finished" points={checkLine} unit="count" color="#E5793F" height={150} />
+            </ChartCard>
+          </div>
+
+          {consultsOn && (
+            <Card>
+              <CardHead title="Next consults" href="/admin/bookings" />
+              {upcoming.length === 0 ? <p className="text-sm text-muted">No paid consults coming up.</p> : (
+                <ul className="divide-y divide-line">
+                  {upcoming.map((b) => (
+                    <li key={b.id} className="flex items-center justify-between gap-3 py-3">
+                      <div className="flex min-w-0 items-center gap-3"><Avatar name={b.name ?? "?"} /><div className="min-w-0"><p className="truncate font-semibold">{b.name}</p><p className="truncate text-sm text-muted">{b.consult_type_name ?? "Consult"}</p></div></div>
+                      <div className="shrink-0 text-right text-sm">
+                        <p className="font-medium">{b.slot_starts_at ? formatWhen(b.slot_starts_at) : "Call to agree a time"}</p>
+                        {b.needs_reschedule ? <p className="text-xs font-semibold text-act-text">Needs a new time</p> : <a href={`tel:${b.phone}`} className="text-xs font-semibold text-accent">Call {b.phone}</a>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-4">
+          <div className="hidden xl:block">{attentionCard}</div>
+
+          <Card>
+            <CardHead title="Newest users" href="/admin/users" />
+            {recentUsers.length === 0 ? <p className="text-sm text-muted">No one has registered yet.</p> : (
+              <ul className="flex flex-col gap-3">
+                {recentUsers.map((u) => (
+                  <li key={u.id} className="flex items-center gap-3">
+                    <Avatar name={u.full_name || u.email} />
+                    <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{u.full_name || u.email.split("@")[0]}</span><span className="block truncate text-xs text-muted">{u.email}</span></span>
+                    <span className="shrink-0 rounded-lg bg-surface-2 px-2 py-1 text-xs font-medium text-muted">{fmt.format(new Date(u.created_at))}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card>
+            <CardHead title="New requests" href="/admin/requests" />
+            {recentReqs.length === 0 ? <p className="text-sm text-muted">All caught up.</p> : (
+              <ul className="flex flex-col gap-3">
+                {recentReqs.map((r) => (
+                  <li key={r.id} className="flex items-center gap-3 text-sm">
+                    <Avatar name={r.name} size={32} />
+                    <span className="min-w-0 flex-1 truncate font-semibold">{r.name}</span>
+                    <Badge tone="warn">{KIND[r.kind] ?? r.kind}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card>
+            <span id="setup" />
+            <CardHead title="Is everything switched on?" />
+            <ul className="flex flex-col gap-2.5">
+              {switches.map(([label, on, fix]) => (
+                <li key={label} className="flex items-start gap-3 text-sm">
+                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${on ? "bg-good-bg text-good-text" : "bg-act-bg text-act-text"}`}><Icon name={on ? "check" : "alert"} size={15} strokeWidth={2.6} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">{label}</span>
+                    {!on && <span className="block text-xs font-semibold break-words text-act-text">{fix}</span>}
+                  </span>
+                  {on && <Badge tone="good">On</Badge>}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 border-t border-line pt-4">
+              <h3 className="text-sm font-semibold">Test that emails arrive</h3>
+              <p className="mb-3 text-xs text-muted">If someone says no login code came, send a test here and read what it says.</p>
+              {typeof sp.mail === "string" && <p className="mb-3 rounded-xl bg-surface-2 px-3 py-2 text-sm font-semibold">{sp.mail}</p>}
+              <form action={testEmailAction} className="flex gap-2"><input name="to" type="email" required placeholder="Email to test" className={aInput} /><SubmitButton className={aBtn}>Send</SubmitButton></form>
+            </div>
+          </Card>
+        </aside>
+      </div>
     </>
   );
 }
 
-function ChartCard({ title, value, sub, href, link, children }: { title: string; value: string; sub: string; href: string; link: string; children: React.ReactNode }) {
+function ChartCard({ title, value, href, children }: { title: string; value: string; href: string; children: React.ReactNode }) {
   return (
     <Card className="min-w-0">
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-muted">{title}</p>
-          <p className="font-display text-2xl font-semibold tabular">{value}</p>
-          <p className="text-xs text-subtle">{sub}</p>
+      <div className="mb-2 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">{title}</p>
+          <p className="mt-1 font-display text-2xl font-semibold tabular">{value}</p>
+          <p className="text-xs text-muted">Last 30 days</p>
         </div>
-        <Link href={href} className="shrink-0 text-sm font-semibold text-primary hover:underline">{link}</Link>
+        <ArrowLink href={href} />
       </div>
       {children}
     </Card>

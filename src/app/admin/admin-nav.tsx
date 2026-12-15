@@ -1,27 +1,28 @@
-import { SideNav, type NavGroup } from "@/components/side-nav";
 import { features } from "@/config/site";
 import { consultsOn } from "@/lib/help";
+import type { AdminGroup, AdminLink } from "./admin-shell";
 
-type Item = NavGroup["items"][number];
-const when = (on: boolean, ...items: Item[]): Item[] => (on ? items : []);
+const L = (href: string, label: string, icon: AdminLink["icon"]): AdminLink => ({ href, label, icon });
+
+/** The pages shown as pills in the top bar on a computer. The rest sit under "More". */
+export const ADMIN_MAIN: AdminLink[] = [
+  L("/admin", "Overview", "home"), L("/admin/revenue", "Revenue", "chart"), L("/admin/visitors", "Visitors", "eye"),
+  L("/admin/users", "Users", "user"), L("/admin/dr-pove", "Dr Pove", "phone"), L("/admin/requests", "Requests", "clipboard"),
+];
 
 /**
- * One short menu. Pages for things that are switched off (prices while everything is free, doctor
- * consults, the doctors' area, next-launch care plans) are left out, so nothing appears twice.
+ * Every admin page, grouped, for the hamburger menu. Pages for things that are switched off
+ * (prices while everything is free, doctor consults, the doctors' area) are left out.
  */
-const GROUPS: NavGroup[] = [
-  { title: "", items: [["/admin", "Overview", "home"], ["/admin/visitors", "Visitors and drop-off", "eye"], ["/admin/revenue", "Revenue", "chart"]] },
-  { title: "People", items: [["/admin/users", "Users", "user"], ["/admin/requests", "Requests", "clipboard"], ["/admin/bio-age", "Biological age", "dna"], ["/admin/dr-pove", "Dr Pove calls", "phone"]] },
-  { title: "Content", items: [["/admin/cards", "Daily cards", "box"], ["/admin/challenges", "Health challenges", "target"], ["/admin/contacts", "Emergency contacts", "alert"]] },
+export const ADMIN_GROUPS: AdminGroup[] = [
+  { title: "", items: [L("/admin", "Overview", "home"), L("/admin/revenue", "Revenue", "chart"), L("/admin/visitors", "Visitors and drop-off", "eye")] },
+  { title: "People", items: [L("/admin/users", "Users", "user"), L("/admin/requests", "Requests", "clipboard"), L("/admin/bio-age", "Biological age", "dna"), L("/admin/dr-pove", "Dr Pove calls", "phone")] },
+  { title: "Content", items: [L("/admin/cards", "Daily cards", "box"), L("/admin/challenges", "Health challenges", "target"), L("/admin/contacts", "Emergency contacts", "alert")] },
   ...(consultsOn || features.doctors || !features.free
     ? [{ title: "Money and doctors", items: [
-        ...when(!features.free, ["/admin/consults", consultsOn ? "Consults and fees" : "Check price and plan", "edit"]),
-        ...when(consultsOn, ["/admin/bookings", "Doctor bookings", "stethoscope"], ["/admin/slots", "Availability", "calendar"]),
-        ...when(features.doctors, ["/admin/doctors", "Doctors", "stethoscope"]),
+        ...(!features.free ? [L("/admin/consults", consultsOn ? "Consults and fees" : "Check price and plan", "edit")] : []),
+        ...(consultsOn ? [L("/admin/bookings", "Doctor bookings", "stethoscope"), L("/admin/slots", "Availability", "calendar")] : []),
+        ...(features.doctors ? [L("/admin/doctors", "Doctors", "stethoscope")] : []),
       ] }]
     : []),
 ];
-
-export function AdminNav({ email, appName }: { email: string; appName: string }) {
-  return <SideNav email={email} appName={appName} badge="Admin" home="/admin" groups={GROUPS} logoutAction="/admin/logout" />;
-}

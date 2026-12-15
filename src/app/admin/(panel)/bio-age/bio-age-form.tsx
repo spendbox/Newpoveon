@@ -96,7 +96,7 @@ export function BioAgeForm({ userId, dobGuess, defaultSex, today }: { userId: st
         <textarea name="notes" rows={2} maxLength={1000} className={`${aInput} mt-1 py-2`} placeholder="e.g. Your CRP was a little high. Please repeat in 3 months, when you're well." />
       </label>
 
-      <div className="rounded-xl bg-ink p-5 text-white" aria-live="polite">
+      <div className="rounded-2xl bg-[#161b22] p-5 text-white ring-1 ring-white/10" aria-live="polite">
         {preview.result ? (
           <>
             <p className="text-sm text-white/70">Biological age (preview)</p>
