@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { allow } from "@/lib/pove-call/limit";
 import { callOf } from "@/lib/pove-call/server";
 import { currentUser } from "@/lib/supabase/server";
+import { transcribe } from "@/lib/pove-call/voice";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -19,15 +20,7 @@ export async function POST(req: Request) {
   if (!(audio instanceof Blob) || audio.size < 800 || audio.size > 6_000_000) return NextResponse.json({ error: "I didn't catch that. Please try again." }, { status: 400 });
   const call = await callOf(u.id, id);
   if (!call || (call.status !== "paid" && call.status !== "active")) return NextResponse.json({ error: "This call has ended." }, { status: 400 });
-  const out = new FormData();
-  out.append("model_id", "scribe_v1");
-  out.append("tag_audio_events", "false");
-  out.append("file", audio, "speech.webm");
-  const r = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": key }, body: out }).catch(() => null);
-  if (!r?.ok) {
-    console.error("[dr-pove listen]", r?.status);
-    return NextResponse.json({ error: "I couldn't hear that. You can type instead." }, { status: 502 });
-  }
-  const d = (await r.json().catch(() => ({}))) as { text?: string };
-  return NextResponse.json({ text: String(d.text ?? "").trim() });
+  const text = await transcribe(audio);
+  if (text === null) return NextResponse.json({ error: "I couldn't hear that. You can type instead." }, { status: 502 });
+  return NextResponse.json({ text });
 }

@@ -8,12 +8,11 @@ const GROUPS: NavGroup[] = [
   { title: "Account", items: [["/account/edit", "My answers", "edit"], ["/account/settings", "Settings", "user"]] },
 ];
 
-/** The five places people go most, as a bar at the bottom of phone screens. The menu button at the top opens the rest. */
+/** The places people go most, as a bar at the bottom of phone screens, with Dr Pove as a big round button in the middle. Family is in the menu at the top. */
 const TABS: NavGroup["items"] = [
   ["/account", "Home", "home"],
   ["/account/tests", "Tests", "flask"],
   ["/account/results", "Results", "clipboard"],
-  ["/account/families", "Family", "family"],
   consultsOn ? ["/account/bookings", "Doctor", "stethoscope"] : ["/doctor", "Get help", "chat"],
 ];
 
@@ -21,5 +20,5 @@ const TABS: NavGroup["items"] = [
 const BARE = ["^/account/family/[^/]+/(check|adult)"];
 
 export function AccountNav({ email, appName, topBar = true }: { email: string; appName: string; topBar?: boolean }) {
-  return <SideNav email={email} appName={appName} home="/account" groups={GROUPS} tabs={TABS} menuTab={false} topBar={topBar} bareOnPhone={BARE} logoutAction="/auth/signout" />;
+  return <SideNav email={email} appName={appName} home="/account" groups={GROUPS} tabs={TABS} center={{ href: "/account/dr-pove", label: "Talk to Dr Pove" }} menuTab={false} topBar={topBar} bareOnPhone={BARE} logoutAction="/auth/signout" />;
 }

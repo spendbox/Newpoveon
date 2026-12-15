@@ -7,6 +7,7 @@ import { looksUrgent } from "@/lib/doctors/util";
 import { initializeTransaction, paystackConfigured, verifyTransaction } from "@/lib/paystack";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken } from "@/lib/tokens";
+import { patientContext } from "./context";
 import { SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
 import { asSummary, cleanUtterance, expired, MAX_TURNS, POVE_GREETING, secondsLeft, type SeeDoctor, type Summary, type Turn } from "./util";
 
@@ -84,7 +85,6 @@ export async function confirmCallPayment(reference: string, _source: "webhook" |
 
 /* ---------------------------------------------------------------- The conversation */
 
-const TurnReply = z.object({ say: z.string(), emergency: z.boolean(), wrap_up: z.boolean() });
 const SummarySchema = z.object({
   headline: z.string(), told_me: z.array(z.string()), may_be: z.array(z.string()), can_do: z.array(z.string()), warning_signs: z.array(z.string()), tests: z.array(z.string()),
   see_doctor: z.enum(["emergency", "soon", "routine", "not_needed"]), see_doctor_reason: z.string(), questions_for_doctor: z.array(z.string()),
@@ -93,47 +93,87 @@ const SummarySchema = z.object({
 /** The call opens with Dr Pove's greeting, so a short "connected" line comes first (the API wants a person to speak first). */
 const asMessages = (t: Turn[]) => [{ role: "user" as const, content: "(The call has connected.)" }, ...t.map((x) => ({ role: x.role, content: x.text }))];
 
-export async function takeTurn(call: Call, textRaw: string): Promise<{ say: string; emergency: boolean; done: boolean; secondsLeft: number }> {
+/** Checks before Dr Pove answers. Throws a message the patient can read if the call can't go on. */
+export function prepareTurn(call: Call, textRaw: string) {
   if (!aiConfigured()) throw new Error("Dr Pove isn't switched on yet.");
   if (call.status !== "paid" && call.status !== "active") throw new Error("This call has ended.");
   if (expired(call.started_at, call.minutes)) throw new Error("This call's time is up.");
   const text = cleanUtterance(textRaw);
   if (!text) throw new Error("I didn't catch that. Please try again.");
   if (call.transcript.length >= MAX_TURNS) throw new Error("This call has reached its limit.");
-  const startedAt = call.started_at ?? new Date().toISOString();
+  return { call, text, startedAt: call.started_at ?? new Date().toISOString() };
+}
+
+export type TurnEvent = { t: string } | { done: true; emergency: boolean; end: boolean; secondsLeft: number };
+
+/** Take the [EMERGENCY] / [END] tags off the reply, and hold back a tag that is still arriving. Exported for tests. */
+export function splitTags(full: string) {
+  const emergency = /\[EMERGENCY\]/.test(full), end = /\[END\]/.test(full);
+  let shown = full.replace(/\[(EMERGENCY|END)\]/g, "");
+  const partial = shown.match(/\[[A-Z]{0,9}$/);
+  if (partial) shown = shown.slice(0, partial.index);
+  return { shown, emergency, end };
+}
+
+/**
+ * One back-and-forth, streamed: Dr Pove's words arrive as he thinks of them, so the phone can start
+ * speaking the first sentence straight away. Fast mode first; if that stalls before any words, a
+ * normal-speed try. The patient always gets an answer, and never a guess.
+ */
+export async function* streamTurn(prep: ReturnType<typeof prepareTurn>): AsyncGenerator<TurnEvent> {
+  const { call, text, startedAt } = prep;
   const urgentHint = looksUrgent(text);
   const left = secondsLeft(startedAt, call.minutes);
   const transcript: Turn[] = [...call.transcript, { role: "user", text, at: new Date().toISOString() }];
+  const context = await patientContext(call.user_id, call.id).catch(() => "");
+  const note = turnNote({ minutesLeft: Math.max(1, Math.ceil(left / 60)), urgentHint });
 
-  // Speed: the same rules every turn (cached, so the AI doesn't re-read them), the per-turn note last,
-  // fast mode, and a time cap on each try so the patient always gets an answer well inside a minute.
-  const ask = (fast: boolean, timeout: number) => new Anthropic({ timeout, maxRetries: 0 }).beta.messages.parse({
-    model: MODEL, max_tokens: 500,
-    ...(fast ? { speed: "fast" as const } : {}),
-    cache_control: { type: "ephemeral" },
-    output_config: { effort: "low", format: betaZodOutputFormat(TurnReply) },
-    betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-    system: SYSTEM_PROMPT,
-    messages: [...asMessages(transcript), { role: "system" as const, content: turnNote({ minutesLeft: Math.max(1, Math.ceil(left / 60)), urgentHint }) }],
-  });
-  let reply: z.infer<typeof TurnReply> | null = null;
-  for (const [fast, timeout] of [[true, 18_000], [false, 22_000]] as const) {
+  let full = "", sent = 0;
+  for (const fast of [true, false]) {
+    if (sent) break;
+    const ac = new AbortController();
+    let timer = setTimeout(() => ac.abort(), fast ? 12_000 : 20_000); // until the first words
     try {
-      const msg = await ask(fast, timeout);
-      if (msg.stop_reason !== "refusal") reply = msg.parsed_output ?? null;
+      const stream = new Anthropic({ maxRetries: 0 }).beta.messages.stream({
+        model: MODEL, max_tokens: 500,
+        ...(fast ? { speed: "fast" as const } : {}),
+        cache_control: { type: "ephemeral" },
+        output_config: { effort: "low" },
+        betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+        system: [{ type: "text", text: SYSTEM_PROMPT }, ...(context ? [{ type: "text" as const, text: context, cache_control: { type: "ephemeral" as const } }] : [])],
+        messages: [...asMessages(transcript), { role: "system" as const, content: note }],
+      }, { signal: ac.signal });
+      for await (const ev of stream) {
+        if (ev.type !== "content_block_delta" || ev.delta.type !== "text_delta") continue;
+        full += ev.delta.text;
+        const { shown } = splitTags(full);
+        if (shown.length > sent) {
+          if (!sent) { clearTimeout(timer); timer = setTimeout(() => ac.abort(), 30_000); }
+          yield { t: shown.slice(sent) };
+          sent = shown.length;
+        }
+      }
+      const msg = await stream.finalMessage();
+      clearTimeout(timer);
+      if (msg.stop_reason === "refusal" && !sent) full = "";
       break;
-    } catch (e) { console.error(`[dr-pove turn${fast ? " fast" : ""}]`, (e as Error).message); }
+    } catch (e) {
+      clearTimeout(timer);
+      console.error(`[dr-pove turn${fast ? " fast" : ""}]`, (e as Error).message);
+    }
   }
-  if (!reply?.say) {
+
+  let { shown, emergency, end } = splitTags(full);
+  if (!shown.trim()) {
     // Never leave the patient hanging, and never guess: a safe fallback.
-    reply = urgentHint
-      ? { say: "What you describe could be serious. Please call 112 or go to the nearest hospital now.", emergency: true, wrap_up: true }
-      : { say: "I'm sorry, I had a problem hearing that. Could you say it again?", emergency: false, wrap_up: false };
-  }
-  const emergency = reply.emergency || (urgentHint && reply.say.includes("112"));
-  transcript.push({ role: "assistant", text: cleanUtterance(reply.say), at: new Date().toISOString() });
+    shown = urgentHint ? "What you describe could be serious. Please call 112 or go to the nearest hospital now." : "I'm sorry, I had a problem hearing that. Could you say it again?";
+    emergency = urgentHint; end = urgentHint;
+    yield { t: shown };
+  } else if (shown.length > sent) yield { t: shown.slice(sent) };
+  emergency = emergency || (urgentHint && shown.includes("112"));
+  transcript.push({ role: "assistant", text: cleanUtterance(shown), at: new Date().toISOString() });
   await db().from("dr_pove_calls").update({ transcript, status: "active", started_at: startedAt, urgent: call.urgent || emergency }).eq("id", call.id);
-  return { say: reply.say, emergency, done: reply.wrap_up || emergency, secondsLeft: left };
+  yield { done: true, emergency, end: end || emergency, secondsLeft: left };
 }
 
 /** Finish the call and write the summary the patient keeps. Safe to call twice. */
