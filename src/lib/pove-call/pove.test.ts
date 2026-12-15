@@ -30,3 +30,11 @@ describe("dr pove helpers", () => {
     expect(asSummary({ headline: "x", told_me: [] })).not.toBeNull();
   });
 });
+
+import clips from "../voice/dr-pove-voice.json";
+import { POVE_GREETING } from "./util";
+describe("dr pove greeting recording", () => {
+  it("matches the words Dr Pove says (re-record public/voice/dr-pove/greeting.mp3 if this fails)", () => {
+    expect(clips.greeting).toBe(POVE_GREETING);
+  });
+});
