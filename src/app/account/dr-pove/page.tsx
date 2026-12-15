@@ -3,15 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Pove } from "@/app/check/pove";
-import { SubmitButton } from "@/components/buttons";
 import { Icon } from "@/components/icons";
 import { DeleteCall } from "./delete-calls";
 import { aiConfigured, callSettings, callsOf, confirmTopup, creditOf, giveStarterMinutes, isTopupReference } from "@/lib/pove-call/server";
 import { AddMinutes } from "./add-minutes";
-import { minutesLeft, SEE_DOCTOR } from "@/lib/pove-call/util";
+import { StartCall } from "./start-call";
+import { SEE_DOCTOR } from "@/lib/pove-call/util";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getUser } from "../data";
-import { startCallAction } from "./actions";
 
 export const metadata: Metadata = { title: "Talk to Dr Pove", robots: { index: false } };
 const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -29,7 +28,7 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
   const starter = paid ? await giveStarterMinutes(user.id).catch(() => 0) : 0;
   const [calls, credit] = await Promise.all([callsOf(user.id).catch(() => []), creditOf(user.id).catch(() => 0)]);
   const on = aiConfigured();
-  const left = minutesLeft(credit);
+  const mins = Math.floor(credit / 60), secs = credit % 60;
   const ready = !paid || credit >= 60;
   return (
     <div className="mx-auto max-w-3xl">
@@ -51,35 +50,29 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
 
           <div className="flex items-end justify-between gap-3 rounded-[20px] bg-white/10 px-[18px] py-4">
             <div>
-              <p className="text-[13px] font-semibold text-white/75">{paid ? "Minutes left" : "Each call"}</p>
-              <p className="mt-0.5 font-display text-[52px] leading-none font-extrabold tabular-nums">{paid ? left : minutes}{!paid && <span className="ml-1.5 text-[18px] font-bold text-white/75">min, free</span>}</p>
+              <p className="text-[13px] font-semibold text-white/75">{paid ? "Time left" : "Each call"}</p>
+              {paid ? (
+                <p className="mt-0.5 flex items-baseline gap-1 font-display leading-none font-extrabold tabular-nums" aria-label={`${mins} minutes ${secs} seconds left`}>
+                  <span className="text-[46px]">{mins}</span><span className="mr-2 text-[17px] font-bold text-white/75">min</span>
+                  <span className="text-[46px]">{String(secs).padStart(2, "0")}</span><span className="text-[17px] font-bold text-white/75">sec</span>
+                </p>
+              ) : <p className="mt-0.5 font-display text-[52px] leading-none font-extrabold tabular-nums">{minutes}<span className="ml-1.5 text-[18px] font-bold text-white/75">min, free</span></p>}
               {starter > 0 && <p className="mt-2 inline-flex whitespace-nowrap rounded-full bg-[#FFD166] px-2.5 py-0.5 text-[12px] font-bold text-ink">{starter} free minutes added</p>}
             </div>
             <p className="mb-1.5 max-w-[130px] text-right text-[13px] leading-snug text-white/75">A consultation usually takes 5 to 10 minutes</p>
           </div>
 
-          <form action={startCallAction} className="flex flex-col gap-3">
-            <label className="flex cursor-pointer items-start gap-2.5 text-[13.5px] leading-snug text-white/85"><input type="checkbox" name="agree" className="mt-0.5 h-5 w-5 shrink-0 accent-[#FFD166]" /><span>I understand Dr Pove is an AI, not for emergencies, and that calls help improve it.</span></label>
+          <div className="flex flex-col gap-3">
             {ready
-              ? <SubmitButton disabled={!on} className="flex min-h-[56px] items-center justify-center gap-2.5 rounded-full bg-[#FFD166] px-6 text-[17px] font-bold text-ink transition hover:bg-[#ffc94a] disabled:opacity-50"><Icon name="phone" size={20} strokeWidth={2.4} />Start the call</SubmitButton>
+              ? <StartCall disabled={!on} />
               : <a href="#add" className="flex min-h-[56px] items-center justify-center gap-2.5 rounded-full bg-[#FFD166] px-6 text-[17px] font-bold text-ink"><Icon name="plus" size={20} strokeWidth={2.4} />Add minutes to start</a>}
             {!on && <p className="text-[13px] text-white/75">Dr Pove isn&apos;t switched on yet. Please check back soon.</p>}
-          </form>
+          </div>
         </section>
 
         <div className="mt-4 flex flex-col gap-4 lg:mt-0">
           {paid && on && <AddMinutes price={price} need={sp.need === "1"} />}
-          <details className="group rounded-[28px] border border-line bg-surface p-5 text-[14.5px] text-muted">
-            <summary className="flex min-h-[28px] cursor-pointer list-none items-center justify-between gap-2 font-semibold text-ink">Please understand<span aria-hidden className="text-[20px] leading-none transition group-open:rotate-45">+</span></summary>
-            <ul className="mt-2 list-disc pl-5">
-              <li>Dr Pove is an AI doctor model, trained to take your history and give health guidance. It is not a human doctor and cannot examine you.</li>
-              <li>It gives guidance, not a diagnosis. It never tells you to start, stop or change a medicine.</li>
-              <li>In an emergency (chest pain, trouble breathing, fainting, stroke signs, heavy bleeding), don&apos;t call Dr Pove. Call 112 or go to the nearest hospital.</li>
-              <li>Dr Pove reads your latest health check and your earlier calls with him, so his advice fits you.</li>
-              <li>{paid ? "You only use the minutes you talk for. What's left stays for your next call." : `Each call is up to ${minutes} minutes.`} You can talk or type. Find a quiet place.</li>
-              <li>Your call is saved as text. We use calls to keep improving Dr Pove, and our team may read them to check quality. Your name and contact details are never part of that.</li>
-            </ul>
-          </details>
+          {!paid && <p className="rounded-[28px] border border-line bg-surface p-5 text-[14.5px] text-muted">Each call is up to {minutes} minutes. You can talk or type. Find a quiet place.</p>}
         </div>
       </div>
 
