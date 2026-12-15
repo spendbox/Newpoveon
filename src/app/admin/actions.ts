@@ -1,4 +1,5 @@
 "use server";
+import { testEmail } from "@/lib/email";
 import { markPaidOut, setDoctorPercent } from "@/lib/doctors/card";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -442,4 +443,11 @@ export async function doctorPaidOutAction(f: FormData) {
   await requireAdmin();
   await markPaidOut(uuid(f, "id"));
   revalidatePath("/admin/doctors");
+}
+
+export async function testEmailAction(f: FormData) {
+  await requireAdmin();
+  const to = str(f, "to", 120).trim().toLowerCase();
+  const msg = /\S+@\S+\.\S+/.test(to) ? await testEmail(to) : "Please enter a valid email.";
+  redirect(`/admin/doctors?mail=${encodeURIComponent(msg)}`);
 }

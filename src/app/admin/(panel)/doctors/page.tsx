@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 import { SubmitButton } from "@/components/buttons";
 import { owedByDoctor } from "@/lib/doctors/card";
 import { emailOfUser, listDoctors } from "@/lib/doctors/server";
-import { addDoctorAction, doctorFeeAction, doctorPaidOutAction, doctorPercentAction, doctorStatusAction } from "../../actions";
+import { addDoctorAction, testEmailAction, doctorFeeAction, doctorPaidOutAction, doctorPercentAction, doctorStatusAction } from "../../actions";
 import { aBtn, aBtnQuiet, aInput, Badge, Card, H1 } from "../../ui";
 
 /** Doctors are added here by hand. They log in at /doctors with the email you enter. */
@@ -15,6 +15,12 @@ export default async function DoctorsAdmin({ searchParams }: { searchParams: Pro
       <H1 sub="Add a doctor by hand. They get an email and log in at /doctors, then invite their own patients.">Doctors</H1>
       {typeof sp.err === "string" && <p role="alert" className="mb-3 rounded-lg bg-act-bg px-3 py-2 text-sm font-semibold text-act-text">{sp.err}</p>}
       {sp.added === "1" && <p className="mb-3 rounded-lg bg-good-bg px-3 py-2 text-sm font-semibold text-good-text">Doctor added. We emailed them how to log in.</p>}
+      <Card className="mb-5">
+        <h2 className="mb-1 text-base font-semibold">Test that emails arrive</h2>
+        <p className="mb-3 text-sm text-muted">Login codes and invitations are sent by email. If someone says no code came, send a test here and read what it says.</p>
+        {typeof sp.mail === "string" && <p className="mb-3 rounded-lg bg-surface-2 px-3 py-2 text-sm font-semibold">{sp.mail}</p>}
+        <form action={testEmailAction} className="flex gap-2"><input name="to" type="email" required placeholder="Email to test" className={aInput} /><SubmitButton className={aBtn}>Send test</SubmitButton></form>
+      </Card>
       <Card className="mb-5">
         <h2 className="mb-3 text-base font-semibold">Add a doctor</h2>
         <form action={addDoctorAction} className="grid gap-3 sm:grid-cols-2">
