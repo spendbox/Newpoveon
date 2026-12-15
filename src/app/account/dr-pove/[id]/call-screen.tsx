@@ -56,7 +56,7 @@ export function CallScreen({ id, initial, secondsLeft, voice }: { id: string; in
   );
   const micIcon: IconName = c.muted || !c.hasMic ? "micOff" : "mic";
   const shell = (bg: string, children: ReactNode) => <div className={`fixed inset-0 z-[70] flex flex-col pt-[max(env(safe-area-inset-top),14px)] pb-[max(env(safe-area-inset-bottom),18px)] ${bg}`}>{children}</div>;
-  const foot = <p className={`mt-3 px-6 text-center text-[11px] text-subtle`}>Dr Pove is an AI doctor model, not a human doctor. Emergency? Call 112.</p>;
+  const foot = <p className={`mt-3 px-6 text-center text-[11px] text-subtle`}>An AI doctor model, not a human doctor. Calls help improve Dr Pove. Emergency? Call 112.</p>;
 
   return shell("bg-[linear-gradient(180deg,#eef3f9_0%,#e3f1eb_100%)] text-ink", <>
     <div className="flex items-center justify-between px-5">

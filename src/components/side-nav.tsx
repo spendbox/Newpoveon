@@ -12,8 +12,9 @@ export type NavGroup = { title: string; items: [href: string, label: string, ico
  * App menu: a sidebar on large screens, a hamburger with a slide-in drawer on phones.
  * Used by the admin area and by the signed-in dashboard.
  */
-export function SideNav({ email, appName, badge, home, groups, tabs, logoutAction, logoutLabel = "Log out", menuTab = true, topBar = true, bareOnPhone = [] }: {
+export function SideNav({ email, appName, badge, home, groups, tabs, center, logoutAction, logoutLabel = "Log out", menuTab = true, topBar = true, bareOnPhone = [] }: {
   email: string; appName: string; badge?: string; home: string; groups: NavGroup[]; tabs?: NavGroup["items"]; logoutAction: string; logoutLabel?: string;
+  /** A big round button in the middle of the bottom bar (Dr Pove). */ center?: { href: string; label: string };
   /** Adds a "Menu" button to the bottom bar. The top bar always has one. */ menuTab?: boolean;
   /** Show the phone top bar (pages that bring their own header turn it off). */ topBar?: boolean;
   /** Pages (regular expressions, as text) where the phone bars are hidden, such as the full-screen chat with Pove. */ bareOnPhone?: string[];
@@ -89,9 +90,9 @@ export function SideNav({ email, appName, badge, home, groups, tabs, logoutActio
       {tabs && !bare && (
         <nav aria-label="Main" className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 rounded-full border border-line bg-surface/95 p-1.5 shadow-[var(--shadow-md)] backdrop-blur md:hidden">
           <ul className="flex h-[52px] gap-1">
-            {tabs.map(([href, label, icon]) => {
+            {tabs.map(([href, label, icon], i) => {
               const on = isActive(href);
-              return (
+              const item = (
                 <li key={href} className={on ? "flex-[1.6]" : "flex-1"}>
                   <Link href={href} onClick={tap(href)} aria-current={on ? "page" : undefined} aria-label={on ? undefined : label} title={label}
                     className={`flex h-full items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors ${on ? "bg-ink text-white" : "text-muted active:bg-ground"}`}>
@@ -99,6 +100,16 @@ export function SideNav({ email, appName, badge, home, groups, tabs, logoutActio
                   </Link>
                 </li>
               );
+              if (!center || i !== Math.floor(tabs.length / 2)) return item;
+              return [
+                <li key={center.href} className="relative w-[76px] shrink-0">
+                  <Link href={center.href} onClick={tap(center.href)} aria-label={center.label} title={center.label}
+                    className="absolute -top-[24px] left-1/2 flex h-[72px] w-[72px] -translate-x-1/2 items-center justify-center rounded-full border-4 border-surface bg-[linear-gradient(160deg,#2FA88A,#16705C)] shadow-[0_10px_24px_-6px_rgba(22,112,92,0.7)] transition active:scale-95">
+                    <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full bg-surface"><PoveonMark size={36} /></span>
+                  </Link>
+                </li>,
+                item,
+              ];
             })}
             {menuTab && (
               <li className="flex-1">

@@ -32,7 +32,7 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
           </div>
         </div>
         <ul className="mt-5 flex flex-col gap-2 text-[15px]">
-          {["You talk. Dr Pove asks the right questions, like a clinic nurse would.", "You get clear guidance, and are told if you should see a real doctor and how soon.", "You keep a written summary you can show your doctor."].map((t) => (
+          {["You talk. Dr Pove asks the right questions, like a clinic nurse would.", "Dr Pove already knows your health check, and what you talked about before, so you can ask about your results too.", "You get clear guidance, and are told if you should see a real doctor and how soon.", "You keep a written summary you can show your doctor."].map((t) => (
             <li key={t} className="flex items-start gap-2"><Icon name="check" size={18} strokeWidth={2.5} className="mt-0.5 shrink-0" />{t}</li>
           ))}
         </ul>
@@ -49,11 +49,12 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
             <li>Dr Pove is an AI doctor model, trained to take your history and give health guidance. It is not a human doctor and cannot examine you.</li>
             <li>It gives guidance, not a diagnosis. It never tells you to start, stop or change a medicine.</li>
             <li>In an emergency (chest pain, trouble breathing, fainting, stroke signs, heavy bleeding), don&apos;t call Dr Pove. Call 112 or go to the nearest hospital.</li>
-            <li>Your call is saved as text. Our team may read it to check quality.</li>
+            <li>Dr Pove reads your latest health check and your earlier calls with him, so his advice fits you.</li>
+            <li>Your call is saved as text. We use calls to keep improving Dr Pove, and our team may read them to check quality. Your name and contact details are never part of that.</li>
           </ul>
         </div>
         <form action={startCallAction} className="mt-4 flex flex-col gap-3">
-          <label className="flex cursor-pointer items-start gap-3 text-[15px] leading-snug"><input type="checkbox" name="agree" className="mt-0.5 h-5 w-5 shrink-0" /><span>I understand Dr Pove is an AI and is not for emergencies.</span></label>
+          <label className="flex cursor-pointer items-start gap-3 text-[15px] leading-snug"><input type="checkbox" name="agree" className="mt-0.5 h-5 w-5 shrink-0" /><span>I understand Dr Pove is an AI and is not for emergencies, and that calls are used to keep improving it.</span></label>
           <SubmitButton disabled={!on} className="flex min-h-[56px] items-center justify-center gap-2 rounded-full bg-ink px-6 text-[17px] font-semibold text-white disabled:opacity-50"><Icon name="phone" size={20} strokeWidth={2.2} />{price === 0 ? "Start the call" : `Pay ₦${price.toLocaleString("en-NG")} and call`}</SubmitButton>
           {!on && <p className="text-[13.5px] text-muted">Dr Pove isn&apos;t switched on yet. Please check back soon.</p>}
         </form>

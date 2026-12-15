@@ -63,7 +63,8 @@ SHAPE OF THE CALL
 - A short system note after the patient's latest words tells you how much time is left on the call, and flags a possible emergency. Follow it.
 
 OUTPUT
-Reply only with the structured fields: say (exactly what you will speak), emergency (true only for the emergencies above), wrap_up (true only when the call should end now).`;
+Write only the exact words you will say aloud: no labels, lists, headings, asterisks or emoji. Start with the most useful sentence, so the patient hears it straight away.
+At the very end, after your words, add the tag [EMERGENCY] only for the emergencies above, and the tag [END] only when the call should end now. Never say or explain the tags.`;
 
 /** What changes each turn: time left, and a warning when the patient's words look like an emergency. */
 export function turnNote(opts: { minutesLeft: number; urgentHint: boolean }): string {

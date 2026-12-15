@@ -39,3 +39,34 @@ describe("dr pove greeting recording", () => {
     expect(clips.greeting).toBe(POVE_GREETING);
   });
 });
+
+import { takeSentences, forSpeech } from "./util";
+import { splitTags } from "./server";
+import { resultsLines } from "./context";
+
+describe("fast replies", () => {
+  it("speaks whole sentences as soon as they arrive", () => {
+    expect(takeSentences("I see. How long has")).toEqual({ out: ["I see."], rest: "How long has" });
+    expect(takeSentences("How long has it hurt?")).toEqual({ out: [], rest: "How long has it hurt?" });
+    expect(takeSentences("How long has it hurt?", true)).toEqual({ out: ["How long has it hurt?"], rest: "" });
+    expect(takeSentences("Okay. Thank you for that. Next")).toEqual({ out: ["Okay. Thank you for that."], rest: "Next" });
+  });
+  it("takes the tags off and holds back a tag still arriving", () => {
+    expect(splitTags("Call 112 now. [EMERGENCY] [END]")).toEqual({ shown: "Call 112 now.  ", emergency: true, end: true });
+    expect(splitTags("Please go now. [EMER").shown).toBe("Please go now. ");
+    expect(splitTags("All good.").emergency).toBe(false);
+  });
+  it("says 112 as one one two", () => {
+    expect(forSpeech("call 112 now")).toBe("call one-one-two now");
+    expect(forSpeech("Poveon")).toBe("Pov-eon");
+  });
+});
+
+describe("what Dr Pove knows", () => {
+  it("reads health check results as plain lines", () => {
+    const lines = resultsLines({ version: 1, age: 45, sex: "male", heart: null, heartNote: null, reminders: [], selfHarmFlag: false,
+      cards: [{ id: "bp", topic: "Blood pressure", status: "act", value: "152/96", summary: "High.", basis: "", next: {} as never, sensitive: false }] } as never);
+    expect(lines[0]).toBe("Age 45, male.");
+    expect(lines[1]).toContain("Blood pressure: 152/96, needs action");
+  });
+});

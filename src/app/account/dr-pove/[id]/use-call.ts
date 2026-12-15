@@ -2,12 +2,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "@/lib/router";
 import clips from "@/lib/voice/dr-pove-voice.json";
-import type { Turn } from "@/lib/pove-call/util";
+import { takeSentences, type Turn } from "@/lib/pove-call/util";
 
 export type Phase = "ready" | "ringing" | "idle" | "listening" | "thinking" | "speaking" | "ending";
 const VOICE_LEVEL = 0.035; // how loud counts as speech
-const PAUSE_MS = 1200; // this much quiet after speech means "I'm done"
+const PAUSE_MS = 700; // this much quiet after speech means "I'm done"
 const GREETING_CLIP = "/voice/dr-pove/greeting.mp3";
+const ACK_CLIPS = clips.acks.map((_, i) => `/voice/dr-pove/ack-${i}.mp3`);
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
 
 type Rec = { start(): void; abort(): void; lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null };
 const browserRecognizer = (): (new () => Rec) | null => {
@@ -53,28 +56,80 @@ export function useCall({ id, initial, secondsLeft, serverVoice }: { id: string;
   const play = useCallback((src: string) => new Promise<boolean>((resolve) => {
     const a = (audio.current ??= new Audio());
     let started = false;
-    a.onplaying = () => { started = true; };
+    a.onplaying = () => { started = true; if (phaseRef.current === "thinking") setPhase("speaking"); };
     a.onended = () => resolve(true); a.onerror = () => resolve(started);
     a.src = src;
     a.play().catch(() => resolve(false));
   }), []);
+  const synth = useCallback((text: string) => new Promise<void>((resolve) => {
+    if (!("speechSynthesis" in window)) return resolve();
+    const u = new SpeechSynthesisUtterance(text.replace(/\b112\b/g, "1 1 2"));
+    u.lang = "en-GB"; u.onstart = () => setPhase((p) => (p === "thinking" ? "speaking" : p)); u.onend = () => resolve(); u.onerror = () => resolve();
+    window.speechSynthesis.speak(u);
+  }), []);
+  const speakJob = useRef({ cancelled: false });
+  const lastAck = useRef(-1);
+
+  /**
+   * Dr Pove's reply, spoken sentence by sentence as the words arrive: the first sentence plays while the
+   * rest is still being written, and the next sentence's audio is fetched while the current one plays.
+   */
+  const startSpeaker = useCallback(() => {
+    speakJob.current.cancelled = true;
+    const job = { cancelled: false };
+    speakJob.current = job;
+    let chain: Promise<void> = Promise.resolve();
+    let prev = "";
+    let queued = 0; // clips waiting or playing
+    const then = (f: () => Promise<unknown> | unknown) => { queued++; chain = chain.then(async () => { try { await f(); } finally { queued--; } }); };
+    const url = (t: string, p: string) => `/api/dr-pove/speak?text=${encodeURIComponent(t)}${p ? `&prev=${encodeURIComponent(p)}` : ""}`;
+    return {
+      /** "Okay." / "Mm-hmm." the moment they stop talking, so it never feels silent. */
+      ack() {
+        if (!soundRef.current) return;
+        let i = Math.floor(Math.random() * ACK_CLIPS.length);
+        if (i === lastAck.current) i = (i + 1) % ACK_CLIPS.length;
+        lastAck.current = i;
+        then(async () => { if (!job.cancelled) await play(ACK_CLIPS[i]); });
+      },
+      add(sentence: string) {
+        if (!soundRef.current) { then(() => (job.cancelled ? undefined : wait(Math.min(6000, 400 + sentence.length * 55)))); return; }
+        if (!serverVoice) { then(() => (job.cancelled ? undefined : synth(sentence))); return; }
+        // Nothing playing: stream it straight into the player. Something playing: download it meanwhile.
+        const src = url(sentence, prev);
+        const ready: Promise<string> = queued === 0 ? Promise.resolve(src)
+          : fetch(src).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => URL.createObjectURL(b)).catch(() => src);
+        prev = sentence;
+        then(async () => {
+          if (job.cancelled) return;
+          const s = await ready;
+          const ok = await play(s);
+          if (s.startsWith("blob:")) URL.revokeObjectURL(s);
+          if (!ok && !job.cancelled) await synth(sentence);
+        });
+      },
+      done: () => chain,
+      cancel() { job.cancelled = true; audio.current?.pause(); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); },
+    };
+  }, [serverVoice, play, synth]);
+
+  /** The greeting (a recorded clip) or any single line. */
   const speak = useCallback(async (text: string) => {
     setPhase("speaking");
     try {
-      if (!soundRef.current) { await new Promise((r) => setTimeout(r, Math.min(5000, 600 + text.length * 35))); return; }
-      if (text === clips.greeting) { await play(GREETING_CLIP); return; }
-      if (serverVoice) {
-        // Streamed: playback starts as soon as the first sound arrives. If it fails, the phone's voice reads it.
-        if (await play(`/api/dr-pove/speak?text=${encodeURIComponent(text)}`)) return;
-      }
-      if ("speechSynthesis" in window) await new Promise<void>((resolve) => { const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.onend = () => resolve(); u.onerror = () => resolve(); window.speechSynthesis.speak(u); });
+      if (!soundRef.current) { await wait(Math.min(5000, 600 + text.length * 35)); return; }
+      if (text === clips.greeting && (await play(GREETING_CLIP))) return;
+      const sp = startSpeaker();
+      for (const x of takeSentences(text, true).out) sp.add(x);
+      await sp.done();
     } finally { setPhase((p) => (p === "speaking" ? "idle" : p)); }
-  }, [serverVoice, play]);
+  }, [play, startSpeaker]);
 
   /* ------------------------------------------------ Ending */
   const stopListening = useCallback(() => { listenId.current++; try { recog.current?.abort(); } catch { /* already stopped */ } recog.current = null; setLevel(0); }, []);
   const stopEverything = useCallback(() => {
     stopListening();
+    speakJob.current.cancelled = true;
     audio.current?.pause();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     stream.current?.getTracks().forEach((t) => t.stop());
@@ -102,26 +157,64 @@ export function useCall({ id, initial, secondsLeft, serverVoice }: { id: string;
   useEffect(() => { if (left === 0 && running) void finish(); }, [left, running, finish]);
 
   /* ------------------------------------------------ Talking to the server */
-  const send = useCallback(async (textRaw: string) => {
-    const text = textRaw.trim();
-    if (!text || ending.current) return;
+  /** Send what they said (typed or heard words, or a recording) and speak the answer as it streams in. */
+  const send = useCallback(async (input: string | Blob) => {
+    if (ending.current) return;
+    const recording = typeof input !== "string";
+    const text = recording ? "" : input.trim();
+    if (!recording && !text) return;
     stopListening();
     setError(null);
-    setTurns((t) => [...t, { role: "user", text, at: new Date().toISOString() }]);
+    const at = () => new Date().toISOString();
+    if (!recording) setTurns((t) => [...t, { role: "user", text, at: at() }]);
     setPhase("thinking");
-    const r = await fetch("/api/dr-pove/turn", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, text }) }).catch(() => null);
-    const d = r ? await r.json().catch(() => ({})) : {};
-    if (!r?.ok) {
+    const sp = startSpeaker();
+    sp.ack();
+    let body: BodyInit, headers: HeadersInit | undefined;
+    if (recording) { const f = new FormData(); f.append("audio", input, "speech.webm"); f.append("id", id); body = f; }
+    else { body = JSON.stringify({ id, text }); headers = { "content-type": "application/json" }; }
+    const r = await fetch("/api/dr-pove/turn", { method: "POST", headers, body }).catch(() => null);
+    if (!r?.ok || !r.body) {
+      const d = r ? await r.json().catch(() => ({})) : {};
+      sp.cancel();
       setPhase("idle");
       setError(d.error ?? "Something went wrong. Please try again.");
       if (r?.status === 400 && /ended|time is up|limit/i.test(d.error ?? "")) void finish();
       return;
     }
-    setTurns((t) => [...t, { role: "assistant", text: d.say, at: new Date().toISOString() }]);
-    if (d.emergency) setEmergency(true);
-    await speak(d.say);
-    if (d.done) void finish();
-  }, [id, speak, finish, stopListening]);
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let lines = "", reply = "", pending = "", started = false;
+    let info: { emergency?: boolean; end?: boolean } = {};
+    for (;;) {
+      const { value, done } = await reader.read().catch(() => ({ value: undefined, done: true }));
+      if (value) lines += dec.decode(value, { stream: true });
+      let nl;
+      while ((nl = lines.indexOf("\n")) >= 0) {
+        const line = lines.slice(0, nl); lines = lines.slice(nl + 1);
+        let ev: { heard?: string; t?: string; done?: boolean; emergency?: boolean; end?: boolean };
+        try { ev = JSON.parse(line); } catch { continue; }
+        if (ev.heard) setTurns((t) => [...t, { role: "user", text: ev.heard!, at: at() }]);
+        if (ev.t) {
+          reply += ev.t;
+          const shown = reply;
+          setTurns((t) => (started ? [...t.slice(0, -1), { role: "assistant", text: shown, at: t[t.length - 1].at }] : [...t, { role: "assistant", text: shown, at: at() }]));
+          started = true;
+          const { out, rest } = takeSentences(pending + ev.t);
+          pending = rest;
+          out.forEach((x) => sp.add(x));
+        }
+        if (ev.done) info = ev;
+      }
+      if (done) break;
+    }
+    takeSentences(pending, true).out.forEach((x) => sp.add(x));
+    if (info.emergency) setEmergency(true);
+    if (!started) { sp.cancel(); setPhase("idle"); setError("Something went wrong. Please try again."); return; }
+    await sp.done();
+    setPhase((p) => (p === "speaking" || p === "thinking" ? "idle" : p));
+    if (info.end) void finish();
+  }, [id, startSpeaker, finish, stopListening]);
 
   /* ------------------------------------------------ Listening */
   // With the ElevenLabs key: record, notice when they stop talking, then turn it into text on the server.
@@ -155,16 +248,10 @@ export function useCall({ id, initial, secondsLeft, serverVoice }: { id: string;
       if (my !== listenId.current) return;
       setLevel(0);
       if (!talked) { void listenRef.current(); return; } // nobody spoke: keep waiting
-      setPhase("thinking");
-      const form = new FormData();
-      form.append("audio", new Blob(chunks, { type: rec.mimeType || "audio/webm" }), "speech.webm");
-      form.append("id", id);
-      const r = await fetch("/api/dr-pove/listen", { method: "POST", body: form }).catch(() => null);
-      const d = r ? await r.json().catch(() => ({})) : {};
-      if (!r?.ok || !d.text) { setError("I didn't catch that. Please say it again."); setPhase("idle"); return; }
-      await send(d.text);
+      // One trip: the recording goes with the turn, and the reply streams back.
+      await send(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
     }, 100);
-  }, [id, send]);
+  }, [send]);
 
   // Without the key: the phone's own speech recognition (Chrome on Android, Safari on iPhone).
   const listenBrowser = useCallback(() => {
