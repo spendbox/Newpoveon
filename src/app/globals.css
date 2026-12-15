@@ -318,3 +318,11 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 .bm-bubble:hover .bm-ring { stroke: var(--color-line-strong); }
 .bm-bubble:focus-visible .bm-ring, .bm-pop:focus-visible circle:nth-of-type(2) { stroke: var(--color-ink); stroke-width: 3; }
 .bm-pop { outline: none; }
+
+/* Dr Pove "Add minutes" slider: ink fill, yellow-ringed thumb. */
+.pv-mins { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; margin: 0; cursor: pointer; position: relative; }
+.pv-mins::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: transparent; }
+.pv-mins::-moz-range-track { height: 10px; border-radius: 99px; background: transparent; }
+.pv-mins::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -11px; border-radius: 50%; background: var(--color-ink); border: 4px solid #ffd166; box-shadow: 0 2px 8px rgba(0,0,0,.25); transition: transform .15s; }
+.pv-mins:active::-webkit-slider-thumb { transform: scale(1.12); }
+.pv-mins::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--color-ink); border: 4px solid #ffd166; box-shadow: 0 2px 8px rgba(0,0,0,.25); }

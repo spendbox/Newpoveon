@@ -3,9 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Icon } from "@/components/icons";
-import { callOf, callSummary, creditOf, confirmCallPayment, isCallReference, voiceConfigured } from "@/lib/pove-call/server";
-import { clockStart, planItems, resumeLeft, secondsLeft, SEE_DOCTOR } from "@/lib/pove-call/util";
-import { ResumeCall } from "../resume-call";
+import { callOf, callSummary, confirmCallPayment, isCallReference, voiceConfigured } from "@/lib/pove-call/server";
+import { planItems, secondsLeft, SEE_DOCTOR } from "@/lib/pove-call/util";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getUser } from "../../data";
 import { CallLauncher } from "./call-launcher";
@@ -45,13 +44,11 @@ export default async function CallPage({ params, searchParams }: { params: Promi
   if (call.status === "ended") {
     const s = callSummary(call);
     const sd = call.see_doctor ? SEE_DOCTOR[call.see_doctor] : null;
-    const left = resumeLeft(call, undefined, call.credit ? await creditOf(user.id).catch(() => 0) : null);
     return (
       <div className="max-w-3xl">
         <Link href="/account/dr-pove" className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> Dr Pove</Link>
         <h1 className="text-[28px] leading-tight font-bold">{s?.headline || "Your call with Dr Pove"}</h1>
         {sd && <p className={`mt-3 rounded-[var(--radius-md)] px-4 py-3 text-[16px] font-bold ${tone[sd.tone]}`}>{sd.label}{s?.see_doctor_reason ? <span className="mt-1 block text-[14.5px] font-medium">{s.see_doctor_reason}</span> : null}</p>}
-        {left !== null && <ResumeCall id={call.id} left={left} credit={!!call.credit} className="mt-4" />}
         {!s ? <p className="mt-4 rounded-[var(--radius-lg)] bg-surface p-5 text-[15px] text-muted">The call was too short to write a summary.</p> : (
           <div className="mt-4 flex flex-col gap-3">
             {(() => {
@@ -78,10 +75,10 @@ export default async function CallPage({ params, searchParams }: { params: Promi
           </div>
         )}
         <p className="mt-4 text-[12.5px] text-subtle">Dr Pove is an AI. This is guidance, not a diagnosis, and it does not replace seeing a doctor. It never advises starting, stopping or changing a medicine. In an emergency call 112.</p>
-        {left === null && <Link href="/account/dr-pove" className="mt-4 inline-flex min-h-[48px] items-center rounded-full border border-line-strong px-6 font-semibold">Call again</Link>}
+        <Link href="/account/dr-pove" className="mt-4 inline-flex min-h-[48px] items-center rounded-full border border-line-strong px-6 font-semibold">Call again</Link>
       </div>
     );
   }
 
-  return <CallLauncher id={call.id} initial={call.transcript} secondsLeft={secondsLeft(clockStart(call.started_at, call.transcript), call.minutes)} voice={voiceConfigured()} />;
+  return <CallLauncher id={call.id} initial={call.transcript} secondsLeft={secondsLeft(call.started_at, call.minutes)} voice={voiceConfigured()} />;
 }

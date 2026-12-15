@@ -113,54 +113,28 @@ describe("Dr Pove plan", () => {
   });
 });
 
-import { clockStart, resumeLeft, usedSeconds, welcomeBackLine } from "./util";
-describe("carrying on a call that stopped early", () => {
+import { minutesLeft, topupMinutes, usedSeconds } from "./util";
+describe("minutes for calls", () => {
   const T0 = Date.parse("2026-12-15T10:00:00Z");
   const at = (min: number) => new Date(T0 + min * 60_000).toISOString();
-  const call = (p: Partial<Parameters<typeof resumeLeft>[0]> = {}) => ({
+  const call = (p: Partial<Parameters<typeof usedSeconds>[0]> = {}) => ({
     status: "ended", minutes: 15, started_at: at(0), ended_at: at(6),
     transcript: [{ role: "assistant" as const, text: "Hello", at: at(0) }, { role: "user" as const, text: "Headache", at: at(4) }, { role: "assistant" as const, text: "Bye", at: at(5) }], ...p,
   });
-  it("keeps the time not used", () => {
+  it("charges only the time talked", () => {
     expect(usedSeconds(call(), T0 + 3600_000)).toBe(360);
-    expect(resumeLeft(call(), T0 + 3600_000)).toBe(540);
   });
   it("doesn't count time after the last words, past a minute", () => {
     expect(usedSeconds(call({ ended_at: at(14) }), T0 + 3600_000)).toBe(360);
   });
-  it("offers nothing when the time is used up, or after 7 days, or before anyone spoke", () => {
-    expect(resumeLeft(call({ ended_at: at(15), transcript: [...call().transcript, { role: "user", text: "x", at: at(14.5) }] }), T0 + 3600_000)).toBeNull();
-    expect(resumeLeft(call(), T0 + 8 * 86_400_000)).toBeNull();
-    expect(resumeLeft(call({ transcript: [{ role: "assistant", text: "Hello", at: at(0) }] }), T0 + 3600_000)).toBeNull();
+  it("charges nothing for a call that never started", () => {
+    expect(usedSeconds(call({ status: "paid", started_at: null, ended_at: null }))).toBe(0);
   });
-  it("treats an open call nobody spoke on for 5 minutes as stopped, but not a live one", () => {
-    expect(resumeLeft(call({ status: "active", ended_at: null }), T0 + 7 * 60_000)).toBeNull();
-    expect(resumeLeft(call({ status: "active", ended_at: null }), T0 + 11 * 60_000)).toBe(540);
+  it("sells 5 to 60 whole minutes", () => {
+    expect([5, 10, 60, "12"].map(topupMinutes)).toEqual([5, 10, 60, 12]);
+    expect([4, 61, 7.5, NaN, "x", null].map(topupMinutes)).toEqual([null, null, null, null, null, null]);
   });
-  it("gives a paid call that never started its full time", () => {
-    expect(resumeLeft(call({ status: "paid", started_at: null, ended_at: null }))).toBe(900);
-  });
-  it("starts the clock again only when the patient speaks after welcome back", () => {
-    const t = [...call().transcript, { role: "assistant" as const, text: welcomeBackLine(540), at: at(60) }];
-    expect(clockStart(at(54), t, T0 + 63 * 60_000)).toBe(at(57));
-    expect(clockStart(at(54), call().transcript)).toBe(at(54));
-  });
-});
-
-import { blockLabel, timeText } from "./util";
-describe("call time", () => {
-  const T0 = Date.parse("2026-12-15T10:00:00Z");
-  const at = (min: number) => new Date(T0 + min * 60_000).toISOString();
-  const c = { status: "ended", minutes: 30, started_at: at(0), ended_at: at(6), credit: true, transcript: [{ role: "user" as const, text: "Hi", at: at(5) }] };
-  it("lets a call paid from call time carry on for as long as there's time", () => {
-    expect(resumeLeft(c, T0 + 3600_000, 1200)).toBe(1200);
-    expect(resumeLeft(c, T0 + 3600_000, 30)).toBeNull();
-    expect(resumeLeft({ ...c, status: "paid", started_at: null }, T0, 900)).toBe(900);
-  });
-  it("sells 15-minute blocks and says time plainly", () => {
-    expect([1, 2, 4].map(blockLabel)).toEqual(["15 minutes", "30 minutes", "1 hour"]);
-    expect(timeText(23 * 60 + 10)).toBe("23 minutes");
-    expect(timeText(65 * 60)).toBe("1 hour 5 minutes");
-    expect(timeText(40)).toBe("40 seconds");
+  it("shows whole minutes left", () => {
+    expect([0, 59, 60, 725, -5].map(minutesLeft)).toEqual([0, 0, 1, 12, 0]);
   });
 });
