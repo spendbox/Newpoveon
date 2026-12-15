@@ -153,6 +153,8 @@ export async function confirmTopup(reference: string): Promise<{ status: "paid" 
 }
 
 /** Take the time a call has used so far off the person's call time. */
+const lastSaid = (t: Turn[]) => Math.max(0, ...(t ?? []).map((x) => Date.parse(x.at) || 0));
+
 async function chargeCall(call: Call, used: number) {
   if (!call.credit) return;
   const { error } = await db().rpc("pove_charge", { p_call: call.id, p_used: Math.max(0, Math.round(used)) });
@@ -171,8 +173,17 @@ export async function startCall(user: { id: string; email: string }): Promise<{ 
   if (free) row = { minutes, amount_kobo: 0 };
   else {
     if (!(await creditReady())) throw new Error("Calls with Dr Pove aren't ready yet. Please try again later.");
+    // A call already going (another tab, or tapped twice): go back to it, so the same minutes
+    // can't be used by two calls at once. A started call is "live" until 3 minutes after the last words.
+    const { data: open } = await db().from("dr_pove_calls").select("id, status, transcript").eq("user_id", user.id).eq("credit", true)
+      .in("status", ["paid", "active"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
     const left = await creditOf(user.id);
+    if (open?.status === "active" && Date.now() - lastSaid(open.transcript as Turn[]) < 3 * 60_000) return { id: open.id };
     if (left < 60) return { id: "", needTime: true };
+    if (open?.status === "paid") {
+      await db().from("dr_pove_calls").update({ minutes: Math.floor(left / 60), transcript: opening() }).eq("id", open.id);
+      return { id: open.id };
+    }
     row = { minutes: Math.max(1, Math.floor(left / 60)), amount_kobo: 0, credit: true };
   }
   const { data, error } = await db().from("dr_pove_calls").insert({
