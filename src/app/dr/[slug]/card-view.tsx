@@ -81,7 +81,7 @@ export function CardView({ slug, doctor, state, linkId }: { slug: string; doctor
         {[
           { icon: "chat" as const, t: "Message your doctor", d: "Type what is wrong, ask a question, or request an appointment." },
           { icon: "shield" as const, t: "You stay in charge", d: "Share your health check only if you want to. Stop any time." },
-          { icon: "heart" as const, t: "Free to join", d: doctor.fee ? "You only pay if you book a consultation, and you are asked first." : "No cost to join." },
+          { icon: "check" as const, t: "Free to join", d: doctor.fee ? "You only pay if you book a consultation, and you are asked first." : "No cost to join." },
         ].map((x, i) => (
           <motion.li key={x.t} {...rise(5 + i)} className="flex items-start gap-3 rounded-[var(--radius-lg)] border border-line bg-surface p-4">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-brand"><Icon name={x.icon} size={20} strokeWidth={2} /></span>
