@@ -100,6 +100,50 @@ export function secondsLeft(startedAt: string | null, minutes: number, now = Dat
 }
 export const expired = (startedAt: string | null, minutes: number, now = Date.now()) => !!startedAt && now > new Date(startedAt).getTime() + minutes * 60_000 + 60_000;
 
+/* Picking a call up again. Every call is a full CALL_MINUTES. If it ends early, the time left is kept
+ * and the patient can carry on the same call, free, within RESUME_DAYS. */
+export const CALL_MINUTES = 15;
+export const RESUME_DAYS = 7;
+const MIN_LEFT = 60; // less than a minute left isn't worth offering
+const STALE = 5 * 60_000; // an open call nobody has spoken on for 5 minutes counts as stopped
+
+type CallTime = { status: string; minutes: number; started_at: string | null; ended_at: string | null; transcript: Turn[] };
+const lastAt = (t: Turn[]) => Math.max(0, ...t.map((x) => Date.parse(x.at) || 0));
+
+/** Seconds of the call used so far: from the start to the last thing said (a minute after it at most). */
+export function usedSeconds(c: CallTime, now = Date.now()): number {
+  if (!c.started_at) return 0;
+  const start = Date.parse(c.started_at);
+  const stop = Math.min(c.ended_at ? Date.parse(c.ended_at) : now, (lastAt(c.transcript) || start) + 60_000, now);
+  return Math.min(c.minutes * 60, Math.max(0, Math.round((stop - start) / 1000)));
+}
+
+/** Seconds a stopped call still has, if it can be picked up again; otherwise null. */
+export function resumeLeft(c: CallTime, now = Date.now()): number | null {
+  if (c.status === "paid") return c.minutes * 60; // paid for, never started
+  const stopped = c.status === "ended" || (c.status === "active" && now - lastAt(c.transcript) > STALE);
+  if (!stopped || !c.started_at || !c.transcript.some((x) => x.role === "user")) return null;
+  if (now - (lastAt(c.transcript) || Date.parse(c.started_at)) > RESUME_DAYS * 86_400_000) return null;
+  const left = c.minutes * 60 - usedSeconds(c, now);
+  return left >= MIN_LEFT ? left : null;
+}
+
+export const WELCOME_BACK = "Welcome back.";
+export const isWelcomeBack = (t: string | undefined) => !!t?.startsWith(WELCOME_BACK);
+/** When the call's clock counts from. Just picked up again (welcome back is the last thing said), the
+ * clock waits for the patient: the time since "Continue" was tapped doesn't count. */
+export function clockStart(startedAt: string | null, transcript: Turn[], now = Date.now()): string | null {
+  const back = transcript[transcript.length - 1];
+  if (!startedAt || !isWelcomeBack(back?.text)) return startedAt;
+  return new Date(Date.parse(startedAt) + Math.max(0, now - Date.parse(back.at))).toISOString();
+}
+
+/** What Dr Pove says when a stopped call is picked up again. */
+export const welcomeBackLine = (secs: number) => {
+  const m = Math.max(1, Math.floor(secs / 60));
+  return `${WELCOME_BACK} Let's carry on from where we stopped. You have about ${m} minute${m === 1 ? "" : "s"} left on this call. How are things now, and what would you like to ask?`;
+};
+
 export const asSummary = (x: unknown): Summary | null => {
   const s = x as Summary | null;
   return s && typeof s === "object" && typeof s.headline === "string" && Array.isArray(s.told_me) ? s : null;

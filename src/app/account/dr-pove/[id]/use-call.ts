@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "@/lib/router";
 import clips from "@/lib/voice/dr-pove-voice.json";
-import { takeSentences, type Turn } from "@/lib/pove-call/util";
+import { isWelcomeBack, takeSentences, type Turn } from "@/lib/pove-call/util";
 
 export type Phase = "ready" | "ringing" | "idle" | "listening" | "thinking" | "speaking" | "ending";
 const VOICE_LEVEL = 0.035; // how loud counts as speech
@@ -29,7 +29,8 @@ export type CallControls = ReturnType<typeof useCall>;
 export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id: string; initial: Turn[]; secondsLeft: number; serverVoice: boolean; onEnded?: () => void }) {
   const router = useRouter();
   const [turns, setTurns] = useState<Turn[]>(initial);
-  const [phase, setPhase] = useState<Phase>(initial.length > 1 ? "idle" : "ready");
+  // A new call, or one just picked up again, starts with the "Place call" tap; Dr Pove then speaks first.
+  const [phase, setPhase] = useState<Phase>(initial.length > 1 && !isWelcomeBack(initial[initial.length - 1]?.text) ? "idle" : "ready");
   const [left, setLeft] = useState(secondsLeft);
   const [error, setError] = useState<string | null>(null);
   const [emergency, setEmergency] = useState(false);
@@ -380,7 +381,7 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
     const ok = await connectMic();
     if (!ok) setTyping(true);
     await new Promise((r) => setTimeout(r, 1800));
-    await speak(initial[0]?.text ?? "");
+    await speak([...initial].reverse().find((t) => t.role === "assistant")?.text ?? "");
   }
   async function toggleMute() {
     if (!hasMic) { setError(null); if (await connectMic()) setMuted(false); return; }

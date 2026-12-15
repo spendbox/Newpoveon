@@ -9,7 +9,7 @@ import { listMembers } from "@/lib/family/server";
 import { RELATION_LABEL } from "@/lib/family/members";
 import { lagosDate } from "@/lib/checklist";
 import { applyEdits, questionCatalog } from "./answer-edits";
-import { addTasks, hasTasksForCall } from "./tasks";
+import { addTasks, clearOpenTasksOfCall, hasTasksForCall } from "./tasks";
 import { tasksFromSummary, type SeeDoctor, type Summary } from "./util";
 
 /**
@@ -73,7 +73,9 @@ export async function applyCallActions(userId: string, callId: string, s: Summar
     if (changed.length) done.push(`Updated your health check: ${changed.join("; ")}.`);
     const drafts = tasksFromSummary(s, seeDoctor);
     if (skipped.length) drafts.push({ title: "Finish updating your health check answers", body: null, detail: "A change you asked for opens new questions only you can answer.", href: "/account/edit", person: null, repeat: "week", source: "request" });
-    if (drafts.length && !(await hasTasksForCall(callId))) {
+    // A call that was picked up again ends twice: its untouched items make way for the new plan.
+    await clearOpenTasksOfCall(userId, callId);
+    if (drafts.length) {
       const n = await addTasks(userId, callId, drafts, start, Number(s.plan_days) || 7);
       if (n) done.push(`Added ${n} item${n === 1 ? "" : "s"} to your checklist on Home.`);
     }

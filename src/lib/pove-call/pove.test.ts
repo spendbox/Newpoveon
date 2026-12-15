@@ -112,3 +112,37 @@ describe("Dr Pove plan", () => {
     expect(PLAN_KEY.test("x; drop")).toBe(false);
   });
 });
+
+import { clockStart, resumeLeft, usedSeconds, welcomeBackLine } from "./util";
+describe("carrying on a call that stopped early", () => {
+  const T0 = Date.parse("2026-12-15T10:00:00Z");
+  const at = (min: number) => new Date(T0 + min * 60_000).toISOString();
+  const call = (p: Partial<Parameters<typeof resumeLeft>[0]> = {}) => ({
+    status: "ended", minutes: 15, started_at: at(0), ended_at: at(6),
+    transcript: [{ role: "assistant" as const, text: "Hello", at: at(0) }, { role: "user" as const, text: "Headache", at: at(4) }, { role: "assistant" as const, text: "Bye", at: at(5) }], ...p,
+  });
+  it("keeps the time not used", () => {
+    expect(usedSeconds(call(), T0 + 3600_000)).toBe(360);
+    expect(resumeLeft(call(), T0 + 3600_000)).toBe(540);
+  });
+  it("doesn't count time after the last words, past a minute", () => {
+    expect(usedSeconds(call({ ended_at: at(14) }), T0 + 3600_000)).toBe(360);
+  });
+  it("offers nothing when the time is used up, or after 7 days, or before anyone spoke", () => {
+    expect(resumeLeft(call({ ended_at: at(15), transcript: [...call().transcript, { role: "user", text: "x", at: at(14.5) }] }), T0 + 3600_000)).toBeNull();
+    expect(resumeLeft(call(), T0 + 8 * 86_400_000)).toBeNull();
+    expect(resumeLeft(call({ transcript: [{ role: "assistant", text: "Hello", at: at(0) }] }), T0 + 3600_000)).toBeNull();
+  });
+  it("treats an open call nobody spoke on for 5 minutes as stopped, but not a live one", () => {
+    expect(resumeLeft(call({ status: "active", ended_at: null }), T0 + 7 * 60_000)).toBeNull();
+    expect(resumeLeft(call({ status: "active", ended_at: null }), T0 + 11 * 60_000)).toBe(540);
+  });
+  it("gives a paid call that never started its full time", () => {
+    expect(resumeLeft(call({ status: "paid", started_at: null, ended_at: null }))).toBe(900);
+  });
+  it("starts the clock again only when the patient speaks after welcome back", () => {
+    const t = [...call().transcript, { role: "assistant" as const, text: welcomeBackLine(540), at: at(60) }];
+    expect(clockStart(at(54), t, T0 + 63 * 60_000)).toBe(at(57));
+    expect(clockStart(at(54), call().transcript)).toBe(at(54));
+  });
+});

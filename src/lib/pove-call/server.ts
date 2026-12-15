@@ -13,7 +13,7 @@ import { patientContext } from "./brief";
 import { applyCallActions, summaryExtras } from "./agent";
 import { clearMemory, updateMemory } from "./memory";
 import { SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
-import { APP_LINKS, asSummary, cleanUtterance, expired, MAX_TURNS, POVE_GREETING, secondsLeft, type SeeDoctor, type Summary, type Turn } from "./util";
+import { APP_LINKS, asSummary, CALL_MINUTES, cleanUtterance, clockStart, expired, MAX_TURNS, POVE_GREETING, resumeLeft, secondsLeft, usedSeconds, welcomeBackLine, type SeeDoctor, type Summary, type Turn } from "./util";
 
 const db = () => supabaseAdmin();
 /** Tools a plan item can open (filling the tool in ticks the item off). */
@@ -32,12 +32,13 @@ export const voiceConfigured = () => Boolean(process.env.ELEVENLABS_API_KEY);
 export async function callSettings(): Promise<{ price: number; minutes: number }> {
   const { data, error } = await db().from("booking_settings").select("pove_call_price, pove_call_minutes").eq("id", 1).maybeSingle();
   const price = data?.pove_call_price ?? 2000; // Dr Pove is paid, even while the rest is free
-  if (error || !data) return { price, minutes: 15 };
-  return { price, minutes: data.pove_call_minutes ?? 15 };
+  // Every call is at least a full 15 minutes.
+  if (error || !data) return { price, minutes: CALL_MINUTES };
+  return { price, minutes: Math.max(CALL_MINUTES, data.pove_call_minutes ?? CALL_MINUTES) };
 }
 export async function saveCallSettings(price: number, minutes: number) {
   const p = Math.min(100_000, Math.max(0, Math.round(price) || 0));
-  const m = Math.min(60, Math.max(5, Math.round(minutes) || 15));
+  const m = Math.min(60, Math.max(CALL_MINUTES, Math.round(minutes) || CALL_MINUTES));
   const { error } = await db().from("booking_settings").update({ pove_call_price: p, pove_call_minutes: m }).eq("id", 1);
   if (error) throw new Error("Couldn't save. Has SQL 34 been run?");
 }
@@ -77,6 +78,32 @@ export async function startCall(user: { id: string; email: string }): Promise<{ 
   return { id: data.id, url: tx.authorization_url };
 }
 
+/** The newest call that stopped early and can be picked up again, free, with the time it has left. */
+export async function resumableCall(userId: string): Promise<{ id: string; left: number; headline: string | null } | null> {
+  const calls = await callsOf(userId).catch(() => [] as Call[]);
+  const c = calls[0];
+  const left = c ? resumeLeft(c) : null;
+  return c && left !== null ? { id: c.id, left, headline: c.summary?.headline ?? null } : null;
+}
+
+/**
+ * Carry on a call that stopped early, at no charge. The clock is moved on so only the time already
+ * used counts, and Dr Pove says welcome back. The same call goes on, so it keeps one summary.
+ */
+export async function resumeCall(userId: string, id: string): Promise<boolean> {
+  const c = await callOf(userId, id);
+  if (!c) return false;
+  const left = resumeLeft(c);
+  if (left === null) return false;
+  if (c.status === "paid") return true; // paid for, not started yet: just open it
+  const now = Date.now();
+  const transcript: Turn[] = [...c.transcript, { role: "assistant", text: welcomeBackLine(left), at: new Date(now).toISOString() }];
+  const { data, error } = await db().from("dr_pove_calls")
+    .update({ status: "active", started_at: new Date(now - usedSeconds(c, now) * 1000).toISOString(), ended_at: null, transcript })
+    .eq("id", c.id).eq("user_id", userId).eq("status", c.status).select("id");
+  return !error && (data?.length ?? 0) > 0;
+}
+
 export const isCallReference = (r: unknown): r is string => typeof r === "string" && /^PC-[A-Za-z0-9_-]{6,40}$/.test(r);
 
 export async function confirmCallPayment(reference: string, _source: "webhook" | "verify"): Promise<"paid" | "pending"> {
@@ -109,11 +136,13 @@ const asMessages = (t: Turn[]) => [{ role: "user" as const, content: "(The call 
 export function prepareTurn(call: Call, textRaw: string) {
   if (!aiConfigured()) throw new Error("Dr Pove isn't switched on yet.");
   if (call.status !== "paid" && call.status !== "active") throw new Error("This call has ended.");
-  if (expired(call.started_at, call.minutes)) throw new Error("This call's time is up.");
+  // Just picked up again: the clock starts again from now, not from when "Continue" was tapped.
+  const startedAtRaw = clockStart(call.started_at, call.transcript);
+  if (expired(startedAtRaw, call.minutes)) throw new Error("This call's time is up.");
   const text = cleanUtterance(textRaw);
   if (!text) throw new Error("I didn't catch that. Please try again.");
   if (call.transcript.length >= MAX_TURNS) throw new Error("This call has reached its limit.");
-  return { call, text, startedAt: call.started_at ?? new Date().toISOString() };
+  return { call, text, startedAt: startedAtRaw ?? new Date().toISOString() };
 }
 
 export type TurnEvent = { t: string } | { done: true; emergency: boolean; end: boolean; secondsLeft: number };
@@ -208,6 +237,8 @@ export async function endCall(call: Call): Promise<Call> {
       if (msg.stop_reason !== "refusal") summary = (msg.parsed_output as Summary | null) ?? null;
     } catch (e) { console.error("[dr-pove summary]", (e as Error).message); }
   }
+  // A call picked up again keeps its earlier summary if a new one can't be written.
+  if (!summary && call.summary) summary = asSummary(call.summary);
   if (summary) seeDoctor = call.urgent ? "emergency" : summary.see_doctor;
   else if (call.urgent) seeDoctor = "emergency";
   if (summary && call.urgent) summary = { ...summary, see_doctor: "emergency" };
@@ -215,7 +246,7 @@ export async function endCall(call: Call): Promise<Call> {
   // Do what the patient asked for: checklist items, tests, corrected answers.
   if (summary) {
     const doneAfter = await applyCallActions(call.user_id, call.id, summary, seeDoctor, ended);
-    summary = { ...summary, done_after: doneAfter };
+    summary = { ...summary, done_after: [...new Set([...(asSummary(call.summary)?.done_after ?? []), ...doneAfter])] };
   }
   await db().from("dr_pove_calls").update({ status: "ended", ended_at: ended, summary, see_doctor: seeDoctor }).eq("id", call.id);
   // Then Dr Pove updates his notes on the patient with what was said.
