@@ -8,7 +8,7 @@ import { planView, secondsLeft, SEE_DOCTOR } from "@/lib/pove-call/util";
 import { PovePlan } from "../../pove-plan";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getUser } from "../../data";
-import { CallScreen } from "./call-screen";
+import { CallLauncher } from "./call-launcher";
 
 export const metadata: Metadata = { title: "Dr Pove", robots: { index: false } };
 const tone = { act: "bg-act-bg text-act-text", check: "bg-sun-soft text-[#6b4700]", good: "bg-good-bg text-good-text" } as const;
@@ -70,5 +70,5 @@ export default async function CallPage({ params, searchParams }: { params: Promi
     );
   }
 
-  return <CallScreen id={call.id} initial={call.transcript} secondsLeft={secondsLeft(call.started_at, call.minutes)} voice={voiceConfigured()} />;
+  return <CallLauncher id={call.id} initial={call.transcript} secondsLeft={secondsLeft(call.started_at, call.minutes)} voice={voiceConfigured()} />;
 }

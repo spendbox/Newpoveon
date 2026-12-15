@@ -23,7 +23,9 @@ const browserRecognizer = (): (new () => Rec) | null => {
  * Listening uses ElevenLabs when the server has the key (`serverVoice`), otherwise the phone's own
  * speech recognition, otherwise typing.
  */
-export function useCall({ id, initial, secondsLeft, serverVoice }: { id: string; initial: Turn[]; secondsLeft: number; serverVoice: boolean }) {
+export type CallControls = ReturnType<typeof useCall>;
+
+export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id: string; initial: Turn[]; secondsLeft: number; serverVoice: boolean; onEnded?: () => void }) {
   const router = useRouter();
   const [turns, setTurns] = useState<Turn[]>(initial);
   const [phase, setPhase] = useState<Phase>(initial.length > 1 ? "idle" : "ready");
@@ -48,7 +50,8 @@ export function useCall({ id, initial, secondsLeft, serverVoice }: { id: string;
   const listenId = useRef(0);
   const ending = useRef(false);
   const listenRef = useRef<() => Promise<void> | void>(() => {});
-  useEffect(() => { phaseRef.current = phase; mutedRef.current = muted; soundRef.current = sound; });
+  const endedRef = useRef(onEnded);
+  useEffect(() => { phaseRef.current = phase; mutedRef.current = muted; soundRef.current = sound; endedRef.current = onEnded; });
 
   /* ------------------------------------------------ Speaking */
   /** Play a clip to the end. False if it couldn't play at all (so something else can read the words). */
@@ -138,7 +141,7 @@ export function useCall({ id, initial, secondsLeft, serverVoice }: { id: string;
     setPhase("ending");
     stopEverything();
     await fetch("/api/dr-pove/end", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) }).catch(() => null);
-    router.refresh();
+    if (endedRef.current) endedRef.current(); else router.refresh();
   }, [id, router, stopEverything]);
   useEffect(() => () => stopEverything(), [stopEverything]);
 

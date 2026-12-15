@@ -8,6 +8,7 @@ import { FloatingDoctor } from "@/components/client";
 import { NavProgress } from "@/components/nav-progress";
 import { NavTrail } from "@/components/back-button";
 import { PageView } from "@/components/page-view";
+import { PoveCallProvider } from "@/components/pove-call/provider";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.siteUrl),
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
           Skip to content
         </a>
+        <PoveCallProvider>
         <div id="main" className="flex flex-1 flex-col">{children}</div>
         <footer className="mt-auto px-6 pt-14 pb-24 text-center text-[13px] text-subtle">
           <p>
@@ -50,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </nav>
         </footer>
         <FloatingDoctor />
+        </PoveCallProvider>
       </body>
     </html>
   );

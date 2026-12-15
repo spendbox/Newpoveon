@@ -3,11 +3,10 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 import { Pove } from "@/app/check/pove";
 import { Icon, type IconName } from "@/components/icons";
-import type { Turn } from "@/lib/pove-call/util";
-import { useCall, type Phase } from "./use-call";
+import type { Phase, CallControls } from "./use-call";
 
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-const STATUS: Record<Phase, string> = { ready: "Ready", ringing: "Calling…", idle: "Your turn", listening: "Listening…", thinking: "Thinking…", speaking: "Speaking", ending: "Ending call…" };
+export const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+export const STATUS: Record<Phase, string> = { ready: "Ready", ringing: "Calling…", idle: "Your turn", listening: "Listening…", thinking: "Thinking…", speaking: "Speaking", ending: "Ending call…" };
 
 function Ctl({ icon, label, on, onClick, disabled }: { icon: IconName; label: string; on?: boolean; onClick: () => void; disabled?: boolean }) {
   return (
@@ -34,8 +33,7 @@ function Avatar({ size, ring, talking, level, listening }: { size: number; ring:
 }
 
 /** A call with Dr Pove: a light, calm screen with a floating button bar. */
-export function CallScreen({ id, initial, secondsLeft, voice }: { id: string; initial: Turn[]; secondsLeft: number; voice: boolean }) {
-  const c = useCall({ id, initial, secondsLeft, serverVoice: voice });
+export function CallScreen({ c, onMinimize }: { c: CallControls; onMinimize: () => void }) {
   const connected = c.phase !== "ready" && c.phase !== "ringing";
   const busy = c.phase === "ringing" || c.phase === "ending";
   const status = c.phase === "idle" && c.muted ? "Muted" : STATUS[c.phase];
@@ -60,7 +58,15 @@ export function CallScreen({ id, initial, secondsLeft, voice }: { id: string; in
 
   return shell("bg-[linear-gradient(180deg,#eef3f9_0%,#e3f1eb_100%)] text-ink", <>
     <div className="flex items-center justify-between px-5">
-      <span className="rounded-full bg-surface px-3 py-1.5 text-[13px] font-semibold text-muted tabular-nums shadow-sm">{connected ? fmt(c.left) : "Dr Pove"}</span>
+      <span className="flex items-center gap-2">
+        {connected && (
+          <button type="button" onClick={onMinimize} aria-label="Minimise the call. It keeps going while you use the app." title="Minimise"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-ink shadow-sm transition active:scale-95">
+            <Icon name="arrowLeft" size={18} strokeWidth={2.4} className="-rotate-90" />
+          </button>
+        )}
+        <span className="rounded-full bg-surface px-3 py-1.5 text-[13px] font-semibold text-muted tabular-nums shadow-sm">{connected ? fmt(c.left) : "Dr Pove"}</span>
+      </span>
       <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-semibold text-brand shadow-sm"><Icon name="shield" size={13} strokeWidth={2.4} />AI doctor model</span>
     </div>
     <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
