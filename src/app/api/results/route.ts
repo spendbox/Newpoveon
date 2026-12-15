@@ -5,10 +5,11 @@ import { computeResults, RESULTS_VERSION } from "@/lib/scoring/results";
 import { currentUser, supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 import { insertScreening } from "@/lib/screening-insert";
 import { activePlanFor, unlockIfMember } from "@/lib/check/member";
+import { unlockFree } from "@/lib/check/free";
 import { randomToken, sha256 } from "@/lib/tokens";
 
 /**
- * Save a finished screening against an email (no account needed). It stays locked until paid for.
+ * Save a finished screening against an email (no account needed). Results are free and unlock straight away.
  * The server recomputes every score from the answers; it never trusts scores sent by the browser.
  */
 export async function POST(req: Request) {
@@ -56,7 +57,9 @@ export async function POST(req: Request) {
       const paid = await unlockIfMember(data.id);
       return json({ screeningId: data.id, ownerToken, paid, covered: true, memberUntil: member.paidUntil, hasPassword: member.hasPassword });
     }
-    return json({ screeningId: data.id, ownerToken });
+    // Results are free: unlock now, make the account, email the results.
+    const free = await unlockFree({ id: data.id, email, user_id: user && user.email?.toLowerCase() === email ? user.id : null, answers, results });
+    return json({ screeningId: data.id, ownerToken, paid: true, accountNew: free.accountCreated });
   } catch (e) {
     return handleError(e);
   }

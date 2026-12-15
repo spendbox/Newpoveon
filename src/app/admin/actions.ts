@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { deleteUserAndData } from "@/lib/delete-user";
 import { requireAdmin } from "./guard";
+import { addDoctor, setDoctorFee, setDoctorStatus } from "@/lib/doctors/server";
 
 const str = (f: FormData, k: string, max = 500) => String(f.get(k) ?? "").trim().slice(0, max);
 const uuid = (f: FormData, k: string) => {
@@ -410,4 +411,23 @@ export async function approveAllChallenges(f: FormData) {
   if (error) throw new Error(error.message);
   revalidatePath("/admin/challenges");
   revalidatePath("/tools/challenges", "layout");
+}
+
+/* ---------------- Doctors ---------------- */
+export async function addDoctorAction(f: FormData) {
+  await requireAdmin();
+  let err = "";
+  try { await addDoctor({ name: str(f, "name", 80), email: str(f, "email", 120), licence: str(f, "licence", 40), fee: str(f, "fee", 12) }); } catch (e) { err = (e as Error).message; }
+  revalidatePath("/admin/doctors");
+  redirect(`/admin/doctors${err ? `?err=${encodeURIComponent(err)}` : "?added=1"}`);
+}
+export async function doctorStatusAction(f: FormData) {
+  await requireAdmin();
+  await setDoctorStatus(uuid(f, "id"), str(f, "status", 10) === "paused" ? "paused" : "active");
+  revalidatePath("/admin/doctors");
+}
+export async function doctorFeeAction(f: FormData) {
+  await requireAdmin();
+  await setDoctorFee(uuid(f, "id"), str(f, "fee", 12));
+  revalidatePath("/admin/doctors");
 }
