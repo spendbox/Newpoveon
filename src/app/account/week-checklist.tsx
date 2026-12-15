@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { DailyCard, KIND_LOOK, type CardView } from "@/components/daily-card";
+import { toolBySlug } from "@/lib/tools/registry";
 import { KIND_LABEL } from "@/lib/cards/types";
 import { activeDays, markActive, streak } from "@/lib/activity";
 import type { ChecklistItem, ItemKind, Week } from "@/lib/checklist";
@@ -33,6 +34,7 @@ export function WeekChecklist({ week, cards, userKey }: { week: Week; cards: Rec
   /** Ticks made here before the page reloads: key → on/off. */
   const [local, setLocal] = useState<Record<string, boolean>>({});
   const [open, setOpen] = useState<CardView | null>(null);
+  const [showWeek, setShowWeek] = useState(false);
   const [, start] = useTransition();
   // eslint-disable-next-line react-hooks/set-state-in-effect -- read this phone's card ticks and active days after mount
   useEffect(() => { setStore(load(userKey)); markActive(today); setDays(activeDays()); }, [userKey, today]);
@@ -72,7 +74,7 @@ export function WeekChecklist({ week, cards, userKey }: { week: Week; cards: Rec
       return (
         <Link href={it.href ?? "/account/dr-pove"} className="flex w-full items-center gap-3 rounded-2xl bg-[#FFD166] p-3.5 text-[#161B22]">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#161B22] text-[#FFD166]"><Icon name="phone" size={18} strokeWidth={2.4} /></span>
-          <span className="min-w-0 flex-1"><span className="block text-[16px] leading-snug font-bold">{it.title}</span><span className="block text-[13px] leading-snug text-[#161B22]/70">{it.note}</span></span>
+          <span className="min-w-0 flex-1"><span className="block text-[16px] leading-snug font-bold">{it.title}</span><span className="block text-[13px] leading-snug text-[#161B22]/70">{it.why}</span></span>
           <Icon name="arrowRight" size={18} strokeWidth={2.4} className="shrink-0" />
         </Link>
       );
@@ -88,10 +90,11 @@ export function WeekChecklist({ week, cards, userKey }: { week: Week; cards: Rec
     const text = (
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5 text-[12px] font-semibold text-white/60">
-          <Icon name={look.icon} size={12} strokeWidth={2.4} />{look.label}{it.daily ? " · every day" : ""}{it.person ? ` · ${it.person}` : ""}{it.urgent ? <span className="text-[#ff8a7a]"> · soon</span> : null}
+          <Icon name={look.icon} size={12} strokeWidth={2.4} />{look.label}{it.meta ? ` · ${it.meta}` : ""}{it.person ? ` · ${it.person}` : ""}{it.urgent ? <span className="text-[#ff8a7a]"> · soon</span> : null}
         </span>
         <span className={`block text-[16px] leading-snug font-semibold ${on ? "text-white/50 line-through" : ""}`}>{it.title}</span>
-        {it.note && !on && <span className="mt-0.5 block text-[13px] leading-snug text-white/60">{it.note}</span>}
+        {it.tool && !on && <span className="mt-0.5 block text-[12.5px] font-semibold text-[#FFD166]">Opens {toolBySlug(it.tool)?.name ?? "a tool"} · ticks off when you fill it in</span>}
+        {it.why && !on && <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-white/60"><b className="font-semibold text-white/75">Why: </b>{it.why}</span>}
       </span>
     );
     const box = `flex w-full items-center gap-3 rounded-2xl p-3.5 text-left transition-colors ${on ? "bg-white/5" : "bg-white/10 hover:bg-white/15"}`;
@@ -116,7 +119,30 @@ export function WeekChecklist({ week, cards, userKey }: { week: Week; cards: Rec
     );
   };
 
-  const weekLeft = week.week.filter((it) => !isDone(it, today)).length;
+  /** An "every day" item: one small line, so the daily habits don't crowd the list. */
+  const chip = (it: ChecklistItem, day: string) => {
+    const on = isDone(it, day);
+    const canTick = day <= today;
+    const ring = <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-[#FFD166] bg-[#FFD166] text-[#161B22]" : "border-white/40"}`}>{on && <Icon name="check" size={13} strokeWidth={3.4} />}</span>;
+    return (
+      <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl px-2.5 py-1.5 hover:bg-white/5">
+        <button type="button" onClick={() => tick(it, day)} disabled={!canTick} aria-label={on ? `Mark "${it.title}" as not done` : `Mark "${it.title}" as done`} className="-m-1.5 p-1.5 disabled:opacity-50">{ring}</button>
+        {it.href
+          ? <Link href={it.href} className={`min-w-0 flex-1 text-[15px] leading-snug font-semibold ${on ? "text-white/45 line-through" : ""}`}>{it.title}{it.tool && !on ? <span className="ml-1.5 text-[12px] font-semibold text-[#FFD166]">Open</span> : null}</Link>
+          : <button type="button" onClick={() => tick(it, day)} disabled={!canTick} className={`min-w-0 flex-1 text-left text-[15px] leading-snug font-semibold ${on ? "text-white/45 line-through" : ""}`}>{it.title}</button>}
+        {it.person && <span className="shrink-0 text-[12px] text-white/50">{it.person}</span>}
+      </div>
+    );
+  };
+
+  const daily = items.filter((it) => it.daily);
+  const todo = items.filter((it) => !it.daily && !isDone(it, sel));
+  const doneToday = items.filter((it) => isDone(it, sel));
+  const dailyLeft = daily.filter((it) => !isDone(it, sel));
+  const weekTodo = week.week.filter((it) => !isDone(it, today));
+  const weekDone = week.week.filter((it) => isDone(it, today));
+  const weekShown = showWeek ? weekTodo : weekTodo.slice(0, 3);
+  const weekLeft = weekTodo.length;
 
   return (
     <section aria-labelledby="week-list" className="rounded-[28px] bg-[#161B22] p-5 text-white md:p-6">
@@ -156,17 +182,54 @@ export function WeekChecklist({ week, cards, userKey }: { week: Week; cards: Rec
         </div>
       )}
 
-      {items.length > 0 ? <ul className="mt-4 flex flex-col gap-2">{items.map((it) => <li key={it.key}>{row(it, sel)}</li>)}</ul>
-        : <p className="mt-4 rounded-2xl bg-white/5 p-4 text-[14.5px] text-white/65">{future ? "Things for this day show up here as they come: your plan, check-ins and cards." : "Nothing was on your list this day."}</p>}
+      {dailyLeft.length > 0 && (
+        <div className="mt-4 rounded-2xl bg-white/[0.06] p-1.5">
+          <p className="flex items-center justify-between px-2.5 pt-1.5 pb-0.5 text-[12px] font-bold tracking-[0.06em] text-white/60 uppercase">
+            <span className="flex items-center gap-1.5"><Icon name="refresh" size={12} strokeWidth={2.6} />Every day</span>
+            <span className="tracking-normal normal-case">{daily.filter((it) => isDone(it, sel)).length} of {daily.length}</span>
+          </p>
+          {dailyLeft.map((it) => <div key={it.key}>{chip(it, sel)}</div>)}
+          {dailyLeft.some((it) => it.why) && (
+            <details className="group px-2.5 pb-1.5">
+              <summary className="cursor-pointer list-none text-[12.5px] font-semibold text-white/55 hover:text-white/80">Why these? <span className="group-open:hidden">Show</span><span className="hidden group-open:inline">Hide</span></summary>
+              <ul className="mt-1 flex flex-col gap-1 text-[13px] leading-snug text-white/65">{dailyLeft.filter((it) => it.why).map((it) => <li key={it.key}><b className="font-semibold text-white/80">{it.title}:</b> {it.why}</li>)}</ul>
+            </details>
+          )}
+        </div>
+      )}
+      {todo.length > 0 && <ul className="mt-3 flex flex-col gap-2">{todo.map((it) => <li key={it.key}>{row(it, sel)}</li>)}</ul>}
+      {!items.length && <p className="mt-4 rounded-2xl bg-white/5 p-4 text-[14.5px] text-white/65">{future ? "Things for this day show up here as they come: your plan, check-ins and cards." : "Nothing was on your list this day."}</p>}
+      {items.length > 0 && !todo.length && daily.every((it) => isDone(it, sel)) && <p className="mt-3 rounded-2xl bg-white/5 p-4 text-[14.5px] text-white/70">{sel === today ? "Everything for today is done. Well done." : "All done for this day."}</p>}
       {future && items.length > 0 && <p className="mt-2 text-[12.5px] text-white/50">You can tick these off on the day.</p>}
+      {doneToday.length > 0 && (
+        <details className="group mt-3">
+          <summary className="flex min-h-[40px] cursor-pointer list-none items-center gap-1.5 text-[14px] font-semibold text-white/60 hover:text-white/85">
+            <Icon name="check" size={15} strokeWidth={2.6} className="text-[#FFD166]" />Done ({doneToday.length})<Icon name="arrowRight" size={14} strokeWidth={2.4} className="rotate-90 transition group-open:-rotate-90" />
+          </summary>
+          <ul className="mt-1 flex flex-col gap-1">{doneToday.map((it) => <li key={it.key}>{it.daily ? chip(it, sel) : row(it, sel)}</li>)}</ul>
+        </details>
+      )}
 
       {week.week.length > 0 && (
-        <div className="mt-6">
+        <div className="mt-6 border-t border-white/10 pt-4">
           <div className="flex items-baseline justify-between gap-2">
-            <h3 className="text-[13px] font-bold tracking-[0.08em] text-[#FFD166] uppercase">This week</h3>
+            <h3 className="text-[13px] font-bold tracking-[0.08em] text-[#FFD166] uppercase">Sometime this week</h3>
             <span className="text-[13px] text-white/55">{weekLeft ? `${weekLeft} to do` : "All done"}</span>
           </div>
-          <ul className="mt-2 flex flex-col gap-2">{week.week.map((it) => <li key={it.key}>{row(it, today)}</li>)}</ul>
+          {weekShown.length > 0 && <ul className="mt-2 flex flex-col gap-2">{weekShown.map((it) => <li key={it.key}>{row(it, today)}</li>)}</ul>}
+          {weekTodo.length > 3 && (
+            <button type="button" onClick={() => setShowWeek(!showWeek)} className="mt-2 flex min-h-[44px] w-full items-center justify-center rounded-2xl bg-white/5 text-[14.5px] font-semibold text-white/80 hover:bg-white/10">
+              {showWeek ? "Show less" : `Show ${weekTodo.length - 3} more`}
+            </button>
+          )}
+          {weekDone.length > 0 && (
+            <details className="group mt-2">
+              <summary className="flex min-h-[40px] cursor-pointer list-none items-center gap-1.5 text-[14px] font-semibold text-white/60 hover:text-white/85">
+                <Icon name="check" size={15} strokeWidth={2.6} className="text-[#FFD166]" />Done ({weekDone.length})<Icon name="arrowRight" size={14} strokeWidth={2.4} className="rotate-90 transition group-open:-rotate-90" />
+              </summary>
+              <ul className="mt-1 flex flex-col gap-2">{weekDone.map((it) => <li key={it.key}>{row(it, today)}</li>)}</ul>
+            </details>
+          )}
         </div>
       )}
 

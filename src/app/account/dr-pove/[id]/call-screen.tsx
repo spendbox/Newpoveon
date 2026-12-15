@@ -73,8 +73,21 @@ export function CallScreen({ c, onMinimize }: { c: CallControls; onMinimize: () 
       <Avatar size={168} ring={c.phase === "ringing" || c.phase === "speaking"} talking={c.phase === "speaking"} level={c.level} listening={c.phase === "listening"} />
       <h1 className="mt-4 font-display text-[26px] font-bold">Dr Pove</h1>
       <span className="mt-1 inline-flex items-center gap-2 text-[14px] font-semibold text-brand">{(c.phase === "listening" || c.phase === "speaking") && <span className="h-2 w-2 animate-pulse rounded-full bg-brand" />}{c.phase === "ready" ? "Your AI doctor model" : status}</span>
-      {caption && <p className="mt-4 line-clamp-3 max-w-[32ch] text-[15px] leading-snug text-muted">{caption}</p>}
+      {caption && <p className="mt-4 line-clamp-5 max-w-[32ch] text-[15px] leading-snug text-muted">{caption}</p>}
     </div>
+    {connected && c.blocked && (
+      <button type="button" onClick={c.unblock} className="mx-4 mb-3 flex min-h-[64px] items-center justify-center gap-3 rounded-[var(--radius-lg)] bg-[#161B22] text-[18px] font-bold text-white shadow-lg">
+        <Icon name="sound" size={24} strokeWidth={2.4} className="text-[#FFD166]" />Tap to hear Dr Pove
+      </button>
+    )}
+    {connected && !c.sound && !c.blocked && (
+      <button type="button" onClick={c.toggleSound} className="mx-4 mb-3 flex min-h-[52px] items-center justify-center gap-2 rounded-[var(--radius-lg)] bg-sun-soft px-4 text-[15px] font-bold text-[#6b4700]">
+        <Icon name="mute" size={20} strokeWidth={2.4} />Dr Pove&apos;s voice is off. Tap to turn it on
+      </button>
+    )}
+    {connected && c.voiceTrouble && c.sound && !c.blocked && (
+      <p role="status" className="mx-4 mb-3 rounded-[var(--radius-lg)] bg-sun-soft px-4 py-3 text-center text-[14px] text-[#6b4700]">The line is weak, so Dr Pove&apos;s last words are written above. Check your phone&apos;s volume. He&apos;ll keep talking as the line improves.</p>
+    )}
     {emergency}{typeBox}
     {c.phase === "ready" ? <div className="flex flex-col items-center gap-2 pb-4"><CallBtn onClick={() => void c.placeCall()} /><span className="text-[14px] font-semibold">Call Dr Pove</span></div> : (
       <div className="mx-auto flex items-center gap-3 rounded-full bg-surface p-2.5 shadow-[0_12px_40px_-12px_rgba(22,27,34,0.35)]">

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Pove } from "@/app/check/pove";
 import { SubmitButton } from "@/components/buttons";
 import { Icon } from "@/components/icons";
+import { DeleteCall } from "./delete-calls";
 import { aiConfigured, callSettings, callsOf } from "@/lib/pove-call/server";
 import { SEE_DOCTOR } from "@/lib/pove-call/util";
 import { supabaseConfigured } from "@/lib/supabase/server";
@@ -65,14 +66,17 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
           <h2 id="past" className="mb-2 text-lg font-semibold">Your past calls</h2>
           <ul className="flex flex-col gap-2">
             {calls.map((c) => (
-              <li key={c.id}>
-                <Link href={`/account/dr-pove/${c.id}`} className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-line bg-surface p-4 hover:shadow-[var(--shadow-md)]">
+              <li key={c.id} className="flex flex-wrap items-center gap-1 rounded-[var(--radius-lg)] border border-line bg-surface pr-2">
+                <Link href={`/account/dr-pove/${c.id}`} className="flex min-w-0 flex-1 items-center gap-3 p-4">
                   <span className="min-w-0 flex-1"><b className="block truncate">{c.summary?.headline || (c.status === "ended" ? "Call" : c.status === "paid" ? "Paid, not started" : "In progress")}</b><span className="text-[13px] text-muted">{when.format(new Date(c.created_at))}{c.see_doctor ? ` · ${SEE_DOCTOR[c.see_doctor].label.split(":")[0]}` : ""}</span></span>
                   <Icon name="arrowRight" size={16} strokeWidth={2} />
                 </Link>
+                {c.status !== "active" && c.status !== "paid" && <DeleteCall id={c.id} label={c.summary?.headline || "this call"} />}
               </li>
             ))}
           </ul>
+          <p className="mt-2 text-[13px] text-muted">Deleting a call removes what was said and its summary. Items it added to your checklist stay until you tick them off.</p>
+          {calls.some((c) => c.status === "ended") && <div className="mt-2"><DeleteCall id="all" label="all past calls" /></div>}
         </section>
       )}
     </div>

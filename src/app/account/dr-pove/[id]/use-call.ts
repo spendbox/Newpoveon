@@ -8,6 +8,7 @@ export type Phase = "ready" | "ringing" | "idle" | "listening" | "thinking" | "s
 const VOICE_LEVEL = 0.035; // how loud counts as speech
 const PAUSE_MS = 700; // this much quiet after speech means "I'm done"
 const GREETING_CLIP = "/voice/dr-pove/greeting.mp3";
+const SILENCE = "/voice/silence.mp3";
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 
@@ -54,21 +55,90 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
   useEffect(() => { phaseRef.current = phase; mutedRef.current = muted; soundRef.current = sound; endedRef.current = onEnded; });
 
   /* ------------------------------------------------ Speaking */
-  /** Play a clip to the end. False if it couldn't play at all (so something else can read the words). */
-  const play = useCallback((src: string) => new Promise<boolean>((resolve) => {
-    const a = (audio.current ??= new Audio());
-    let started = false;
-    a.onplaying = () => { started = true; if (phaseRef.current === "thinking") setPhase("speaking"); };
-    a.onended = () => resolve(true); a.onerror = () => resolve(started);
+  // Dr Pove must always be heard. Each sentence is played on one audio player that the first tap
+  // unlocked; a player that stalls, errors or gets paused by the phone is noticed and retried; and if
+  // the phone blocks sound, a big "Tap to hear Dr Pove" button appears instead of silence.
+  const [blocked, setBlocked] = useState(false);
+  const [voiceTrouble, setVoiceTrouble] = useState(false);
+  const tapWaiters = useRef<(() => void)[]>([]);
+  const stopCurrent = useRef<(() => void) | null>(null);
+  const player = useCallback(() => {
+    if (!audio.current) { const a = new Audio(); a.setAttribute("playsinline", ""); a.preload = "auto"; audio.current = a; }
+    const a = audio.current; a.muted = false; a.volume = 1;
+    return a;
+  }, []);
+  /** Stop whatever is playing, on purpose (so it isn't mistaken for the phone pausing it). */
+  const stopAudio = useCallback(() => { stopCurrent.current?.(); audio.current?.pause(); }, []);
+  /** Play a clip to the end: "ok", "failed" (try again), "blocked" (the phone wants a tap) or "stopped". */
+  const play = useCallback((src: string) => new Promise<"ok" | "failed" | "blocked" | "stopped">((resolve) => {
+    stopCurrent.current?.();
+    const a = player();
+    let settled = false, started = false, lastT = -1, lastMove = Date.now(), pausedAt = 0;
+    const t0 = Date.now();
+    const done = (r: "ok" | "failed" | "blocked" | "stopped") => {
+      if (settled) return;
+      settled = true; clearInterval(dog);
+      a.onplaying = a.onended = a.onerror = a.onpause = null;
+      if (stopCurrent.current === stop) stopCurrent.current = null;
+      resolve(r);
+    };
+    const stop = () => done("stopped");
+    stopCurrent.current = stop;
+    a.onplaying = () => { started = true; pausedAt = 0; if (phaseRef.current === "thinking") setPhase("speaking"); };
+    a.onended = () => done("ok");
+    a.onerror = () => done(started && a.duration > 0 && a.currentTime / a.duration > 0.85 ? "ok" : "failed");
+    // The phone paused it (a notification, another app, the screen): carry on.
+    a.onpause = () => { if (!settled && !a.ended) { pausedAt = Date.now(); setTimeout(() => { if (!settled && a.paused && !a.ended) a.play().catch(() => undefined); }, 250); } };
+    const dog = setInterval(() => {
+      const now = Date.now();
+      if (a.currentTime !== lastT) { lastT = a.currentTime; lastMove = now; }
+      if (!started && now - t0 > 12_000) return done("failed"); // never started
+      if (started && !a.paused && now - lastMove > 6_000) return done("failed"); // stuck
+      if (pausedAt && now - pausedAt > 4_000) return done("blocked"); // the phone won't let it carry on
+    }, 400);
     a.src = src;
-    a.play().catch(() => resolve(false));
-  }), []);
-  const synth = useCallback((text: string) => new Promise<void>((resolve) => {
-    if (!("speechSynthesis" in window)) return resolve();
-    const u = new SpeechSynthesisUtterance(text.replace(/\b112\b/g, "1 1 2"));
-    u.lang = "en-GB"; u.onstart = () => setPhase((p) => (p === "thinking" ? "speaking" : p)); u.onend = () => resolve(); u.onerror = () => resolve();
-    window.speechSynthesis.speak(u);
-  }), []);
+    a.play().catch((e: { name?: string }) => done(e?.name === "NotAllowedError" ? "blocked" : "failed"));
+  }), [player]);
+  /** The phone refused to play sound: show the button and wait for the tap. */
+  const waitForTap = useCallback(() => new Promise<void>((res) => { setBlocked(true); tapWaiters.current.push(res); }), []);
+  /** The "Tap to hear Dr Pove" button. Playing inside the tap unlocks sound for the rest of the call. */
+  const unblock = useCallback(() => {
+    const a = player();
+    a.play().catch(() => undefined);
+    setBlocked(false);
+    const w = tapWaiters.current; tapWaiters.current = [];
+    w.forEach((f) => f());
+  }, [player]);
+  const report = useCallback((what: string) => {
+    void fetch("/api/dr-pove/log", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, what, ua: navigator.userAgent.slice(0, 160) }), keepalive: true }).catch(() => null);
+  }, [id]);
+  /** Play a clip, trying again (with a fresh download) until it's heard. True if it was heard. */
+  const playSure = useCallback(async (first: string | Promise<string | null>, again: () => Promise<string | null>, cancelled: () => boolean) => {
+    let src: string | null = await first;
+    for (let attempt = 0, taps = 0; attempt < 4 && !cancelled(); ) {
+      if (src) {
+        const r = await play(src);
+        if (src.startsWith("blob:")) URL.revokeObjectURL(src);
+        if (r === "ok") { setVoiceTrouble(false); return true; }
+        if (r === "stopped" || cancelled()) return false;
+        if (r === "blocked" && taps++ < 5) { report("blocked"); await waitForTap(); src = await again(); continue; }
+      }
+      attempt++;
+      if (attempt < 4) { await wait(350 * attempt); src = await again(); }
+    }
+    if (!cancelled()) { setVoiceTrouble(true); report("failed"); }
+    return false;
+  }, [play, waitForTap, report]);
+  const fetchClip = useCallback(async (src: string) => {
+    const ac = new AbortController();
+    const t = setTimeout(() => ac.abort(), 15_000);
+    try {
+      const r = await fetch(src, { signal: ac.signal });
+      if (!r.ok) return null;
+      const b = await r.blob();
+      return b.size > 200 ? URL.createObjectURL(b) : null;
+    } catch { return null; } finally { clearTimeout(t); }
+  }, []);
   const speakJob = useRef({ cancelled: false });
 
   /**
@@ -86,55 +156,42 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
     const url = (t: string, p: string) => `/api/dr-pove/speak?text=${encodeURIComponent(t)}${p ? `&prev=${encodeURIComponent(p)}` : ""}`;
     return {
       add(sentence: string) {
-        if (!soundRef.current) { then(() => (job.cancelled ? undefined : wait(Math.min(6000, 400 + sentence.length * 55)))); return; }
-        if (!serverVoice) { then(() => (job.cancelled ? undefined : synth(sentence))); return; }
+        if (!soundRef.current || !serverVoice) { then(() => (job.cancelled ? undefined : wait(Math.min(6000, 400 + sentence.length * 55)))); return; }
         // Nothing playing: stream it straight into the player. Something playing: download it meanwhile.
         const src = url(sentence, prev);
-        const ready: Promise<string> = queued === 0 ? Promise.resolve(src)
-          : fetch(src).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => URL.createObjectURL(b)).catch(() => src);
+        const ready: Promise<string | null> = queued === 0 ? Promise.resolve(src) : fetchClip(src).then((b) => b ?? src);
         prev = sentence;
-        then(async () => {
-          if (job.cancelled) return;
-          const s = await ready;
-          const ok = await play(s);
-          if (s.startsWith("blob:")) URL.revokeObjectURL(s);
-          // Never switch to the phone's own robot voice mid-call: try Dr Pove's voice once more, and if
-          // that fails too, the words are still on screen.
-          if (!ok && !job.cancelled) {
-            const again = await fetch(src).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => URL.createObjectURL(b)).catch(() => null);
-            if (again && !job.cancelled) { await play(again); URL.revokeObjectURL(again); }
-          }
-        });
+        then(() => (job.cancelled ? undefined : playSure(ready, () => fetchClip(src), () => job.cancelled)));
       },
       done: () => chain,
-      cancel() { job.cancelled = true; audio.current?.pause(); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); },
+      cancel() { job.cancelled = true; stopAudio(); },
     };
-  }, [serverVoice, play, synth]);
+  }, [serverVoice, playSure, fetchClip, stopAudio]);
 
   /** The greeting (a recorded clip) or any single line. */
   const speak = useCallback(async (text: string) => {
     setPhase("speaking");
     try {
       if (!soundRef.current) { await wait(Math.min(5000, 600 + text.length * 35)); return; }
-      if (text === clips.greeting && (await play(GREETING_CLIP))) return;
+      if (text === clips.greeting && (await playSure(GREETING_CLIP, async () => GREETING_CLIP, () => ending.current))) return;
       const sp = startSpeaker();
       for (const x of takeSentences(text, true).out) sp.add(x);
       await sp.done();
     } finally { setPhase((p) => (p === "speaking" ? "idle" : p)); }
-  }, [play, startSpeaker]);
+  }, [playSure, startSpeaker]);
 
   /* ------------------------------------------------ Ending */
   const stopListening = useCallback(() => { listenId.current++; try { recog.current?.abort(); } catch { /* already stopped */ } recog.current = null; setLevel(0); }, []);
   const stopEverything = useCallback(() => {
     stopListening();
     speakJob.current.cancelled = true;
-    audio.current?.pause();
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    stopAudio();
+    const w = tapWaiters.current; tapWaiters.current = []; w.forEach((f) => f());
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
     void ctx.current?.close().catch(() => null);
     ctx.current = null;
-  }, [stopListening]);
+  }, [stopListening, stopAudio]);
   const finish = useCallback(async () => {
     if (ending.current) return;
     ending.current = true;
@@ -306,8 +363,11 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
 
   /* ------------------------------------------------ Buttons */
   async function placeCall() {
-    // This tap is what lets the phone play sound and use the microphone.
-    audio.current ??= new Audio();
+    // This tap is what lets the phone play sound and use the microphone: play a moment of silence on
+    // the one player straight away, inside the tap, so the phone allows it for the rest of the call.
+    const a = player();
+    a.src = SILENCE;
+    a.play().catch(() => undefined);
     try {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       ctx.current = new AC();
@@ -329,12 +389,12 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
     if (m) { stopListening(); if (phaseRef.current === "listening") setPhase("idle"); }
   }
   function toggleSound() {
-    if (sound) { audio.current?.pause(); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }
+    if (sound) stopAudio(); else unblock();
     setSound(!sound);
   }
   function submitDraft() { const t = draft; setDraft(""); void send(t); }
 
   const last = [...turns].reverse().find((t) => t.role === "assistant")?.text ?? "";
   const lastYou = turns[turns.length - 1]?.role === "user" ? turns[turns.length - 1].text : "";
-  return { turns, phase, left, error, emergency, muted, hasMic, typing, sound, level, draft, last, lastYou, setDraft, setTyping, placeCall, toggleMute, toggleSound, finish, submitDraft };
+  return { turns, phase, left, error, emergency, muted, hasMic, typing, sound, level, draft, last, lastYou, blocked, voiceTrouble, unblock, setDraft, setTyping, placeCall, toggleMute, toggleSound, finish, submitDraft };
 }

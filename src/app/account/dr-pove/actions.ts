@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
-import { startCall } from "@/lib/pove-call/server";
+import { deleteCalls, startCall } from "@/lib/pove-call/server";
+import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/supabase/server";
 
 export async function startCallAction(f: FormData) {
@@ -13,4 +14,14 @@ export async function startCallAction(f: FormData) {
     url = r.url ?? `/account/dr-pove/${r.id}`;
   } catch (e) { redirect(`/account/dr-pove?err=${encodeURIComponent((e as Error).message)}`); }
   redirect(url);
+}
+
+/** Delete one past call, or all of them. */
+export async function deleteCallsAction(which: string | "all"): Promise<{ ok: boolean; error?: string }> {
+  const u = await currentUser();
+  if (!u) return { ok: false, error: "Please log in again." };
+  try { await deleteCalls(u.id, which === "all" ? "all" : [String(which)]); } catch (e) { return { ok: false, error: (e as Error).message }; }
+  revalidatePath("/account/dr-pove");
+  revalidatePath("/account");
+  return { ok: true };
 }

@@ -4,6 +4,7 @@ import { callSettings, recentCalls } from "@/lib/pove-call/server";
 import { SEE_DOCTOR } from "@/lib/pove-call/util";
 import { saveCallSettingsAction, savePoveKnowledgeAction } from "../../actions";
 import { adminNotes } from "@/lib/pove-call/knowledge";
+import { supabaseAdmin } from "@/lib/supabase/server";
 import { aBtn, aInput, Badge, Card, H1 } from "../../ui";
 
 const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -12,6 +13,12 @@ const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", 
 export default async function DrPoveAdmin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const [{ price, minutes }, calls, notes] = await Promise.all([callSettings(), recentCalls().catch(() => []), adminNotes().catch(() => "")]);
+  // Calls where the phone couldn't play Dr Pove's voice (after SQL 36).
+  const issues = new Map<string, number>();
+  if (calls.length) {
+    const { data } = await supabaseAdmin().from("dr_pove_calls").select("id, voice_issues").in("id", calls.map((c) => c.id)).gt("voice_issues", 0).then((r) => r, () => ({ data: null }));
+    for (const r of (data ?? []) as { id: string; voice_issues: number }[]) issues.set(r.id, r.voice_issues);
+  }
   return (
     <>
       <H1 sub="The AI doctor model patients talk to. Set the price here and read the calls to check them.">Dr Pove</H1>
@@ -43,6 +50,7 @@ export default async function DrPoveAdmin({ searchParams }: { searchParams: Prom
                 <summary className="flex cursor-pointer flex-wrap items-center gap-2">
                   <b className="min-w-0 flex-1 truncate">{c.summary?.headline || "No summary"}</b>
                   {c.urgent && <Badge tone="warn">Emergency flagged</Badge>}
+                  {issues.get(c.id) ? <Badge tone="warn">Voice trouble ×{issues.get(c.id)}</Badge> : null}
                   {c.see_doctor && <Badge tone={c.see_doctor === "not_needed" ? "good" : "warn"}>{SEE_DOCTOR[c.see_doctor].label.split(":")[0]}</Badge>}
                   <span className="text-xs text-muted">{c.email} · {when.format(new Date(c.created_at))}</span>
                 </summary>
