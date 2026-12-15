@@ -12,6 +12,7 @@ import { HeroStickers } from "./hero-stickers";
 import { BodyMap } from "@/components/body-map";
 import { CountUp, Reveal } from "@/components/reveal";
 import { ExplainerVideo } from "@/components/explainer-video";
+import { DrPoveShowcase } from "@/components/dr-pove-showcase";
 import { SiteHeader } from "@/components/page-hero";
 import { READY_TOOLS } from "@/lib/tools/registry";
 
@@ -101,13 +102,13 @@ export default async function HomePage() {
       <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="watch">
         <Reveal className="grid items-end gap-6 md:grid-cols-[1.2fr_1fr] md:gap-16">
           <div>
-            <p className={label}>See it in a minute</p>
+            <p className={label}>See it in 90 seconds</p>
             <h2 id="watch" className={h2}>How Poveon works.</h2>
           </div>
-          <p className="max-w-md text-[17px] text-muted">The check, your results, the check-ups you&apos;re due for, a plan that&apos;s truly yours, and your whole family. All in one minute.</p>
+          <p className="max-w-md text-[17px] text-muted">The check, your results, the check-ups you&apos;re due for, a plan that&apos;s truly yours, your whole family, and Dr Pove. All in 90 seconds.</p>
         </Reveal>
         <Reveal delay={120} className={`${panel} mt-8 p-2 md:p-3`}>
-          <ExplainerVideo src="/video/poveon-explainer.mp4" poster="/video/poveon-explainer-poster.jpg" />
+          <ExplainerVideo src="/video/poveon-explainer.mp4" poster="/video/poveon-explainer-poster.jpg" minutes="90 sec" />
         </Reveal>
       </section>
 
@@ -228,6 +229,11 @@ export default async function HomePage() {
             </Reveal>
           </div>
         </div>
+      </section>
+
+      {/* ---------------- Dr Pove: the AI doctor model, with a call that plays itself ---------------- */}
+      <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="dr-pove">
+        <Reveal><DrPoveShowcase /></Reveal>
       </section>
 
       <div className={wrap}>
