@@ -40,6 +40,8 @@ import { myFamilies, familyView } from "@/lib/families/server";
 import { myDoctorCount } from "@/lib/doctors/server";
 import { getAvatar } from "@/lib/profile/avatar";
 import { PoveCallCard } from "./pove-call-card";
+import { PovePlan } from "./pove-plan";
+import { callSummary, currentPlan } from "@/lib/pove-call/server";
 import { FamilySwitcher, type HomeFamily } from "./families-home";
 import { familySuggestions } from "@/lib/families/summary";
 
@@ -90,6 +92,11 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   })();
   const placed = new Set(homeFamilies.flatMap((f) => f.people.map((x) => x.key)));
   const flags = Object.fromEntries(people.map(({ member, flag }) => [member.id, flag]));
+  // The plan from the last call with Dr Pove, while it runs. It takes the place of the "Talk to Dr Pove" card.
+  const plan = await currentPlan(user.id).catch(() => null);
+  const pove = plan
+    ? <PovePlan callId={plan.call.id} headline={callSummary(plan.call)?.headline || "After your call"} view={plan.view} urgent={plan.call.see_doctor === "emergency"} />
+    : <PoveCallCard />;
   const switcher = <FamilySwitcher families={homeFamilies} loose={people.filter(({ member }) => !placed.has(member.id)).map(({ member, flag }) => ({ member, flag }))} selected={chosen?.member.id ?? null} flags={flags} meArt={meArt} doctors={doctorCount} />;
 
   // A loved one is selected: the whole dashboard is about them.
@@ -143,6 +150,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       <>
         <Greeting sub="Tap a person to see their plan" />
         {switcher}
+        {plan && pove}
         <NeedsYou needs={familyNeeds} />
         <ToolsForYou person={toolPerson("me")} className="mt-10" />
         <div className="mt-10"><NoChecksYet /></div>
@@ -151,7 +159,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       <>
         <Greeting />
         {switcher}
-        <PoveCallCard />
+        {pove}
         <div className="mb-6"><HomeBoxes boxes={[numbersBox]} /></div>
         <NoChecksYet />
         <ToolsForYou person={toolPerson("me")} className="mt-10" />
@@ -198,7 +206,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     <>
       <Greeting sub={whyLabel(prefs) ? `You're doing this to: ${whyLabel(prefs)}` : undefined} />
       {switcher}
-      <PoveCallCard />
+      {pove}
       <div className="grid gap-3 md:grid-cols-[1.35fr_1fr] md:gap-4">
         <NextCard next={next} />
         <div className="flex flex-col gap-3 md:gap-4">
