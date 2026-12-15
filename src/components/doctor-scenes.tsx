@@ -234,12 +234,3 @@ export function SceneEmergency() {
 }
 
 export const SCENES = [SceneMeet, SceneShare, SceneNote, SceneControl, SceneEmergency];
-
-/** Dr Pove's face for the call screen: head and shoulders. */
-export function DrPoveBust({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="-6 6 112 104" role="img" aria-label="Dr Pove" className={className}>
-      <Person look={{ ...DR, glasses: false }} />
-    </svg>
-  );
-}

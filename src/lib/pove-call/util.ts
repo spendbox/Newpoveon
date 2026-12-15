@@ -21,7 +21,7 @@ export const SEE_DOCTOR: Record<SeeDoctor, { label: string; tone: "act" | "check
   not_needed: { label: "No doctor visit needed right now, if things stay as they are", tone: "good" },
 };
 
-export const POVE_GREETING = "Hello, I'm Dr Pove. I'm an AI clinician, not a human doctor. I'll ask you some questions, give you guidance, and tell you if you should see a doctor. If this is an emergency, hang up and call 112 now. First, what's your first name, and what's bothering you today?";
+export const POVE_GREETING = "Hello, I'm Dr Pove, an AI doctor model, trained to take your history and give you health guidance. I'm not a human doctor and I can't examine you, so I'll tell you if you need to see one. If this is an emergency, hang up and call 112 now. First, what's your first name, and what's bothering you today?";
 
 export const MAX_TURNS = 60;
 export const cleanUtterance = (s: unknown) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, 1200);

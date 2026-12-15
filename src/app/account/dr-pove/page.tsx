@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { DrPoveBust } from "@/components/doctor-scenes";
+import { Pove } from "@/app/check/pove";
 import { SubmitButton } from "@/components/buttons";
 import { Icon } from "@/components/icons";
 import { aiConfigured, callSettings, callsOf } from "@/lib/pove-call/server";
@@ -24,11 +24,11 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
     <div className="max-w-3xl">
       <section className="overflow-hidden rounded-[var(--radius-xl)] bg-[linear-gradient(135deg,#1d2a4d_0%,#24396b_60%,#136f58_130%)] p-6 text-white">
         <div className="flex items-center gap-4">
-          <span className="h-[92px] w-[92px] shrink-0 overflow-hidden rounded-full bg-[#dfe6f3]"><DrPoveBust className="h-full w-full" /></span>
+          <span className="flex h-[96px] w-[96px] shrink-0 items-center justify-center rounded-full bg-[linear-gradient(160deg,#eef3fb,#cfe3dc)]"><Pove size={76} doctor /></span>
           <div>
             <p className="text-[13px] font-semibold tracking-wide text-white/70 uppercase">Talk to</p>
             <h1 className="font-display text-[30px] leading-tight font-bold">Dr Pove</h1>
-            <p className="text-[15px] text-white/85">Your AI clinician, any time of day</p>
+            <p className="text-[15px] text-white/85">An AI doctor model, any time of day</p>
           </div>
         </div>
         <ul className="mt-5 flex flex-col gap-2 text-[15px]">
@@ -46,7 +46,7 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
         <div className="mt-3 rounded-[var(--radius-md)] bg-surface-2 p-4 text-[14.5px] text-muted">
           <p><b className="text-ink">Please understand:</b></p>
           <ul className="mt-1 list-disc pl-5">
-            <li>Dr Pove is an AI. It is not a human doctor and cannot examine you.</li>
+            <li>Dr Pove is an AI doctor model, trained to take your history and give health guidance. It is not a human doctor and cannot examine you.</li>
             <li>It gives guidance, not a diagnosis. It never tells you to start, stop or change a medicine.</li>
             <li>In an emergency (chest pain, trouble breathing, fainting, stroke signs, heavy bleeding), don&apos;t call Dr Pove. Call 112 or go to the nearest hospital.</li>
             <li>Your call is saved as text. Our team may read it to check quality.</li>

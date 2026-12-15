@@ -8,9 +8,10 @@ const BLUSH = "#FFA9A3";
 /**
  * Pove, Poveon's guide: a round green friend with a leaf sprout (growing healthier), shiny eyes that
  * blink, and rosy cheeks. "happy" shows smiling eyes and an open grin (when Pove replies); "wave"
- * adds a waving hand (on the hello screen). Holds still for reduced motion.
+ * adds a waving hand (on the hello screen). "doctor" gives Pove a white coat, a stethoscope and a head mirror
+ * (Dr Pove); "talking" moves the mouth. Holds still for reduced motion.
  */
-export function Pove({ size = 40, happy = false, wave = false }: { size?: number; happy?: boolean; wave?: boolean }) {
+export function Pove({ size = 40, happy = false, wave = false, doctor = false, talking = false }: { size?: number; happy?: boolean; wave?: boolean; doctor?: boolean; talking?: boolean }) {
   const reduce = useReducedMotion();
   const id = useId().replace(/:/g, "");
   const still = reduce ?? false;
@@ -45,6 +46,22 @@ export function Pove({ size = 40, happy = false, wave = false }: { size?: number
       <path d="M50 23 C75 23 89 37 89 59 C89 81 72 93 50 93 C28 93 11 81 11 59 C11 37 25 23 50 23 Z" fill={`url(#${id}b)`} />
       <ellipse cx="32" cy="40" rx="11" ry="6" fill="#FFFFFF" opacity="0.22" transform="rotate(-32 32 40)" />
 
+      {doctor && (
+        <g>
+          {/* White coat with a teal shirt and a stethoscope */}
+          <path d="M17 76 C27 89 38 94 50 94 C62 94 73 89 83 76 L92 99 L8 99 Z" fill="#FFFFFF" />
+          <path d="M17 76 C27 89 38 94 50 94 C62 94 73 89 83 76" fill="none" stroke="#D5DAE2" strokeWidth="1.5" />
+          <path d="M40 88 L50 98 L60 88 L50 82 Z" fill="#2FA88A" />
+          <path d="M33 80 C29 96 43 103 50 96" fill="none" stroke="#2F5C73" strokeWidth="3" strokeLinecap="round" />
+          <path d="M67 80 C71 96 57 103 50 96" fill="none" stroke="#2F5C73" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="50" cy="97" r="4.2" fill="#B6C0CB" stroke="#2F5C73" strokeWidth="2" />
+          {/* Head mirror on a band */}
+          <path d="M14 44 C30 34 70 34 86 44" fill="none" stroke="#D5DAE2" strokeWidth="5" strokeLinecap="round" />
+          <circle cx="62" cy="36" r="7.5" fill="#EEF2F7" stroke="#9AA6B2" strokeWidth="2" />
+          <circle cx="62" cy="36" r="3.2" fill="#B8C4D0" />
+        </g>
+      )}
+
       {/* Eyes: shiny and blinking, or smiling arcs when happy */}
       {happy ? (
         <g stroke={INK} strokeWidth="4.5" fill="none" strokeLinecap="round">
@@ -62,7 +79,9 @@ export function Pove({ size = 40, happy = false, wave = false }: { size?: number
       {/* Cheeks and mouth */}
       <ellipse cx="26" cy="69" rx="6" ry="3.6" fill={BLUSH} opacity="0.9" />
       <ellipse cx="74" cy="69" rx="6" ry="3.6" fill={BLUSH} opacity="0.9" />
-      {happy ? (
+      {talking ? (
+        <motion.ellipse cx="50" cy="73" rx="7" fill={INK} animate={still ? { ry: 4 } : { ry: [2, 6, 3, 7, 2] }} transition={{ duration: 0.7, repeat: Infinity, ease: "easeInOut" }} />
+      ) : happy ? (
         <>
           <path d="M40 69 Q50 83 60 69 Z" fill={INK} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
           <ellipse cx="50" cy="75.5" rx="4.5" ry="2.6" fill="#FF7A6E" />

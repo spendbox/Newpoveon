@@ -13,7 +13,7 @@ export default async function DrPoveAdmin({ searchParams }: { searchParams: Prom
   const [{ price, minutes }, calls] = await Promise.all([callSettings(), recentCalls().catch(() => [])]);
   return (
     <>
-      <H1 sub="The AI clinician patients talk to. Set the price here and read the calls to check them.">Dr Pove</H1>
+      <H1 sub="The AI doctor model patients talk to. Set the price here and read the calls to check them.">Dr Pove</H1>
       {typeof sp.err === "string" && <p role="alert" className="mb-3 rounded-lg bg-act-bg px-3 py-2 text-sm font-semibold text-act-text">{sp.err}</p>}
       {sp.saved === "1" && <p className="mb-3 rounded-lg bg-good-bg px-3 py-2 text-sm font-semibold text-good-text">Saved.</p>}
       <p className="mb-4 rounded-lg bg-check-bg px-3 py-2 text-sm text-check-text"><b>Before charging real patients:</b> have a licensed Nigerian doctor read some calls and the rules Dr Pove follows, and a lawyer check the wording patients see.</p>
