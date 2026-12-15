@@ -8,13 +8,16 @@ import { looksUrgent } from "@/lib/doctors/util";
 import { initializeTransaction, paystackConfigured, verifyTransaction } from "@/lib/paystack";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken } from "@/lib/tokens";
+import { READY_TOOLS } from "@/lib/tools/registry";
 import { patientContext } from "./brief";
 import { applyCallActions, summaryExtras } from "./agent";
-import { updateMemory } from "./memory";
+import { clearMemory, updateMemory } from "./memory";
 import { SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
 import { APP_LINKS, asSummary, cleanUtterance, expired, MAX_TURNS, POVE_GREETING, secondsLeft, type SeeDoctor, type Summary, type Turn } from "./util";
 
 const db = () => supabaseAdmin();
+/** Tools a plan item can open (filling the tool in ticks the item off). */
+const PLAN_TOOLS = ["none", ...READY_TOOLS.map((t) => t.slug).filter((x) => x !== "family-watch" && x !== "genotype" && x !== "lab-explainer")] as [string, ...string[]];
 const ID_OK = /^[0-9a-f-]{36}$/i;
 const MODEL = "claude-opus-5-5";
 
@@ -93,7 +96,7 @@ export async function confirmCallPayment(reference: string, _source: "webhook" |
 const SummarySchema = z.object({
   headline: z.string(), told_me: z.array(z.string()), may_be: z.array(z.string()), can_do: z.array(z.string()), warning_signs: z.array(z.string()), tests: z.array(z.string()),
   see_doctor: z.enum(["emergency", "soon", "routine", "not_needed"]), see_doctor_reason: z.string(), questions_for_doctor: z.array(z.string()),
-  plan: z.array(z.object({ task: z.string(), when: z.enum(["today", "daily", "this_week"]), person: z.string() })), plan_days: z.number().int(),
+  plan: z.array(z.object({ task: z.string(), why: z.string(), when: z.enum(["today", "daily", "this_week"]), person: z.string(), tool: z.enum(PLAN_TOOLS) })), plan_days: z.number().int(),
   requests: z.array(z.object({ title: z.string(), link: z.enum(APP_LINKS) })),
   suggested_tests: z.array(z.object({ name: z.string(), why: z.string() })),
   answer_updates: z.array(z.object({ question_id: z.string(), answer: z.string() })),
@@ -221,6 +224,24 @@ export async function endCall(call: Call): Promise<Call> {
 }
 
 export const callSummary = (c: Call) => asSummary(c.summary);
+
+/**
+ * Delete finished calls (one, or all of them): the words, the summary and the record. Items they put on
+ * the checklist stay, as they're the patient's own. Dr Pove's notes are written again without them.
+ */
+export async function deleteCalls(userId: string, which: string[] | "all"): Promise<number> {
+  let q = db().from("dr_pove_calls").delete({ count: "exact" }).eq("user_id", userId).in("status", ["ended", "failed", "pending"]);
+  if (which !== "all") {
+    const ids = which.filter((x) => ID_OK.test(x)).slice(0, 50);
+    if (!ids.length) return 0;
+    q = q.in("id", ids);
+  }
+  const { count, error } = await q;
+  if (error) throw new Error("Couldn't delete. Please try again.");
+  await clearMemory(userId).catch(() => undefined);
+  after(() => updateMemory(userId, { fresh: true }).then(() => undefined, () => undefined));
+  return count ?? 0;
+}
 
 /* ---------------------------------------------------------------- Admin */
 

@@ -1,0 +1,32 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { Icon } from "@/components/icons";
+import { deleteCallsAction } from "./actions";
+
+/** A bin button on a past call. Asks once, then deletes. */
+export function DeleteCall({ id, label }: { id: string | "all"; label: string }) {
+  const router = useRouter();
+  const [ask, setAsk] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, start] = useTransition();
+  const all = id === "all";
+  const go = () => start(async () => {
+    const r = await deleteCallsAction(id);
+    if (!r.ok) { setErr(r.error ?? "Couldn't delete."); return; }
+    setAsk(false); router.refresh();
+  });
+  if (!ask) {
+    return all
+      ? <button type="button" onClick={() => setAsk(true)} className="inline-flex min-h-[44px] items-center gap-1.5 text-[14.5px] font-semibold text-act-text hover:underline"><Icon name="trash" size={16} strokeWidth={2.2} />Delete all past calls</button>
+      : <button type="button" onClick={() => setAsk(true)} aria-label={`Delete ${label}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-act-bg hover:text-act-text"><Icon name="trash" size={18} strokeWidth={2.2} /></button>;
+  }
+  return (
+    <div role="alertdialog" aria-label="Delete this call?" className={`flex flex-wrap items-center gap-2 rounded-[var(--radius-lg)] bg-act-bg p-3 text-act-text ${all ? "" : "w-full"}`}>
+      <span className="min-w-0 flex-1 text-[14px] font-semibold">{all ? "Delete every past call? Dr Pove will forget them." : "Delete this call? Dr Pove will forget it."}</span>
+      <button type="button" onClick={go} disabled={busy} className="min-h-[40px] rounded-full bg-act-text px-4 text-[14px] font-bold text-white disabled:opacity-60">{busy ? "Deleting…" : "Delete"}</button>
+      <button type="button" onClick={() => setAsk(false)} className="min-h-[40px] rounded-full px-3 text-[14px] font-semibold">Keep</button>
+      {err && <span className="w-full text-[13px]">{err}</span>}
+    </div>
+  );
+}

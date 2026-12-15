@@ -41,7 +41,7 @@ export async function addTasks(userId: string, callId: string | null, items: New
 }
 
 /** Only links inside the app. */
-export const safeHref = (h: string | null | undefined) => (h && /^\/[a-z0-9/_?=&-]*$/i.test(h) && !h.startsWith("//") ? h.slice(0, 200) : null);
+export const safeHref = (h: string | null | undefined) => (h && /^\/[a-z0-9/_?=&#-]*$/i.test(h) && !h.startsWith("//") ? h.slice(0, 200) : null);
 
 export async function hasTasksForCall(callId: string): Promise<boolean> {
   const { count, error } = await db().from("pove_tasks").select("id", { count: "exact", head: true }).eq("call_id", callId);

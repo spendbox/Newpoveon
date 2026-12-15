@@ -76,12 +76,13 @@ export function memoryText(m: Memory): string {
 const inflight = new Map<string, Promise<Memory | null>>();
 
 /** Write or update the notes. With a transcript, the call that just ended is folded in. */
-export function updateMemory(userId: string, opts: { transcript?: Turn[]; force?: boolean } = {}): Promise<Memory | null> {
+export function updateMemory(userId: string, opts: { transcript?: Turn[]; force?: boolean; fresh?: boolean } = {}): Promise<Memory | null> {
   const running = inflight.get(userId);
-  if (running && !opts.transcript) return running;
+  if (running && !opts.transcript && !opts.fresh) return running;
   const job = (async () => {
     if (!process.env.ANTHROPIC_API_KEY) return null;
-    const [facts, old] = await Promise.all([gatherFacts(userId), loadMemory(userId)]);
+    // Fresh: start the notes again from what's left (after the patient deleted calls), so nothing deleted is remembered.
+    const [facts, old] = await Promise.all([gatherFacts(userId), opts.fresh ? Promise.resolve(null) : loadMemory(userId)]);
     if (!opts.transcript && !opts.force && old && old.sources === facts.fingerprint) return old.memory;
     const call = opts.transcript?.length ? `\n\nTHE CALL THAT JUST ENDED:\n${opts.transcript.map((t) => `${t.role === "user" ? "Patient" : "Dr Pove"}: ${t.text}`).join("\n")}` : "";
     try {
@@ -114,4 +115,9 @@ export async function memoryForCall(userId: string): Promise<Memory | null> {
   const running = inflight.get(userId);
   if (!running) return null;
   return Promise.race([running, new Promise<null>((r) => setTimeout(() => r(null), 8000))]);
+}
+
+/** Forget everything: used when the patient deletes all their calls. The notes are rebuilt next call. */
+export async function clearMemory(userId: string) {
+  await supabaseAdmin().from("pove_memory").delete().eq("user_id", userId);
 }
