@@ -49,7 +49,9 @@ export interface CallSettings {
 }
 
 export async function callSettings(): Promise<CallSettings> {
-  const { data, error } = await db().from("booking_settings").select("pove_minute_price, pove_free_minutes").eq("id", 1).maybeSingle();
+  // No database (or before SQL 39): use the defaults, never break a page.
+  const { data, error } = await Promise.resolve().then(() => db().from("booking_settings").select("pove_minute_price, pove_free_minutes").eq("id", 1).maybeSingle())
+    .catch(() => ({ data: null, error: true }));
   if (error || !data) return { price: DEFAULT_MINUTE_PRICE, minutes: CALL_MINUTES, freeMinutes: 0 }; // before SQL 39
   return { price: data.pove_minute_price ?? DEFAULT_MINUTE_PRICE, minutes: CALL_MINUTES, freeMinutes: data.pove_free_minutes ?? DEFAULT_FREE_MINUTES };
 }

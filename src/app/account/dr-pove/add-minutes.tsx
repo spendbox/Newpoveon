@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { SubmitButton } from "@/components/buttons";
 import { Icon } from "@/components/icons";
@@ -40,7 +41,7 @@ export function AddMinutes({ price, need, className = "" }: { price: number; nee
           ))}
         </div>
         <SubmitButton className="mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-[16.5px] font-bold text-white hover:bg-primary-hover">Pay {naira(mins * price)}</SubmitButton>
-        <p className="mt-2 flex items-center justify-center gap-1.5 text-[12.5px] text-muted"><Icon name="lock" size={13} strokeWidth={2.2} />Paid securely with Paystack</p>
+        <p className="mt-2 flex items-center justify-center gap-1.5 text-[12.5px] text-muted"><Icon name="lock" size={13} strokeWidth={2.2} />Paid securely with Paystack · <Link href="/terms#dr-pove" className="underline">Terms</Link></p>
       </form>
     </section>
   );
