@@ -12,7 +12,8 @@ const db = () => supabaseAdmin();
 const ID_OK = /^[0-9a-f-]{36}$/i;
 const TOKEN_OK = /^[A-Za-z0-9_-]{20,64}$/;
 
-export interface Doctor { user_id: string; name: string; licence_no: string | null; consult_fee: number | null; status: "active" | "paused"; created_at: string }
+export interface Doctor { user_id: string; name: string; licence_no: string | null; consult_fee: number | null; status: "active" | "paused"; created_at: string; slug: string | null; specialty: string | null; clinic: string | null; bio: string | null; accepting: boolean; fee_percent: number }
+export const DOC_COLS = "user_id, name, licence_no, consult_fee, status, created_at, slug, specialty, clinic, bio, accepting, fee_percent";
 export interface Link { id: string; doctor_id: string; patient_id: string | null; email: string; label: string | null; status: "invited" | "active" | "ended"; share_health: boolean; health_viewed_at: string | null; invited_at: string; accepted_at: string | null; expires_at: string | null }
 export interface Msg { id: string; link_id: string; from_doctor: boolean; kind: string; assessment: string | null; body: string; urgent: boolean; read_at: string | null; created_at: string }
 
@@ -22,7 +23,7 @@ const MSG_COLS = "id, link_id, from_doctor, kind, assessment, body, urgent, read
 /* ---------------------------------------------------------------- Admin */
 
 export async function listDoctors(): Promise<Doctor[]> {
-  const { data } = await db().from("doctors").select("user_id, name, licence_no, consult_fee, status, created_at").order("created_at");
+  const { data } = await db().from("doctors").select(DOC_COLS).order("created_at");
   return (data ?? []) as Doctor[];
 }
 export async function emailOfUser(id: string): Promise<string> {
@@ -53,7 +54,7 @@ export async function setDoctorFee(userId: string, fee: string) {
 /* ---------------------------------------------------------------- Doctor side */
 
 export async function doctorFor(userId: string): Promise<Doctor | null> {
-  const { data } = await db().from("doctors").select("user_id, name, licence_no, consult_fee, status, created_at").eq("user_id", userId).eq("status", "active").maybeSingle();
+  const { data } = await db().from("doctors").select(DOC_COLS).eq("user_id", userId).eq("status", "active").maybeSingle();
   return (data as Doctor) ?? null;
 }
 
@@ -151,7 +152,7 @@ export async function inviteByToken(token: string): Promise<InviteView | null> {
   const { data } = await db().from("doctor_patients").select(LINK_COLS).eq("token_hash", sha256(token)).maybeSingle();
   const link = data as Link | null;
   if (!link || link.status !== "invited" || !link.expires_at || link.expires_at < new Date().toISOString()) return null;
-  const { data: d } = await db().from("doctors").select("user_id, name, licence_no, consult_fee, status, created_at").eq("user_id", link.doctor_id).eq("status", "active").maybeSingle();
+  const { data: d } = await db().from("doctors").select(DOC_COLS).eq("user_id", link.doctor_id).eq("status", "active").maybeSingle();
   return d ? { link, doctor: d as Doctor } : null;
 }
 
@@ -170,7 +171,7 @@ export async function myDoctors(userId: string): Promise<(Link & { doctor: Docto
   const links = (data ?? []) as Link[];
   if (!links.length) return [];
   const [{ data: docs }, { data: msgs }] = await Promise.all([
-    db().from("doctors").select("user_id, name, licence_no, consult_fee, status, created_at").in("user_id", links.map((l) => l.doctor_id)),
+    db().from("doctors").select(DOC_COLS).in("user_id", links.map((l) => l.doctor_id)),
     db().from("doctor_messages").select("link_id").in("link_id", links.map((l) => l.id)).eq("from_doctor", true).is("read_at", null),
   ]);
   return links.flatMap((l) => {
@@ -186,7 +187,7 @@ export async function patientLink(userId: string, linkId: string): Promise<(Link
   if (!ID_OK.test(linkId)) return null;
   const { data } = await db().from("doctor_patients").select(LINK_COLS).eq("id", linkId).eq("patient_id", userId).eq("status", "active").maybeSingle();
   if (!data) return null;
-  const { data: d } = await db().from("doctors").select("user_id, name, licence_no, consult_fee, status, created_at").eq("user_id", (data as Link).doctor_id).maybeSingle();
+  const { data: d } = await db().from("doctors").select(DOC_COLS).eq("user_id", (data as Link).doctor_id).maybeSingle();
   return d ? { ...(data as Link), doctor: d as Doctor } : null;
 }
 export async function invitesFor(email: string): Promise<{ doctor: string }[]> {

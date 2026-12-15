@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
+import { startConsultCheckout } from "@/lib/doctors/card";
 import { leaveDoctor, patientLink, patientWrites, setShareHealth } from "@/lib/doctors/server";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
@@ -43,3 +44,14 @@ export async function leaveAction(f: FormData) {
   redirect("/account");
 }
 
+
+export async function payAction(f: FormData) {
+  const u = await me();
+  const id = text(f, "link", 40);
+  const link = await patientLink(u.id, id);
+  if (!link) redirect("/account/doctors");
+  let url = "";
+  try { url = await startConsultCheckout(link, { id: u.id, email: u.email ?? "" }, text(f, "reason")); }
+  catch (e) { redirect(`/account/doctors/${id}?err=${encodeURIComponent((e as Error).message)}`); }
+  redirect(url);
+}

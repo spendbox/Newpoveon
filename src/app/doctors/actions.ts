@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
+import { saveProfile } from "@/lib/doctors/card";
 import { cancelDoctorInvite, doctorFor, doctorLink, doctorWrites, inviteDoctorPatient, markRead } from "@/lib/doctors/server";
 
 export type InviteState = { error?: string; link?: string; emailed?: boolean; to?: string } | null;
@@ -49,4 +50,12 @@ export async function readAction(f: FormData) {
   const link = await doctorLink(d.user_id, text(f, "link", 40));
   if (link) await markRead(link.id, true);
   revalidatePath("/doctors");
+}
+
+export async function saveProfileAction(f: FormData) {
+  const d = await me();
+  let err = "";
+  try { await saveProfile(d.user_id, { specialty: text(f, "specialty", 80), clinic: text(f, "clinic", 100), bio: text(f, "bio", 500), fee: text(f, "fee", 12), accepting: f.get("accepting") === "on" }); } catch (e) { err = (e as Error).message; }
+  revalidatePath("/doctors", "layout");
+  redirect(`/doctors/profile?${err ? `err=${encodeURIComponent(err)}` : "saved=1"}`);
 }

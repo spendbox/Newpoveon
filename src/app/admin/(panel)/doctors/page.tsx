@@ -1,14 +1,15 @@
 export const dynamic = "force-dynamic";
 import { SubmitButton } from "@/components/buttons";
+import { owedByDoctor } from "@/lib/doctors/card";
 import { emailOfUser, listDoctors } from "@/lib/doctors/server";
-import { addDoctorAction, doctorFeeAction, doctorStatusAction } from "../../actions";
+import { addDoctorAction, doctorFeeAction, doctorPaidOutAction, doctorPercentAction, doctorStatusAction } from "../../actions";
 import { aBtn, aBtnQuiet, aInput, Badge, Card, H1 } from "../../ui";
 
 /** Doctors are added here by hand. They log in at /doctors with the email you enter. */
 export default async function DoctorsAdmin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const docs = await listDoctors().catch(() => []);
-  const emails = await Promise.all(docs.map((d) => emailOfUser(d.user_id)));
+  const [emails, owed] = await Promise.all([Promise.all(docs.map((d) => emailOfUser(d.user_id))), owedByDoctor().catch(() => ({} as Record<string, number>))]);
   return (
     <>
       <H1 sub="Add a doctor by hand. They get an email and log in at /doctors, then invite their own patients.">Doctors</H1>
@@ -30,6 +31,8 @@ export default async function DoctorsAdmin({ searchParams }: { searchParams: Pro
           {docs.map((d, i) => (
             <li key={d.user_id} className="flex flex-wrap items-center gap-3 py-3">
               <span className="min-w-0 flex-1"><b className="block truncate">{d.name}</b><span className="block truncate text-sm text-muted">{emails[i]} · Licence {d.licence_no || "not entered"}</span></span>
+              <form action={doctorPercentAction} className="flex items-center gap-1"><input type="hidden" name="id" value={d.user_id} /><input name="percent" defaultValue={d.fee_percent} inputMode="numeric" aria-label="Poveon's percent" className={`${aInput} !w-16`} /><span className="text-sm text-muted">%</span><SubmitButton className={aBtnQuiet}>Save %</SubmitButton></form>
+              {(owed[d.user_id] ?? 0) > 0 && <form action={doctorPaidOutAction} className="flex items-center gap-2"><input type="hidden" name="id" value={d.user_id} /><span className="text-sm font-semibold">Owed ₦{owed[d.user_id].toLocaleString("en-NG")}</span><SubmitButton className={aBtnQuiet}>Mark paid out</SubmitButton></form>}
               <Badge tone={d.status === "active" ? "good" : "warn"}>{d.status === "active" ? "Active" : "Paused"}</Badge>
               <form action={doctorFeeAction} className="flex gap-1"><input type="hidden" name="id" value={d.user_id} /><input name="fee" defaultValue={d.consult_fee ?? ""} inputMode="numeric" placeholder="Fee ₦" className={`${aInput} !w-24`} /><SubmitButton className={aBtnQuiet}>Save fee</SubmitButton></form>
               <form action={doctorStatusAction}><input type="hidden" name="id" value={d.user_id} /><input type="hidden" name="status" value={d.status === "active" ? "paused" : "active"} /><SubmitButton className={aBtnQuiet}>{d.status === "active" ? "Pause" : "Activate"}</SubmitButton></form>

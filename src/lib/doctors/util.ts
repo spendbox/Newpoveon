@@ -37,3 +37,15 @@ export const DOCTOR_AGREEMENT: { title: string; points: string[] }[] = [
   ] },
 ];
 export const DOCTOR_AGREE_LABEL = (doctor: string) => `I have read this. I agree to join ${doctor} as their patient.`;
+
+/** A web-address-friendly name: "Dr. Ada Obi" becomes "dr-ada-obi". */
+export function slugify(name: string): string {
+  const s = name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  return s.startsWith("dr-") ? s : `dr-${s || "doctor"}`;
+}
+export const SLUG_OK = /^[a-z0-9][a-z0-9-]{2,50}$/;
+
+/** What Poveon keeps from a payment, in the same unit as the amount (kobo). */
+export const platformShare = (amountKobo: number, percent: number) => Math.round((amountKobo * Math.min(50, Math.max(0, percent))) / 100);
+
+export const cleanLine = (s: unknown, max = 80) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, max);

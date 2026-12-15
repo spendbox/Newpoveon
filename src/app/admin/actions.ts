@@ -1,4 +1,5 @@
 "use server";
+import { markPaidOut, setDoctorPercent } from "@/lib/doctors/card";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
@@ -429,5 +430,16 @@ export async function doctorStatusAction(f: FormData) {
 export async function doctorFeeAction(f: FormData) {
   await requireAdmin();
   await setDoctorFee(uuid(f, "id"), str(f, "fee", 12));
+  revalidatePath("/admin/doctors");
+}
+
+export async function doctorPercentAction(f: FormData) {
+  await requireAdmin();
+  await setDoctorPercent(uuid(f, "id"), Number(str(f, "percent", 3)));
+  revalidatePath("/admin/doctors");
+}
+export async function doctorPaidOutAction(f: FormData) {
+  await requireAdmin();
+  await markPaidOut(uuid(f, "id"));
   revalidatePath("/admin/doctors");
 }
