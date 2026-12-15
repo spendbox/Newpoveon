@@ -1,4 +1,5 @@
-"""An upbeat Afrobeat-style loop made from scratch: kick, clap, shaker, log drum, plus whooshes, ticks and a ding."""
+"""A warm, upbeat Afrobeat-style groove made from scratch: kick, clap, shaker, log drum, marimba and soft pads,
+plus whooshes, pops and a ding. Kept smooth (no harsh square waves) so it sits nicely under the voices."""
 import json, os, sys
 import numpy as np, soundfile as sf
 
@@ -43,12 +44,20 @@ def logdrum(freq):
     t = np.arange(int(0.45 * SR)) / SR
     f = freq * (1 + 0.5 * np.exp(-t * 40))
     s = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.3 * np.sin(4 * np.pi * np.cumsum(f) / SR)
-    return np.tanh(1.8 * s) * env(0.45, 0.002, 0.16)
+    return np.tanh(1.2 * s) * env(0.45, 0.002, 0.16)
 
 def pluck(freq):
-    t = np.arange(int(0.3 * SR)) / SR
-    s = np.sign(np.sin(2 * np.pi * freq * t)) * 0.3 + np.sin(2 * np.pi * freq * 2 * t) * 0.4
-    return s * env(0.3, 0.002, 0.07)
+    """A soft marimba note: a sine with a quickly fading wooden overtone."""
+    t = np.arange(int(0.5 * SR)) / SR
+    s = np.sin(2 * np.pi * freq * t) + 0.35 * np.sin(2 * np.pi * freq * 4 * t) * np.exp(-t * 40)
+    return s * env(0.5, 0.003, 0.18)
+
+def pad(freqs, length):
+    """A soft chord that swells in and out, for warmth under everything."""
+    t = np.arange(int(length * SR)) / SR
+    s = sum(np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * f * 2.003 * t) for f in freqs) / len(freqs)
+    shape = np.minimum(t / 0.4, 1) * np.minimum((length - t) / 0.4, 1)
+    return s * shape
 
 def whoosh():
     L = 0.35
@@ -66,6 +75,7 @@ quiet = [tuple(map(float, q.split(":"))) for q in os.environ.get("QUIET", "").sp
 # log drum riff, in A minor, one bar of sixteenths (None = rest)
 riff = [55, None, None, 55, None, None, 65.4, None, 73.4, None, None, 65.4, None, 55, None, None]
 lead = [440, None, 523.3, None, None, 587.3, None, 523.3, None, None, 440, None, 392, None, 440, None]
+CHORDS = [(220, 261.6, 329.6), (174.6, 220, 261.6), (261.6, 329.6, 392), (196, 246.9, 293.7)]
 t = 0.0
 step = beat / 4
 i = 0
@@ -76,22 +86,27 @@ while t < DUR - 0.5:
         if pos in (4, 12): put(clap(), t, 0.45)
         put(shaker(), t, 0.16 if pos % 2 else 0.09)
         if riff[pos]: put(logdrum(riff[pos]), t, 0.5)
-        if (i // 16) % 2 == 1 and lead[pos]: put(pluck(lead[pos]), t, 0.12)
+        if (i // 16) % 2 == 1 and lead[pos]: put(pluck(lead[pos]), t, 0.16)
+        if pos == 0:  # a soft chord each bar: Am, F, C, G
+            put(pad(CHORDS[(i // 16) % 4], beat * 4), t, 0.09)
     t += step
     i += 1
 
 for w in [float(x) for x in os.environ.get("WHOOSH", "").split(",") if x]:
     put(whoosh(), w - 0.2, 0.25)
 def tick():
-    t = np.arange(int(0.18 * SR)) / SR
-    f = 700 + 900 * np.exp(-t * 60)
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(0.18, 0.001, 0.04)
+    """A soft bubble pop."""
+    t = np.arange(int(0.14 * SR)) / SR
+    f = 500 + 700 * np.exp(-t * 50)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(0.14, 0.002, 0.035)
 
 for d in [float(x) for x in os.environ.get("TICK", "").split(",") if x]:
-    put(tick(), d, 0.6)
+    put(tick(), d, 0.45)
 for d in [float(x) for x in os.environ.get("DING", "").split(",") if x]:
     put(ding(), d, 0.5)
 
+k = np.ones(3) / 3
+mix = np.convolve(mix, k, "same")
 mix /= np.max(np.abs(mix)) + 1e-9
 # fade out at the end
 fade = int(1.0 * SR)

@@ -11,11 +11,12 @@ import base64, json, os, ssl, subprocess, sys, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEY = os.environ.get("ELEVENLABS_API_KEY") or os.environ.get("Value")
 NARRATOR = "C0KiHtVXjYRdjHRQE461"  # Ifeoma
-POVE = "bIHbv24MWmeRgasZH58o"      # Dr Pove (same voice as in the app)
+POVE = os.environ.get("POVE_VOICE", "bIHbv24MWmeRgasZH58o")  # Dr Pove: Will, the same voice as in the app
 MODEL = "eleven_multilingual_v2"
 FUN = {"stability": 0.32, "similarity_boost": 0.8, "style": 0.55, "use_speaker_boost": True, "speed": 1.0}
 UPBEAT = {"stability": 0.4, "similarity_boost": 0.8, "style": 0.45, "use_speaker_boost": True, "speed": 1.0}
-DOC = {"stability": 0.4, "similarity_boost": 0.8, "style": 0.55, "use_speaker_boost": True, "speed": 1.0}
+# Dr Pove: calm, warm and natural (more style made him sound odd next to the narrator).
+DOC = {"stability": 0.55, "similarity_boost": 0.85, "style": 0.2, "use_speaker_boost": True, "speed": 0.97}
 
 # key: (voice, settings, text)
 LINES = {
