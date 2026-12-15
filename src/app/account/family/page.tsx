@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { features } from "@/config/site";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { site } from "@/config/site";
@@ -43,7 +44,7 @@ export default async function FamilyPage({ searchParams }: PageProps<"/account/f
                     <span className="block truncate text-[17px] font-semibold">{m.name}</span>
                     <span className="block text-sm text-muted">{RELATION_LABEL[m.relation]} · {ageText(m.dob)}</span>
                     <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${active ? "bg-good-bg text-good-text" : "bg-check-bg text-check-text"}`}>
-                      {active && m.paid_until ? `Active until ${when.format(new Date(`${m.paid_until}T12:00:00Z`))}` : "Free to use"}
+                      {!features.free && active && m.paid_until ? `Active until ${when.format(new Date(`${m.paid_until}T12:00:00Z`))}` : "Free to use"}
                     </span>
                     <span className="mt-1 block truncate text-xs text-subtle">{toolsFor(m).map((k) => TOOLS[k].title).join(" · ")}</span>
                   </span>

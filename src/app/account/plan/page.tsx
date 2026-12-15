@@ -89,7 +89,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/account/pla
         <section className="mt-2 flex flex-col gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-5">
           <CardEmailToggle on={loaded.plan.reminders} />
           {recheckDue && <ButtonLink href="/account/retake" variant="secondary" icon="clipboard">Time for a new check: see how you&apos;ve changed</ButtonLink>}
-          <p className="text-sm text-muted">Your plan runs until {until}. Until then, taking the check again is free, and your cards update from your newest check. It doesn&apos;t renew automatically.</p>
+          <p className="text-sm text-muted">{features.free ? "Take the check again any time, free: your cards update from your newest check." : <>Your plan runs until {until}. Until then, taking the check again is free, and your cards update from your newest check. It doesn&apos;t renew automatically.</>}</p>
         </section>
       </>
     );

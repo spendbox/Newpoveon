@@ -3,6 +3,7 @@ import { monthsText } from "@/lib/plan/perks";
 import { useEffect, useState } from "react";
 import { animate, motion, useReducedMotion } from "framer-motion";
 import { Icon, type IconName } from "@/components/icons";
+import { features } from "@/config/site";
 import { Button, Notice } from "@/components/ui";
 import { SupportScreen } from "@/components/support-screen";
 import { planHints } from "@/lib/plan/hints";
@@ -129,9 +130,9 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline,
       {/* Paid before and the plan is still running: no charge, they just log in to prove it's them. */}
       {memberUntil && (
         <motion.section {...rise(1)} className="mt-6 rounded-[var(--radius-xl)] border-2 border-primary bg-primary-soft p-5" aria-labelledby="pw-member">
-          <p className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.06em] text-primary uppercase"><Icon name="check" size={16} strokeWidth={3} /> No payment needed</p>
-          <h2 id="pw-member" className="mt-1 text-[22px] leading-tight font-semibold">Welcome back! This check is free</h2>
-          <p className="mt-1 text-[15px] text-ink/80">Your plan is active until <b className="whitespace-nowrap">{memberUntil}</b>. {saved?.hasPassword ? "Enter your password" : <>Log in as <b className="break-all">{saved?.email}</b></>} to unlock these results. We just need to check it&apos;s really you.</p>
+          <p className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.06em] text-primary uppercase"><Icon name="check" size={16} strokeWidth={3} /> {features.free ? "Free" : "No payment needed"}</p>
+          <h2 id="pw-member" className="mt-1 text-[22px] leading-tight font-semibold">{features.free ? "Welcome back!" : "Welcome back! This check is free"}</h2>
+          <p className="mt-1 text-[15px] text-ink/80">{!features.free && <>Your plan is active until <b className="whitespace-nowrap">{memberUntil}</b>. </>}{saved?.hasPassword ? "Enter your password" : <>Log in as <b className="break-all">{saved?.email}</b></>} to unlock these results. We just need to check it&apos;s really you.</p>
           {error && <div className="mt-3"><Notice tone="warn">{error}</Notice></div>}
           {busy || confirming
             ? <p className="mt-4 text-[15px] font-medium">Unlocking your results…</p>
