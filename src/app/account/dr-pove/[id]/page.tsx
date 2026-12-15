@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Icon } from "@/components/icons";
-import { callOf, callSummary, confirmCallPayment, isCallReference, voiceConfigured } from "@/lib/pove-call/server";
+import { callOf, callSummary, creditOf, confirmCallPayment, isCallReference, voiceConfigured } from "@/lib/pove-call/server";
 import { clockStart, planItems, resumeLeft, secondsLeft, SEE_DOCTOR } from "@/lib/pove-call/util";
 import { ResumeCall } from "../resume-call";
 import { supabaseConfigured } from "@/lib/supabase/server";
@@ -45,13 +45,13 @@ export default async function CallPage({ params, searchParams }: { params: Promi
   if (call.status === "ended") {
     const s = callSummary(call);
     const sd = call.see_doctor ? SEE_DOCTOR[call.see_doctor] : null;
-    const left = resumeLeft(call);
+    const left = resumeLeft(call, undefined, call.credit ? await creditOf(user.id).catch(() => 0) : null);
     return (
       <div className="max-w-3xl">
         <Link href="/account/dr-pove" className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> Dr Pove</Link>
         <h1 className="text-[28px] leading-tight font-bold">{s?.headline || "Your call with Dr Pove"}</h1>
         {sd && <p className={`mt-3 rounded-[var(--radius-md)] px-4 py-3 text-[16px] font-bold ${tone[sd.tone]}`}>{sd.label}{s?.see_doctor_reason ? <span className="mt-1 block text-[14.5px] font-medium">{s.see_doctor_reason}</span> : null}</p>}
-        {left !== null && <ResumeCall id={call.id} left={left} className="mt-4" />}
+        {left !== null && <ResumeCall id={call.id} left={left} credit={!!call.credit} className="mt-4" />}
         {!s ? <p className="mt-4 rounded-[var(--radius-lg)] bg-surface p-5 text-[15px] text-muted">The call was too short to write a summary.</p> : (
           <div className="mt-4 flex flex-col gap-3">
             {(() => {

@@ -3,7 +3,7 @@ import { confirmPlanPayment } from "@/lib/plan/server";
 import { confirmCheckPayment } from "@/lib/check/payment";
 import { confirmFamilyPayment } from "@/lib/family/payment";
 import { confirmDoctorPayment } from "@/lib/doctors/card";
-import { confirmCallPayment } from "@/lib/pove-call/server";
+import { confirmCallPayment, confirmTopup } from "@/lib/pove-call/server";
 
 export const runtime = "nodejs";
 
@@ -50,6 +50,14 @@ export async function POST(req: Request) {
       await confirmCallPayment(event.data.reference, "webhook");
     } catch (e) {
       console.error("[paystack webhook dr pove]", (e as Error).message);
+      return new Response("retry", { status: 500 });
+    }
+  }
+  if (event.event === "charge.success" && event.data?.reference?.startsWith("PT-")) {
+    try {
+      await confirmTopup(event.data.reference);
+    } catch (e) {
+      console.error("[paystack webhook dr pove time]", (e as Error).message);
       return new Response("retry", { status: 500 });
     }
   }

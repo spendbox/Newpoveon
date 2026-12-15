@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 import { SubmitButton } from "@/components/buttons";
-import { callSettings, recentCalls } from "@/lib/pove-call/server";
-import { SEE_DOCTOR } from "@/lib/pove-call/util";
+import { callSettings, recentCalls, recentTopups } from "@/lib/pove-call/server";
+import { SEE_DOCTOR, timeText } from "@/lib/pove-call/util";
 import { saveCallSettingsAction, savePoveKnowledgeAction } from "../../actions";
 import { adminNotes } from "@/lib/pove-call/knowledge";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -12,7 +12,7 @@ const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", 
 /** Dr Pove: what a call costs, and every call as text so a clinician can check the quality. */
 export default async function DrPoveAdmin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
-  const [{ price, minutes }, calls, notes] = await Promise.all([callSettings(), recentCalls().catch(() => []), adminNotes().catch(() => "")]);
+  const [{ price, minutes }, calls, notes, topups] = await Promise.all([callSettings(), recentCalls().catch(() => []), adminNotes().catch(() => ""), recentTopups().catch(() => [])]);
   // Calls where the phone couldn't play Dr Pove's voice (after SQL 36).
   const issues = new Map<string, number>();
   if (calls.length) {
@@ -26,12 +26,20 @@ export default async function DrPoveAdmin({ searchParams }: { searchParams: Prom
       {sp.saved === "1" && <p className="mb-3 rounded-lg bg-good-bg px-3 py-2 text-sm font-semibold text-good-text">Saved.</p>}
       <p className="mb-4 rounded-lg bg-check-bg px-3 py-2 text-sm text-check-text"><b>Before charging real patients:</b> have a licensed Nigerian doctor read some calls and the rules Dr Pove follows, and a lawyer check the wording patients see.</p>
       <Card className="mb-5">
-        <h2 className="mb-3 text-base font-semibold">Price and length</h2>
+        <h2 className="mb-1 text-base font-semibold">Price of call time</h2>
+        <p className="mb-3 text-sm text-muted">Patients top up call time like airtime, in blocks of 15 minutes (15 minutes, 30 minutes or 1 hour). Calls use it minute by minute, and unused time stays for their next call. Set 0 to make calls free ({minutes} minutes each).</p>
         <form action={saveCallSettingsAction} className="flex flex-wrap items-end gap-3">
-          <label className="text-sm font-semibold">Price per call (₦). 0 makes calls free.<input name="price" inputMode="numeric" defaultValue={price} className={`${aInput} mt-1`} /></label>
-          <label className="text-sm font-semibold">Minutes per call<input name="minutes" inputMode="numeric" defaultValue={minutes} className={`${aInput} mt-1 !w-28`} /></label>
+          <label className="text-sm font-semibold">Price per 15 minutes (₦)<input name="price" inputMode="numeric" defaultValue={price} className={`${aInput} mt-1`} /></label>
           <SubmitButton className={aBtn}>Save</SubmitButton>
         </form>
+        {topups.length > 0 && (
+          <details className="mt-4">
+            <summary className="cursor-pointer text-sm font-semibold">Recent top-ups ({topups.length}) · ₦{(topups.reduce((n, t) => n + t.amount_kobo, 0) / 100).toLocaleString("en-NG")}</summary>
+            <ul className="mt-2 divide-y divide-line text-sm">
+              {topups.map((t) => <li key={t.reference} className="flex flex-wrap gap-x-3 py-1.5"><b>{timeText(t.seconds)}</b><span>₦{(t.amount_kobo / 100).toLocaleString("en-NG")}</span><span className="text-muted">{t.email} · {when.format(new Date(t.paid_at ?? t.created_at))}</span></li>)}
+            </ul>
+          </details>
+        )}
       </Card>
       <Card className="mb-5">
         <h2 className="mb-1 text-base font-semibold">What&apos;s new at Poveon</h2>

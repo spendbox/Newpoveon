@@ -89,6 +89,8 @@ export interface EverydayCard {
   id: string; kind: "habit" | "swap" | "win" | "fact" | "challenge" | "check"; topic: Topic;
   title: string; body: string; why: string; reason: string | null;
   from: "pove" | "library"; tool?: string; person?: string; until?: string;
+  /** Dr Pove's items behind this card (more than one when lines were folded together), to edit or delete. */
+  taskIds?: string[];
 }
 
 /**
@@ -108,13 +110,14 @@ export function everydayCards(tasks: TaskRow[], today: string, library: Everyday
       const kept = out.find((c) => c.from === "pove" && sameKey(c.title) === k);
       const extra = body.replace(/\.?$/, ".");
       if (kept && k === "emergency" && !kept.body.toLowerCase().includes(extra.toLowerCase().slice(0, 30))) { kept.body = `${kept.body} ${extra}`; kept.title = HELP_TITLE; }
+      if (kept && k === "emergency") kept.taskIds?.push(t.id);
       continue;
     }
     seen.add(k);
     out.push({
       id: `pove-${t.id}`, kind: k === "emergency" || signs.length ? "check" : "habit", topic: "daily", title: t.title, body,
       why: t.detail?.trim() && t.detail.trim() !== body ? t.detail.trim() : "Dr Pove added this after your call, for the days you're getting better.",
-      reason: null, from: "pove", tool: toolOf(t.href), person: t.person ?? undefined, until: t.end_day,
+      reason: null, from: "pove", tool: toolOf(t.href), person: t.person ?? undefined, until: t.end_day, taskIds: [t.id],
     });
   }
   // A one-off "call 112 if…" from a call folds into the same card, so it's said once.
@@ -124,6 +127,7 @@ export function everydayCards(tasks: TaskRow[], today: string, library: Everyday
       if (t.repeat === "daily" || t.done_at || today < t.start_day || today > plusDays(t.end_day, CARRY_DAYS) || sameKey(t.title) !== "emergency") continue;
       const extra = (t.body?.trim() || t.title).replace(/\.?$/, ".");
       if (!help.body.toLowerCase().includes(extra.toLowerCase().slice(0, 30))) { help.body = `${help.body} ${extra}`; help.title = HELP_TITLE; }
+      help.taskIds?.push(t.id);
     }
   }
   for (const c of library) { const k = sameKey(c.title); if (!seen.has(k)) { seen.add(k); out.push(c); } }

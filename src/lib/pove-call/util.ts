@@ -107,7 +107,7 @@ export const RESUME_DAYS = 7;
 const MIN_LEFT = 60; // less than a minute left isn't worth offering
 const STALE = 5 * 60_000; // an open call nobody has spoken on for 5 minutes counts as stopped
 
-type CallTime = { status: string; minutes: number; started_at: string | null; ended_at: string | null; transcript: Turn[] };
+type CallTime = { status: string; minutes: number; started_at: string | null; ended_at: string | null; transcript: Turn[]; credit?: boolean };
 const lastAt = (t: Turn[]) => Math.max(0, ...t.map((x) => Date.parse(x.at) || 0));
 
 /** Seconds of the call used so far: from the start to the last thing said (a minute after it at most). */
@@ -118,14 +118,30 @@ export function usedSeconds(c: CallTime, now = Date.now()): number {
   return Math.min(c.minutes * 60, Math.max(0, Math.round((stop - start) / 1000)));
 }
 
-/** Seconds a stopped call still has, if it can be picked up again; otherwise null. */
-export function resumeLeft(c: CallTime, now = Date.now()): number | null {
-  if (c.status === "paid") return c.minutes * 60; // paid for, never started
+/**
+ * Seconds a stopped call still has, if it can be picked up again; otherwise null. A call paid from
+ * call time (`credit`) can go on for as long as the person has call time left (`balance`).
+ */
+export function resumeLeft(c: CallTime, now = Date.now(), balance?: number | null): number | null {
+  const enough = (n: number) => (n >= MIN_LEFT ? n : null);
+  if (c.status === "paid") return enough(c.credit ? balance ?? 0 : c.minutes * 60); // never started
   const stopped = c.status === "ended" || (c.status === "active" && now - lastAt(c.transcript) > STALE);
   if (!stopped || !c.started_at || !c.transcript.some((x) => x.role === "user")) return null;
   if (now - (lastAt(c.transcript) || Date.parse(c.started_at)) > RESUME_DAYS * 86_400_000) return null;
-  const left = c.minutes * 60 - usedSeconds(c, now);
-  return left >= MIN_LEFT ? left : null;
+  return enough(c.credit ? balance ?? 0 : c.minutes * 60 - usedSeconds(c, now));
+}
+
+/* Call time: bought in blocks of 15 minutes, used minute by minute, and what's left stays. */
+export const BLOCK_MINUTES = 15;
+export const TOPUP_BLOCKS = [1, 2, 4] as const;
+export const blockLabel = (blocks: number) => (blocks * BLOCK_MINUTES >= 60 && (blocks * BLOCK_MINUTES) % 60 === 0 ? `${(blocks * BLOCK_MINUTES) / 60} hour${blocks * BLOCK_MINUTES === 60 ? "" : "s"}` : `${blocks * BLOCK_MINUTES} minutes`);
+/** "23 minutes" / "1 hour 5 minutes" / "40 seconds" */
+export function timeText(secs: number): string {
+  const m = Math.floor(Math.max(0, secs) / 60);
+  if (m < 1) return `${Math.max(0, Math.round(secs))} seconds`;
+  const h = Math.floor(m / 60), r = m % 60;
+  const mins = `${r} minute${r === 1 ? "" : "s"}`;
+  return h ? `${h} hour${h === 1 ? "" : "s"}${r ? ` ${mins}` : ""}` : mins;
 }
 
 export const WELCOME_BACK = "Welcome back.";

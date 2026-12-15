@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { deleteCalls, resumeCall, startCall } from "@/lib/pove-call/server";
+import { deleteCalls, resumeCall, startCall, startTopup } from "@/lib/pove-call/server";
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/supabase/server";
 
@@ -11,8 +11,17 @@ export async function startCallAction(f: FormData) {
   let url = "";
   try {
     const r = await startCall({ id: u.id, email: u.email ?? "" });
-    url = r.url ?? `/account/dr-pove/${r.id}`;
+    url = r.needTime ? "/account/dr-pove?need=1#time" : r.url ?? `/account/dr-pove/${r.id}`;
   } catch (e) { redirect(`/account/dr-pove?err=${encodeURIComponent((e as Error).message)}`); }
+  redirect(url);
+}
+
+/** Buy call time (15 minutes per block). */
+export async function topupAction(f: FormData) {
+  const u = await currentUser();
+  if (!u) redirect("/login?next=/account/dr-pove");
+  let url = "";
+  try { url = await startTopup({ id: u.id, email: u.email ?? "" }, Number(f.get("blocks"))); } catch (e) { redirect(`/account/dr-pove?err=${encodeURIComponent((e as Error).message)}#time`); }
   redirect(url);
 }
 

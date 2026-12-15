@@ -6,10 +6,12 @@ import { toolBySlug } from "@/lib/tools/registry";
 import { activeDays, markActive, streak } from "@/lib/activity";
 import type { ChecklistItem, ItemKind, Week } from "@/lib/checklist";
 import { markTestAction, toggleTaskAction } from "./checklist-actions";
+import { EditItem, type EditTarget } from "./edit-item";
 
 /**
  * The one checklist on Home, for the whole week: things to do once. Tap a date to see that day.
  * Everyday advice isn't here: it lives in the Everyday cards, which are read, not ticked.
+ * Dr Pove's items (and things they asked for) can be edited or deleted with the pencil.
  */
 const LOOK: Record<Exclude<ItemKind, "card">, { icon: IconName; label: string }> = {
   pove: { icon: "stethoscope", label: "From Dr Pove" },
@@ -30,6 +32,7 @@ export function WeekChecklist({ week }: { week: Week }) {
   /** Ticks made here before the page reloads: key → on/off. */
   const [local, setLocal] = useState<Record<string, boolean>>({});
   const [showWeek, setShowWeek] = useState(false);
+  const [edit, setEdit] = useState<EditTarget | null>(null);
   const [, start] = useTransition();
   // eslint-disable-next-line react-hooks/set-state-in-effect -- read this phone's active days after mount
   useEffect(() => { markActive(today); setDays(activeDays()); }, [today]);
@@ -88,6 +91,10 @@ export function WeekChecklist({ week }: { week: Week }) {
         <button type="button" onClick={() => tick(it, day)} disabled={!canTick} aria-label={on ? `Mark "${it.title}" as not done` : `Mark "${it.title}" as done`} className="-m-2 p-2 disabled:opacity-50">{circle}</button>
         {it.href ? <Link href={it.href} className="flex min-w-0 flex-1 items-center gap-3">{text}<Icon name="arrowRight" size={18} strokeWidth={2.2} className="shrink-0 text-white/50" /></Link>
           : <button type="button" onClick={() => tick(it, day)} disabled={!canTick} className="flex min-w-0 flex-1 text-left">{text}</button>}
+        {it.act === "task" && it.taskId && (
+          <button type="button" onClick={() => setEdit({ ids: [it.taskId!], title: it.title, note: it.why ?? "", noteLabel: "Why (optional)", kind: "item" })} aria-label={`Edit or delete "${it.title}"`}
+            className="-mr-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/55 hover:bg-white/10 hover:text-white"><Icon name="edit" size={17} strokeWidth={2.2} /></button>
+        )}
       </div>
     );
   };
@@ -173,6 +180,7 @@ export function WeekChecklist({ week }: { week: Week }) {
         </div>
       )}
 
+      {edit && <EditItem target={edit} onClose={() => setEdit(null)} />}
     </section>
   );
 }

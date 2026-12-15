@@ -146,3 +146,21 @@ describe("carrying on a call that stopped early", () => {
     expect(clockStart(at(54), call().transcript)).toBe(at(54));
   });
 });
+
+import { blockLabel, timeText } from "./util";
+describe("call time", () => {
+  const T0 = Date.parse("2026-12-15T10:00:00Z");
+  const at = (min: number) => new Date(T0 + min * 60_000).toISOString();
+  const c = { status: "ended", minutes: 30, started_at: at(0), ended_at: at(6), credit: true, transcript: [{ role: "user" as const, text: "Hi", at: at(5) }] };
+  it("lets a call paid from call time carry on for as long as there's time", () => {
+    expect(resumeLeft(c, T0 + 3600_000, 1200)).toBe(1200);
+    expect(resumeLeft(c, T0 + 3600_000, 30)).toBeNull();
+    expect(resumeLeft({ ...c, status: "paid", started_at: null }, T0, 900)).toBe(900);
+  });
+  it("sells 15-minute blocks and says time plainly", () => {
+    expect([1, 2, 4].map(blockLabel)).toEqual(["15 minutes", "30 minutes", "1 hour"]);
+    expect(timeText(23 * 60 + 10)).toBe("23 minutes");
+    expect(timeText(65 * 60)).toBe("1 hour 5 minutes");
+    expect(timeText(40)).toBe("40 seconds");
+  });
+});

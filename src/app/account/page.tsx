@@ -118,7 +118,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       {switcher}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-5">
         <div className="min-w-0">
-          <PoveCallCard resumeMinutes={resume ? Math.max(1, Math.floor(resume.left / 60)) : null} />
+          <PoveCallCard resumeMinutes={resume ? Math.max(1, Math.floor(resume.left / 60)) : null} credit={resume?.credit} />
           {latestResults?.cards?.length ? <HealthRing cards={latestResults.cards} /> : <NoChecksYet />}
           <EverydayCards cards={everyday} />
         </div>
