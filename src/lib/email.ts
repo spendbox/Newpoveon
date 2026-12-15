@@ -30,6 +30,17 @@ export async function sendEmail(to: string | string[], subject: string, html: st
   }
 }
 
+/** For the admin's "test email" button: says exactly what the email service answered. */
+export async function testEmail(to: string): Promise<string> {
+  if (!emailConfigured()) return "The email service key (RESEND_API_KEY) is not set on the live site, so no email can be sent. Login codes fall back to the built-in sender, which often delivers nothing.";
+  try {
+    const resend = new Resend(process.env.RESEND_API_KEY);
+    const { error } = await resend.emails.send({ from: site.emailFrom, to, subject: `${site.appName} test email`, html: "<p>This is a test email. If you can read it, sending works.</p>", text: "This is a test email. If you can read it, sending works." });
+    if (error) return `The email service refused it: ${error.message || error.name}. Sending from: ${site.emailFrom}`;
+    return `Sent from ${site.emailFrom}. Check the inbox and spam folder of ${to}.`;
+  } catch (e) { return `Failed: ${(e as Error).message}`; }
+}
+
 /* ------------------------------------------------------------------ Layout */
 
 export function layout(title: string, body: string) {

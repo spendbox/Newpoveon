@@ -58,6 +58,7 @@ export const ICON_PATHS: Record<string, React.ReactNode> = {
   chart: <><path d="M6 34h28" /><path d="M10 34V22M17 34V14M24 34V19M31 34V8" /></>,
   eye: <><path d="M3 20s6-11 17-11 17 11 17 11-6 11-17 11S3 20 3 20z" /><circle cx="20" cy="20" r="5" /></>,
   eyeOff: <><path d="M3 20s6-11 17-11c3.2 0 5.9.9 8.1 2.3M37 20s-6 11-17 11c-3.2 0-5.9-.9-8.1-2.3" /><path d="M16.5 23.5a5 5 0 0 1 7-7M6 34L34 6" /></>,
+  micOff: <><rect x="14" y="5" width="12" height="20" rx="6" /><path d="M9 19a11 11 0 0 0 22 0M20 30v5M14 35h12M6 6l28 28" /></>,
   mic: <><rect x="14" y="5" width="12" height="20" rx="6" /><path d="M9 19a11 11 0 0 0 22 0M20 30v5M14 35h12" /></>,
   lock: <><rect x="8" y="18" width="24" height="17" rx="4" /><path d="M13 18v-5a7 7 0 0 1 14 0v5M20 25v4" /></>,
   camera: <><path d="M6 14a3 3 0 0 1 3-3h4l2.5-4h9l2.5 4h4a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" /><circle cx="20" cy="21" r="6" /></>,

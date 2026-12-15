@@ -39,6 +39,7 @@ import { loadPeople } from "@/lib/tools/people-server";
 import { myFamilies, familyView } from "@/lib/families/server";
 import { myDoctorCount } from "@/lib/doctors/server";
 import { getAvatar } from "@/lib/profile/avatar";
+import { PoveCallCard } from "./pove-call-card";
 import { FamilySwitcher, type HomeFamily } from "./families-home";
 import { familySuggestions } from "@/lib/families/summary";
 
@@ -150,6 +151,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       <>
         <Greeting />
         {switcher}
+        <PoveCallCard />
         <div className="mb-6"><HomeBoxes boxes={[numbersBox]} /></div>
         <NoChecksYet />
         <ToolsForYou person={toolPerson("me")} className="mt-10" />
@@ -196,6 +198,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     <>
       <Greeting sub={whyLabel(prefs) ? `You're doing this to: ${whyLabel(prefs)}` : undefined} />
       {switcher}
+      <PoveCallCard />
       <div className="grid gap-3 md:grid-cols-[1.35fr_1fr] md:gap-4">
         <NextCard next={next} />
         <div className="flex flex-col gap-3 md:gap-4">
