@@ -30,7 +30,7 @@ export default async function FamilyPage({ searchParams }: PageProps<"/account/f
   const price = settings.familyPrice;
   return (
     <div className="max-w-3xl">
-      <PageHead eyebrow="Care" title="My family" sub={`Look after the people you love: Mom and Dad, your partner, your children. Each person gets checks that fit their age, for ₦${price.toLocaleString("en-NG")} a month each.`} />
+      <PageHead eyebrow="Care" title="My family" sub={`Look after the people you love: Mom and Dad, your partner, your children. Each person gets checks that fit their age${price ? `, for ₦${price.toLocaleString("en-NG")} a month each` : ", free"}.`} />
       {members.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2">
           {members.map((m) => {
@@ -62,7 +62,7 @@ export default async function FamilyPage({ searchParams }: PageProps<"/account/f
             </div>
           )}
           <h2 className="text-2xl font-semibold">Add someone</h2>
-          <p className="mt-1 mb-5 text-[15px] text-muted">Only you can see who you add and what&apos;s saved for them. Adding is free. Fill in a check for them, then pay ₦{price.toLocaleString("en-NG")} when you&apos;re ready to see the results.</p>
+          <p className="mt-1 mb-5 text-[15px] text-muted">Only you can see who you add and what&apos;s saved for them. Adding is free.{price ? <> Fill in a check for them, then pay ₦{price.toLocaleString("en-NG")} when you&apos;re ready to see the results.</> : " Every check and result is free too."}</p>
           {intoFamily ? (
             <>
               <p className="mb-4 flex items-center gap-2 rounded-[var(--radius-md)] bg-primary-soft px-4 py-2.5 text-[15px]"><Icon name="family" size={18} strokeWidth={2} /> Adding to <b>{intoFamily.name}</b> <Link href="/account/family?add=1" className="ml-auto text-sm font-semibold text-primary underline">Change</Link></p>

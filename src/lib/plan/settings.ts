@@ -1,5 +1,5 @@
 import "server-only";
-import { site } from "@/config/site";
+import { features, site } from "@/config/site";
 import { supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 import type { Discount } from "./perks";
 
@@ -11,6 +11,12 @@ export const FAMILY_PRICE_FALLBACK = 750;
 
 /** Plan price and member discount, from Admin → Consults and fees (safe defaults until SQL 14 is run). */
 export async function loadPlanSettings(): Promise<PlanSettings> {
+  const s = await storedPlanSettings();
+  // Everything is free for now (features.free): no price anywhere.
+  return features.free ? { ...s, price: 0, familyPrice: 0 } : s;
+}
+
+async function storedPlanSettings(): Promise<PlanSettings> {
   const fallback: PlanSettings = { price: site.planPriceNaira, months: 1, discount: { type: "fixed", value: 2500 }, familyPrice: FAMILY_PRICE_FALLBACK };
   if (!supabaseConfigured()) return fallback;
   const sb = supabaseAdmin();

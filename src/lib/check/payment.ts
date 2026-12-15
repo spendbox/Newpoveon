@@ -1,7 +1,7 @@
 import "server-only";
 import { site } from "@/config/site";
 import { emailConfigured, resultsEmail, sendEmail } from "@/lib/email";
-import { initializeTransaction, verifyTransaction } from "@/lib/paystack";
+import { initializeTransaction, verifyFor } from "@/lib/paystack";
 import { lagosDay, mondayOf, weightTarget, type Goal } from "@/lib/plan/engine";
 import { loadPlan, planHints, welcomeEmail } from "@/lib/plan/server";
 import { personalWhy } from "@/lib/plan/personal";
@@ -100,7 +100,7 @@ export async function confirmCheckPayment(reference: string, source: "webhook" |
   const { data: purchase } = await sb.from("plan_purchases").select("*").eq("reference", reference).eq("kind", "check").maybeSingle();
   if (!purchase) return { paid: false as const };
   if (purchase.status === "paid") return { paid: true as const, screeningId: purchase.screening_id as string | null, accountCreated: false };
-  const tx = await verifyTransaction(reference);
+  const tx = await verifyFor(reference, purchase.amount_kobo);
   await sb.from("payments").insert({ reference, source, status: tx.status, amount_kobo: tx.amount, currency: tx.currency, raw: { status: tx.status, amount: tx.amount, currency: tx.currency, paid_at: tx.paid_at, purpose: "check" } });
   if (tx.status !== "success" || tx.currency !== "NGN" || tx.amount < purchase.amount_kobo) return { paid: false as const };
 

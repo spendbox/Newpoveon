@@ -1,7 +1,8 @@
 import { Logo } from "@/components/ui";
 import { SideNav, type NavGroup } from "@/components/side-nav";
 import { doctorFor } from "@/lib/doctors/server";
-import { site } from "@/config/site";
+import { notFound } from "next/navigation";
+import { features, site } from "@/config/site";
 import { currentUser, supabaseConfigured } from "@/lib/supabase/server";
 
 const GROUPS: NavGroup[] = [
@@ -10,6 +11,7 @@ const GROUPS: NavGroup[] = [
 
 /** The doctors' area: a menu (hamburger on a phone, sidebar on a big screen) once signed in. */
 export default async function DoctorsLayout({ children }: { children: React.ReactNode }) {
+  if (!features.doctors) notFound(); // switched off for now (features.doctors)
   const user = supabaseConfigured() ? await currentUser().catch(() => null) : null;
   const doctor = user ? await doctorFor(user.id).catch(() => null) : null;
   if (user && doctor) {

@@ -54,11 +54,12 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline,
   const answered = Object.keys(answers).length;
   const focus = planHints(answers, results).recs.slice(0, 2).map((r) => r.area);
   const perDay = Math.ceil(offer.price / (offer.months * 30));
+  const free = offer.price <= 0; // everything is free for now (features.free)
   const member = offer.consult && offer.discount ? memberPrice(offer.consult, offer.discount) : null;
 
   const perks: Perk[] = [
     { icon: "gauge", anim: "pw-swing", tint: "bg-primary-soft text-primary", title: "Every score, in full", text: "Wellbeing, heart age, diabetes and kidney risk, sleep, mood and more." },
-    { icon: "target", anim: "pw-pulse", tint: "bg-coral-soft text-act-text", title: `A ${offer.months}-month plan for you`, text: focus.length ? `Starting with ${focus.map((a) => AREA_INFO[a].title.toLowerCase()).join(" and ")}, made from your answers.` : "Made from your answers, around your day." },
+    { icon: "target", anim: "pw-pulse", tint: "bg-coral-soft text-act-text", title: free ? "A plan made for you" : `A ${offer.months}-month plan for you`, text: focus.length ? `Starting with ${focus.map((a) => AREA_INFO[a].title.toLowerCase()).join(" and ")}, made from your answers.` : "Made from your answers, around your day." },
     { icon: "check", anim: "pw-pop", tint: "bg-sun-soft text-check-text", title: "Daily check-ins that work", text: "Tick off each day. Targets step up as you keep going, and ease back when life gets busy." },
     // Member perk: money off the Biological Age Check while doctor consults are paused (features.consults).
     ...(offer.perk && offer.bioAge ? [{ icon: "dna" as IconName, anim: "pw-wiggle", tint: "bg-lavender-soft text-lavender", title: `${offer.perk} your body age test`, text: `Members get money off our Biological Age Check, a home blood test that shows your body's real age, for ${monthsText(offer.months)}.` }] : []),
@@ -105,7 +106,7 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline,
   const rise = (i: number) => (reduce ? {} : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.15 + i * 0.07, duration: 0.5, ease: [0.2, 0.8, 0.2, 1] as const } });
   const cta = (
     <Button className="w-full" loading={busy || confirming} onClick={pay} iconRight="arrowRight">
-      {confirming ? "Checking your payment…" : busy && saved ? "Taking you to payment…" : `Unlock for ${ngn(offer.price)}`}
+      {confirming ? "Checking your payment…" : busy && saved ? (free ? "Unlocking…" : "Taking you to payment…") : free ? "Unlock my results, free" : `Unlock for ${ngn(offer.price)}`}
     </Button>
   );
 
@@ -159,7 +160,7 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline,
       {!memberUntil && (<>
       {/* 3. What they get, as cards with gently moving icons */}
       <section className="mt-8" aria-labelledby="pw-get">
-        <h2 id="pw-get" className="text-xl font-semibold">Unlock everything for {ngn(offer.price)}</h2>
+        <h2 id="pw-get" className="text-xl font-semibold">{free ? "Everything you get, free" : `Unlock everything for ${ngn(offer.price)}`}</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {perks.map((p, i) => (
             <motion.article key={p.title} {...rise(i + 2)} className="flex gap-3.5 rounded-[var(--radius-xl)] border border-line bg-surface p-4 shadow-[var(--shadow-sm)]">
@@ -175,14 +176,14 @@ export function Paywall({ results, answers, saved, offer, confirming, onOffline,
 
       {/* 4. The price, made easy to say yes to */}
       <motion.section {...rise(9)} className="mt-8 overflow-hidden rounded-[var(--radius-xl)] border-2 border-primary bg-surface" aria-labelledby="pw-price">
-        <div className="bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-white">One payment · {monthsText(offer.months)} of support · nothing renews automatically</div>
+        <div className="bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-white">{free ? "No payment · no card needed" : `One payment · ${monthsText(offer.months)} of support · nothing renews automatically`}</div>
         <div className="p-5 text-center">
-          <p id="pw-price" className="font-display text-[44px] leading-none font-bold">{ngn(offer.price)}</p>
-          <p className="mt-1.5 text-[15px] text-muted">That&apos;s less than <b className="text-ink">{ngn(perDay)} a day</b></p>
+          <p id="pw-price" className="font-display text-[44px] leading-none font-bold">{free ? "Free" : ngn(offer.price)}</p>
+          <p className="mt-1.5 text-[15px] text-muted">{free ? "Just add your email so we can save your results" : <>That&apos;s less than <b className="text-ink">{ngn(perDay)} a day</b></>}</p>
           {error && <div className="mt-4 text-left"><Notice tone="warn">{error}</Notice></div>}
           <div className="mt-5">{cta}</div>
           <div className="mt-4 grid grid-cols-3 gap-2 text-[12px] font-medium text-muted">
-            <span className="flex flex-col items-center gap-1"><Icon name="shield" size={18} strokeWidth={2} className="text-primary" />Paystack secure</span>
+            <span className="flex flex-col items-center gap-1"><Icon name="shield" size={18} strokeWidth={2} className="text-primary" />{free ? "Saved safely" : "Paystack secure"}</span>
             <span className="flex flex-col items-center gap-1"><Icon name="lock" size={18} strokeWidth={2} className="text-primary" />Private to you</span>
             <span className="flex flex-col items-center gap-1"><Icon name="heart" size={18} strokeWidth={2} className="text-primary" />WHO-based tools</span>
           </div>

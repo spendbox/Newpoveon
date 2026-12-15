@@ -121,14 +121,14 @@ export default async function PlanPage({ searchParams }: PageProps<"/account/pla
       {cards && <DailyCards today={cards.today} more={[]} day={today} userKey={user.id} locked />}
       <section className="max-w-2xl rounded-[var(--radius-xl)] border border-line bg-surface p-6">
         <p className="text-[17px] text-ink/85">
-          {ended ? `Take a new check to see how your scores have moved and renew your plan for another ${monthsText(settings.months)}. Your history is kept.` : `Your plan comes with your health check. For ${ngn} you get your full results and a personal plan for ${monthsText(settings.months)}, made from them.`}
+          {ended ? `Take a new check to see how your scores have moved and renew your plan for another ${monthsText(settings.months)}. Your history is kept.` : settings.price ? `Your plan comes with your health check. For ${ngn} you get your full results and a personal plan for ${monthsText(settings.months)}, made from them.` : "Your plan comes free with your health check: your full results and a personal plan made from them."}
         </p>
         <ul className="mt-4 flex flex-col gap-2 text-[15px]">
           {[...(features.planGoals ? ["Three new cards every morning, picked from your own check", "Move more, sleep better, lose weight, eat better or feel calmer: up to 3 at a time", "A daily check-off and a weekly review that adjusts your targets", "Sunday summaries and a midweek nudge by email"] : ["Three new cards every morning, picked from your own check", "New habits, food swaps, quick wins and 7-day challenges to tick off", "One of your cards by email every 5 days", "Cards you can share or save as pictures"]), ...(perkLabel ? [`${perkText(perkLabel)} while your plan is active`] : [])].map((x) => (
             <li key={x} className="flex gap-2"><Icon name="check" size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-primary" />{x}</li>
           ))}
         </ul>
-        <ButtonLink href={latest ? "/account/retake" : "/check"} className="mt-6" iconRight="arrowRight">{ended ? "Take a new check" : "Take the check"} · {ngn}</ButtonLink>
+        <ButtonLink href={latest ? "/account/retake" : "/check"} className="mt-6" iconRight="arrowRight">{ended ? "Take a new check" : "Take the check"}{settings.price ? ` · ${ngn}` : ""}</ButtonLink>
       </section>
     </>
   );

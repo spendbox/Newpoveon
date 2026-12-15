@@ -1,11 +1,16 @@
 export const dynamic = "force-dynamic";
 import Link from "next/link";
-import { site } from "@/config/site";
+import { features, site } from "@/config/site";
+import { SubmitButton } from "@/components/buttons";
+import { consultsOn } from "@/lib/help";
+import { emailConfigured } from "@/lib/email";
+import { aiConfigured, voiceConfigured } from "@/lib/pove-call/server";
+import { testEmailAction } from "../actions";
 import { Icon, type IconName } from "@/components/icons";
 import { formatWhen } from "@/lib/email";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { paystackTestMode } from "@/lib/paystack";
-import { Card, H1 } from "../ui";
+import { aBtn, aInput, Card, H1 } from "../ui";
 
 async function count(table: string, filter?: (q: any) => any) { // eslint-disable-line @typescript-eslint/no-explicit-any
   let q = supabaseAdmin().from(table).select("*", { count: "exact", head: true });
@@ -27,7 +32,8 @@ function Stat({ icon, label, value, sub, href, tint }: { icon: IconName; label: 
 }
 
 /** The admin home: today at a glance. Counts and contact details only; no health answers. */
-export default async function AdminHome() {
+export default async function AdminHome({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
   // Server component: rendered fresh for each request, so reading the clock here is fine.
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
@@ -51,6 +57,16 @@ export default async function AdminHome() {
     sb.from("service_requests").select("id, kind, name, created_at").eq("status", "new").order("created_at", { ascending: false }).limit(5).then((r) => r.data ?? []),
     count("plans", (q) => q.eq("status", "active")).catch(() => 0),
   ]);
+  const [calls, calls7, family] = await Promise.all([
+    count("dr_pove_calls", (q) => q.neq("status", "pending")).catch(() => 0),
+    count("dr_pove_calls", (q) => q.neq("status", "pending").gte("created_at", since7)).catch(() => 0),
+    count("family_members").catch(() => 0),
+  ]);
+  const switches: [string, boolean, string][] = [
+    ["Emails (login codes, results)", emailConfigured(), "Add RESEND_API_KEY in Vercel"],
+    ["Dr Pove's brain", aiConfigured(), "Add ANTHROPIC_API_KEY in Vercel"],
+    ["Dr Pove's voice", voiceConfigured(), "Add ELEVENLABS_API_KEY in Vercel"],
+  ];
   const fmt = new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeZone: site.timeZone });
   const KIND: Record<string, string> = { home_test: "Lab test", medication: "Medication", family_care: "Family care" };
 
@@ -58,18 +74,22 @@ export default async function AdminHome() {
     <>
       <H1 sub="Today at a glance. No health answers are shown here.">Overview</H1>
       <div className="mb-5 flex flex-col gap-2">
-        {paystackTestMode() && <p className="rounded-lg bg-check-bg px-4 py-2 text-sm font-medium text-check-text">Paystack is in TEST mode: no real money is being taken.</p>}
+        {features.free && <p className="rounded-lg bg-good-bg px-4 py-2 text-sm font-medium text-good-text">Everything is free right now: no prices are shown and nobody is asked to pay.</p>}
+        {!features.free && paystackTestMode() && <p className="rounded-lg bg-check-bg px-4 py-2 text-sm font-medium text-check-text">Paystack is in TEST mode: no real money is being taken.</p>}
         {placeholders > 0 && <p className="rounded-lg bg-check-bg px-4 py-2 text-sm font-medium text-check-text">{placeholders} emergency contact placeholder(s) still need a real number. <Link href="/admin/contacts" className="underline">Fix it</Link></p>}
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon="user" label="Registered users" value={users} sub={`${users7} new this week · ${planMembers} on a plan`} href="/admin/users" tint="bg-primary-soft text-primary" />
+        <Stat icon="user" label="Registered users" value={users} sub={features.free ? `${users7} new this week` : `${users7} new this week · ${planMembers} on a plan`} href="/admin/users" tint="bg-primary-soft text-primary" />
         <Stat icon="clipboard" label="Checks completed" value={completed} sub={`${completed30} in the last 30 days · ${saved.toLocaleString("en-NG")} saved`} tint="bg-lavender-soft text-lavender" />
-        <Stat icon="stethoscope" label="Upcoming consults" value={upcomingN} sub={`${paid} paid in total · ${unpaid} unpaid`} href="/admin/bookings" tint="bg-coral-soft text-act-text" />
+        {consultsOn
+          ? <Stat icon="stethoscope" label="Upcoming consults" value={upcomingN} sub={`${paid} paid in total · ${unpaid} unpaid`} href="/admin/bookings" tint="bg-coral-soft text-act-text" />
+          : <Stat icon="phone" label="Dr Pove calls" value={calls} sub={`${calls7} this week · ${family} family members added`} href="/admin/dr-pove" tint="bg-coral-soft text-act-text" />}
         <Stat icon="box" label="New requests" value={newReqs} sub="Lab tests, medicines and family care" href="/admin/requests" tint="bg-sun-soft text-check-text" />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+{consultsOn ? (<>
         <Card>
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">Next consults</h2>
@@ -92,6 +112,26 @@ export default async function AdminHome() {
             </ul>
           )}
         </Card>
+        </>) : (
+        <Card>
+          <h2 className="text-lg font-semibold">Is everything switched on?</h2>
+          <ul className="mt-3 flex flex-col gap-2">
+            {switches.map(([label, on, fix]) => (
+              <li key={label} className="flex items-center gap-3 text-sm">
+                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${on ? "bg-good-bg text-good-text" : "bg-act-bg text-act-text"}`}><Icon name={on ? "check" : "alert"} size={15} strokeWidth={2.6} /></span>
+                <span className="min-w-0 flex-1 font-medium">{label}</span>
+                <span className={`shrink-0 text-xs font-semibold ${on ? "text-good-text" : "text-act-text"}`}>{on ? "On" : fix}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5 border-t border-line pt-4">
+            <h3 className="text-base font-semibold">Test that emails arrive</h3>
+            <p className="mb-3 text-sm text-muted">If someone says no login code came, send a test here and read what it says.</p>
+            {typeof sp.mail === "string" && <p className="mb-3 rounded-lg bg-surface-2 px-3 py-2 text-sm font-semibold">{sp.mail}</p>}
+            <form action={testEmailAction} className="flex gap-2"><input name="to" type="email" required placeholder="Email to test" className={aInput} /><SubmitButton className={aBtn}>Send test</SubmitButton></form>
+          </div>
+        </Card>
+        )}
 
         <div className="flex flex-col gap-4">
           <Card>
@@ -133,7 +173,7 @@ export default async function AdminHome() {
       <Card className="mt-4">
         <h2 className="text-lg font-semibold">Quick links</h2>
         <div className="mt-3 flex flex-wrap gap-2">
-          {[["/admin/consults", "Change consult fees", "edit"], ["/admin/slots", "Set availability", "calendar"], ["/admin/contacts", "Emergency contacts", "phone"], ["/", "Open the site", "home"]].map(([href, label, icon]) => (
+          {[...(consultsOn ? [["/admin/consults", "Change consult fees", "edit"], ["/admin/slots", "Set availability", "calendar"]] : []), ["/admin/dr-pove", "Read Dr Pove calls", "phone"], ["/admin/cards", "Daily cards", "box"], ["/admin/contacts", "Emergency contacts", "alert"], ["/", "Open the site", "home"]].map(([href, label, icon]) => (
             <Link key={href} href={href} className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-line px-3 text-sm font-semibold whitespace-nowrap hover:bg-ground"><Icon name={icon as IconName} size={16} strokeWidth={2} />{label}</Link>
           ))}
         </div>

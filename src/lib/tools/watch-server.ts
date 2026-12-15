@@ -1,6 +1,6 @@
+import { planActive } from "@/lib/plan/active";
 import "server-only";
 import { features, site } from "@/config/site";
-import { lagosDay } from "@/lib/plan/engine";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken, sha256 } from "@/lib/tokens";
 import { button, esc, layout, sendEmail } from "@/lib/email";
@@ -17,7 +17,7 @@ export async function plusOpen(userId: string | null): Promise<boolean> {
   if (!features.toolsPaywall) return true;
   if (!userId) return false;
   const { data } = await supabaseAdmin().from("plans").select("status, paid_until").eq("user_id", userId).maybeSingle();
-  return Boolean(data && data.status === "active" && data.paid_until && data.paid_until >= lagosDay());
+  return planActive(data);
 }
 
 /** Every watch this person belongs to, with members and the last 60 readings. */

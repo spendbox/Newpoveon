@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
-import { site } from "@/config/site";
+import { features, site } from "@/config/site";
 import { Logo, Notice } from "@/components/ui";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getAccount } from "./data";
@@ -80,7 +80,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     return { member: m, latest, paid, started, plan, flag };
   }));
   const chosen = typeof p === "string" ? people.find((x) => x.member.id === p) : undefined;
-  const [meArt, doctorCount] = await Promise.all([getAvatar(user.id).catch(() => null), myDoctorCount(user.id).catch(() => 0)]);
+  const [meArt, doctorCount] = await Promise.all([getAvatar(user.id).catch(() => null), features.doctors ? myDoctorCount(user.id).catch(() => 0) : 0]);
   // Families first: each one is a group in the row at the top, with the people in it.
   const homeFamilies: HomeFamily[] = await (async () => {
     try {

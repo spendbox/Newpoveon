@@ -1,4 +1,5 @@
 "use server";
+import { features } from "@/config/site";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
@@ -14,6 +15,7 @@ async function me() {
 }
 
 export async function sendAction(f: FormData) {
+  if (!features.doctors) throw new Error("The doctors area is switched off.");
   const u = await me();
   const id = text(f, "link", 40);
   const link = await patientLink(u.id, id);
@@ -31,6 +33,7 @@ export async function sendAction(f: FormData) {
 }
 
 export async function shareAction(f: FormData) {
+  if (!features.doctors) throw new Error("The doctors area is switched off.");
   const u = await me();
   const id = text(f, "link", 40);
   await setShareHealth(u.id, id, f.get("share") === "on");
@@ -38,6 +41,7 @@ export async function shareAction(f: FormData) {
 }
 
 export async function leaveAction(f: FormData) {
+  if (!features.doctors) throw new Error("The doctors area is switched off.");
   const u = await me();
   await leaveDoctor(u.id, text(f, "link", 40));
   revalidatePath("/account/doctors");
@@ -46,6 +50,7 @@ export async function leaveAction(f: FormData) {
 
 
 export async function payAction(f: FormData) {
+  if (!features.doctors) throw new Error("The doctors area is switched off.");
   const u = await me();
   const id = text(f, "link", 40);
   const link = await patientLink(u.id, id);

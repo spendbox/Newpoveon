@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 import { SubmitButton } from "@/components/buttons";
+import { features } from "@/config/site";
 import { callSettings, recentCalls } from "@/lib/pove-call/server";
 import { SEE_DOCTOR } from "@/lib/pove-call/util";
 import { saveCallSettingsAction } from "../../actions";
@@ -13,14 +14,14 @@ export default async function DrPoveAdmin({ searchParams }: { searchParams: Prom
   const [{ price, minutes }, calls] = await Promise.all([callSettings(), recentCalls().catch(() => [])]);
   return (
     <>
-      <H1 sub="The AI doctor model patients talk to. Set the price here and read the calls to check them.">Dr Pove</H1>
+      <H1 sub="The AI doctor model patients talk to. Read the calls here to check them.">Dr Pove</H1>
       {typeof sp.err === "string" && <p role="alert" className="mb-3 rounded-lg bg-act-bg px-3 py-2 text-sm font-semibold text-act-text">{sp.err}</p>}
       {sp.saved === "1" && <p className="mb-3 rounded-lg bg-good-bg px-3 py-2 text-sm font-semibold text-good-text">Saved.</p>}
-      <p className="mb-4 rounded-lg bg-check-bg px-3 py-2 text-sm text-check-text"><b>Before charging real patients:</b> have a licensed Nigerian doctor read some calls and the rules Dr Pove follows, and a lawyer check the wording patients see.</p>
+      <p className="mb-4 rounded-lg bg-check-bg px-3 py-2 text-sm text-check-text"><b>Before many patients use it:</b> have a licensed Nigerian doctor read some calls and the rules Dr Pove follows, and a lawyer check the wording patients see.</p>
       <Card className="mb-5">
-        <h2 className="mb-3 text-base font-semibold">Price and length</h2>
+        <h2 className="mb-3 text-base font-semibold">{features.free ? "Call length" : "Price and length"}</h2>
         <form action={saveCallSettingsAction} className="flex flex-wrap items-end gap-3">
-          <label className="text-sm font-semibold">Price per call (₦). 0 makes calls free.<input name="price" inputMode="numeric" defaultValue={price} className={`${aInput} mt-1`} /></label>
+          {features.free ? <input type="hidden" name="price" value={0} /> : <label className="text-sm font-semibold">Price per call (₦). 0 makes calls free.<input name="price" inputMode="numeric" defaultValue={price} className={`${aInput} mt-1`} /></label>}
           <label className="text-sm font-semibold">Minutes per call<input name="minutes" inputMode="numeric" defaultValue={minutes} className={`${aInput} mt-1 !w-28`} /></label>
           <SubmitButton className={aBtn}>Save</SubmitButton>
         </form>

@@ -165,7 +165,7 @@ export function PlanBuilder({ hints, existing, active, price, expired, perkLabel
         </ul>
         {!active && (
           <div className="rounded-[var(--radius-lg)] bg-primary-soft p-4">
-            <p className="font-semibold">What you get for {ngn(price)} a year</p>
+            <p className="font-semibold">{price ? `What you get for ${ngn(price)} a year` : "What you get, free"}</p>
             <ul className="mt-2 flex flex-col gap-1.5 text-sm">
               {[...(perkLabel ? [`${perkText(perkLabel)} while your plan is active`] : []), "A daily check-off for each goal, in seconds", "A weekly review that steps up, holds or eases back your targets", "Sunday summaries and a midweek nudge by email, if you need one", "A re-check every 3 months to see your scores move"].map((x) => <li key={x} className="flex gap-2"><Icon name="check" size={16} strokeWidth={2.6} className="mt-0.5 shrink-0 text-primary" />{x}</li>)}
             </ul>
@@ -177,5 +177,5 @@ export function PlanBuilder({ hints, existing, active, price, expired, perkLabel
     ),
   });
 
-  return <Steps steps={steps} onSubmit={submit} busy={busy} error={error} submitLabel={active ? "Save my plan" : `Start my plan · ${ngn(price)}`} />;
+  return <Steps steps={steps} onSubmit={submit} busy={busy} error={error} submitLabel={active ? "Save my plan" : price ? `Start my plan · ${ngn(price)}` : "Start my plan"} />;
 }

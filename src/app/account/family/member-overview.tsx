@@ -52,12 +52,12 @@ export async function MemberOverview({ member, latest, paid, price, today }: {
           <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sun text-ink"><Icon name="clipboard" size={22} strokeWidth={2} /></span>
           <span className="relative min-w-0 flex-1">
             <span className="block text-[19px] font-bold">{anything ? `Do ${member.name}'s full check again` : `Start ${member.name}'s full check`}</span>
-            <span className="mt-0.5 block text-[15px] text-white/75">{tools.length} sections, about {minutes} minutes.{!paid ? ` Free to fill in. Pay ₦${price.toLocaleString("en-NG")} once, at the end.` : ""}</span>
+            <span className="mt-0.5 block text-[15px] text-white/75">{tools.length} sections, about {minutes} minutes.{!paid && price ? ` Free to fill in. Pay ₦${price.toLocaleString("en-NG")} once, at the end.` : ""}</span>
           </span>
           <Icon name="arrowRight" size={20} strokeWidth={2} className="relative shrink-0 transition group-hover:translate-x-0.5" />
         </Link>
       )}
-      {!paid && !member.paid_until && tools.length < 2 && (
+      {!paid && price > 0 && !member.paid_until && tools.length < 2 && (
         <p className="rounded-[20px] border border-line bg-surface-2 p-4 text-[15px]">
           <b className="font-semibold">Free to fill in.</b> You pay ₦{price.toLocaleString("en-NG")} only when you&apos;re ready to see {member.name}&apos;s results, and that opens every check for a month.
         </p>

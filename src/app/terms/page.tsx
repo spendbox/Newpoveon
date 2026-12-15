@@ -102,8 +102,12 @@ export default async function TermsPage() {
           id: "plan", title: "The health check and your plan",
           body: (
             <ul>
+              {plan.price === 0 ? (
+                <li>{site.appName} is <strong>free to use for now</strong>: the health check, your full results, your personal plan, My family and calls with Dr Pove. If we ever start charging, we&apos;ll tell you first, and nothing you&apos;ve already saved will be locked. If anything urgent shows up, such as very high blood pressure or thoughts of harming yourself, we always show it.</li>
+              ) : (<>
               <li>Answering the health check is free. Seeing your full results costs <strong>₦{plan.price.toLocaleString("en-NG")} per check</strong>, paid once through Paystack. It includes a <strong>personal plan for {monthsText(plan.months)}</strong>, made from your results. If anything urgent shows up, such as very high blood pressure or thoughts of harming yourself, we always show it, whether or not you pay.</li>
               <li>While your plan is active, <strong>taking the check again is free</strong>: use the same email and log in, and you won&apos;t be charged. Once your plan ends, a new paid check starts a new {plan.months}-month plan. Nothing renews automatically; we&apos;ll remind you before your plan ends.</li>
+              </>)}
               <li>When you pay, we create a Poveon account for your email if you don&apos;t have one, so your results and plan are kept safe. You log in with a code sent to that email.</li>
               <li>Your plan gives general lifestyle guidance based on published guidelines. It is not medical treatment. If you have a heart condition, diabetes, are pregnant, or get chest pain, dizziness or unusual breathlessness when active, talk to a doctor before starting or stepping up.</li>
               <li>Because your results are shown as soon as you pay, <strong>health check payments are not refundable</strong>. If you were charged twice or a payment went wrong, email {mail} and we will put it right.</li>

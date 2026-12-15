@@ -2,7 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { site } from "@/config/site";
+import { features, site } from "@/config/site";
 import { looksUrgent } from "@/lib/doctors/util";
 import { initializeTransaction, verifyTransaction } from "@/lib/paystack";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -24,8 +24,9 @@ export const voiceConfigured = () => Boolean(process.env.ELEVENLABS_API_KEY);
 
 export async function callSettings(): Promise<{ price: number; minutes: number }> {
   const { data, error } = await db().from("booking_settings").select("pove_call_price, pove_call_minutes").eq("id", 1).maybeSingle();
-  if (error || !data) return { price: 2000, minutes: 15 };
-  return { price: data.pove_call_price ?? 2000, minutes: data.pove_call_minutes ?? 15 };
+  const price = features.free ? 0 : (data?.pove_call_price ?? 2000); // everything is free for now
+  if (error || !data) return { price, minutes: 15 };
+  return { price, minutes: data.pove_call_minutes ?? 15 };
 }
 export async function saveCallSettings(price: number, minutes: number) {
   const p = Math.min(100_000, Math.max(0, Math.round(price) || 0));
