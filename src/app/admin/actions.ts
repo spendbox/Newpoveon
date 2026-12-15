@@ -1,5 +1,6 @@
 "use server";
 import { saveCallSettings } from "@/lib/pove-call/server";
+import { saveAdminNotes } from "@/lib/pove-call/knowledge";
 import { testEmail } from "@/lib/email";
 import { markPaidOut, setDoctorPercent } from "@/lib/doctors/card";
 import { revalidatePath } from "next/cache";
@@ -457,6 +458,15 @@ export async function saveCallSettingsAction(f: FormData) {
   await requireAdmin();
   let err = "";
   try { await saveCallSettings(Number(str(f, "price", 8)), Number(str(f, "minutes", 3))); } catch (e) { err = (e as Error).message; }
+  revalidatePath("/admin/dr-pove");
+  redirect(`/admin/dr-pove?${err ? `err=${encodeURIComponent(err)}` : "saved=1"}`);
+}
+
+/** What's new at Poveon, for Dr Pove to know on every call. */
+export async function savePoveKnowledgeAction(f: FormData) {
+  await requireAdmin();
+  let err = "";
+  try { await saveAdminNotes(String(f.get("notes") ?? "")); } catch (e) { err = (e as Error).message; }
   revalidatePath("/admin/dr-pove");
   redirect(`/admin/dr-pove?${err ? `err=${encodeURIComponent(err)}` : "saved=1"}`);
 }

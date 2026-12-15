@@ -112,7 +112,7 @@ const KIND_OF_ENTRY: Record<string, string> = { wellbeing: "Check-in: wellbeing"
 const entryLabel = (consent?: string | null) => {
   const m = consent?.match(/\[check-in:(\w+)\]/);
   if (m) return KIND_OF_ENTRY[m[1]] ?? "Check-in";
-  return consent?.includes("(updated from account)") ? "Updated answers" : "Full check";
+  return consent?.includes("(updated by Dr Pove)") ? "Updated by Dr Pove" : consent?.includes("(updated from account)") ? "Updated answers" : "Full check";
 };
 
 export function ProgressPanel({ history, saved = null }: { history: Row[]; saved?: string | null }) {

@@ -25,6 +25,8 @@ import { profileFrom } from "@/lib/cards/pick";
 import { PlanRules } from "./plan-rules";
 import { liveLibrary } from "@/lib/cards/overrides";
 import type { Results } from "@/lib/scoring/results";
+import { hasTalkedToPove } from "@/lib/checklist-server";
+import Link from "next/link";
 import { personalAim, personalExtras, personalWhy, planFocus } from "@/lib/plan/personal";
 
 /** Morning, afternoon or evening, in Lagos time. */
@@ -50,6 +52,19 @@ export default async function PlanPage({ searchParams }: PageProps<"/account/pla
       console.error("[plan confirm]", (e as Error).message);
       payFailed = true;
     }
+  }
+  // Your plan and daily cards start after your first talk with Dr Pove, who builds them with you.
+  if (!(await hasTalkedToPove(user.id).catch(() => true))) {
+    return (
+      <>
+        <PageHead eyebrow="My plan" title="Your plan starts with Dr Pove" sub="Talk to Dr Pove first. He reads your health check, asks a few questions, then builds your plan and daily cards and puts them on your checklist." />
+        <Link href="/account/dr-pove" className="flex max-w-xl items-center gap-4 rounded-[28px] bg-[#161B22] p-5 text-white">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FFD166] text-[#161B22]"><Icon name="phone" size={22} strokeWidth={2.4} /></span>
+          <span className="min-w-0 flex-1"><span className="block font-display text-[20px] leading-tight font-bold">Talk to Dr Pove</span><span className="block text-[14px] text-white/70">A short voice call. Your plan appears on Home afterwards.</span></span>
+          <Icon name="arrowRight" size={18} strokeWidth={2.4} className="shrink-0 text-[#FFD166]" />
+        </Link>
+      </>
+    );
   }
   const settings = await loadPlanSettings();
   const perkLabel = discountLabel(settings.discount);

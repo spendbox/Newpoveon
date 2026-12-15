@@ -78,7 +78,7 @@ export function SideNav({ email, appName, badge, home, groups, tabs, center, log
   return (
     <>
       {/* Phone top bar */}
-      <header className={`sticky top-0 z-30 h-14 items-center justify-between border-b border-line bg-surface/95 px-4 backdrop-blur md:hidden ${topBar && !bare ? "flex" : "hidden"}`}>
+      <header className={`sticky top-[var(--call-bar,0px)] z-30 h-14 items-center justify-between border-b border-line bg-surface/95 px-4 backdrop-blur md:hidden ${topBar && !bare ? "flex" : "hidden"}`}>
         {brand}
         <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="side-drawer"
           className="flex h-11 w-11 items-center justify-center rounded-lg transition hover:bg-ground active:scale-95 active:bg-line">
