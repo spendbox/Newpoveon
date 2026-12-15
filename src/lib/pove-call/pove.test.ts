@@ -42,7 +42,7 @@ describe("dr pove greeting recording", () => {
 
 import { takeSentences, forSpeech } from "./util";
 import { splitTags } from "./server";
-import { resultsLines } from "./context";
+import { answersLines, resultsLines } from "./context";
 
 describe("fast replies", () => {
   it("speaks whole sentences as soon as they arrive", () => {
@@ -68,6 +68,13 @@ describe("what Dr Pove knows", () => {
       cards: [{ id: "bp", topic: "Blood pressure", status: "act", value: "152/96", summary: "High.", basis: "", next: {} as never, sensitive: false }] } as never);
     expect(lines[0]).toBe("Age 45, male.");
     expect(lines[1]).toContain("Blood pressure: 152/96, needs action");
+  });
+  it("passes on their own answers so Dr Pove can confirm instead of asking again", () => {
+    const lines = answersLines({ dob: "1980-05-01", sex: "male", sleep_hours: "lt6", snore: "yes", tired: "yes", phq2: "1" });
+    const sleep = lines.find((l) => l.startsWith("Sleep:"))!;
+    expect(sleep).toContain('How many hours do you usually sleep at night? "Under 6"');
+    expect(sleep).toContain('Do you snore loudly? "Yes"');
+    expect(lines.join(" ")).not.toContain("1980");
   });
 });
 
