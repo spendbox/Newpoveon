@@ -38,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <PoveCallProvider>
         <div id="main" className="flex flex-1 flex-col">{children}</div>
-        <footer className="mt-auto px-6 pt-14 pb-24 text-center text-[13px] text-subtle">
+        <footer data-site-footer className="mt-auto px-6 pt-14 pb-24 text-center text-[13px] text-subtle">
           <p>
             {site.appName} gives estimates, not diagnoses. In an emergency call <a href="tel:112" className="underline">112</a>.
           </p>

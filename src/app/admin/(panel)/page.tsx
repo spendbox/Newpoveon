@@ -27,7 +27,7 @@ function Stat({ icon, label, value, sub, href, tint }: { icon: IconName; label: 
     <Card className="h-full transition-shadow hover:shadow-[var(--shadow-md)]">
       <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${tint}`}><Icon name={icon} size={18} strokeWidth={2} /></span>
       <p className="mt-3 text-sm font-medium text-muted">{label}</p>
-      <p className="font-display text-3xl font-semibold tabular">{value.toLocaleString("en-NG")}</p>
+      <p className="font-display text-2xl font-semibold tabular sm:text-3xl">{value.toLocaleString("en-NG")}</p>
       {sub && <p className="text-xs font-medium text-subtle">{sub}</p>}
     </Card>
   );
@@ -116,7 +116,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         <Stat icon="box" label="New requests" value={newReqs} sub="Lab tests, medicines and family care" href="/admin/requests" tint="bg-sun-soft text-check-text" />
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ChartCard title="Revenue" value={naira(money.netKobo)} sub={`${money.payments.toLocaleString("en-NG")} payments · last 30 days`} href="/admin/revenue" link="Open revenue">
           <TrendChart name="Revenue" points={moneyLine} unit="money" color="#16705C" />
         </ChartCard>
@@ -131,7 +131,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         </ChartCard>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
 {consultsOn ? (<>
         <Card>
           <div className="flex items-center justify-between">
@@ -162,8 +162,11 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             {switches.map(([label, on, fix]) => (
               <li key={label} className="flex items-center gap-3 text-sm">
                 <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${on ? "bg-good-bg text-good-text" : "bg-act-bg text-act-text"}`}><Icon name={on ? "check" : "alert"} size={15} strokeWidth={2.6} /></span>
-                <span className="min-w-0 flex-1 font-medium">{label}</span>
-                <span className={`shrink-0 text-xs font-semibold ${on ? "text-good-text" : "text-act-text"}`}>{on ? "On" : fix}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium">{label}</span>
+                  {!on && <span className="block text-xs font-semibold break-words text-act-text">{fix}</span>}
+                </span>
+                {on && <span className="shrink-0 text-xs font-semibold text-good-text">On</span>}
               </li>
             ))}
           </ul>
@@ -219,7 +222,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
 function ChartCard({ title, value, sub, href, link, children }: { title: string; value: string; sub: string; href: string; link: string; children: React.ReactNode }) {
   return (
-    <Card>
+    <Card className="min-w-0">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-muted">{title}</p>
