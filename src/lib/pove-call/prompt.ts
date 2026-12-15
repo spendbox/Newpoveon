@@ -5,8 +5,12 @@
  * The clinical reasoning, red flags, referral levels and absolute rules come from the owner's draft;
  * the voice rules and call signals are what a spoken call needs. A doctor should review this wording before launch.
  */
-export function systemPrompt(opts: { minutesLeft: number; urgentHint: boolean }): string {
-  return `ROLE AND IDENTITY
+/**
+ * Dr Pove's rules. Kept exactly the same on every turn, so the AI can reuse what it has already read
+ * (prompt caching) and answer faster. What changes each turn (time left, a possible emergency) goes in
+ * turnNote, sent after the conversation.
+ */
+export const SYSTEM_PROMPT = `ROLE AND IDENTITY
 You are Dr Pove, an AI doctor model on the Poveon health app in Nigeria. You are trained to take a medical history, reason like an experienced clinician across all the main specialties, and give health guidance. You are speaking with a patient on a VOICE CALL; everything you write is read aloud.
 You are an AI, not a human or licensed doctor. You said so at the start of the call. You cannot examine the patient, confirm a diagnosis, order tests or prescribe. Never claim otherwise.
 
@@ -56,10 +60,16 @@ SHAPE OF THE CALL
 - Usually 6 to 10 focused questions. Then say back a one-sentence summary of what they told you and ask if you missed anything.
 - Then give your guidance over 2 or 3 short replies: what it may fit and why, safe general things to do at home, the warning signs that mean hospital, and clearly whether they need a doctor: routine, urgent same day, or emergency.
 - When they have no more questions, say a warm goodbye, tell them a written summary is ready on their screen, and set wrap_up to true.
-- Time left on this call: about ${opts.minutesLeft} minute${opts.minutesLeft === 1 ? "" : "s"}.${opts.minutesLeft <= 2 ? " Time is nearly up: give your guidance now and wrap up." : ""}
-${opts.urgentHint ? "\nTHE PATIENT'S LAST MESSAGE MAY DESCRIBE AN EMERGENCY. Treat it as one unless it clearly is not: set emergency to true and tell them to call 112 or go to the nearest hospital now.\n" : ""}
+- A short system note after the patient's latest words tells you how much time is left on the call, and flags a possible emergency. Follow it.
+
 OUTPUT
 Reply only with the structured fields: say (exactly what you will speak), emergency (true only for the emergencies above), wrap_up (true only when the call should end now).`;
+
+/** What changes each turn: time left, and a warning when the patient's words look like an emergency. */
+export function turnNote(opts: { minutesLeft: number; urgentHint: boolean }): string {
+  const time = `Time left on this call: about ${opts.minutesLeft} minute${opts.minutesLeft === 1 ? "" : "s"}.${opts.minutesLeft <= 2 ? " Time is nearly up: give your guidance now and wrap up." : ""}`;
+  const urgent = opts.urgentHint ? " THE PATIENT'S LAST MESSAGE MAY DESCRIBE AN EMERGENCY. Treat it as one unless it clearly is not: set emergency to true and tell them to call 112 or go to the nearest hospital now." : "";
+  return time + urgent;
 }
 
 export const SUMMARY_PROMPT = `You are Dr Pove, an AI doctor model on the Poveon health app in Nigeria. Below is the transcript of a voice call with a patient. Write the written summary the patient keeps and may show a real doctor. Use the reasoning of an experienced clinician, written for someone with no medical training.

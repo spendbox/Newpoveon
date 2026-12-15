@@ -6,7 +6,7 @@ import type { Turn } from "@/lib/pove-call/util";
 
 export type Phase = "ready" | "ringing" | "idle" | "listening" | "thinking" | "speaking" | "ending";
 const VOICE_LEVEL = 0.035; // how loud counts as speech
-const PAUSE_MS = 1500; // this much quiet after speech means "I'm done"
+const PAUSE_MS = 1200; // this much quiet after speech means "I'm done"
 const GREETING_CLIP = "/voice/dr-pove/greeting.mp3";
 
 type Rec = { start(): void; abort(): void; lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null };
@@ -49,11 +49,14 @@ export function useCall({ id, initial, secondsLeft, serverVoice }: { id: string;
   useEffect(() => { phaseRef.current = phase; mutedRef.current = muted; soundRef.current = sound; });
 
   /* ------------------------------------------------ Speaking */
-  const play = useCallback((src: string) => new Promise<void>((resolve) => {
+  /** Play a clip to the end. False if it couldn't play at all (so something else can read the words). */
+  const play = useCallback((src: string) => new Promise<boolean>((resolve) => {
     const a = (audio.current ??= new Audio());
+    let started = false;
+    a.onplaying = () => { started = true; };
+    a.onended = () => resolve(true); a.onerror = () => resolve(started);
     a.src = src;
-    a.onended = () => resolve(); a.onerror = () => resolve();
-    a.play().catch(() => resolve());
+    a.play().catch(() => resolve(false));
   }), []);
   const speak = useCallback(async (text: string) => {
     setPhase("speaking");
@@ -61,8 +64,8 @@ export function useCall({ id, initial, secondsLeft, serverVoice }: { id: string;
       if (!soundRef.current) { await new Promise((r) => setTimeout(r, Math.min(5000, 600 + text.length * 35))); return; }
       if (text === clips.greeting) { await play(GREETING_CLIP); return; }
       if (serverVoice) {
-        const r = await fetch("/api/dr-pove/speak", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) }).catch(() => null);
-        if (r?.ok) { const url = URL.createObjectURL(await r.blob()); await play(url); URL.revokeObjectURL(url); return; }
+        // Streamed: playback starts as soon as the first sound arrives. If it fails, the phone's voice reads it.
+        if (await play(`/api/dr-pove/speak?text=${encodeURIComponent(text)}`)) return;
       }
       if ("speechSynthesis" in window) await new Promise<void>((resolve) => { const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.onend = () => resolve(); u.onerror = () => resolve(); window.speechSynthesis.speak(u); });
     } finally { setPhase((p) => (p === "speaking" ? "idle" : p)); }

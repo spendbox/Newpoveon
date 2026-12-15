@@ -7,7 +7,7 @@ import { looksUrgent } from "@/lib/doctors/util";
 import { initializeTransaction, paystackConfigured, verifyTransaction } from "@/lib/paystack";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken } from "@/lib/tokens";
-import { SUMMARY_PROMPT, systemPrompt } from "./prompt";
+import { SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
 import { asSummary, cleanUtterance, expired, MAX_TURNS, POVE_GREETING, secondsLeft, type SeeDoctor, type Summary, type Turn } from "./util";
 
 const db = () => supabaseAdmin();
@@ -105,18 +105,25 @@ export async function takeTurn(call: Call, textRaw: string): Promise<{ say: stri
   const left = secondsLeft(startedAt, call.minutes);
   const transcript: Turn[] = [...call.transcript, { role: "user", text, at: new Date().toISOString() }];
 
-  const client = new Anthropic();
+  // Speed: the same rules every turn (cached, so the AI doesn't re-read them), the per-turn note last,
+  // fast mode, and a time cap on each try so the patient always gets an answer well inside a minute.
+  const ask = (fast: boolean, timeout: number) => new Anthropic({ timeout, maxRetries: 0 }).beta.messages.parse({
+    model: MODEL, max_tokens: 500,
+    ...(fast ? { speed: "fast" as const } : {}),
+    cache_control: { type: "ephemeral" },
+    output_config: { effort: "low", format: betaZodOutputFormat(TurnReply) },
+    betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+    system: SYSTEM_PROMPT,
+    messages: [...asMessages(transcript), { role: "system" as const, content: turnNote({ minutesLeft: Math.max(1, Math.ceil(left / 60)), urgentHint }) }],
+  });
   let reply: z.infer<typeof TurnReply> | null = null;
-  try {
-    const msg = await client.beta.messages.parse({
-      model: MODEL, max_tokens: 700,
-      output_config: { effort: "low", format: betaZodOutputFormat(TurnReply) },
-      betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-      system: systemPrompt({ minutesLeft: Math.max(1, Math.ceil(left / 60)), urgentHint }),
-      messages: asMessages(transcript),
-    });
-    if (msg.stop_reason !== "refusal") reply = msg.parsed_output ?? null;
-  } catch (e) { console.error("[dr-pove turn]", (e as Error).message); }
+  for (const [fast, timeout] of [[true, 18_000], [false, 22_000]] as const) {
+    try {
+      const msg = await ask(fast, timeout);
+      if (msg.stop_reason !== "refusal") reply = msg.parsed_output ?? null;
+      break;
+    } catch (e) { console.error(`[dr-pove turn${fast ? " fast" : ""}]`, (e as Error).message); }
+  }
   if (!reply?.say) {
     // Never leave the patient hanging, and never guess: a safe fallback.
     reply = urgentHint
@@ -137,11 +144,11 @@ export async function endCall(call: Call): Promise<Call> {
   let seeDoctor: SeeDoctor | null = null;
   if (userTurns >= 2 && aiConfigured()) {
     try {
-      const client = new Anthropic();
+      const client = new Anthropic({ timeout: 45_000, maxRetries: 0 });
       const transcript = call.transcript.map((t) => `${t.role === "user" ? "Patient" : "Dr Pove"}: ${t.text}`).join("\n");
       const msg = await client.beta.messages.parse({
         model: MODEL, max_tokens: 2000,
-        output_config: { effort: "medium", format: betaZodOutputFormat(SummarySchema) },
+        output_config: { effort: "low", format: betaZodOutputFormat(SummarySchema) },
         betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
         system: SUMMARY_PROMPT,
         messages: [{ role: "user", content: transcript }],
