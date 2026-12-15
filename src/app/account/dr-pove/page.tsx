@@ -25,7 +25,7 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
   const { price, minutes } = settings;
   const paid = price > 0; // calls use the person's minutes, bought with the slider
   // First time here: the starter minutes, free (once).
-  const starter = paid ? await giveStarterMinutes(user.id).catch(() => 0) : 0;
+  if (paid) await giveStarterMinutes(user.id).catch(() => 0);
   const [calls, credit] = await Promise.all([callsOf(user.id).catch(() => []), creditOf(user.id).catch(() => 0)]);
   const on = aiConfigured();
   const mins = Math.floor(credit / 60), secs = credit % 60;
@@ -57,7 +57,6 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
                   <span className="text-[46px]">{String(secs).padStart(2, "0")}</span><span className="text-[17px] font-bold text-white/75">sec</span>
                 </p>
               ) : <p className="mt-0.5 font-display text-[52px] leading-none font-extrabold tabular-nums">{minutes}<span className="ml-1.5 text-[18px] font-bold text-white/75">min, free</span></p>}
-              {starter > 0 && <p className="mt-2 inline-flex whitespace-nowrap rounded-full bg-[#FFD166] px-2.5 py-0.5 text-[12px] font-bold text-ink">{starter} free minutes added</p>}
             </div>
             <p className="mb-1.5 max-w-[130px] text-right text-[13px] leading-snug text-white/75">A consultation usually takes 5 to 10 minutes</p>
           </div>
