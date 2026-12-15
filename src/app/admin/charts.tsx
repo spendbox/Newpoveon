@@ -63,17 +63,17 @@ export function TrendChart({ points, unit = "count", color = "#16705C", height =
         </defs>
         {[0, 0.5, 1].map((t) => (
           <g key={t}>
-            <line x1={left} x2={width - right} y1={y(t * max)} y2={y(t * max)} stroke={t === 0 ? "#c9d6d0" : "#eef2f0"} />
-            <text x={left - 8} y={y(t * max) + 4} textAnchor="end" fontSize="11" fill="#5e706a">{short(t * max, unit)}</text>
+            <line x1={left} x2={width - right} y1={y(t * max)} y2={y(t * max)} stroke={t === 0 ? "var(--chart-base)" : "var(--chart-grid)"} />
+            <text x={left - 8} y={y(t * max) + 4} textAnchor="end" fontSize="11" fill="var(--chart-text)">{short(t * max, unit)}</text>
           </g>
         ))}
         {area && <path d={area} fill={`url(#${gid})`} />}
         {line && <path d={line} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />}
-        {points.map((p, i) => i % every === 0 && <text key={i} x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="#5e706a">{p.label}</text>)}
+        {points.map((p, i) => i % every === 0 && <text key={i} x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="var(--chart-text)">{p.label}</text>)}
         {hover !== null && points[hover] && (
           <g>
-            <line x1={x(hover)} x2={x(hover)} y1={top} y2={y(0)} stroke="#161b22" strokeOpacity="0.2" />
-            <circle cx={x(hover)} cy={y(points[hover].value)} r="5" fill="#fff" stroke={color} strokeWidth="2.5" />
+            <line x1={x(hover)} x2={x(hover)} y1={top} y2={y(0)} stroke="var(--chart-ink)" strokeOpacity="0.25" />
+            <circle cx={x(hover)} cy={y(points[hover].value)} r="5" fill="var(--color-surface)" stroke={color} strokeWidth="2.5" />
           </g>
         )}
       </svg>

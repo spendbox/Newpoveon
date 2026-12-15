@@ -3,10 +3,10 @@ import { SubmitButton } from "@/components/buttons";
 import { bySource, dropOffs, funnel, pageLabel, pct, sourceLabel, traffic } from "@/lib/funnel";
 import { firstView, loadFunnel } from "@/lib/funnel-server";
 import { growth, lagosWhen, PRESETS, previousRange, resolveRange, toLagosLocal } from "@/lib/revenue";
-import { Icon } from "@/components/icons";
+import { Icon, type IconName } from "@/components/icons";
 import { features } from "@/config/site";
 import { DropMenu } from "../../menu";
-import { aBtn, aInput, Badge, Card, H1 } from "../../ui";
+import { aBtn, aInput, Badge, Card, H1, StatTile, type Tone } from "../../ui";
 
 /**
  * Admin → Visitors and drop-off. How many people visit, how many open and finish the health check,
@@ -72,12 +72,12 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
       <p className="mb-3 text-sm text-muted"><b className="text-ink">{range.label}</b>: {fmtSpan(range)}{prev && <> · compared with {fmtSpan(prev)}</>}</p>
 
       <div className="mb-5 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-        <Stat label="Visitors" value={t.visitors} before={tb?.visitors ?? null} sub={`${t.views.toLocaleString("en-NG")} page views`} />
-        <Stat label="Opened the health check" value={stat("open").now} before={stat("open").before} sub={`${pct(stat("open").now, t.visitors)}% of visitors`} />
-        <Stat label="Answered every question" value={stat("done").now} before={stat("done").before} sub={`${pct(stat("done").now, stat("open").now)}% of those who opened it`} />
+        <Stat icon="eye" tone="green" label="Visitors" value={t.visitors} before={tb?.visitors ?? null} sub={`${t.views.toLocaleString("en-NG")} page views`} />
+        <Stat icon="clipboard" tone="blue" label="Opened the health check" value={stat("open").now} before={stat("open").before} sub={`${pct(stat("open").now, t.visitors)}% of visitors`} />
+        <Stat icon="check" tone="violet" label="Answered every question" value={stat("done").now} before={stat("done").before} sub={`${pct(stat("done").now, stat("open").now)}% of those who opened it`} />
         {features.free
-          ? <Stat label="Visitors who finished (%)" value={pct(stat("done").now, t.visitors)} before={tb ? pct(stepsBefore?.find((x) => x.key === "done")?.count ?? 0, tb.visitors) : null} sub="Percent of visitors who answered every question" />
-          : <Stat label="Paid for their results" value={stat("paid").now} before={stat("paid").before} sub={`${pct(stat("paid").now, stat("done").now)}% of those who finished`} />}
+          ? <Stat icon="target" tone="amber" label="Visitors who finished (%)" value={pct(stat("done").now, t.visitors)} before={tb ? pct(stepsBefore?.find((x) => x.key === "done")?.count ?? 0, tb.visitors) : null} sub="Percent of visitors who answered every question" />
+          : <Stat icon="coin" tone="amber" label="Paid for their results" value={stat("paid").now} before={stat("paid").before} sub={`${pct(stat("paid").now, stat("done").now)}% of those who finished`} />}
       </div>
 
       {/* The funnel: one bar per step, with how many were lost between steps. */}
@@ -208,23 +208,17 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
   );
 }
 
-function Stat({ label, value, before, sub }: { label: string; value: number; before: number | null; sub: string }) {
+function Stat({ label, value, before, sub, icon, tone }: { label: string; value: number; before: number | null; sub: string; icon: IconName; tone: Tone }) {
   const g = growth(value, before);
   return (
-    <Card className="min-w-0 !p-3 sm:!p-4">
-      <p className="text-sm font-medium text-muted">{label}</p>
-      <p className="font-display text-2xl font-semibold tabular sm:text-3xl">{value.toLocaleString("en-NG")}</p>
-      <p className="text-xs font-medium text-subtle">{sub}</p>
-      <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-subtle">
+    <StatTile icon={icon} tone={tone} title={label} value={value.toLocaleString("en-NG")} note={sub}>
+      <p className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line pt-3 text-xs text-subtle">
         {before === null ? "Nothing to compare with" : g === null ? `was ${before.toLocaleString("en-NG")}` : (
-          <>
-            <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 font-semibold whitespace-nowrap ${g === 0 ? "bg-ground text-muted" : g > 0 ? "bg-good-bg text-good-text" : "bg-act-bg text-act-text"}`}>
-              <span aria-hidden="true">{g === 0 ? "→" : g > 0 ? "↑" : "↓"}</span>{g === 0 ? "No change" : `${g > 0 ? "Up" : "Down"} ${Math.abs(g)}%`}
-            </span>
-            from {before.toLocaleString("en-NG")}
-          </>
+          <span className={`inline-flex items-center gap-0.5 rounded-md px-2 py-0.5 font-semibold whitespace-nowrap ${g === 0 ? "bg-surface-2 text-muted" : g > 0 ? "bg-good-bg text-good-text" : "bg-act-bg text-act-text"}`}>
+            <span aria-hidden="true">{g === 0 ? "→" : g > 0 ? "↑" : "↓"}</span>{g === 0 ? "No change" : `${g > 0 ? "Up" : "Down"} ${Math.abs(g)}%`}
+          </span>
         )}
       </p>
-    </Card>
+    </StatTile>
   );
 }

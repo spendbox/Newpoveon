@@ -61,7 +61,7 @@ export function RevenueChart({ buckets: raw, series, stepWord }: { buckets: Char
         <div className="inline-flex rounded-lg border border-line p-0.5 text-[13px] font-semibold" role="group" aria-label="Show">
           {[["Money", false], ["Number of payments", true]].map(([l, v]) => (
             <button key={l as string} type="button" onClick={() => setByCount(v as boolean)} aria-pressed={byCount === v}
-              className={`rounded-md px-2.5 py-0.5 whitespace-nowrap ${byCount === v ? "bg-ink text-white" : "hover:bg-ground"}`}>{l as string}</button>
+              className={`rounded-md px-2.5 py-0.5 whitespace-nowrap ${byCount === v ? "bg-accent text-white" : "hover:bg-ground"}`}>{l as string}</button>
           ))}
         </div>
         <button type="button" onClick={() => setTable((t) => !t)} className="rounded-lg border border-line px-3 py-1 text-[13px] font-semibold whitespace-nowrap hover:bg-ground" aria-pressed={table}>
@@ -92,8 +92,8 @@ export function RevenueChart({ buckets: raw, series, stepWord }: { buckets: Char
           <svg width={width} height={H} role="img" aria-label={`Revenue by ${stepWord}, stacked by what it was for. Highest: ${buckets[peak]?.long ?? ""}, ${fmt(totals[peak] ?? 0)}.`} className="block">
             {ticks.map((t) => (
               <g key={t}>
-                <line x1={left} x2={width - right} y1={y(t)} y2={y(t)} stroke={t === 0 ? "#c9d6d0" : "#eef2f0"} />
-                <text x={left - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#5e706a">{axis(t)}</text>
+                <line x1={left} x2={width - right} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--chart-base)" : "var(--chart-grid)"} />
+                <text x={left - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--chart-text)">{axis(t)}</text>
               </g>
             ))}
             {buckets.map((b, i) => {
@@ -113,8 +113,8 @@ export function RevenueChart({ buckets: raw, series, stepWord }: { buckets: Char
                       ? <path key={j} fill={COLORS[j]} d={`M${x},${yy + h} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + barW - r} Q${x + barW},${yy} ${x + barW},${yy + r} V${yy + h} Z`} />
                       : <rect key={j} x={x} y={yy} width={barW} height={h} fill={COLORS[j]} />;
                   })}
-                  {i % every === 0 && <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="#5e706a">{b.label}</text>}
-                  {i === peak && totals[i] > 0 && hover === null && <text x={x + barW / 2} y={y(totals[i]) - 6} textAnchor="middle" fontSize="11" fontWeight="600" fill="#161b22">{axis(totals[i])}</text>}
+                  {i % every === 0 && <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--chart-text)">{b.label}</text>}
+                  {i === peak && totals[i] > 0 && hover === null && <text x={x + barW / 2} y={y(totals[i]) - 6} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--chart-ink)">{axis(totals[i])}</text>}
                   {/* A hit area the full height of the slot, bigger than the bar. */}
                   <rect x={left + i * slot} y={top} width={slot} height={plotH} fill="transparent"
                     onMouseEnter={() => setHover(i)} onClick={() => setHover(hover === i ? null : i)} />
