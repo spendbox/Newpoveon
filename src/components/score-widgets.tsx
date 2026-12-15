@@ -9,10 +9,11 @@ const BAND_NOTE = {
   low: "Small changes help, and talking to someone can too.",
   "very low": "Please talk to a doctor. Feeling better is very possible.",
 } as const;
-const RING = { good: "var(--color-primary)", low: "var(--color-sun)", "very low": "var(--color-coral)" } as const;
+// Bright colours so the ring stands out on the dark card (ink on ink was invisible).
+const RING = { good: "#3FD18A", low: "var(--color-sun)", "very low": "var(--color-coral)" } as const;
 
 /** A 0–100 ring that draws itself in (reduced motion: shown complete). */
-export function ScoreRing({ score, color, size = 148, track = "rgb(255 255 255 / .12)", children }: { score: number; color: string; size?: number; track?: string; children?: ReactNode }) {
+export function ScoreRing({ score, color, size = 148, track = "rgb(255 255 255 / .2)", children }: { score: number; color: string; size?: number; track?: string; children?: ReactNode }) {
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
@@ -30,7 +31,7 @@ export function WellbeingHero({ w, date, children }: { w: WellbeingResult; date?
     <section className="relative overflow-hidden rounded-[var(--radius-xl)] bg-ink p-6 text-white shadow-[var(--shadow-lg)] md:p-8" aria-labelledby="wb-title">
       <span className="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-primary/30 blur-2xl" aria-hidden="true" />
       <div className="relative flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
-        <ScoreRing score={w.score} color={RING[w.band]}>
+        <ScoreRing score={w.score} color={RING[w.band]} size={168}>
           <span className="font-display text-[44px] leading-none font-bold tabular">{w.score}</span>
           <span className="mt-1 text-xs font-semibold text-white/60">out of 100</span>
         </ScoreRing>

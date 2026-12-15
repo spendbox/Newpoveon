@@ -295,10 +295,20 @@ export function ChapterBreak({ chapter, answers, onContinue, onNext, onBack, nam
             <button type="button" onClick={onBack} className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${look.chip}`} aria-label="Back to the last question">
               <Icon name="arrowLeft" size={20} strokeWidth={2} />
             </button>
+            {final ? (
+              // The big moment: a bright, glowing button that can't be missed on the dark screen.
+              <motion.button type="button" disabled={leaving} onClick={() => { setLeaving(true); onContinue(); }}
+                animate={reduce || leaving ? undefined : { scale: [1, 1.035, 1], boxShadow: ["0 0 0 0 rgba(255,209,102,.55)", "0 0 0 14px rgba(255,209,102,0)", "0 0 0 0 rgba(255,209,102,0)"] }}
+                transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut", delay: 1.4 }}
+                className="flex min-h-[64px] flex-1 items-center justify-center gap-2.5 rounded-full bg-[#FFD166] px-6 text-[19px] font-bold text-ink transition-colors hover:bg-[#ffc94a] disabled:opacity-70">
+                {leaving ? "Opening…" : "See my results"}<Icon name="arrowRight" size={22} strokeWidth={2.6} />
+              </motion.button>
+            ) : (
             <Button className="min-h-[56px] flex-1 text-[17px]" disabled={leaving} iconRight="arrowRight"
-              onClick={() => { if (final) { setLeaving(true); onContinue(); } else if (next && onNext) onNext(); else onContinue(); }}>
-              {final ? (leaving ? "Opening…" : "See my results") : next && onNext ? `Next: ${next.title}` : "Back to my sections"}
+              onClick={() => { if (next && onNext) onNext(); else onContinue(); }}>
+              {next && onNext ? `Next: ${next.title}` : "Back to my sections"}
             </Button>
+            )}
           </div>
           {!final && next && onNext && (
             <button type="button" onClick={onContinue} className={`mx-auto mt-1.5 flex min-h-[40px] items-center gap-1.5 px-4 text-[15px] font-semibold underline-offset-4 hover:underline ${look.soft}`}>

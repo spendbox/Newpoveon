@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
 import { SubmitButton } from "@/components/buttons";
-import { callSettings, recentCalls, recentTopups } from "@/lib/pove-call/server";
+import Link from "next/link";
+import { Icon } from "@/components/icons";
+import { callSettings, recentCalls } from "@/lib/pove-call/server";
 import { SEE_DOCTOR } from "@/lib/pove-call/util";
 import { giftMinutesAction, saveCallSettingsAction, savePoveKnowledgeAction } from "../../actions";
 import { adminNotes } from "@/lib/pove-call/knowledge";
@@ -12,7 +14,7 @@ const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", 
 /** Dr Pove: what a call costs, and every call as text so a clinician can check the quality. */
 export default async function DrPoveAdmin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
-  const [{ price, minutes, freeMinutes }, calls, notes, topups] = await Promise.all([callSettings(), recentCalls().catch(() => []), adminNotes().catch(() => ""), recentTopups().catch(() => [])]);
+  const [{ price, minutes, freeMinutes }, calls, notes] = await Promise.all([callSettings(), recentCalls().catch(() => []), adminNotes().catch(() => "")]);
   // Calls where the phone couldn't play Dr Pove's voice (after SQL 36).
   const issues = new Map<string, number>();
   if (calls.length) {
@@ -41,14 +43,10 @@ export default async function DrPoveAdmin({ searchParams }: { searchParams: Prom
           <label className="text-sm font-semibold">Minutes<input name="minutes" inputMode="numeric" required defaultValue={10} className={`${aInput} mt-1 !w-24`} /></label>
           <SubmitButton className={aBtn}>Give minutes</SubmitButton>
         </form>
-        {topups.length > 0 && (
-          <details className="mt-4">
-            <summary className="cursor-pointer text-sm font-semibold">Recent minutes added ({topups.length}) · ₦{(topups.reduce((n, t) => n + t.amount_kobo, 0) / 100).toLocaleString("en-NG")} paid</summary>
-            <ul className="mt-2 divide-y divide-line text-sm">
-              {topups.map((t) => <li key={t.reference} className="flex flex-wrap gap-x-3 py-1.5"><b>{Math.round(t.seconds / 60)} min</b><span>{t.reference.startsWith("GIFT-") ? "Gift" : `₦${(t.amount_kobo / 100).toLocaleString("en-NG")}`}</span><span className="text-muted">{t.email} · {when.format(new Date(t.paid_at ?? t.created_at))}</span></li>)}
-            </ul>
-          </details>
-        )}
+        <Link href="/admin/revenue?source=dr_pove" className="mt-5 flex items-center justify-between gap-3 rounded-xl bg-ground px-4 py-3 text-sm font-semibold hover:bg-line">
+          <span>Money from minutes, minutes given free and minutes used are all on the Revenue page.</span>
+          <Icon name="arrowRight" size={18} strokeWidth={2.2} className="shrink-0" />
+        </Link>
       </Card>
       <Card className="mb-5">
         <h2 className="mb-1 text-base font-semibold">What&apos;s new at Poveon</h2>

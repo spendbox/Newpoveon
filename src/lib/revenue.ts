@@ -1,13 +1,17 @@
 /**
- * Revenue: every payment Poveon has received, from the website (health checks, plans, consults) and
+ * Revenue: every payment Poveon has received, from the website (Dr Pove minutes, health checks, plans,
+ * consults) and
  * from WhatsApp (entered by the team). Pure functions: date ranges in Lagos time, totals, growth and
  * the chart buckets. The page and the CSV download both use these.
  */
 
-export type Source = "check" | "plan" | "consult" | "bio_age" | "lab_test" | "medicine" | "other";
-export type Table = "plan_purchases" | "bookings" | "offline_payments";
+export type Source = "dr_pove" | "check" | "plan" | "consult" | "bio_age" | "lab_test" | "medicine" | "other";
+export type Table = "plan_purchases" | "bookings" | "offline_payments" | "pove_topups" | "dr_pove_calls";
+/** Payments that can be marked refunded here. Dr Pove minutes are not refundable (see the terms). */
+export const REFUNDABLE: Table[] = ["plan_purchases", "bookings", "offline_payments"];
 
 export const SOURCES: { key: Source; label: string; online: boolean }[] = [
+  { key: "dr_pove", label: "Dr Pove minutes", online: true },
   { key: "check", label: "Health check", online: true },
   { key: "plan", label: "Plan", online: true },
   { key: "bio_age", label: "Biological Age Check", online: false },
@@ -19,13 +23,16 @@ export const SOURCES: { key: Source; label: string; online: boolean }[] = [
 export const SOURCE_LABEL = Object.fromEntries(SOURCES.map((s) => [s.key, s.label])) as Record<Source, string>;
 export const isSource = (s: string): s is Source => SOURCES.some((x) => x.key === s);
 
-/** The chart folds the sources into four series, always in this order (so a colour always means the same thing). */
+/** The chart folds the sources into five series, always in this order (so a colour always means the same thing). */
 export const SERIES: { key: string; label: string; sources: Source[] }[] = [
+  { key: "pove", label: "Dr Pove", sources: ["dr_pove"] },
   { key: "check", label: "Health checks", sources: ["check"] },
   { key: "bio", label: "Biological age", sources: ["bio_age"] },
   { key: "lab", label: "Lab tests and medicines", sources: ["lab_test", "medicine"] },
   { key: "other", label: "Plans and other", sources: ["plan", "consult", "other"] },
 ];
+/** One colour per series, in the same order. Some sit under 3:1 on white, so charts also give the numbers in words. */
+export const SERIES_COLORS = ["#7c5cdb", "#257de0", "#f47230", "#00b894", "#f2a600"];
 export const seriesIndex = (s: Source) => SERIES.findIndex((x) => x.sources.includes(s));
 
 export type Payment = {
@@ -41,6 +48,8 @@ export type Payment = {
   reference: string | null;
   via: string; // "paystack", "transfer", "cash"...
   description: string | null;
+  /** Dr Pove: minutes bought with this payment. */
+  minutes?: number;
   refundedAt: string | null;
   refundNote: string | null;
   enteredBy: string | null;
@@ -259,7 +268,52 @@ const cell = (v: string | number | null | undefined) => {
   return `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
 };
 export function toCsv(list: Payment[]): string {
-  const head = ["Paid at (Lagos)", "What for", "Amount (NGN)", "Refunded", "Refund note", "Name", "Email", "Phone", "Member ID", "Paid via", "Reference", "Details", "Entered by"];
-  const rows = list.map((p) => [lagosWhen(p.paidAt), SOURCE_LABEL[p.source], Math.round(p.amountKobo / 100), p.refundedAt ? lagosWhen(p.refundedAt) : "", p.refundNote, p.name, p.email, p.phone, p.memberCode, p.via, p.reference, p.description, p.enteredBy]);
+  const head = ["Paid at (Lagos)", "What for", "Amount (NGN)", "Minutes", "Refunded", "Refund note", "Name", "Email", "Phone", "Member ID", "Paid via", "Reference", "Details", "Entered by"];
+  const rows = list.map((p) => [lagosWhen(p.paidAt), SOURCE_LABEL[p.source], Math.round(p.amountKobo / 100), p.minutes ?? "", p.refundedAt ? lagosWhen(p.refundedAt) : "", p.refundNote, p.name, p.email, p.phone, p.memberCode, p.via, p.reference, p.description, p.enteredBy]);
   return [head, ...rows].map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
 }
+
+// ---------------------------------------------------------------- Dr Pove minutes: bought, given free and used
+export type PoveCallUse = { startedAt: string; endedAt: string | null; minutes: number; credit: boolean; chargedSeconds: number };
+export type PoveGrant = { at: string; seconds: number };
+export type PoveData = { calls: PoveCallUse[]; gifts: PoveGrant[]; trials: PoveGrant[]; heldSeconds: number; ready: boolean };
+
+/** Seconds of a call that counted: what was taken off their minutes, or (older, paid-per-call calls) how long it ran. */
+export function callSeconds(c: PoveCallUse): number {
+  if (c.credit) return Math.max(0, c.chargedSeconds);
+  if (!c.endedAt) return 0;
+  const s = (new Date(c.endedAt).getTime() - new Date(c.startedAt).getTime()) / 1000;
+  return Math.round(Math.min(Math.max(0, s), c.minutes * 60));
+}
+
+export type PoveUsage = { boughtSeconds: number; buyers: number; giftSeconds: number; gifts: number; trialSeconds: number; trials: number; usedSeconds: number; calls: number; heldSeconds: number };
+
+/** Dr Pove in a period: minutes paid for, minutes given free (gifts and starter minutes), and minutes talked. */
+export function poveUsage(d: PoveData, payments: Payment[], r: { from: Date; to: Date }): PoveUsage {
+  const within = (iso: string) => inRange({ paidAt: iso }, r);
+  const bought = payments.filter((p) => p.source === "dr_pove" && !p.refundedAt && inRange(p, r));
+  const gifts = d.gifts.filter((g) => within(g.at));
+  const trials = d.trials.filter((g) => within(g.at));
+  const calls = d.calls.filter((c) => within(c.startedAt));
+  return {
+    boughtSeconds: bought.reduce((n, p) => n + (p.minutes ?? 0) * 60, 0),
+    buyers: new Set(bought.map((p) => customerKey(p))).size,
+    giftSeconds: gifts.reduce((n, g) => n + g.seconds, 0), gifts: gifts.length,
+    trialSeconds: trials.reduce((n, g) => n + g.seconds, 0), trials: trials.length,
+    usedSeconds: calls.reduce((n, c) => n + callSeconds(c), 0), calls: calls.length,
+    heldSeconds: d.heldSeconds,
+  };
+}
+
+/** Minutes talked to Dr Pove in each chart bucket. */
+export function usageBuckets(calls: PoveCallUse[], list: { start: Date; end: Date }[]): number[] {
+  const out = list.map(() => 0);
+  for (const c of calls) {
+    const t = new Date(c.startedAt).getTime();
+    const i = list.findIndex((b) => t >= b.start.getTime() && t < b.end.getTime());
+    if (i >= 0) out[i] += callSeconds(c) / 60;
+  }
+  return out.map((m) => Math.round(m * 10) / 10);
+}
+
+export const mins = (seconds: number) => `${Math.round(seconds / 60).toLocaleString("en-NG")} min`;

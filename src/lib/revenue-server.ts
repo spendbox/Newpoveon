@@ -1,6 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { isSource, type Payment } from "./revenue";
+import { isSource, type Payment, type PoveData } from "./revenue";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -17,8 +17,10 @@ async function all(build: (from: number, to: number) => PromiseLike<{ data: any[
 }
 
 /**
- * Every payment ever received, newest first: paid health checks and plans, paid consults (even ones
- * cancelled later, since the money came in), and WhatsApp payments the team entered.
+ * Every payment ever received, newest first: Dr Pove minutes, paid health checks and plans, paid
+ * consults (even ones cancelled later, since the money came in), and WhatsApp payments the team
+ * entered. Each payment is read from the one table it lives in, so nothing is counted twice; free
+ * minutes the team gives (₦0) are usage, not revenue, and are left out here.
  * needsSql is true until SQL 18 is run (refunds and WhatsApp payments need it).
  */
 export async function loadPayments(): Promise<{ payments: Payment[]; needsSql: boolean }> {
@@ -39,9 +41,14 @@ export async function loadPayments(): Promise<{ payments: Payment[]; needsSql: b
   }
   const off = await all((a, b) => sb.from("offline_payments").select("*").order("id").range(a, b));
   if (off.error) needsSql = true;
+  // Dr Pove: minutes bought (after SQL 38), and the older calls that were paid one at a time.
+  const [tops, calls] = await Promise.all([
+    all((a, b) => sb.from("pove_topups").select("id, user_id, reference, seconds, amount_kobo, paid_at, created_at").eq("status", "paid").gt("amount_kobo", 0).order("id").range(a, b)),
+    all((a, b) => sb.from("dr_pove_calls").select("id, user_id, reference, minutes, amount_kobo, paid_at").not("paid_at", "is", null).gt("amount_kobo", 0).order("id").range(a, b)),
+  ]);
 
   // Names and member IDs for people with an account.
-  const ids = [...new Set([...pp.rows, ...bk.rows, ...off.rows].map((r) => r.user_id).filter(Boolean))] as string[];
+  const ids = [...new Set([...pp.rows, ...bk.rows, ...off.rows, ...tops.rows, ...calls.rows].map((r) => r.user_id).filter(Boolean))] as string[];
   const people = new Map<string, { email: string | null; full_name: string | null; phone: string | null; member_code: string | null }>();
   for (let i = 0; i < ids.length; i += 200) {
     const chunk = ids.slice(i, i + 200);
@@ -70,8 +77,47 @@ export async function loadPayments(): Promise<{ payments: Payment[]; needsSql: b
       memberCode: r.member_code ?? who(r)?.member_code ?? null, reference: r.reference, via: r.paid_via, description: r.description,
       refundedAt: r.refunded_at ?? null, refundNote: r.refund_note ?? null, enteredBy: r.entered_by, status: null,
     })),
+    ...tops.rows.map((r): Payment => ({
+      id: r.id, table: "pove_topups", source: "dr_pove", amountKobo: r.amount_kobo, paidAt: r.paid_at ?? r.created_at,
+      name: who(r)?.full_name ?? null, email: who(r)?.email ?? null, phone: who(r)?.phone ?? null, memberCode: who(r)?.member_code ?? null,
+      reference: r.reference, via: "paystack", description: `${Math.round(r.seconds / 60)} minutes of Dr Pove`, minutes: Math.round(r.seconds / 60),
+      refundedAt: null, refundNote: null, enteredBy: null, status: null,
+    })),
+    ...calls.rows.map((r): Payment => ({
+      id: r.id, table: "dr_pove_calls", source: "dr_pove", amountKobo: r.amount_kobo, paidAt: r.paid_at,
+      name: who(r)?.full_name ?? null, email: who(r)?.email ?? null, phone: who(r)?.phone ?? null, memberCode: who(r)?.member_code ?? null,
+      reference: r.reference, via: "paystack", description: `Dr Pove call, ${r.minutes} minutes (paid per call)`, minutes: r.minutes,
+      refundedAt: null, refundNote: null, enteredBy: null, status: null,
+    })),
   ].filter((p) => p.paidAt && p.amountKobo > 0);
 
   payments.sort((x, y) => y.paidAt.localeCompare(x.paidAt));
   return { payments, needsSql };
+}
+
+/**
+ * Dr Pove's minutes, for the usage part of Revenue: every call (how long it counted), minutes the
+ * team gave, starter minutes new patients got, and the minutes people still hold. Before SQL 38/39
+ * the parts that need them are simply empty.
+ */
+export async function loadPoveUsage(starterMinutes: number): Promise<PoveData> {
+  const sb = supabaseAdmin();
+  const withCredit = await all((a, b) => sb.from("dr_pove_calls").select("started_at, ended_at, minutes, credit, charged_seconds").not("started_at", "is", null).order("id").range(a, b));
+  const calls = withCredit.error
+    ? await all((a, b) => sb.from("dr_pove_calls").select("started_at, ended_at, minutes").not("started_at", "is", null).order("id").range(a, b))
+    : withCredit;
+  const [gifts, credits] = await Promise.all([
+    all((a, b) => sb.from("pove_topups").select("seconds, paid_at, created_at").eq("status", "paid").eq("amount_kobo", 0).order("id").range(a, b)),
+    all((a, b) => sb.from("pove_credits").select("seconds, trial_at").order("user_id").range(a, b)),
+  ]);
+  const trialsOk = !credits.error;
+  const held = trialsOk ? credits : await all((a, b) => sb.from("pove_credits").select("seconds").order("user_id").range(a, b));
+  return {
+    calls: calls.rows.map((r) => ({ startedAt: r.started_at, endedAt: r.ended_at ?? null, minutes: r.minutes ?? 0, credit: !!r.credit, chargedSeconds: r.charged_seconds ?? 0 })),
+    gifts: gifts.rows.map((r) => ({ at: r.paid_at ?? r.created_at, seconds: r.seconds })),
+    // Starter minutes aren't stored per person, so each counts at today's setting.
+    trials: trialsOk ? credits.rows.filter((r) => r.trial_at).map((r) => ({ at: r.trial_at, seconds: starterMinutes * 60 })) : [],
+    heldSeconds: held.rows.reduce((n, r) => n + (r.seconds ?? 0), 0),
+    ready: !held.error,
+  };
 }

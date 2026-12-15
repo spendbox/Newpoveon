@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { features } from "@/config/site";
 import { consultsOn, perkText } from "@/lib/help";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -193,7 +194,7 @@ export function PlanHome({ goals, today, paidUntil, reminders, startsOn, recheck
         </label>
         <ButtonLink href="/account/plan?edit=1" variant="secondary" icon="edit">Change my plan</ButtonLink>
       </section>
-      <p className="text-center text-xs text-subtle">Your plan runs until {long.format(d(paidUntil))}. Until then, taking the check again is free. It doesn&apos;t renew automatically.</p>
+      <p className="text-center text-xs text-subtle">{features.free ? "Take the check again any time, free, to see how you've changed." : <>Your plan runs until {long.format(d(paidUntil))}. Until then, taking the check again is free. It doesn&apos;t renew automatically.</>}</p>
     </div>
   );
 }

@@ -10,6 +10,9 @@ import { Icon, type IconName } from "@/components/icons";
 import { formatWhen } from "@/lib/email";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { paystackConfigured, paystackTestMode } from "@/lib/paystack";
+import { buckets, inRange, naira, resolveRange, SERIES_COLORS, summarise, usageBuckets } from "@/lib/revenue";
+import { loadPayments, loadPoveUsage } from "@/lib/revenue-server";
+import { TrendChart } from "../charts";
 import { aBtn, aInput, Card, H1 } from "../ui";
 
 async function count(table: string, filter?: (q: any) => any) { // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -62,6 +65,30 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     count("dr_pove_calls", (q) => q.neq("status", "pending").gte("created_at", since7)).catch(() => 0),
     count("family_members").catch(() => 0),
   ]);
+  // Last 30 days, day by day, for the charts.
+  const month = resolveRange("30d", new Date(now));
+  const days = buckets([], month, "day");
+  const perDay = (isos: string[]) => {
+    const out = days.map(() => 0);
+    for (const iso of isos) { const t = new Date(iso).getTime(); const i = days.findIndex((d) => t >= d.start.getTime() && t < d.end.getTime()); if (i >= 0) out[i]++; }
+    return out;
+  };
+  const line = (values: number[]) => values.map((value, i) => ({ label: days[i].label, long: days[i].long, value }));
+  const sinceMonth = month.from.toISOString();
+  const [{ payments }, poveData, joins, checks] = await Promise.all([
+    loadPayments().catch(() => ({ payments: [] })),
+    loadPoveUsage(0).catch(() => null),
+    sb.from("profiles").select("created_at").gte("created_at", sinceMonth).limit(20000).then((r) => (r.data ?? []).map((x) => x.created_at as string)),
+    sb.from("events").select("created_at").eq("type", "completed").gte("created_at", sinceMonth).limit(20000).then((r) => (r.data ?? []).map((x) => x.created_at as string)),
+  ]);
+  const monthPay = payments.filter((p) => inRange(p, month));
+  const money = summarise(monthPay);
+  const moneyLine = buckets(monthPay, month, "day").map((d) => ({ label: d.label, long: d.long, value: d.values.reduce((a, v) => a + v, 0) }));
+  const usedLine = poveData ? line(usageBuckets(poveData.calls, days)) : [];
+  const usedTotal = usedLine.reduce((n, p) => n + p.value, 0);
+  const joinLine = line(perDay(joins));
+  const checkLine = line(perDay(checks));
+
   const switches: [string, boolean, string][] = [
     ["Emails (login codes, results)", emailConfigured(), "Add RESEND_API_KEY in Vercel"],
     ["Dr Pove's brain", aiConfigured(), "Add ANTHROPIC_API_KEY in Vercel"],
@@ -89,7 +116,22 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         <Stat icon="box" label="New requests" value={newReqs} sub="Lab tests, medicines and family care" href="/admin/requests" tint="bg-sun-soft text-check-text" />
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <ChartCard title="Revenue" value={naira(money.netKobo)} sub={`${money.payments.toLocaleString("en-NG")} payments · last 30 days`} href="/admin/revenue" link="Open revenue">
+          <TrendChart name="Revenue" points={moneyLine} unit="money" color="#16705C" />
+        </ChartCard>
+        <ChartCard title="Dr Pove minutes used" value={`${Math.round(usedTotal).toLocaleString("en-NG")} min`} sub="Last 30 days" href="/admin/revenue?source=dr_pove" link="Details">
+          <TrendChart name="Dr Pove minutes used" points={usedLine} unit="minutes" color={SERIES_COLORS[0]} />
+        </ChartCard>
+        <ChartCard title="New users" value={joins.length.toLocaleString("en-NG")} sub="Last 30 days" href="/admin/users" link="All users">
+          <TrendChart name="New users" points={joinLine} unit="count" color="#257de0" />
+        </ChartCard>
+        <ChartCard title="Health checks finished" value={checks.length.toLocaleString("en-NG")} sub="Last 30 days" href="/admin/visitors" link="Drop-off">
+          <TrendChart name="Health checks finished" points={checkLine} unit="count" color="#f47230" />
+        </ChartCard>
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
 {consultsOn ? (<>
         <Card>
           <div className="flex items-center justify-between">
@@ -171,14 +213,22 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         </div>
       </div>
 
-      <Card className="mt-4">
-        <h2 className="text-lg font-semibold">Quick links</h2>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {[...(consultsOn ? [["/admin/consults", "Change consult fees", "edit"], ["/admin/slots", "Set availability", "calendar"]] : []), ["/admin/dr-pove", "Read Dr Pove calls", "phone"], ["/admin/cards", "Daily cards", "box"], ["/admin/contacts", "Emergency contacts", "alert"], ["/", "Open the site", "home"]].map(([href, label, icon]) => (
-            <Link key={href} href={href} className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-line px-3 text-sm font-semibold whitespace-nowrap hover:bg-ground"><Icon name={icon as IconName} size={16} strokeWidth={2} />{label}</Link>
-          ))}
-        </div>
-      </Card>
     </>
+  );
+}
+
+function ChartCard({ title, value, sub, href, link, children }: { title: string; value: string; sub: string; href: string; link: string; children: React.ReactNode }) {
+  return (
+    <Card>
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-muted">{title}</p>
+          <p className="font-display text-2xl font-semibold tabular">{value}</p>
+          <p className="text-xs text-subtle">{sub}</p>
+        </div>
+        <Link href={href} className="shrink-0 text-sm font-semibold text-primary hover:underline">{link}</Link>
+      </div>
+      {children}
+    </Card>
   );
 }

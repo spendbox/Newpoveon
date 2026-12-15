@@ -384,11 +384,3 @@ export async function recentCalls(limit = 50): Promise<(Call & { email: string }
   return rows.map((r) => ({ ...r, email: (profs ?? []).find((p) => p.id === r.user_id)?.email ?? "" }));
 }
 
-/** Paid top-ups of call time, newest first (after SQL 38). */
-export async function recentTopups(limit = 30): Promise<{ reference: string; seconds: number; amount_kobo: number; created_at: string; paid_at: string | null; email: string }[]> {
-  const { data, error } = await db().from("pove_topups").select("reference, user_id, seconds, amount_kobo, created_at, paid_at").eq("status", "paid").order("paid_at", { ascending: false }).limit(limit);
-  if (error || !data) return [];
-  const ids = [...new Set(data.map((r) => r.user_id))];
-  const { data: profs } = ids.length ? await db().from("profiles").select("id, email").in("id", ids) : { data: [] };
-  return data.map((r) => ({ ...r, email: (profs ?? []).find((p) => p.id === r.user_id)?.email ?? "" }));
-}

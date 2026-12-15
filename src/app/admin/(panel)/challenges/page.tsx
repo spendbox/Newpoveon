@@ -4,6 +4,7 @@ import { SubmitButton } from "@/components/buttons";
 import { CHALLENGES, GROUPS, type GroupId } from "@/lib/challenges";
 import { loadReviews, withReview, type ReviewStatus } from "@/lib/challenges/live";
 import { approveAllChallenges, saveChallengeReview } from "../../actions";
+import { DropMenu } from "../../menu";
 import { aBtn, aBtnQuiet, aInput, Badge, Card, H1 } from "../../ui";
 
 const STATUS: { id: ReviewStatus; label: string }[] = [
@@ -38,7 +39,6 @@ export default async function ChallengesAdmin({ searchParams }: { searchParams: 
     for (const [k, v] of Object.entries({ q: q || null, group, only, ...p })) if (v) u.set(k, v);
     return `/admin/challenges${u.size ? `?${u}` : ""}`;
   };
-  const chip = (active: boolean) => `rounded-full px-3 py-1.5 text-sm font-semibold whitespace-nowrap ${active ? "bg-ink text-white" : "border border-line bg-surface hover:bg-ground"}`;
 
   return (
     <>
@@ -52,17 +52,19 @@ export default async function ChallengesAdmin({ searchParams }: { searchParams: 
         <input name="q" defaultValue={q} placeholder="Search a title or word, e.g. asthma" className={aInput} />
         <button className={aBtn}>Search</button>
       </form>
-      <div className="mb-2 flex gap-2 overflow-x-auto pb-1">
-        <Link href={link({ only: null })} className={chip(!only)}>All ({all.length})</Link>
-        <Link href={link({ only: "draft" })} className={chip(only === "draft")}>Not reviewed ({count("draft")})</Link>
-        <Link href={link({ only: "changes" })} className={chip(only === "changes")}>Needs changes ({count("changes")})</Link>
-        <Link href={link({ only: "approved" })} className={chip(only === "approved")}>Approved ({count("approved")})</Link>
-        <Link href={link({ only: "edited" })} className={chip(only === "edited")}>Reworded</Link>
-        <Link href={link({ only: "hidden" })} className={chip(only === "hidden")}>Hidden</Link>
-      </div>
-      <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
-        <Link href={link({ group: null })} className={chip(!group)}>All areas</Link>
-        {GROUPS.map((g) => <Link key={g.id} href={link({ group: g.id })} className={chip(group === g.id)}>{g.title} ({CHALLENGES.filter((c) => c.group === g.id).length})</Link>)}
+      <div className="mb-6 grid gap-2 sm:grid-cols-2">
+        <DropMenu label="Status" active={only ?? "all"} items={[
+          { key: "all", label: "All", href: link({ only: null }), count: all.length },
+          { key: "draft", label: "Not reviewed", href: link({ only: "draft" }), count: count("draft") },
+          { key: "changes", label: "Needs changes", href: link({ only: "changes" }), count: count("changes") },
+          { key: "approved", label: "Approved", href: link({ only: "approved" }), count: count("approved") },
+          { key: "edited", label: "Reworded", href: link({ only: "edited" }) },
+          { key: "hidden", label: "Hidden", href: link({ only: "hidden" }) },
+        ]} />
+        <DropMenu label="Area" active={group ?? "all"} items={[
+          { key: "all", label: "All areas", href: link({ group: null }) },
+          ...GROUPS.map((g) => ({ key: g.id, label: g.title, href: link({ group: g.id }), count: CHALLENGES.filter((c) => c.group === g.id).length })),
+        ]} />
       </div>
       {!list.length && <p className="text-muted">No cards match.</p>}
 
