@@ -43,9 +43,11 @@ export function CardView({ slug, doctor, state, linkId }: { slug: string; doctor
         animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
         transition={{ type: "spring", stiffness: 90, damping: 14 }}
         style={{ transformPerspective: 900 }}
-        className="relative mt-6 overflow-hidden rounded-[var(--radius-xl)] bg-night p-6 text-white shadow-[var(--shadow-md)]"
+        className="relative mt-6 overflow-hidden rounded-[var(--radius-xl)] bg-[linear-gradient(135deg,#1d2a4d_0%,#24396b_55%,#136f58_130%)] p-6 pt-7 text-white shadow-[0_24px_60px_-20px_rgba(29,42,77,0.7)]"
         aria-label={`Dr ${doctor.name}`}
       >
+        <span aria-hidden className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.22),transparent_70%)]" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(19,111,88,0.55),transparent_70%)]" />
         {!calm && [0, 1, 2, 3, 4, 5].map((i) => (
           <motion.span key={i} aria-hidden className="absolute rounded-full bg-white/10"
             style={{ width: 8 + (i % 3) * 6, height: 8 + (i % 3) * 6, left: `${12 + i * 15}%`, top: `${10 + ((i * 37) % 70)}%` }}
