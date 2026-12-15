@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { Pove } from "@/app/check/pove";
 import { Icon } from "@/components/icons";
 import { DeleteCall } from "./delete-calls";
-import { aiConfigured, callSettings, callsOf, confirmTopup, creditOf, giveStarterMinutes, isTopupReference } from "@/lib/pove-call/server";
+import { aiConfigured, callSettings, callsOf, confirmTopup, creditOf, isTopupReference } from "@/lib/pove-call/server";
 import { AddMinutes } from "./add-minutes";
 import { StartCall } from "./start-call";
 import { SEE_DOCTOR } from "@/lib/pove-call/util";
@@ -24,8 +24,6 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
   const settings = await callSettings();
   const { price, minutes } = settings;
   const paid = price > 0; // calls use the person's minutes, bought with the slider
-  // First time here: the starter minutes, free (once).
-  if (paid) await giveStarterMinutes(user.id).catch(() => 0);
   const [calls, credit] = await Promise.all([callsOf(user.id).catch(() => []), creditOf(user.id).catch(() => 0)]);
   const on = aiConfigured();
   const mins = Math.floor(credit / 60), secs = credit % 60;

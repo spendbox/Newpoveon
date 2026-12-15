@@ -7,7 +7,6 @@ import {
   SERIES, SERIES_COLORS, SOURCE_LABEL, SOURCES, seriesIndex, stepFor, summarise, toLagosLocal, usageBuckets, type Payment, type Source,
 } from "@/lib/revenue";
 import { loadPayments, loadPoveUsage } from "@/lib/revenue-server";
-import { callSettings } from "@/lib/pove-call/server";
 import { TrendChart } from "../../charts";
 import { DropMenu } from "../../menu";
 import { type IconName } from "@/components/icons";
@@ -30,8 +29,8 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
   const source = isSource(one("source")) ? (one("source") as Source) : null;
   const q = one("q").trim().toLowerCase();
 
-  const { freeMinutes } = await callSettings();
-  const [{ payments: everything, needsSql }, poveData] = await Promise.all([loadPayments(), loadPoveUsage(freeMinutes)]);
+  // Free starter minutes have ended; ones given before then were 5 minutes each.
+  const [{ payments: everything, needsSql }, poveData] = await Promise.all([loadPayments(), loadPoveUsage(5)]);
   // Server component: rendered fresh for each request, so reading the clock here is fine.
   // eslint-disable-next-line react-hooks/purity
   const now = new Date(Date.now());
@@ -176,7 +175,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
         <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Mini label="Minutes used" value={mins(pove.usedSeconds)} sub={`${pove.calls.toLocaleString("en-NG")} calls`} change={poveBefore ? growth(pove.usedSeconds, poveBefore.usedSeconds) : null} />
           <Mini label="Minutes sold" value={mins(pove.boughtSeconds)} sub={`${pove.buyers.toLocaleString("en-NG")} people paid`} change={poveBefore ? growth(pove.boughtSeconds, poveBefore.boughtSeconds) : null} />
-          <Mini label="Minutes given free" value={mins(freeSeconds)} sub={`${pove.trials.toLocaleString("en-NG")} new patients, ${pove.gifts.toLocaleString("en-NG")} gifts`} change={null} />
+          <Mini label="Minutes given free" value={mins(freeSeconds)} sub={pove.trials ? `${pove.trials.toLocaleString("en-NG")} starter, ${pove.gifts.toLocaleString("en-NG")} gifts` : `${pove.gifts.toLocaleString("en-NG")} gifts from the team`} change={null} />
           <Mini label="Minutes not used yet" value={mins(pove.heldSeconds)} sub="Held by patients today" change={null} />
         </div>
         <h3 className="mb-2 text-sm font-semibold">Minutes used by {STEP_WORD[step]}</h3>

@@ -14,7 +14,7 @@ const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", 
 /** Dr Pove: what a call costs, and every call as text so a clinician can check the quality. */
 export default async function DrPoveAdmin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
-  const [{ price, minutes, freeMinutes }, calls, notes] = await Promise.all([callSettings(), recentCalls().catch(() => []), adminNotes().catch(() => "")]);
+  const [{ price, minutes }, calls, notes] = await Promise.all([callSettings(), recentCalls().catch(() => []), adminNotes().catch(() => "")]);
   // Calls where the phone couldn't play Dr Pove's voice (after SQL 36).
   const issues = new Map<string, number>();
   if (calls.length) {
@@ -30,10 +30,9 @@ export default async function DrPoveAdmin({ searchParams }: { searchParams: Prom
       {typeof sp.gift === "string" && <p className="mb-3 rounded-lg bg-good-bg px-3 py-2 text-sm font-semibold text-good-text">{sp.gift}</p>}
       <Card className="mb-5">
         <h2 className="mb-1 text-base font-semibold">Price of calls</h2>
-        <p className="mb-3 text-sm text-muted">Patients add minutes with a slider (5 to 60 at a time) and pay per minute. Calls use them minute by minute; unused minutes stay for their next call. New patients get the free minutes once, the first time they open Dr Pove. Set the price to 0 to make calls free ({minutes} minutes each).</p>
+        <p className="mb-3 text-sm text-muted">Patients add minutes with a slider (5 to 60 at a time) and pay per minute. Calls use them minute by minute; unused minutes stay for their next call. Set the price to 0 to make calls free ({minutes} minutes each).</p>
         <form action={saveCallSettingsAction} className="flex flex-wrap items-end gap-3">
           <label className="text-sm font-semibold">Price per minute (₦)<input name="price" inputMode="numeric" defaultValue={price} className={`${aInput} mt-1`} /></label>
-          <label className="text-sm font-semibold">Free minutes for new patients<input name="free" inputMode="numeric" defaultValue={freeMinutes} className={`${aInput} mt-1`} /></label>
           <SubmitButton className={aBtn}>Save</SubmitButton>
         </form>
         <p className="mt-2 text-xs text-muted">At ₦{price.toLocaleString("en-NG")} a minute, a usual 5 to 10 minute consultation costs ₦{(price * 5).toLocaleString("en-NG")} to ₦{(price * 10).toLocaleString("en-NG")}.</p>
