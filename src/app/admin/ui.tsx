@@ -25,26 +25,34 @@ export function Tabs({ items, active, label = "Show" }: { items: { href: string;
   return <DropMenu label={label} items={items} active={active} className="mb-4 sm:max-w-xs" />;
 }
 
-/** A ring split by share (what the money was for). The numbers are given next to it as well. */
-export function Donut({ parts, size = 172, center, sub }: { parts: { label: string; value: number; color: string }[]; size?: number; center: string; sub?: string }) {
-  const total = parts.reduce((n, p) => n + p.value, 0);
-  const r = 15.9155, c = 2 * Math.PI * r; // circumference 100
-  let acc = 0;
+/**
+ * A slim ring split by share (what the money was for), with the total in the middle. Small shares
+ * still get a visible sliver; the exact numbers are always in the table next to it.
+ */
+export function Donut({ parts, size = 168, center, sub }: { parts: { label: string; value: number; color: string }[]; size?: number; center: string; sub?: string }) {
+  const shown = parts.filter((p) => p.value > 0);
+  const total = shown.reduce((n, p) => n + p.value, 0);
+  const gap = shown.length > 1 ? 1.2 : 0; // in percent of the ring
+  // Give each share at least 2% of the ring so a small one is still seen, then scale the rest to fit.
+  const raw = shown.map((p) => (total ? (p.value / total) * 100 : 0));
+  const lifted = raw.map((v) => Math.max(v, 2));
+  const k = (100 - gap * shown.length) / (lifted.reduce((a, b) => a + b, 0) || 1);
+  const lens = lifted.map((v) => v * k);
+  const starts = lens.map((_, i) => lens.slice(0, i).reduce((a, b) => a + b + gap, 0));
+  const big = center.length > 9;
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <svg viewBox="0 0 42 42" width={size} height={size} role="img" aria-label={parts.filter((p) => p.value).map((p) => `${p.label} ${total ? Math.round((p.value / total) * 100) : 0}%`).join(", ") || "Nothing yet"}>
-        <circle cx="21" cy="21" r={r} fill="none" stroke="#eef2f0" strokeWidth="5" />
-        {total > 0 && parts.filter((p) => p.value > 0).map((p) => {
-          const len = (p.value / total) * c;
-          const gap = parts.filter((q) => q.value > 0).length > 1 ? 0.6 : 0;
-          const el = <circle key={p.label} cx="21" cy="21" r={r} fill="none" stroke={p.color} strokeWidth="5" strokeDasharray={`${Math.max(0, len - gap)} ${c - Math.max(0, len - gap)}`} strokeDashoffset={25 - acc} />;
-          acc += len;
-          return el;
+    <div className="relative mx-auto shrink-0 md:mx-0" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 42 42" width={size} height={size} className="-rotate-90" role="img"
+        aria-label={shown.map((p, i) => `${p.label} ${Math.round(raw[i])}%`).join(", ") || "No payments yet"}>
+        <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#eef2f0" strokeWidth="3.2" />
+        {shown.map((p, i) => {
+          const len = lens[i];
+          return <circle key={p.label} cx="21" cy="21" r="15.9155" fill="none" stroke={p.color} strokeWidth="3.2" strokeDasharray={`${len} ${100 - len}`} strokeDashoffset={-(starts[i] + gap / 2)} />;
         })}
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="max-w-[72%] truncate font-display text-[15px] font-semibold tabular">{center}</span>
-        {sub && <span className="text-[11px] text-muted">{sub}</span>}
+      <div className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
+        <span className={`font-display font-semibold leading-tight tabular ${big ? "text-[17px]" : "text-[21px]"}`}>{center}</span>
+        {sub && <span className="mt-0.5 text-[11px] text-muted">{total ? sub : "No payments yet"}</span>}
       </div>
     </div>
   );

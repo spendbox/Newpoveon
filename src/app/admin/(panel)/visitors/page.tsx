@@ -71,7 +71,7 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
       </div>
       <p className="mb-3 text-sm text-muted"><b className="text-ink">{range.label}</b>: {fmtSpan(range)}{prev && <> · compared with {fmtSpan(prev)}</>}</p>
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         <Stat label="Visitors" value={t.visitors} before={tb?.visitors ?? null} sub={`${t.views.toLocaleString("en-NG")} page views`} />
         <Stat label="Opened the health check" value={stat("open").now} before={stat("open").before} sub={`${pct(stat("open").now, t.visitors)}% of visitors`} />
         <Stat label="Answered every question" value={stat("done").now} before={stat("done").before} sub={`${pct(stat("done").now, stat("open").now)}% of those who opened it`} />
@@ -211,9 +211,9 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
 function Stat({ label, value, before, sub }: { label: string; value: number; before: number | null; sub: string }) {
   const g = growth(value, before);
   return (
-    <Card>
+    <Card className="min-w-0 !p-3 sm:!p-4">
       <p className="text-sm font-medium text-muted">{label}</p>
-      <p className="font-display text-3xl font-semibold tabular">{value.toLocaleString("en-NG")}</p>
+      <p className="font-display text-2xl font-semibold tabular sm:text-3xl">{value.toLocaleString("en-NG")}</p>
       <p className="text-xs font-medium text-subtle">{sub}</p>
       <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-subtle">
         {before === null ? "Nothing to compare with" : g === null ? `was ${before.toLocaleString("en-NG")}` : (

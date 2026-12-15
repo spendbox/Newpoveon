@@ -120,7 +120,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
       </p>
 
       {/* The headline numbers. */}
-      <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         <Stat label="Revenue" value={naira(s.netKobo)} change={growth(s.netKobo, b?.netKobo)} before={b ? naira(b.netKobo) : null} big
           sub={s.refundKobo ? `${naira(s.grossKobo)} received, ${naira(s.refundKobo)} refunded` : "After refunds"} />
         <Stat label="Payments" value={s.payments.toLocaleString("en-NG")} change={growth(s.payments, b?.payments)} before={b ? b.payments.toLocaleString("en-NG") : null}
@@ -140,20 +140,20 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
       <Card className="mb-5">
         <h2 className="mb-3 text-lg font-semibold">What it was for</h2>
         <div className="flex flex-col gap-5 md:flex-row md:items-center">
-        <Donut center={naira(s.netKobo)} sub={range.label} parts={SOURCES.map((x) => ({ label: x.label, value: s.bySource[x.key].netKobo, color: SERIES_COLORS[seriesIndex(x.key)] }))} />
+        <Donut center={naira(s.netKobo)} sub={range.label} parts={SERIES.map((x, i) => ({ label: x.label, value: x.sources.reduce((n, k) => n + s.bySource[k].netKobo, 0), color: SERIES_COLORS[i] }))} />
         <div className="min-w-0 flex-1 overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="text-xs text-subtle"><tr><th className="py-1.5 font-medium">What for</th><th className="text-right font-medium">Payments</th><th className="text-right font-medium">Revenue</th><th className="text-right font-medium">Share</th><th className="pl-3 text-right font-medium">vs before</th></tr></thead>
+          <table className="w-full text-left text-sm">
+            <thead className="text-xs text-subtle"><tr><th className="py-1.5 font-medium">What for</th><th className="hidden text-right font-medium sm:table-cell">Payments</th><th className="text-right font-medium">Revenue</th><th className="pl-2 text-right font-medium">Share</th><th className="hidden pl-3 text-right font-medium sm:table-cell">vs before</th></tr></thead>
             <tbody>
               {SOURCES.filter((x) => (!source || x.key === source) && (s.bySource[x.key].payments || b?.bySource[x.key].payments)).map((x) => {
                 const c = s.bySource[x.key], g = growth(c.netKobo, b?.bySource[x.key].netKobo);
                 return (
                   <tr key={x.key} className="border-t border-line">
-                    <td className="py-2"><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-[3px] align-middle" style={{ background: SERIES_COLORS[seriesIndex(x.key)] }} aria-hidden="true" /><Link href={withParams({ source: x.key })} className="font-semibold hover:underline">{x.label}</Link> <span className="text-xs text-subtle">{x.online ? "website" : "WhatsApp"}</span></td>
-                    <td className="text-right tabular">{c.payments.toLocaleString("en-NG")}</td>
+                    <td className="py-2"><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-[3px] align-middle" style={{ background: SERIES_COLORS[seriesIndex(x.key)] }} aria-hidden="true" /><Link href={withParams({ source: x.key })} className="font-semibold hover:underline">{x.label}</Link> <span className="hidden text-xs text-subtle sm:inline">{x.online ? "website" : "WhatsApp"}</span></td>
+                    <td className="hidden text-right tabular sm:table-cell">{c.payments.toLocaleString("en-NG")}</td>
                     <td className="text-right font-semibold tabular">{naira(c.netKobo)}</td>
-                    <td className="text-right tabular">{s.netKobo ? `${Math.round((c.netKobo / s.netKobo) * 100)}%` : "–"}</td>
-                    <td className="pl-3 text-right"><Change value={g} /></td>
+                    <td className="pl-2 text-right tabular">{s.netKobo ? `${Math.round((c.netKobo / s.netKobo) * 100)}%` : "–"}</td>
+                    <td className="hidden pl-3 text-right sm:table-cell"><Change value={g} /></td>
                   </tr>
                 );
               })}
@@ -325,9 +325,9 @@ function Change({ value }: { value: number | null }) {
 
 function Stat({ label, value, sub, change, before, big }: { label: string; value: string; sub?: string; change: number | null; before: string | null; big?: boolean }) {
   return (
-    <Card className={big ? "bg-[linear-gradient(135deg,#161B22,#136F58)] text-white" : ""}>
+    <Card className={`min-w-0 !p-3 sm:!p-4 ${big ? "bg-[linear-gradient(135deg,#161B22,#136F58)] text-white" : ""}`}>
       <p className={`text-sm font-medium ${big ? "text-white/75" : "text-muted"}`}>{label}</p>
-      <p className="font-display text-3xl font-semibold tabular">{value}</p>
+      <p className={`font-display font-semibold tabular text-xl sm:text-3xl`}>{value}</p>
       {sub && <p className={`text-xs font-medium ${big ? "text-white/70" : "text-subtle"}`}>{sub}</p>}
       <p className={`mt-2 flex flex-wrap items-center gap-1.5 text-xs ${big ? "text-white/70" : "text-subtle"}`}>
         {before === null ? "Nothing to compare with" : <><Change value={change} /> {change === null ? `was ${before}` : `from ${before}`}</>}
@@ -339,9 +339,9 @@ function Stat({ label, value, sub, change, before, big }: { label: string; value
 
 function Mini({ label, value, sub, change }: { label: string; value: string; sub: string; change: number | null }) {
   return (
-    <div className="rounded-xl bg-ground p-3">
+    <div className="min-w-0 rounded-xl bg-ground p-3">
       <p className="text-xs font-medium text-muted">{label}</p>
-      <p className="font-display text-2xl font-semibold tabular">{value}</p>
+      <p className="font-display text-xl font-semibold tabular sm:text-2xl">{value}</p>
       <p className="text-xs text-subtle">{sub}</p>
       {change !== null && <p className="mt-1"><Change value={change} /></p>}
     </div>
