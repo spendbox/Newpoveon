@@ -20,9 +20,9 @@ export function AddMinutes({ price, need, className = "" }: { price: number; nee
       {need && <p className="mt-1 text-[14.5px] font-semibold text-act-text">You need at least 1 minute to start a call.</p>}
       <p className="mt-1 text-[14.5px] leading-relaxed text-muted">Pay for just what you need. {naira(price)} a minute. Minutes you don&apos;t use stay for next time.</p>
       <form action={topupAction} className="mt-4">
-        <div className="flex items-baseline justify-between gap-3">
-          <p className="font-display text-[40px] leading-none font-extrabold tabular-nums">{mins} <span className="text-[18px] font-bold text-muted">minutes</span></p>
-          <p className="text-[22px] font-bold tabular-nums">{naira(mins * price)}</p>
+        <div className="text-center">
+          <p className="font-display text-[44px] leading-none font-extrabold tabular-nums">{mins} <span className="text-[18px] font-bold text-muted">minutes</span></p>
+          <p className="mt-1.5 text-[20px] font-bold tabular-nums text-brand">{naira(mins * price)}</p>
         </div>
         <div className="relative mt-2">
           <div aria-hidden className="absolute inset-x-0 top-[17px] h-[10px] rounded-full bg-line" />
@@ -37,7 +37,7 @@ export function AddMinutes({ price, need, className = "" }: { price: number; nee
         <div className="mt-3 grid grid-cols-4 gap-2">
           {[5, 10, 15, 30].map((m) => (
             <button key={m} type="button" onClick={() => setMins(m)} aria-pressed={mins === m}
-              className={`min-h-[40px] rounded-full px-2 text-[14px] font-semibold transition ${mins === m ? "bg-ink text-white" : "bg-surface-2 text-ink hover:bg-line"}`}>{m} min</button>
+              className={`flex min-h-[40px] items-center justify-center rounded-full px-2 text-center text-[14px] font-semibold transition ${mins === m ? "bg-ink text-white" : "bg-surface-2 text-ink hover:bg-line"}`}>{m} min</button>
           ))}
         </div>
         <SubmitButton className="mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-[16.5px] font-bold text-white hover:bg-primary-hover">Pay {naira(mins * price)}</SubmitButton>
