@@ -20,11 +20,19 @@ export interface Summary {
   plan_days?: number;
   /** Ticked items: "o3" for a one-off item, "d1:2026-12-15" for a daily item on that day. */
   plan_done?: string[];
+  /** Things the patient asked for that the app can't do by itself (for example deleting something). */
+  requests?: { title: string; link: string }[];
+  /** Tests Dr Pove suggested on the call, for the Tests page and checklist. */
+  suggested_tests?: { name: string; why: string }[];
+  /** Health check answers to change, as Dr Pove heard them. */
+  answer_updates?: { question_id: string; answer: string }[];
+  /** What was actually done after the call, in plain words (shown on the summary). */
+  done_after?: string[];
 }
 
 /** today: once, as soon as possible. daily: every day of the plan. this_week: once, in the next few days. */
 export type PlanWhen = "today" | "daily" | "this_week";
-export interface PlanItem { task: string; when: PlanWhen }
+export interface PlanItem { task: string; when: PlanWhen; person?: string }
 export interface PlanRow { key: string; task: string; when: PlanWhen; done: boolean }
 export interface PlanView { day: number; days: number; today: PlanRow[]; week: PlanRow[]; done: number; total: number }
 
@@ -113,4 +121,26 @@ export function takeSentences(buf: string, all = false): { out: string[]; rest: 
   rest = rest.slice(from);
   if (all && rest.trim()) { out.push(rest.trim()); rest = ""; }
   return { out, rest };
+}
+
+/** Pages a request or a plan item can link to. */
+export const APP_LINKS = ["none", "/account/edit", "/account/settings", "/account/results", "/account/progress", "/account/tests", "/account/families", "/account/plan", "/account/dr-pove", "/doctor"] as const;
+export type AppLink = (typeof APP_LINKS)[number];
+
+export type TaskDraft = { title: string; detail: string | null; href: string | null; person: string | null; repeat: "once" | "daily" | "week"; source: "call" | "request" | "test" };
+
+/** What a call adds to the checklist: the plan, the patient's requests, and suggested tests. Exported for tests. */
+export function tasksFromSummary(s: Summary, seeDoctor: SeeDoctor | null): TaskDraft[] {
+  const link = (l: unknown) => (typeof l === "string" && l !== "none" && (APP_LINKS as readonly string[]).includes(l) ? l : null);
+  const out: TaskDraft[] = planItems(s, seeDoctor).map((p) => ({
+    title: p.task.trim(), detail: null, href: null, person: p.person?.trim() || null,
+    repeat: p.when === "daily" ? "daily" : p.when === "today" ? "once" : "week", source: "call",
+  }));
+  for (const r of Array.isArray(s.requests) ? s.requests.slice(0, 5) : []) {
+    if (r?.title?.trim()) out.push({ title: r.title.trim(), detail: "You asked Dr Pove for this on your call.", href: link(r.link), person: null, repeat: "week", source: "request" });
+  }
+  for (const t of Array.isArray(s.suggested_tests) ? s.suggested_tests.slice(0, 4) : []) {
+    if (t?.name?.trim()) out.push({ title: t.name.trim(), detail: t.why?.trim() || null, href: "/account/tests", person: null, repeat: "week", source: "test" });
+  }
+  return out;
 }

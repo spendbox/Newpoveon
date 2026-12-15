@@ -1,0 +1,93 @@
+import "server-only";
+import { CONSENT_TEXT } from "@/lib/consent";
+import { isComplete, sanitizeAnswers, type Answers } from "@/lib/questions";
+import { computeResults, RESULTS_VERSION } from "@/lib/scoring/results";
+import { insertScreening } from "@/lib/screening-insert";
+import { supabaseAdmin } from "@/lib/supabase/server";
+import { randomToken, sha256 } from "@/lib/tokens";
+import { listMembers } from "@/lib/family/server";
+import { RELATION_LABEL } from "@/lib/family/members";
+import { lagosDate } from "@/lib/checklist";
+import { applyEdits, questionCatalog } from "./answer-edits";
+import { addTasks, hasTasksForCall } from "./tasks";
+import { tasksFromSummary, type SeeDoctor, type Summary } from "./util";
+
+/**
+ * What Dr Pove does when a call ends: puts his plan, the patient's requests and suggested tests on
+ * the Home checklist, and changes health check answers the patient corrected on the call. Changed
+ * answers are saved as a new entry in their history, so their results, progress and wellbeing
+ * update the normal way.
+ */
+const db = () => supabaseAdmin();
+
+async function latestCheck(userId: string) {
+  const { data } = await db().from("screenings").select("answers, email").eq("user_id", userId).eq("paid", true).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  return data as { answers: Answers; email: string } | null;
+}
+
+/** Extra facts the summary step needs: the questions with current answers, and the family's names. */
+export async function summaryExtras(userId: string): Promise<string> {
+  const [check, members] = await Promise.all([latestCheck(userId).catch(() => null), listMembers(userId).catch(() => [])]);
+  const parts: string[] = [];
+  if (check?.answers) parts.push(`THEIR HEALTH CHECK QUESTIONS (id | question | current answer | allowed answer):\n${questionCatalog(check.answers)}`);
+  else parts.push("They have no health check yet, so answer_updates must be empty.");
+  if (members.length) parts.push(`FAMILY IN THEIR ACCOUNT: ${members.map((m) => `${m.name} (${RELATION_LABEL[m.relation].toLowerCase()})`).join(", ")}`);
+  return parts.join("\n\n");
+}
+
+async function saveAnswerEdits(userId: string, edits: NonNullable<Summary["answer_updates"]>): Promise<{ changed: string[]; skipped: string[] }> {
+  const check = await latestCheck(userId);
+  if (!check?.answers || !edits.length) return { changed: [], skipped: [] };
+  // Try every change; if one opens new questions that need answering, keep the rest and leave that one to the patient.
+  let { answers, changed } = applyEdits(check.answers, edits);
+  let skipped: string[] = [];
+  if (!isComplete(sanitizeAnswers(answers))) {
+    answers = check.answers; changed = []; skipped = [];
+    for (const e of edits) {
+      const step = applyEdits(answers, [e]);
+      if (!step.changed.length) continue;
+      if (isComplete(sanitizeAnswers(step.answers))) { answers = step.answers; changed.push(...step.changed); }
+      else skipped.push(e.question_id);
+    }
+  }
+  if (!changed.length) return { changed, skipped };
+  const clean = sanitizeAnswers(answers);
+  const results = computeResults(clean);
+  const sb = db();
+  const { error } = await insertScreening(sb, {
+    user_id: userId, email: check.email, answers: clean, results, results_version: RESULTS_VERSION, paid: true,
+    heart_age: results.heart?.heartAge.value ?? null, risk_percent: results.heart?.riskPercent ?? null, wellbeing_score: results.wellbeing?.score ?? null,
+    consent_at: new Date().toISOString(), consent_text: `${CONSENT_TEXT} (updated by Dr Pove)`, owner_token_hash: sha256(randomToken()),
+  });
+  if (error) { console.error("[pove answers]", error.message); return { changed: [], skipped }; }
+  await sb.from("profiles").update({ latest_answers: clean, updated_at: new Date().toISOString() }).eq("id", userId);
+  return { changed, skipped };
+}
+
+/** Run everything a call's summary asks for. Returns what was done, in plain words. */
+export async function applyCallActions(userId: string, callId: string, s: Summary, seeDoctor: SeeDoctor | null, endedAt: string): Promise<string[]> {
+  const done: string[] = [];
+  const start = lagosDate(endedAt);
+  try {
+    const { changed, skipped } = await saveAnswerEdits(userId, Array.isArray(s.answer_updates) ? s.answer_updates : []);
+    if (changed.length) done.push(`Updated your health check: ${changed.join("; ")}.`);
+    const drafts = tasksFromSummary(s, seeDoctor);
+    if (skipped.length) drafts.push({ title: "Finish updating your health check answers", detail: "A change you asked for opens new questions only you can answer.", href: "/account/edit", person: null, repeat: "week", source: "request" });
+    if (drafts.length && !(await hasTasksForCall(callId))) {
+      const n = await addTasks(userId, callId, drafts, start, Number(s.plan_days) || 7);
+      if (n) done.push(`Added ${n} item${n === 1 ? "" : "s"} to your checklist on Home.`);
+    }
+  } catch (e) { console.error("[pove actions]", (e as Error).message); }
+  return done;
+}
+
+/** Calls that ended before checklists existed (or before SQL 35): move their plan over once. */
+export async function convertOldPlans(userId: string): Promise<void> {
+  const { data } = await db().from("dr_pove_calls").select("id, summary, see_doctor, ended_at").eq("user_id", userId).eq("status", "ended").not("summary", "is", null).order("ended_at", { ascending: false }).limit(3);
+  for (const c of (data ?? []) as { id: string; summary: Summary; see_doctor: SeeDoctor | null; ended_at: string | null }[]) {
+    if (!c.ended_at || Date.now() - Date.parse(c.ended_at) > 14 * 86_400_000) continue;
+    if (await hasTasksForCall(c.id)) continue;
+    const drafts = tasksFromSummary(c.summary, c.see_doctor);
+    if (drafts.length) await addTasks(userId, c.id, drafts, lagosDate(c.ended_at), Number(c.summary.plan_days) || 7);
+  }
+}

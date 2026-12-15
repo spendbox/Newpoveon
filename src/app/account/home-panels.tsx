@@ -20,28 +20,8 @@ export function Greeting({ sub }: { sub?: string }) {
   );
 }
 
-export type Next = { eyebrow: string; title: string; note?: string; href: string; cta: string; side?: string };
-
-/** The one thing to do next. A big, pale box; only its button is dark. */
-export function NextCard({ next, className = "" }: { next: Next; className?: string }) {
-  return (
-    <section className={`flex flex-col gap-2 rounded-[28px] border border-white bg-primary-soft p-5 md:p-6 ${className}`} aria-labelledby="next-for-you">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[12px] font-semibold tracking-[0.06em] text-muted uppercase">{next.eyebrow}</p>
-        {next.side && <span className="text-[12px] text-muted">{next.side}</span>}
-      </div>
-      <h2 id="next-for-you" className="text-[24px] leading-[1.12] font-bold md:text-[28px]">{next.title}</h2>
-      {next.note && <p className="text-[15px] leading-normal text-muted">{next.note}</p>}
-      <Link href={next.href} className="mt-2 inline-flex h-12 items-center gap-2 self-start rounded-full bg-ink px-5 text-[15px] font-semibold text-white transition hover:bg-primary-hover active:scale-[.98]">
-        {next.cta}<Icon name="arrowRight" size={16} strokeWidth={2.4} />
-      </Link>
-    </section>
-  );
-}
-
 const DOT = { good: "#5B7FBF", check: "#FFC23D", act: "#E2553A" } as const;
 
-/** "Your health": a ring of your results (blue looking good, yellow worth checking, red act on this). */
 export function HealthRing({ cards, className = "" }: { cards: ResultCard[]; className?: string }) {
   const total = cards.length || 1;
   const good = cards.filter((c) => c.status === "good").length;

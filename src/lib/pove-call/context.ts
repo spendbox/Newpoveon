@@ -2,10 +2,6 @@ import "server-only";
 import type { Results } from "@/lib/scoring/results";
 import { visibleQuestions, type Answers, type Topic } from "@/lib/questions";
 import { answerText } from "@/lib/chat-thread";
-import { supabaseAdmin } from "@/lib/supabase/server";
-import { SEE_DOCTOR, type Summary } from "./util";
-
-const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" });
 
 /** Turn saved results into plain lines Dr Pove can read. Exported for tests. */
 export function resultsLines(r: Results): string[] {
@@ -41,46 +37,4 @@ export function answersLines(a: Answers): string[] {
     byTopic.set(q.topic, [...(byTopic.get(q.topic) ?? []), `${title} "${said}"`]);
   }
   return [...byTopic].map(([topic, qs]) => `${topic}: ${qs.join(" | ")}`);
-}
-
-function callLine(c: { created_at: string; summary: Summary | null; see_doctor: string | null }): string | null {
-  const s = c.summary;
-  if (!s?.headline) return null;
-  const may = s.may_be?.length ? ` May fit: ${s.may_be.slice(0, 3).join("; ")}.` : "";
-  const doc = c.see_doctor && c.see_doctor in SEE_DOCTOR ? ` Advice: ${SEE_DOCTOR[c.see_doctor as keyof typeof SEE_DOCTOR]}.` : "";
-  return `${day.format(new Date(c.created_at))}: ${s.headline}.${may}${doc}`;
-}
-
-/**
- * What Dr Pove knows about the patient before the call: their name, their latest health check, and
- * what they talked about on earlier calls. The same text all call long, so the AI can reuse it (cached).
- */
-export async function patientContext(userId: string, callId: string): Promise<string> {
-  const sb = supabaseAdmin();
-  const [profile, check, calls] = await Promise.all([
-    sb.from("profiles").select("full_name").eq("id", userId).maybeSingle().then((r) => r.data, () => null),
-    sb.from("screenings").select("created_at, results, answers").eq("user_id", userId).eq("paid", true).order("created_at", { ascending: false }).limit(1).maybeSingle().then((r) => r.data, () => null),
-    sb.from("dr_pove_calls").select("created_at, summary, see_doctor").eq("user_id", userId).eq("status", "ended").neq("id", callId).order("created_at", { ascending: false }).limit(5).then((r) => r.data ?? [], () => []),
-  ]);
-  const parts: string[] = ["WHAT YOU KNOW ABOUT THIS PATIENT (from their Poveon account; they agreed to share it with you)"];
-  const name = String(profile?.full_name ?? "").trim().split(/\s+/)[0];
-  parts.push(name ? `First name: ${name}. Use it now and then; don't ask for it.` : "Name: not known. Ask for their first name early on.");
-  const r = check?.results as Results | null | undefined;
-  if (r?.cards?.length) parts.push(`\nTheir latest Poveon health check (${day.format(new Date(check!.created_at))}). These are screening estimates from their own answers, not a diagnosis:\n- ${resultsLines(r).join("\n- ")}`);
-  const said = check?.answers ? answersLines(check.answers as Answers) : [];
-  if (r?.cards?.length && said.length) parts.push(`\nWhat they answered in that health check (question, then their answer in quotes):\n- ${said.join("\n- ")}`);
-  else parts.push("\nThey haven't done a Poveon health check yet. If it fits, suggest the free health check in the app.");
-  const past = (calls as { created_at: string; summary: Summary | null; see_doctor: string | null }[]).map(callLine).filter(Boolean);
-  if (past.length) parts.push(`\nTheir earlier calls with you (newest first):\n- ${past.join("\n- ")}`);
-  parts.push(`
-HOW TO USE THIS
-- Link things together. If their complaint could connect to something in the health check or an earlier call (for example headaches with high blood pressure, tiredness with possible diabetes, poor sleep with low mood), say so plainly and ask about it.
-- If they want to talk about their health check, explain each result in plain words, which matter most for them, what they can do this week, and which need a doctor or a test.
-- NEVER ask a question their health check already answered (for example how many hours they sleep, whether they snore, smoke or drink, their blood pressure, or how often they have felt down). Instead, say back what they told you and ask if it is still true, in one short question. For example: "Your check says you sleep 5 to 6 hours, snore loudly and feel tired in the day. Is that still the case?" If they say yes, build on it. If something changed, ask only about what changed.
-- Only ask what the health check did not cover, such as when it started, how bad it is, or new symptoms.
-- If the check is more than 3 months old, mention its date when you confirm, since things may have changed.
-- If something earlier needed a doctor, ask kindly whether they went.
-- Only mention what is relevant to what they are asking. Never read the whole list out.
-- Never treat a screening estimate as a diagnosis, and never say a result is fine if their symptoms say otherwise.`);
-  return parts.join("\n");
 }
