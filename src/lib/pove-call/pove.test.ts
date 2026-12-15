@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { systemPrompt } from "./prompt";
+import { SYSTEM_PROMPT, turnNote } from "./prompt";
 import { asSummary, cleanUtterance, expired, secondsLeft } from "./util";
 
 describe("dr pove helpers", () => {
@@ -19,7 +19,8 @@ describe("dr pove helpers", () => {
     expect(cleanUtterance(null)).toBe("");
   });
   it("keeps the safety rules in the prompt", () => {
-    const p = systemPrompt({ minutesLeft: 1, urgentHint: true });
+    const p = SYSTEM_PROMPT + "\n" + turnNote({ minutesLeft: 1, urgentHint: true });
+    expect(SYSTEM_PROMPT).not.toMatch(/\$\{/); // no per-turn values, so it can be cached
     expect(p).toContain("112");
     expect(p).toContain("Never tell anyone to start, stop, change or skip a medicine");
     expect(p).toContain("nearly up");
