@@ -22,6 +22,7 @@ import { myFamilies, familyView } from "@/lib/families/server";
 import { myDoctorCount } from "@/lib/doctors/server";
 import { getAvatar } from "@/lib/profile/avatar";
 import { PoveCallCard } from "./pove-call-card";
+import { resumableCall } from "@/lib/pove-call/server";
 import { FamilySwitcher, type HomeFamily } from "./families-home";
 import { loadWeek } from "@/lib/checklist-server";
 import type { FamilyIn } from "@/lib/checklist";
@@ -107,6 +108,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   });
   const { week, everyday } = await loadWeek(user.id, { history: history as unknown as Parameters<typeof loadWeek>[1]["history"], family: familyItems });
   const latestResults = latest?.results as Results | undefined;
+  const resume = await resumableCall(user.id).catch(() => null);
 
   // Home: talk to Dr Pove, your health at a glance, your everyday cards, and one checklist for the
   // week. On a phone it's one column; on a wide screen the checklist sits on the right.
@@ -116,7 +118,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       {switcher}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-5">
         <div className="min-w-0">
-          <PoveCallCard />
+          <PoveCallCard resumeMinutes={resume ? Math.max(1, Math.floor(resume.left / 60)) : null} />
           {latestResults?.cards?.length ? <HealthRing cards={latestResults.cards} /> : <NoChecksYet />}
           <EverydayCards cards={everyday} />
         </div>

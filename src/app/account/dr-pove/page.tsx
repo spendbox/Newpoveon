@@ -7,7 +7,8 @@ import { SubmitButton } from "@/components/buttons";
 import { Icon } from "@/components/icons";
 import { DeleteCall } from "./delete-calls";
 import { aiConfigured, callSettings, callsOf } from "@/lib/pove-call/server";
-import { SEE_DOCTOR } from "@/lib/pove-call/util";
+import { RESUME_DAYS, resumeLeft, SEE_DOCTOR } from "@/lib/pove-call/util";
+import { minutesText, ResumeCall } from "./resume-call";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getUser } from "../data";
 import { startCallAction } from "./actions";
@@ -21,6 +22,9 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
   const user = await getUser();
   const [{ price, minutes }, calls] = await Promise.all([callSettings(), callsOf(user.id).catch(() => [])]);
   const on = aiConfigured();
+  // The newest call, if it stopped early: carry it on free instead of paying again.
+  const last = calls[0];
+  const lastLeft = last ? resumeLeft(last) : null;
   return (
     <div className="max-w-3xl">
       <section className="overflow-hidden rounded-[var(--radius-xl)] bg-[linear-gradient(135deg,#1d2a4d_0%,#24396b_60%,#136f58_130%)] p-6 text-white">
@@ -41,9 +45,11 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
 
       {typeof sp.err === "string" && <p role="alert" className="mt-4 rounded-[var(--radius-md)] bg-act-bg px-4 py-3 font-semibold text-act-text">{sp.err}</p>}
 
+      {last && lastLeft !== null && on && <ResumeCall id={last.id} left={lastLeft} headline={last.summary?.headline} notStarted={last.status === "paid"} className="mt-5" />}
+
       <section className="mt-5 rounded-[var(--radius-xl)] border border-line bg-surface p-5" aria-labelledby="start">
-        <h2 id="start" className="text-xl font-semibold">{price === 0 ? "Start a free call" : `A call costs ₦${price.toLocaleString("en-NG")}`}</h2>
-        <p className="mt-1 text-[14.5px] text-muted">Up to {minutes} minutes. You can talk or type. Find a quiet place.</p>
+        <h2 id="start" className="text-xl font-semibold">{lastLeft !== null ? "Or start a new call" : price === 0 ? "Start a free call" : `A call costs ₦${price.toLocaleString("en-NG")}`}</h2>
+        <p className="mt-1 text-[14.5px] text-muted">{lastLeft !== null && price > 0 ? `A new call costs ₦${price.toLocaleString("en-NG")}. ` : ""}Each call is {minutes} minutes. If you stop early, the time left is kept: carry on the same call later, free, within {RESUME_DAYS} days. You can talk or type. Find a quiet place.</p>
         <div className="mt-3 rounded-[var(--radius-md)] bg-surface-2 p-4 text-[14.5px] text-muted">
           <p><b className="text-ink">Please understand:</b></p>
           <ul className="mt-1 list-disc pl-5">
@@ -68,7 +74,7 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
             {calls.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center gap-1 rounded-[var(--radius-lg)] border border-line bg-surface pr-2">
                 <Link href={`/account/dr-pove/${c.id}`} className="flex min-w-0 flex-1 items-center gap-3 p-4">
-                  <span className="min-w-0 flex-1"><b className="block truncate">{c.summary?.headline || (c.status === "ended" ? "Call" : c.status === "paid" ? "Paid, not started" : "In progress")}</b><span className="text-[13px] text-muted">{when.format(new Date(c.created_at))}{c.see_doctor ? ` · ${SEE_DOCTOR[c.see_doctor].label.split(":")[0]}` : ""}</span></span>
+                  <span className="min-w-0 flex-1"><b className="block truncate">{c.summary?.headline || (c.status === "ended" ? "Call" : c.status === "paid" ? "Paid, not started" : "In progress")}</b><span className="text-[13px] text-muted">{when.format(new Date(c.created_at))}{c.status !== "paid" && resumeLeft(c) !== null ? ` · ${minutesText(resumeLeft(c)!)} left` : ""}{c.see_doctor ? ` · ${SEE_DOCTOR[c.see_doctor].label.split(":")[0]}` : ""}</span></span>
                   <Icon name="arrowRight" size={16} strokeWidth={2} />
                 </Link>
                 {c.status !== "active" && c.status !== "paid" && <DeleteCall id={c.id} label={c.summary?.headline || "this call"} />}

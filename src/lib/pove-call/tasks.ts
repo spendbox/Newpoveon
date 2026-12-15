@@ -36,7 +36,7 @@ export async function addTasks(userId: string, callId: string | null, items: New
   const open = await loadTasks(userId, start).catch(() => [] as TaskRow[]);
   // "When to get help" from a new call is always kept (new illness, new warning signs); Home shows
   // all of them as one card. Within one call there's only one: extra lines are folded into it.
-  const seen = new Set(open.filter((t) => !t.done_at && t.end_day >= start && !(t.source === "test" && t.ref)).map((t) => sameKey(t.title)).filter((k) => k !== "emergency"));
+  const seen = new Set(open.filter((t) => (callId && t.call_id === callId) || (!t.done_at && t.end_day >= start && !(t.source === "test" && t.ref))).map((t) => sameKey(t.title)).filter((k) => k !== "emergency"));
   const fresh: NewTask[] = [];
   for (const t of items) {
     const k = sameKey(t.title ?? "");
@@ -74,6 +74,13 @@ export async function addTasks(userId: string, callId: string | null, items: New
 
 /** Only links inside the app. */
 export const safeHref = (h: string | null | undefined) => (h && /^\/[a-z0-9/_?=&#-]*$/i.test(h) && !h.startsWith("//") ? h.slice(0, 200) : null);
+
+/** Remove a call's items nobody has ticked yet (when the call is picked up again and ends anew). */
+export async function clearOpenTasksOfCall(userId: string, callId: string): Promise<void> {
+  const { data } = await db().from("pove_tasks").select("id, done_days").eq("user_id", userId).eq("call_id", callId).is("done_at", null);
+  const ids = ((data ?? []) as { id: string; done_days: string[] | null }[]).filter((t) => !t.done_days?.length).map((t) => t.id);
+  if (ids.length) await db().from("pove_tasks").delete().eq("user_id", userId).in("id", ids);
+}
 
 export async function hasTasksForCall(callId: string): Promise<boolean> {
   const { count, error } = await db().from("pove_tasks").select("id", { count: "exact", head: true }).eq("call_id", callId);
