@@ -17,6 +17,7 @@ FUN = {"stability": 0.32, "similarity_boost": 0.8, "style": 0.55, "use_speaker_b
 UPBEAT = {"stability": 0.4, "similarity_boost": 0.8, "style": 0.45, "use_speaker_boost": True, "speed": 1.0}
 # Dr Pove: calm, warm and natural (more style made him sound odd next to the narrator).
 DOC = {"stability": 0.55, "similarity_boost": 0.85, "style": 0.2, "use_speaker_boost": True, "speed": 0.97}
+DOC_SLOW = {**DOC, "stability": 0.6, "speed": 0.88}  # the sign-off: unhurried
 
 # key: (voice, settings, text)
 LINES = {
@@ -39,7 +40,7 @@ LINES = {
     "p1": (NARRATOR, UPBEAT, "Then I get a plan, right on my phone."),
     # 7. end
     "e1": (NARRATOR, UPBEAT, "Feeling funny? Talk to Dr Pove. Your first five minutes are free."),
-    "e2": (POVE, DOC, "I'm here, any time!"),
+    "e2": (POVE, DOC_SLOW, "I'm here whenever you need me."),
 }
 
 ctx = ssl.create_default_context(cafile=os.environ.get("SSL_CERT_FILE") or os.environ.get("REQUESTS_CA_BUNDLE"))

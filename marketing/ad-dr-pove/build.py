@@ -17,7 +17,7 @@ SEQ = [
     [("c1", 0.7), ("c2", 0.35), ("c3", 0.35), ("c4", 0.35)],  # 4. the call
     [("w1", 0.9)],                                  # 5. what he does
     [("p1", 0.8)],                                  # 6. the plan
-    [("e1", 0.9), ("e2", 0.3)],                     # 7. end card
+    [("e1", 0.9), ("e2", 0.7)],                     # 7. end card
 ]
 END_HOLD = 3.4
 
@@ -147,7 +147,7 @@ plan = f'''<h1 class="planT" {anim(a("pop", VO["p1"] - 0.05, 0.45))}>A plan, rig
 endc = f'''<h1 class="f1" {anim(a("pop", VO["e1"] - 0.05, 0.45))}>Feeling funny?</h1>
 <h1 class="f2" {anim(a("slam", word("e1", "Talk") - 0.08, 0.45))}>Talk to <em>Dr Pove.</em></h1>
 <div class="endpove" {anim(a("popbig", word("e1", "Talk") + 0.2, 0.6), loop("bob", word("e1", "Talk") + 0.8, e[7], 1.1))}>{POVE["c"]}</div>
-<div class="bub2" {anim(a("pop", VO["e2"] - 0.1, 0.4))}>I&rsquo;m here, any time!</div>
+<div class="bub2" {anim(a("pop", VO["e2"] - 0.1, 0.4))}>I&rsquo;m here whenever you need&nbsp;me.</div>
 <div class="free" {anim(a("stamp", word("e1", "first") - 0.08, 0.45), loop("pulse", word("e1", "first") + 0.5, e[7], 0.6))}>First 5 minutes <b>free</b></div>
 <div class="endlogo" {anim(a("rise", end_of("e2") + 0.2, 0.5, EASE_OUT))}>{LOGO}<span>poveon.com</span></div>
 <p class="disc" {anim(a("in", end_of("e2") + 0.5, 0.4, "linear"))}>Dr Pove is an AI. Guidance, not a diagnosis. In an emergency, call 112.</p>'''

@@ -93,7 +93,7 @@ while t < DUR - 0.5:
     i += 1
 
 for w in [float(x) for x in os.environ.get("WHOOSH", "").split(",") if x]:
-    put(whoosh(), w - 0.2, 0.25)
+    put(whoosh(), w - 0.2, 0.12)
 def tick():
     """A soft bubble pop."""
     t = np.arange(int(0.14 * SR)) / SR

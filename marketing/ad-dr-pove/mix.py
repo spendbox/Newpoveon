@@ -11,32 +11,46 @@ run = lambda *c, **kw: subprocess.run(c, check=True, cwd=HERE, **kw)
 def word(line, w, n=1):
     return VO[line] + [t for x, t in words[line]["words"] if x.lower() == w.lower()][n - 1]
 
-# Music: silent at 2 a.m. (just the voice and a tick on each BANG), drops in with Google,
-# whooshes on scene changes, a pop on each chat message, a ding when Dr Pove appears and on "free".
+# Music: silent at 2 a.m., drops in with Google, soft whooshes on scene changes, a ding when Dr Pove
+# appears and on "free". No pops between the lines. The music dips under the voices and comes back
+# slowly, so it doesn't jump up in the short gaps between lines.
 bang = word("h1", "banging")
 env = dict(os.environ,
            QUIET=f"0:{S[2][0]}",
            WHOOSH=",".join(str(S[n][0]) for n in range(2, 8)),
-           TICK=",".join([f"{bang + k * 0.18:.2f}" for k in range(3)] + [f"{VO[k] - 0.1:.2f}" for k in ("c1", "c2", "c3", "c4")]),
            DING=f"{VO['d1'] - 0.2:.2f},{word('e1', 'free'):.2f}")
 run("python3", "beat.py", str(TOTAL), env=env)
 
-# Every line at the same loudness, cleaned up and gently compressed so the two voices match.
-VOICE_FX = "highpass=f=80,loudnorm=I=-16:TP=-2:LRA=7,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=1.5,equalizer=f=3200:t=q:w=1.2:g=1.5"
+# Every line at the same loudness (a fixed gain per line, measured first, so nothing swells),
+# with tiny fades so no line starts or stops with a click, then gently compressed so the two voices match.
+def measure(f):
+    out = subprocess.run(["ffmpeg", "-v", "info", "-i", f, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True, cwd=HERE).stderr
+    loud = float([l for l in out.splitlines() if l.strip().startswith("I:")][-1].split()[1])
+    dur = float(subprocess.run(["ffprobe", "-v", "quiet", "-show_entries", "format=duration", "-of", "csv=p=0", f],
+                               capture_output=True, text=True, cwd=HERE).stdout)
+    return loud, dur
 inputs, parts = [], []
 for i, (key, t) in enumerate(VO.items()):
-    inputs += ["-i", f"vo/{key}.wav"]
-    parts.append(f"[{i + 1}]{VOICE_FX},adelay={int(t * 1000)}:all=1[d{i}]")
+    f = f"vo/{key}.wav"
+    loud, dur = measure(f)
+    inputs += ["-i", f]
+    fx = (f"highpass=f=80,volume={-17 - loud:.2f}dB,afade=t=in:d=0.02,afade=t=out:st={max(0, dur - 0.12):.3f}:d=0.12,"
+          "acompressor=threshold=-22dB:ratio=2:attack=10:release=200:makeup=1.3,equalizer=f=3200:t=q:w=1.2:g=1.5")
+    parts.append(f"[{i + 1}]{fx},adelay={int(t * 1000)}:all=1[d{i}]")
 n = len(VO)
 soft = f"between(t,{S[4][0]},{S[4][1]})"  # softer under the call itself
 graph = ";".join(parts) + ";" + "".join(f"[d{i}]" for i in range(n)) + \
     f"amix=inputs={n}:normalize=0,apad=whole_dur={TOTAL},asplit=2[voice][key];" \
-    f"[0]lowpass=f=9000,volume=0.32,volume=0.6:enable='{soft}'[music];" \
-    "[music][key]sidechaincompress=threshold=0.02:ratio=5:attack=15:release=400[ducked];" \
-    f"[ducked][voice]amix=inputs=2:normalize=0,atrim=0:{TOTAL},loudnorm=I=-14:TP=-1:LRA=9[out]"
+    f"[0]lowpass=f=9000,volume=0.32,volume=0.45:enable='{soft}'[music];" \
+    "[music][key]sidechaincompress=threshold=0.02:ratio=4:attack=60:release=1500[ducked];" \
+    f"[ducked][voice]amix=inputs=2:normalize=0,atrim=0:{TOTAL}[out]"
 run("ffmpeg", "-y", "-v", "error", "-i", "beat.wav", *inputs, "-filter_complex", graph, "-map", "[out]",
+    "-ar", "44100", "mix-raw.wav")
+# Bring the whole ad to the loudness phone apps expect with one fixed gain (no pumping), and a soft limiter.
+loud, _ = measure("mix-raw.wav")
+run("ffmpeg", "-y", "-v", "error", "-i", "mix-raw.wav", "-af", f"volume={-14 - loud:.2f}dB,alimiter=limit=0.84:attack=5:release=80:level=disabled",
     "-ar", "44100", "mix.wav")
-run("ffmpeg", "-y", "-v", "error", "-i", "beat.wav", "-af", "lowpass=f=9000,loudnorm=I=-16:TP=-1", "-ar", "44100", "beat-norm.wav")
+run("ffmpeg", "-y", "-v", "error", "-i", "beat.wav", "-af", "lowpass=f=9000,volume=-3dB", "-ar", "44100", "beat-norm.wav")
 
 video = ["-framerate", "30", "-i", "frames/%05d.jpg"]
 enc = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "slow", "-movflags", "+faststart",
