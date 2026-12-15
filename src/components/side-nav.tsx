@@ -3,7 +3,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/icons";
-import { Pove } from "@/app/check/pove";
 import { PoveonMark } from "@/components/poveon-mark";
 import { LinkIcon, SubmitButton } from "@/components/buttons";
 
@@ -105,10 +104,9 @@ export function SideNav({ email, appName, badge, home, groups, tabs, center, log
               return [
                 <li key={center.href} className="relative w-[76px] shrink-0">
                   <Link href={center.href} onClick={tap(center.href)} aria-label={center.label} title={center.label}
-                    className="absolute -top-[30px] left-1/2 flex h-[72px] w-[72px] -translate-x-1/2 items-center justify-center rounded-full border-4 border-surface bg-[linear-gradient(160deg,#2FA88A,#16705C)] shadow-[0_10px_24px_-6px_rgba(22,112,92,0.7)] transition active:scale-95">
-                    <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[linear-gradient(160deg,#f3f7fb,#d3e7df)]"><Pove size={42} doctor /></span>
+                    className="absolute -top-[24px] left-1/2 flex h-[72px] w-[72px] -translate-x-1/2 items-center justify-center rounded-full border-4 border-surface bg-[linear-gradient(160deg,#2FA88A,#16705C)] shadow-[0_10px_24px_-6px_rgba(22,112,92,0.7)] transition active:scale-95">
+                    <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full bg-surface"><PoveonMark size={36} /></span>
                   </Link>
-                  <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 text-[10.5px] font-bold whitespace-nowrap text-brand">Dr Pove</span>
                 </li>,
                 item,
               ];
