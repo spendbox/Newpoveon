@@ -55,6 +55,7 @@ export default async function CallPage({ params, searchParams }: { params: Promi
             <List title="What this may fit" items={s.may_be} />
             <List title="What you can do" items={s.can_do} />
             <List title="Go to hospital or call 112 if" items={s.warning_signs} />
+            <List title="Tests a doctor may consider" items={s.tests ?? []} />
             <List title="Good things to ask a doctor" items={s.questions_for_doctor} />
           </div>
         )}

@@ -84,7 +84,7 @@ export async function confirmCallPayment(reference: string, _source: "webhook" |
 
 const TurnReply = z.object({ say: z.string(), emergency: z.boolean(), wrap_up: z.boolean() });
 const SummarySchema = z.object({
-  headline: z.string(), told_me: z.array(z.string()), may_be: z.array(z.string()), can_do: z.array(z.string()), warning_signs: z.array(z.string()),
+  headline: z.string(), told_me: z.array(z.string()), may_be: z.array(z.string()), can_do: z.array(z.string()), warning_signs: z.array(z.string()), tests: z.array(z.string()),
   see_doctor: z.enum(["emergency", "soon", "routine", "not_needed"]), see_doctor_reason: z.string(), questions_for_doctor: z.array(z.string()),
 });
 

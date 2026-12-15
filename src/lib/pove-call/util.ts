@@ -9,6 +9,8 @@ export interface Summary {
   may_be: string[];
   can_do: string[];
   warning_signs: string[];
+  /** Tests a doctor may consider (older calls don't have this). */
+  tests?: string[];
   see_doctor: SeeDoctor;
   see_doctor_reason: string;
   questions_for_doctor: string[];
@@ -16,7 +18,7 @@ export interface Summary {
 
 export const SEE_DOCTOR: Record<SeeDoctor, { label: string; tone: "act" | "check" | "good" }> = {
   emergency: { label: "Get help now: call 112 or go to the nearest hospital", tone: "act" },
-  soon: { label: "See a doctor soon: within a day or two", tone: "check" },
+  soon: { label: "See a doctor urgently: today or within a day", tone: "check" },
   routine: { label: "Book a routine visit with a doctor", tone: "check" },
   not_needed: { label: "No doctor visit needed right now, if things stay as they are", tone: "good" },
 };
