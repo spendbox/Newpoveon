@@ -6,6 +6,8 @@ import { site } from "@/config/site";
 import { LegalPage } from "@/components/legal-page";
 import { discountLabel } from "@/lib/plan/perks";
 import { loadPlanSettings } from "@/lib/plan/settings";
+import { callSettings } from "@/lib/pove-call/server";
+import { MAX_TOPUP, MIN_TOPUP } from "@/lib/pove-call/util";
 
 export const metadata: Metadata = { title: "Terms of use", description: "The terms for using Poveon's health check, lab tests and other services." };
 
@@ -13,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export default async function TermsPage() {
   const L = site.legal;
-  const plan = await loadPlanSettings();
+  const [plan, pove] = await Promise.all([loadPlanSettings(), callSettings()]);
   const perk = discountLabel(plan.discount);
   const mail = <a href={`mailto:${L.email}`}>{L.email}</a>;
   return (
@@ -103,7 +105,7 @@ export default async function TermsPage() {
           body: (
             <ul>
               {plan.price === 0 ? (
-                <li>{site.appName} is <strong>free to use for now</strong>: the health check, your full results, your personal plan and My family. Calls with Dr Pove are paid, and the price is shown before you start. If we ever start charging, we&apos;ll tell you first, and nothing you&apos;ve already saved will be locked. If anything urgent shows up, such as very high blood pressure or thoughts of harming yourself, we always show it.</li>
+                <li>{site.appName} is <strong>free to use for now</strong>: the health check, your full results, your personal plan and My family. Calls with Dr Pove are paid per minute (see <a href="#dr-pove">Calls with Dr Pove</a>). If we ever start charging, we&apos;ll tell you first, and nothing you&apos;ve already saved will be locked. If anything urgent shows up, such as very high blood pressure or thoughts of harming yourself, we always show it.</li>
               ) : (<>
               <li>Answering the health check is free. Seeing your full results costs <strong>₦{plan.price.toLocaleString("en-NG")} per check</strong>, paid once through Paystack. It includes a <strong>personal plan for {monthsText(plan.months)}</strong>, made from your results. If anything urgent shows up, such as very high blood pressure or thoughts of harming yourself, we always show it, whether or not you pay.</li>
               <li>While your plan is active, <strong>taking the check again is free</strong>: use the same email and log in, and you won&apos;t be charged. Once your plan ends, a new paid check starts a new {plan.months}-month plan. Nothing renews automatically; we&apos;ll remind you before your plan ends.</li>
@@ -114,6 +116,25 @@ export default async function TermsPage() {
               {perk && consultsOn && <li>While your plan is active, you get <strong>{perk}</strong> every doctor consultation, applied automatically when you book while logged in. We may change this perk for future bookings; it never changes a consult you have already paid for.</li>}
               {perk && !consultsOn && <li>While your plan is active, you get <strong>{perkText(perk)}</strong>. Mention that you&apos;re a plan member when you book on WhatsApp and we&apos;ll apply it. We may change this perk for future bookings; it never changes a test you have already paid for.</li>}
               <li>You can change your plan or switch off reminder emails at any time.</li>
+            </ul>
+          ),
+        },
+        {
+          id: "dr-pove", title: "Calls with Dr Pove",
+          body: (
+            <ul>
+              <li><strong>Dr Pove is an AI doctor model, not a human doctor.</strong> It takes your history and gives health guidance, but it cannot examine you, its guidance is <strong>not a diagnosis</strong>, and it never tells you to start, stop or change a medicine. It is <strong>not for emergencies</strong>: call 112 or go to the nearest hospital. If Dr Pove says you should see a doctor, please do.</li>
+              {pove.price > 0 ? (<>
+                <li><strong>Calls use minutes.</strong> You add minutes on the Dr Pove page, {MIN_TOPUP} to {MAX_TOPUP} at a time, at <strong>₦{pove.price.toLocaleString("en-NG")} a minute</strong>. The total is shown before you pay, and you pay securely through Paystack. A consultation usually takes 5 to 10 minutes.</li>
+                <li>A call only uses the time you actually talk, and stops when your minutes run out. Minutes you don&apos;t use stay in your account for your next call. Each call starts fresh, but Dr Pove remembers your earlier calls unless you delete them.</li>
+                {pove.freeMinutes > 0 && <li><strong>New users get {pove.freeMinutes} free minutes, once per person</strong>, the first time they open Dr Pove. We may also give free minutes as a gift. Free and gifted minutes have no cash value and can&apos;t be exchanged for money or moved to another account.</li>}
+                <li>If we change the price per minute, it only applies to minutes bought after the change. Minutes you already have keep working.</li>
+                <li><strong>Minutes you buy are not refundable</strong> once added to your account, because you can use them whenever you like. If you were charged twice, a payment went wrong, or a call failed because of a problem on our side, email {mail} and we will put it right, by giving the minutes back or refunding you.</li>
+              </>) : (
+                <li>Calls with Dr Pove are <strong>free for now</strong>, up to {pove.minutes} minutes each. If we start charging, we&apos;ll show the price before you start a call.</li>
+              )}
+              <li>Your call is saved as text, with a written summary and a plan on your Home page. You can delete a call, or all of them, at any time; this also removes what Dr Pove learned from it. See our <Link href="/privacy">privacy notice</Link> for how calls are handled.</li>
+              <li>Please only talk about your own health, or that of a family member who has agreed, and don&apos;t try to misuse Dr Pove.</li>
             </ul>
           ),
         },

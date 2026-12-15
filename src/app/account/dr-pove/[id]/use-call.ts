@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "@/lib/router";
 import clips from "@/lib/voice/dr-pove-voice.json";
-import { isWelcomeBack, takeSentences, type Turn } from "@/lib/pove-call/util";
+import { takeSentences, type Turn } from "@/lib/pove-call/util";
 
 export type Phase = "ready" | "ringing" | "idle" | "listening" | "thinking" | "speaking" | "ending";
 const VOICE_LEVEL = 0.035; // how loud counts as speech
@@ -30,7 +30,7 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
   const router = useRouter();
   const [turns, setTurns] = useState<Turn[]>(initial);
   // A new call, or one just picked up again, starts with the "Place call" tap; Dr Pove then speaks first.
-  const [phase, setPhase] = useState<Phase>(initial.length > 1 && !isWelcomeBack(initial[initial.length - 1]?.text) ? "idle" : "ready");
+  const [phase, setPhase] = useState<Phase>(initial.length > 1 ? "idle" : "ready");
   const [left, setLeft] = useState(secondsLeft);
   const [error, setError] = useState<string | null>(null);
   const [emergency, setEmergency] = useState(false);

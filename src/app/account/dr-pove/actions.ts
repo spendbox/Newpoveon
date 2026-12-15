@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { deleteCalls, resumeCall, startCall } from "@/lib/pove-call/server";
+import { deleteCalls, startCall, startTopup } from "@/lib/pove-call/server";
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/supabase/server";
 
@@ -11,20 +11,18 @@ export async function startCallAction(f: FormData) {
   let url = "";
   try {
     const r = await startCall({ id: u.id, email: u.email ?? "" });
-    url = r.url ?? `/account/dr-pove/${r.id}`;
+    url = r.needTime ? "/account/dr-pove?need=1#add" : r.url ?? `/account/dr-pove/${r.id}`;
   } catch (e) { redirect(`/account/dr-pove?err=${encodeURIComponent((e as Error).message)}`); }
   redirect(url);
 }
 
-/** Carry on a call that stopped early, free. */
-export async function resumeCallAction(f: FormData) {
+/** Buy minutes for calls (5 to 60). */
+export async function topupAction(f: FormData) {
   const u = await currentUser();
   if (!u) redirect("/login?next=/account/dr-pove");
-  const id = String(f.get("id") ?? "");
-  const ok = await resumeCall(u.id, id).catch(() => false);
-  if (!ok) redirect(`/account/dr-pove?err=${encodeURIComponent("That call can't be continued any more. You can start a new one.")}`);
-  revalidatePath("/account");
-  redirect(`/account/dr-pove/${id}`);
+  let url = "";
+  try { url = await startTopup({ id: u.id, email: u.email ?? "" }, Number(f.get("minutes"))); } catch (e) { redirect(`/account/dr-pove?err=${encodeURIComponent((e as Error).message)}#add`); }
+  redirect(url);
 }
 
 /** Delete one past call, or all of them. */

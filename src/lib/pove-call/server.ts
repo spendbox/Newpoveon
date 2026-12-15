@@ -13,7 +13,7 @@ import { patientContext } from "./brief";
 import { applyCallActions, summaryExtras } from "./agent";
 import { clearMemory, updateMemory } from "./memory";
 import { SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
-import { APP_LINKS, asSummary, CALL_MINUTES, cleanUtterance, clockStart, expired, MAX_TURNS, POVE_GREETING, resumeLeft, secondsLeft, usedSeconds, welcomeBackLine, type SeeDoctor, type Summary, type Turn } from "./util";
+import { APP_LINKS, asSummary, CALL_MINUTES, cleanUtterance, DEFAULT_FREE_MINUTES, DEFAULT_MINUTE_PRICE, expired, MAX_TURNS, POVE_GREETING, secondsLeft, topupMinutes, usedSeconds, type SeeDoctor, type Summary, type Turn } from "./util";
 
 const db = () => supabaseAdmin();
 /** Tools a plan item can open (filling the tool in ticks the item off). */
@@ -21,87 +21,167 @@ const PLAN_TOOLS = ["none", ...READY_TOOLS.map((t) => t.slug).filter((x) => x !=
 const ID_OK = /^[0-9a-f-]{36}$/i;
 const MODEL = "claude-opus-5-5";
 
-export interface Call { id: string; user_id: string; reference: string | null; amount_kobo: number; status: "pending" | "paid" | "active" | "ended" | "failed"; minutes: number; transcript: Turn[]; summary: Summary | null; urgent: boolean; see_doctor: SeeDoctor | null; created_at: string; paid_at: string | null; started_at: string | null; ended_at: string | null }
-const COLS = "id, user_id, reference, amount_kobo, status, minutes, transcript, summary, urgent, see_doctor, created_at, paid_at, started_at, ended_at";
+export interface Call { id: string; user_id: string; reference: string | null; amount_kobo: number; status: "pending" | "paid" | "active" | "ended" | "failed"; minutes: number; transcript: Turn[]; summary: Summary | null; urgent: boolean; see_doctor: SeeDoctor | null; created_at: string; paid_at: string | null; started_at: string | null; ended_at: string | null; credit?: boolean; charged_seconds?: number }
+const BASE_COLS = "id, user_id, reference, amount_kobo, status, minutes, transcript, summary, urgent, see_doctor, created_at, paid_at, started_at, ended_at";
+/** Call time needs SQL 38. Until it's run, calls are read without it (checked again every few minutes). */
+let creditCheck: { at: number; ok: Promise<boolean> } | null = null;
+export function creditReady(): Promise<boolean> {
+  if (!creditCheck || Date.now() - creditCheck.at > 300_000) {
+    const ok = Promise.resolve(db().from("dr_pove_calls").select("credit").limit(1)).then((r) => !r.error, () => false);
+    creditCheck = { at: Date.now(), ok };
+    return ok;
+  }
+  return creditCheck.ok;
+}
+const cols = async () => ((await creditReady()) ? `${BASE_COLS}, credit, charged_seconds` : BASE_COLS);
 
 export const aiConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY);
 export const voiceConfigured = () => Boolean(process.env.ELEVENLABS_API_KEY);
 
 /* ---------------------------------------------------------------- Settings */
 
-export async function callSettings(): Promise<{ price: number; minutes: number }> {
-  const { data, error } = await db().from("booking_settings").select("pove_call_price, pove_call_minutes").eq("id", 1).maybeSingle();
-  const price = data?.pove_call_price ?? 2000; // Dr Pove is paid, even while the rest is free
-  // Every call is at least a full 15 minutes.
-  if (error || !data) return { price, minutes: CALL_MINUTES };
-  return { price, minutes: Math.max(CALL_MINUTES, data.pove_call_minutes ?? CALL_MINUTES) };
+export interface CallSettings {
+  /** Naira per minute of call time. 0 makes calls free, at `minutes` each. */
+  price: number;
+  minutes: number;
+  /** Minutes each new person gets free, once. */
+  freeMinutes: number;
 }
-export async function saveCallSettings(price: number, minutes: number) {
-  const p = Math.min(100_000, Math.max(0, Math.round(price) || 0));
-  const m = Math.min(60, Math.max(CALL_MINUTES, Math.round(minutes) || CALL_MINUTES));
-  const { error } = await db().from("booking_settings").update({ pove_call_price: p, pove_call_minutes: m }).eq("id", 1);
-  if (error) throw new Error("Couldn't save. Has SQL 34 been run?");
+
+export async function callSettings(): Promise<CallSettings> {
+  // No database (or before SQL 39): use the defaults, never break a page.
+  const { data, error } = await Promise.resolve().then(() => db().from("booking_settings").select("pove_minute_price, pove_free_minutes").eq("id", 1).maybeSingle())
+    .catch(() => ({ data: null, error: true }));
+  if (error || !data) return { price: DEFAULT_MINUTE_PRICE, minutes: CALL_MINUTES, freeMinutes: 0 }; // before SQL 39
+  return { price: data.pove_minute_price ?? DEFAULT_MINUTE_PRICE, minutes: CALL_MINUTES, freeMinutes: data.pove_free_minutes ?? DEFAULT_FREE_MINUTES };
+}
+export async function saveCallSettings(price: number, freeMinutes: number) {
+  const p = Math.min(10_000, Math.max(0, Math.round(price) || 0));
+  const f = Math.min(60, Math.max(0, Math.round(freeMinutes) || 0));
+  const { error } = await db().from("booking_settings").update({ pove_minute_price: p, pove_free_minutes: f }).eq("id", 1);
+  if (error) throw new Error("Couldn't save. Has SQL 39 been run?");
 }
 
 /* ---------------------------------------------------------------- Calls and payment */
 
 export async function callOf(userId: string, id: string): Promise<Call | null> {
   if (!ID_OK.test(id)) return null;
-  const { data } = await db().from("dr_pove_calls").select(COLS).eq("id", id).eq("user_id", userId).maybeSingle();
-  return (data as Call) ?? null;
+  const { data } = await db().from("dr_pove_calls").select(await cols()).eq("id", id).eq("user_id", userId).maybeSingle();
+  return (data as unknown as Call) ?? null;
 }
 export async function callsOf(userId: string): Promise<Call[]> {
-  const { data } = await db().from("dr_pove_calls").select(COLS).eq("user_id", userId).neq("status", "pending").order("created_at", { ascending: false }).limit(20);
-  return (data ?? []) as Call[];
+  const { data } = await db().from("dr_pove_calls").select(await cols()).eq("user_id", userId).neq("status", "pending").order("created_at", { ascending: false }).limit(20);
+  return (data ?? []) as unknown as Call[];
 }
 
 const opening = (): Turn[] => [{ role: "assistant", text: POVE_GREETING, at: new Date().toISOString() }];
 
-/** Start a call. Free calls (price 0) open straight away; otherwise the patient is sent to Paystack. */
-export async function startCall(user: { id: string; email: string }): Promise<{ id: string; url?: string }> {
-  if (!aiConfigured()) throw new Error("Dr Pove isn't switched on yet.");
-  const { price, minutes } = await callSettings();
-  const reference = `PC-${randomToken(9)}`;
-  const free = price === 0;
-  if (!free && !paystackConfigured()) throw new Error("Payments for Dr Pove aren't switched on yet. Please try again later.");
-  const { data, error } = await db().from("dr_pove_calls").insert({
-    user_id: user.id, reference, amount_kobo: price * 100, minutes, status: free ? "paid" : "pending", paid_at: free ? new Date().toISOString() : null, transcript: opening(),
-  }).select("id").single();
-  if (error || !data) throw new Error("Couldn't start the call. Has SQL 34 been run?");
-  // Dr Pove reads up on the patient while the call connects (the first time, or when something changed).
-  after(() => updateMemory(user.id).then(() => undefined, () => undefined));
-  if (free) return { id: data.id };
-  const tx = await initializeTransaction({
-    email: user.email, amountKobo: price * 100, reference, callbackUrl: `${site.siteUrl}/account/dr-pove/${data.id}?paid=${reference}`,
-    metadata: { purpose: "dr_pove", call_id: data.id, custom_fields: [{ display_name: "Product", variable_name: "product", value: "A call with Dr Pove" }] },
-  });
-  return { id: data.id, url: tx.authorization_url };
+/* ---------------------------------------------------------------- Call time */
+
+/** Seconds of call time someone has left. */
+export async function creditOf(userId: string): Promise<number> {
+  if (!(await creditReady())) return 0;
+  const { data } = await db().from("pove_credits").select("seconds").eq("user_id", userId).maybeSingle();
+  return (data as { seconds: number } | null)?.seconds ?? 0;
 }
 
-/** The newest call that stopped early and can be picked up again, free, with the time it has left. */
-export async function resumableCall(userId: string): Promise<{ id: string; left: number; headline: string | null } | null> {
-  const calls = await callsOf(userId).catch(() => [] as Call[]);
-  const c = calls[0];
-  const left = c ? resumeLeft(c) : null;
-  return c && left !== null ? { id: c.id, left, headline: c.summary?.headline ?? null } : null;
+/** Buy call time: any whole number of minutes from 5 to 60, at the admin's price per minute. Returns the Paystack page. */
+export async function startTopup(user: { id: string; email: string }, minutesRaw: unknown): Promise<string> {
+  const minutes = topupMinutes(minutesRaw);
+  if (!minutes) throw new Error("Please pick between 5 and 60 minutes.");
+  const { price } = await callSettings();
+  if (price === 0) throw new Error("Calls are free right now: no need to add minutes.");
+  if (!paystackConfigured()) throw new Error("Payments for Dr Pove aren't switched on yet. Please try again later.");
+  if (!(await creditReady())) throw new Error("Adding minutes isn't ready yet. Please try again later.");
+  const reference = `PT-${randomToken(9)}`;
+  const amountKobo = price * minutes * 100;
+  const { error } = await db().from("pove_topups").insert({ user_id: user.id, reference, seconds: minutes * 60, amount_kobo: amountKobo });
+  if (error) throw new Error("Couldn't start the payment. Please try again.");
+  const tx = await initializeTransaction({
+    email: user.email, amountKobo, reference, callbackUrl: `${site.siteUrl}/account/dr-pove?topup=${reference}`,
+    metadata: { purpose: "dr_pove_time", custom_fields: [{ display_name: "Product", variable_name: "product", value: `${minutes} minutes with Dr Pove` }] },
+  });
+  return tx.authorization_url;
 }
 
 /**
- * Carry on a call that stopped early, at no charge. The clock is moved on so only the time already
- * used counts, and Dr Pove says welcome back. The same call goes on, so it keeps one summary.
+ * New people get their first minutes free, once: the first time they open Dr Pove. Someone who has
+ * had call time before (a row already there) doesn't get them again. Returns the minutes given.
  */
-export async function resumeCall(userId: string, id: string): Promise<boolean> {
-  const c = await callOf(userId, id);
-  if (!c) return false;
-  const left = resumeLeft(c);
-  if (left === null) return false;
-  if (c.status === "paid") return true; // paid for, not started yet: just open it
-  const now = Date.now();
-  const transcript: Turn[] = [...c.transcript, { role: "assistant", text: welcomeBackLine(left), at: new Date(now).toISOString() }];
-  const { data, error } = await db().from("dr_pove_calls")
-    .update({ status: "active", started_at: new Date(now - usedSeconds(c, now) * 1000).toISOString(), ended_at: null, transcript })
-    .eq("id", c.id).eq("user_id", userId).eq("status", c.status).select("id");
-  return !error && (data?.length ?? 0) > 0;
+export async function giveStarterMinutes(userId: string): Promise<number> {
+  const { price, freeMinutes } = await callSettings();
+  if (!price || !freeMinutes || !(await creditReady())) return 0;
+  const { data, error } = await db().from("pove_credits")
+    .upsert({ user_id: userId, seconds: freeMinutes * 60, trial_at: new Date().toISOString() }, { onConflict: "user_id", ignoreDuplicates: true })
+    .select("user_id");
+  return !error && data?.length ? freeMinutes : 0;
+}
+
+/** The admin gives someone free minutes (by their email). Kept with the top-ups, at ₦0. */
+export async function giftMinutes(email: string, minutes: number): Promise<{ email: string; minutes: number }> {
+  const m = Math.round(minutes);
+  if (!Number.isFinite(m) || m < 1 || m > 600) throw new Error("Give between 1 and 600 minutes.");
+  const e = email.trim().toLowerCase();
+  const { data: p } = await db().from("profiles").select("id, email").ilike("email", e).maybeSingle();
+  if (!p) throw new Error("No one with that email has an account.");
+  const { error } = await db().rpc("pove_credit_add", { p_user: p.id, p_delta: m * 60 });
+  if (error) throw new Error("Couldn't add the minutes. Has SQL 38 been run?");
+  await db().from("pove_topups").insert({ user_id: p.id, reference: `GIFT-${randomToken(9)}`, seconds: m * 60, amount_kobo: 0, status: "paid", paid_at: new Date().toISOString() });
+  return { email: p.email ?? e, minutes: m };
+}
+
+export const isTopupReference = (r: unknown): r is string => typeof r === "string" && /^PT-[A-Za-z0-9_-]{6,40}$/.test(r);
+
+/** Add the time once Paystack says it's paid. Safe to run twice (webhook and return page). */
+export async function confirmTopup(reference: string): Promise<{ status: "paid" | "pending"; seconds: number }> {
+  if (!isTopupReference(reference)) return { status: "pending", seconds: 0 };
+  const { data: t } = await db().from("pove_topups").select("id, user_id, seconds, amount_kobo, status").eq("reference", reference).maybeSingle();
+  if (!t) return { status: "pending", seconds: 0 };
+  if (t.status === "paid") return { status: "paid", seconds: t.seconds };
+  const tx = await verifyTransaction(reference);
+  if (tx.status !== "success" || tx.amount !== t.amount_kobo) return { status: "pending", seconds: 0 };
+  // Only the first to flip it to paid adds the time.
+  const { data: won } = await db().from("pove_topups").update({ status: "paid", paid_at: tx.paid_at ?? new Date().toISOString() }).eq("id", t.id).eq("status", "pending").select("id");
+  if (won?.length) {
+    const { error } = await db().rpc("pove_credit_add", { p_user: t.user_id, p_delta: t.seconds });
+    if (error) {
+      await db().from("pove_topups").update({ status: "pending", paid_at: null }).eq("id", t.id); // try again next time
+      throw new Error(error.message);
+    }
+  }
+  return { status: "paid", seconds: t.seconds };
+}
+
+/** Take the time a call has used so far off the person's call time. */
+async function chargeCall(call: Call, used: number) {
+  if (!call.credit) return;
+  const { error } = await db().rpc("pove_charge", { p_call: call.id, p_used: Math.max(0, Math.round(used)) });
+  if (error) console.error("[pove charge]", error.message);
+}
+
+/**
+ * Start a call. Free calls (price 0) are 15 minutes. Otherwise the call uses the person's minutes,
+ * for as long as they have: what they don't use stays for next time.
+ */
+export async function startCall(user: { id: string; email: string }): Promise<{ id: string; url?: string; needTime?: boolean }> {
+  if (!aiConfigured()) throw new Error("Dr Pove isn't switched on yet.");
+  const { price, minutes } = await callSettings();
+  const free = price === 0;
+  let row: Record<string, unknown>;
+  if (free) row = { minutes, amount_kobo: 0 };
+  else {
+    if (!(await creditReady())) throw new Error("Calls with Dr Pove aren't ready yet. Please try again later.");
+    const left = await creditOf(user.id);
+    if (left < 60) return { id: "", needTime: true };
+    row = { minutes: Math.max(1, Math.floor(left / 60)), amount_kobo: 0, credit: true };
+  }
+  const { data, error } = await db().from("dr_pove_calls").insert({
+    ...row, user_id: user.id, reference: `PC-${randomToken(9)}`, status: "paid", paid_at: new Date().toISOString(), transcript: opening(),
+  }).select("id").single();
+  if (error || !data) throw new Error("Couldn't start the call. Please try again.");
+  // Dr Pove reads up on the patient while the call connects (the first time, or when something changed).
+  after(() => updateMemory(user.id).then(() => undefined, () => undefined));
+  return { id: data.id };
 }
 
 export const isCallReference = (r: unknown): r is string => typeof r === "string" && /^PC-[A-Za-z0-9_-]{6,40}$/.test(r);
@@ -136,13 +216,11 @@ const asMessages = (t: Turn[]) => [{ role: "user" as const, content: "(The call 
 export function prepareTurn(call: Call, textRaw: string) {
   if (!aiConfigured()) throw new Error("Dr Pove isn't switched on yet.");
   if (call.status !== "paid" && call.status !== "active") throw new Error("This call has ended.");
-  // Just picked up again: the clock starts again from now, not from when "Continue" was tapped.
-  const startedAtRaw = clockStart(call.started_at, call.transcript);
-  if (expired(startedAtRaw, call.minutes)) throw new Error("This call's time is up.");
+  if (expired(call.started_at, call.minutes)) throw new Error("This call's time is up.");
   const text = cleanUtterance(textRaw);
   if (!text) throw new Error("I didn't catch that. Please try again.");
   if (call.transcript.length >= MAX_TURNS) throw new Error("This call has reached its limit.");
-  return { call, text, startedAt: startedAtRaw ?? new Date().toISOString() };
+  return { call, text, startedAt: call.started_at ?? new Date().toISOString() };
 }
 
 export type TurnEvent = { t: string } | { done: true; emergency: boolean; end: boolean; secondsLeft: number };
@@ -214,6 +292,8 @@ export async function* streamTurn(prep: ReturnType<typeof prepareTurn>): AsyncGe
   emergency = emergency || (urgentHint && shown.includes("112"));
   transcript.push({ role: "assistant", text: cleanUtterance(shown), at: new Date().toISOString() });
   await db().from("dr_pove_calls").update({ transcript, status: "active", started_at: startedAt, urgent: call.urgent || emergency }).eq("id", call.id);
+  // Call time is taken off as the call goes, so a call left open never costs more than it used.
+  await chargeCall(call, usedSeconds({ ...call, status: "active", started_at: startedAt, ended_at: null, transcript }));
   yield { done: true, emergency, end: end || emergency, secondsLeft: left };
 }
 
@@ -237,8 +317,6 @@ export async function endCall(call: Call): Promise<Call> {
       if (msg.stop_reason !== "refusal") summary = (msg.parsed_output as Summary | null) ?? null;
     } catch (e) { console.error("[dr-pove summary]", (e as Error).message); }
   }
-  // A call picked up again keeps its earlier summary if a new one can't be written.
-  if (!summary && call.summary) summary = asSummary(call.summary);
   if (summary) seeDoctor = call.urgent ? "emergency" : summary.see_doctor;
   else if (call.urgent) seeDoctor = "emergency";
   if (summary && call.urgent) summary = { ...summary, see_doctor: "emergency" };
@@ -246,9 +324,10 @@ export async function endCall(call: Call): Promise<Call> {
   // Do what the patient asked for: checklist items, tests, corrected answers.
   if (summary) {
     const doneAfter = await applyCallActions(call.user_id, call.id, summary, seeDoctor, ended);
-    summary = { ...summary, done_after: [...new Set([...(asSummary(call.summary)?.done_after ?? []), ...doneAfter])] };
+    summary = { ...summary, done_after: doneAfter };
   }
   await db().from("dr_pove_calls").update({ status: "ended", ended_at: ended, summary, see_doctor: seeDoctor }).eq("id", call.id);
+  await chargeCall(call, usedSeconds({ ...call, ended_at: ended }));
   // Then Dr Pove updates his notes on the patient with what was said.
   if (userTurns >= 1) after(() => updateMemory(call.user_id, { transcript: call.transcript }).then(() => undefined, () => undefined));
   return { ...call, status: "ended", ended_at: ended, summary, see_doctor: seeDoctor };
@@ -287,9 +366,18 @@ export async function deleteCalls(userId: string, which: string[] | "all"): Prom
 /* ---------------------------------------------------------------- Admin */
 
 export async function recentCalls(limit = 50): Promise<(Call & { email: string })[]> {
-  const { data } = await db().from("dr_pove_calls").select(COLS).neq("status", "pending").order("created_at", { ascending: false }).limit(limit);
-  const rows = (data ?? []) as Call[];
+  const { data } = await db().from("dr_pove_calls").select(await cols()).neq("status", "pending").order("created_at", { ascending: false }).limit(limit);
+  const rows = (data ?? []) as unknown as Call[];
   const ids = [...new Set(rows.map((r) => r.user_id))];
   const { data: profs } = ids.length ? await db().from("profiles").select("id, email").in("id", ids) : { data: [] };
   return rows.map((r) => ({ ...r, email: (profs ?? []).find((p) => p.id === r.user_id)?.email ?? "" }));
+}
+
+/** Paid top-ups of call time, newest first (after SQL 38). */
+export async function recentTopups(limit = 30): Promise<{ reference: string; seconds: number; amount_kobo: number; created_at: string; paid_at: string | null; email: string }[]> {
+  const { data, error } = await db().from("pove_topups").select("reference, user_id, seconds, amount_kobo, created_at, paid_at").eq("status", "paid").order("paid_at", { ascending: false }).limit(limit);
+  if (error || !data) return [];
+  const ids = [...new Set(data.map((r) => r.user_id))];
+  const { data: profs } = ids.length ? await db().from("profiles").select("id, email").in("id", ids) : { data: [] };
+  return data.map((r) => ({ ...r, email: (profs ?? []).find((p) => p.id === r.user_id)?.email ?? "" }));
 }

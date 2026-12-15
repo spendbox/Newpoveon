@@ -109,3 +109,31 @@ export async function markTestDone(userId: string, ref: string, title: string, o
   const { error } = await sb.from("pove_tasks").insert({ user_id: userId, source: "test", ref, title: title.slice(0, 200) || "Test", repeat: "once", start_day: day, end_day: day, done_at: new Date().toISOString() });
   return !error;
 }
+
+const IDS_OK = (ids: string[]) => ids.filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 20);
+
+/**
+ * Change an item in their own words. For everyday advice the note is what to do (body); for a
+ * checklist item it's the why (detail). Lines folded into the same card (extra ids) are now in the
+ * text, so they go.
+ */
+export async function editTasks(userId: string, idsRaw: string[], title: string, note: string): Promise<boolean> {
+  const ids = IDS_OK(idsRaw);
+  const t = title.replace(/\s+/g, " ").trim().slice(0, 200);
+  if (!ids.length || !t) return false;
+  const { data: row } = await db().from("pove_tasks").select("repeat").eq("id", ids[0]).eq("user_id", userId).maybeSingle();
+  if (!row) return false;
+  const n = note.trim().slice(0, row.repeat === "daily" ? 1200 : 400) || null;
+  const { error } = await db().from("pove_tasks").update(row.repeat === "daily" ? { title: t, body: n } : { title: t, detail: n }).eq("id", ids[0]).eq("user_id", userId);
+  if (error) return false;
+  if (ids.length > 1) await db().from("pove_tasks").delete().eq("user_id", userId).in("id", ids.slice(1));
+  return true;
+}
+
+/** Remove items from their checklist or everyday cards for good. */
+export async function deleteTasks(userId: string, idsRaw: string[]): Promise<boolean> {
+  const ids = IDS_OK(idsRaw);
+  if (!ids.length) return false;
+  const { error } = await db().from("pove_tasks").delete().eq("user_id", userId).in("id", ids);
+  return !error;
+}

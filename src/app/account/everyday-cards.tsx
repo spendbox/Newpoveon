@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons";
 import { DailyCard, KIND_LOOK } from "@/components/daily-card";
 import { toolBySlug } from "@/lib/tools/registry";
 import type { EverydayCard } from "@/lib/checklist";
+import { EditItem, type EditTarget } from "./edit-item";
 
 const short = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
@@ -14,6 +15,7 @@ const short = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short",
  */
 export function EverydayCards({ cards }: { cards: EverydayCard[] }) {
   const [at, setAt] = useState<number | null>(null);
+  const [edit, setEdit] = useState<EditTarget | null>(null);
   const startX = useRef<number | null>(null);
   const open = at !== null;
   useEffect(() => {
@@ -27,7 +29,7 @@ export function EverydayCards({ cards }: { cards: EverydayCard[] }) {
     document.body.style.overflow = "hidden";
     return () => { document.removeEventListener("keydown", key); document.body.style.overflow = ""; };
   }, [open, cards.length]);
-  if (!cards.length) return null;
+  if (!cards.length) return edit ? <EditItem target={edit} onClose={() => setEdit(null)} /> : null;
 
   const fromPove = cards.filter((c) => c.from === "pove").length;
   const card = open ? cards[at] : null;
@@ -81,6 +83,12 @@ export function EverydayCards({ cards }: { cards: EverydayCard[] }) {
                     <Icon name="stethoscope" size={14} strokeWidth={2.4} />From Dr Pove{card.person ? ` · for ${card.person}` : ""}{card.until ? ` · every day until ${short.format(new Date(`${card.until}T12:00:00Z`))}` : ""}
                   </p>
                 )}
+                {card.from === "pove" && card.taskIds?.length ? (
+                  <button type="button" onClick={() => { setEdit({ ids: card.taskIds!, title: card.title, note: card.body, noteLabel: "What to do", kind: "card" }); setAt(null); }}
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-current/25 text-[15px] font-semibold">
+                    <Icon name="edit" size={16} strokeWidth={2.4} />Edit or delete this card
+                  </button>
+                ) : null}
                 {card.tool && (
                   <Link href={`/tools/${card.tool}`} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#161B22] text-[15px] font-bold whitespace-nowrap text-white">
                     Open {tool?.name ?? "the tool"} <Icon name="arrowRight" size={17} strokeWidth={2.6} />
@@ -99,6 +107,7 @@ export function EverydayCards({ cards }: { cards: EverydayCard[] }) {
           </div>
         </div>
       )}
+      {edit && <EditItem target={edit} onClose={() => setEdit(null)} />}
     </section>
   );
 }
