@@ -2,7 +2,7 @@ import "server-only";
 import { site } from "@/config/site";
 import { accountFor } from "@/lib/check/payment";
 import { button, emailConfigured, esc, layout, sendEmail } from "@/lib/email";
-import { initializeTransaction, verifyTransaction } from "@/lib/paystack";
+import { initializeTransaction, verifyFor } from "@/lib/paystack";
 import { lagosDay } from "@/lib/plan/engine";
 import { loadPlanSettings } from "@/lib/plan/settings";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -99,7 +99,7 @@ export async function confirmFamilyPayment(reference: string, source: "webhook" 
   if (!purchase) return { paid: false };
   const done = (): FamilyConfirm => ({ paid: true, memberId: purchase.family_member_id ?? null, email: purchase.email ?? null, accountCreated: false });
   if (purchase.status === "paid") return done();
-  const tx = await verifyTransaction(reference);
+  const tx = await verifyFor(reference, purchase.amount_kobo);
   await sb.from("payments").insert({ reference, source, status: tx.status, amount_kobo: tx.amount, currency: tx.currency, raw: { status: tx.status, amount: tx.amount, currency: tx.currency, paid_at: tx.paid_at, purpose: "family" } });
   if (tx.status !== "success" || tx.currency !== "NGN" || tx.amount < purchase.amount_kobo) return { paid: false };
 

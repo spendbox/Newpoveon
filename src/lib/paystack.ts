@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { site } from "@/config/site";
+import { features, site } from "@/config/site";
 import { bookingEmail, sendEmail, teamEmail, formatWhen } from "@/lib/email";
 import { availableSlots } from "@/lib/consults";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -35,7 +35,17 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return body.data as T;
 }
 
+/** Paystack is set up, or everything is free (features.free) so it isn't needed. */
+export const paymentsReady = () => features.free || paystackConfigured();
+
 export function initializeTransaction(p: { email: string; amountKobo: number; reference: string; callbackUrl: string; metadata: Record<string, unknown> }) {
+  // Free (₦0): no Paystack. Go straight to the return page, which confirms it like a payment.
+  if (p.amountKobo <= 0) {
+    const u = new URL(p.callbackUrl);
+    u.searchParams.set("trxref", p.reference);
+    u.searchParams.set("reference", p.reference);
+    return Promise.resolve({ authorization_url: u.toString(), access_code: "", reference: p.reference });
+  }
   return call<{ authorization_url: string; access_code: string; reference: string }>("/transaction/initialize", {
     method: "POST",
     body: JSON.stringify({ email: p.email, amount: p.amountKobo, currency: "NGN", reference: p.reference, callback_url: p.callbackUrl, metadata: p.metadata }),
@@ -44,6 +54,12 @@ export function initializeTransaction(p: { email: string; amountKobo: number; re
 
 export function verifyTransaction(reference: string) {
   return call<{ status: string; amount: number; currency: string; reference: string; paid_at: string | null }>(`/transaction/verify/${encodeURIComponent(reference)}`);
+}
+
+/** Check a payment with Paystack. A ₦0 purchase (everything free) needs no check: it's done. */
+export function verifyFor(reference: string, expectedKobo: number) {
+  if (expectedKobo <= 0) return Promise.resolve({ status: "success", amount: 0, currency: "NGN", reference, paid_at: new Date().toISOString() as string | null });
+  return verifyTransaction(reference);
 }
 
 /** Paystack signs webhooks with HMAC-SHA512 of the raw body using your secret key. */

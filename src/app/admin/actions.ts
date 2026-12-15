@@ -450,7 +450,7 @@ export async function testEmailAction(f: FormData) {
   await requireAdmin();
   const to = str(f, "to", 120).trim().toLowerCase();
   const msg = /\S+@\S+\.\S+/.test(to) ? await testEmail(to) : "Please enter a valid email.";
-  redirect(`/admin/doctors?mail=${encodeURIComponent(msg)}`);
+  redirect(`/admin?mail=${encodeURIComponent(msg)}`);
 }
 
 export async function saveCallSettingsAction(f: FormData) {

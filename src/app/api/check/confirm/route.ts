@@ -1,7 +1,7 @@
 import { confirmCheckPayment } from "@/lib/check/payment";
 import { unlockIfMember } from "@/lib/check/member";
 import { handleError, json, readJson } from "@/lib/http";
-import { paystackConfigured } from "@/lib/paystack";
+import { paymentsReady } from "@/lib/paystack";
 import { canManageScreening } from "@/lib/share/access";
 import { supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 
@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     if (!supabaseConfigured()) return json({ paid: false }, 503);
     const { reference, screeningId, ownerToken } = await readJson(req, 500);
     if (typeof reference === "string") {
-      if (!/^CK-[A-Za-z0-9_-]{6,40}$/.test(reference) || !paystackConfigured()) return json({ paid: false }, 400);
+      if (!/^CK-[A-Za-z0-9_-]{6,40}$/.test(reference) || !paymentsReady()) return json({ paid: false }, 400);
       return json(await confirmCheckPayment(reference, "verify"));
     }
     if (typeof screeningId !== "string") return json({ paid: false }, 400);

@@ -2,10 +2,12 @@ import "server-only";
 import { loadPlanSettings } from "./settings";
 import { site } from "@/config/site";
 import { button, layout, sendEmail } from "@/lib/email";
-import { verifyTransaction } from "@/lib/paystack";
+import { verifyFor } from "@/lib/paystack";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { addDays, AREAS, lagosDay, mondayOf, progress, weekScore, type Area, type Goal, type Log, type Progress } from "./engine";
 import { AREA_INFO } from "./options";
+import { planActive } from "./active";
+import { features } from "@/config/site";
 
 export type PlanRow = { id: string; user_id: string; status: "draft" | "active" | "expired" | "cancelled"; starts_on: string | null; paid_until: string | null; reminders: boolean; last_weekly_email: string | null; last_nudge_email: string | null };
 export type GoalRow = { id: string; area: Area; settings: Goal["settings"]; active: boolean };
@@ -14,7 +16,12 @@ export type GoalView = { id: string; area: Area; settings: Goal["settings"]; pro
 /** Everything the plan page needs, worked out fresh from the logs every time. */
 export async function loadPlan(userId: string, today = lagosDay()) {
   const sb = supabaseAdmin();
-  const { data: plan } = await sb.from("plans").select("*").eq("user_id", userId).maybeSingle();
+  let { data: plan } = await sb.from("plans").select("*").eq("user_id", userId).maybeSingle();
+  // Everything is free (features.free): everyone has a plan, made the first time it's needed.
+  if (!plan && features.free) {
+    await sb.from("plans").insert({ user_id: userId, status: "active", starts_on: mondayOf(today) });
+    plan = (await sb.from("plans").select("*").eq("user_id", userId).maybeSingle()).data;
+  }
   if (!plan) return null;
   const { data: goals } = await sb.from("plan_goals").select("id, area, settings, active").eq("plan_id", plan.id).eq("active", true);
   const ids = (goals ?? []).map((g) => g.id);
@@ -30,7 +37,7 @@ export async function loadPlan(userId: string, today = lagosDay()) {
 }
 
 export function isActive(plan: PlanRow | null | undefined, today = lagosDay()) {
-  return !!plan && plan.status === "active" && !!plan.paid_until && plan.paid_until >= today;
+  return planActive(plan, today);
 }
 
 export { planHints } from "./hints";
@@ -46,7 +53,7 @@ export async function confirmPlanPayment(reference: string, source: "webhook" | 
   const { data: purchase } = await sb.from("plan_purchases").select("*").eq("reference", reference).maybeSingle();
   if (!purchase) return { paid: false };
   if (purchase.status === "paid") return { paid: true };
-  const tx = await verifyTransaction(reference);
+  const tx = await verifyFor(reference, purchase.amount_kobo);
   await sb.from("payments").insert({ reference, source, status: tx.status, amount_kobo: tx.amount, currency: tx.currency, raw: { status: tx.status, amount: tx.amount, currency: tx.currency, paid_at: tx.paid_at, purpose: "plan" } });
   if (tx.status !== "success" || tx.currency !== "NGN" || tx.amount < purchase.amount_kobo) return { paid: false };
 

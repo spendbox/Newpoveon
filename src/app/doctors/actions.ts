@@ -1,4 +1,5 @@
 "use server";
+import { features } from "@/config/site";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
@@ -17,6 +18,7 @@ async function me() {
 }
 
 export async function invitePatientAction(_: InviteState, f: FormData): Promise<InviteState> {
+  if (!features.doctors) throw new Error("The doctors area is switched off.");
   const d = await me();
   try {
     const email = text(f, "email", 120);
@@ -27,12 +29,14 @@ export async function invitePatientAction(_: InviteState, f: FormData): Promise<
 }
 
 export async function cancelInviteAction(f: FormData) {
+  if (!features.doctors) throw new Error("The doctors area is switched off.");
   const d = await me();
   await cancelDoctorInvite(d.user_id, text(f, "link", 40));
   revalidatePath("/doctors");
 }
 
 export async function writeAction(f: FormData) {
+  if (!features.doctors) throw new Error("The doctors area is switched off.");
   const d = await me();
   const id = text(f, "link", 40);
   const link = await doctorLink(d.user_id, id);
@@ -46,6 +50,7 @@ export async function writeAction(f: FormData) {
 }
 
 export async function readAction(f: FormData) {
+  if (!features.doctors) throw new Error("The doctors area is switched off.");
   const d = await me();
   const link = await doctorLink(d.user_id, text(f, "link", 40));
   if (link) await markRead(link.id, true);
@@ -53,6 +58,7 @@ export async function readAction(f: FormData) {
 }
 
 export async function saveProfileAction(f: FormData) {
+  if (!features.doctors) throw new Error("The doctors area is switched off.");
   const d = await me();
   let err = "";
   try { await saveProfile(d.user_id, { specialty: text(f, "specialty", 80), clinic: text(f, "clinic", 100), bio: text(f, "bio", 500), fee: text(f, "fee", 12), accepting: f.get("accepting") === "on" }); } catch (e) { err = (e as Error).message; }

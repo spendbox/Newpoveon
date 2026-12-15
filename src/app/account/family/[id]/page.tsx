@@ -12,7 +12,7 @@ import { lagosDay } from "@/lib/plan/engine";
 import { MemberOverview } from "../member-overview";
 import { confirmFamilyPayment, isFamilyReference } from "@/lib/family/payment";
 import { getMember, isPaid, latestByKind } from "@/lib/family/server";
-import { paystackConfigured } from "@/lib/paystack";
+import { paymentsReady } from "@/lib/paystack";
 import { loadPlanSettings } from "@/lib/plan/settings";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getUser } from "../../data";
@@ -27,7 +27,7 @@ export default async function MemberPage({ params, searchParams }: PageProps<"/a
   const { reference, saved } = await searchParams;
   const user = await getUser();
   // Back from Paystack: confirm the payment straight away (the webhook may not have arrived yet).
-  const justPaid = isFamilyReference(reference) && paystackConfigured() ? (await confirmFamilyPayment(reference, "verify").catch(() => null))?.paid : undefined;
+  const justPaid = isFamilyReference(reference) && paymentsReady() ? (await confirmFamilyPayment(reference, "verify").catch(() => null))?.paid : undefined;
   const member = await getMember(user.id, id);
   if (!member) notFound();
   const latest = await latestByKind(user.id, member.id).catch(() => ({}) as Awaited<ReturnType<typeof latestByKind>>);

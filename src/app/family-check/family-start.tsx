@@ -201,7 +201,7 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
       )}
       <section className="mt-6 rounded-[28px] border border-white bg-surface/80 p-5 shadow-[var(--shadow-sm)]">
         <h2 className="text-xl font-semibold">Save {n}&apos;s results</h2>
-        <p className="mt-1 text-[15px] text-muted">{ngn(price)} covers {n} for a month: these results in full, plus every other check that fits {n}&apos;s age, as often as you like. Nothing renews automatically.</p>
+        <p className="mt-1 text-[15px] text-muted">{price ? <>{ngn(price)} covers {n} for a month: these results in full, plus every other check that fits {n}&apos;s age, as often as you like. Nothing renews automatically.</> : <>Free. See these results in full, and run every other check that fits {n}&apos;s age, as often as you like.</>}</p>
         <div className="mt-4 flex flex-col gap-3">
           {signedInEmail ? (
             <p className="text-[15px]">Saving to your account: <b className="break-all">{signedInEmail}</b></p>
@@ -215,8 +215,8 @@ export function FamilyStart({ price, signedInEmail, today }: { price: number; si
             <span>I agree to the <Link href="/terms" className="underline" target="_blank">terms</Link> and <Link href="/privacy" className="underline" target="_blank">privacy notice</Link>, and to {n}&apos;s answers being kept in my account.</span>
           </label>
           {error && <Notice tone="warn">{error}</Notice>}
-          <Button disabled={!agree || (!signedInEmail && !/^\S+@\S+\.\S{2,}$/.test(email))} onClick={pay} iconRight="arrowRight">Save for {ngn(price)}</Button>
-          <p className="flex items-center justify-center gap-1.5 text-xs text-subtle"><Icon name="shield" size={14} strokeWidth={2} /> Paid securely with Paystack</p>
+          <Button disabled={!agree || (!signedInEmail && !/^\S+@\S+\.\S{2,}$/.test(email))} onClick={pay} iconRight="arrowRight">{price ? `Save for ${ngn(price)}` : `Save ${n}'s results`}</Button>
+          {price > 0 && <p className="flex items-center justify-center gap-1.5 text-xs text-subtle"><Icon name="shield" size={14} strokeWidth={2} /> Paid securely with Paystack</p>}
         </div>
       </section>
     </>

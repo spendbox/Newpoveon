@@ -1,6 +1,6 @@
 import { handleError, isEmail, json, readJson } from "@/lib/http";
 import { cleanDraft, startDraftCheckout } from "@/lib/family/payment";
-import { paystackConfigured } from "@/lib/paystack";
+import { paymentsReady } from "@/lib/paystack";
 import { currentUser, supabaseConfigured } from "@/lib/supabase/server";
 
 /**
@@ -9,7 +9,7 @@ import { currentUser, supabaseConfigured } from "@/lib/supabase/server";
  */
 export async function POST(req: Request) {
   try {
-    if (!supabaseConfigured() || !paystackConfigured()) return json({ error: "Saving isn't switched on yet." }, 503);
+    if (!supabaseConfigured() || !paymentsReady()) return json({ error: "Saving isn't switched on yet." }, 503);
     const body = await readJson(req, 80_000);
     if (body.consent !== true) return json({ error: "Please tick the box to confirm." }, 400);
     const draft = cleanDraft(body.draft);

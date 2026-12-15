@@ -32,7 +32,7 @@ export default async function FullCheckPage({ params }: PageProps<"/account/fami
   return (
     <div className="max-w-3xl">
       <Link href={`/account/family/${member.id}`} className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> {member.name}</Link>
-      <PageHead eyebrow={member.name} title={`${member.name}'s full check`} sub={paid ? `${kinds.length} short sections. Everything is saved at the end.` : `${kinds.length} short sections. Filling it in is free: you pay ₦${price.toLocaleString("en-NG")} once, at the end, to see all the results.`} />
+      <PageHead eyebrow={member.name} title={`${member.name}'s full check`} sub={paid || !price ? `${kinds.length} short sections. Everything is saved at the end.` : `${kinds.length} short sections. Filling it in is free: you pay ₦${price.toLocaleString("en-NG")} once, at the end, to see all the results.`} />
       <FullCheck member={member} kinds={kinds} months={ageInMonths(member.dob)} today={lagosToday()} given={given} />
     </div>
   );

@@ -48,6 +48,17 @@ export const site = {
  * To switch one on, set its variable to "true" in Vercel and redeploy.
  */
 export const features = {
+  /**
+   * Everything is free: health checks, the plan (daily cards, check-ins, tools), My family and Dr Pove.
+   * Prices are hidden and nobody is sent to Paystack. To charge again, set NEXT_PUBLIC_FEATURE_PAID to
+   * "true"; the prices then come back from the database as they were.
+   */
+  free: process.env.NEXT_PUBLIC_FEATURE_PAID !== "true",
+  /**
+   * The doctors' area: doctor logins, inviting patients, business cards, "My doctors" and doctor fees.
+   * Switched off and hidden everywhere for now. Everything is kept, so switching this on brings it back.
+   */
+  doctors: process.env.NEXT_PUBLIC_FEATURE_DOCTORS === "true",
   /** "Care for your parents" (/family) for Nigerians abroad. Next major launch. */
   familyCare: process.env.NEXT_PUBLIC_FEATURE_FAMILY_CARE === "true",
   /**
