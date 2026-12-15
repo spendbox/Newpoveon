@@ -1,9 +1,11 @@
 export const dynamic = "force-dynamic";
-import Link from "next/link";
 import { SubmitButton } from "@/components/buttons";
 import { bySource, dropOffs, funnel, pageLabel, pct, sourceLabel, traffic } from "@/lib/funnel";
 import { firstView, loadFunnel } from "@/lib/funnel-server";
 import { growth, lagosWhen, PRESETS, previousRange, resolveRange, toLagosLocal } from "@/lib/revenue";
+import { Icon } from "@/components/icons";
+import { features } from "@/config/site";
+import { DropMenu } from "../../menu";
 import { aBtn, aInput, Badge, Card, H1 } from "../../ui";
 
 /**
@@ -21,9 +23,11 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
   const [cur, before] = await Promise.all([loadFunnel(range), prev ? loadFunnel(prev) : Promise.resolve(null)]);
 
   const t = traffic(cur.views);
-  const steps = funnel(t.visitors, cur.sessions, cur.paid);
+  // While checks are free there is no "paid" step; money is only on the Revenue page.
+  const noPaid = (x: { key: string }) => !(features.free && x.key === "paid");
+  const steps = funnel(t.visitors, cur.sessions, cur.paid).filter(noPaid);
   const tb = before ? traffic(before.views) : null;
-  const stepsBefore = before && tb ? funnel(tb.visitors, before.sessions, before.paid) : null;
+  const stepsBefore = before && tb ? funnel(tb.visitors, before.sessions, before.paid).filter(noPaid) : null;
   const drops = dropOffs(cur.sessions, now.getTime());
   const top = [...drops.rows].filter((r) => r.stopped > 0).sort((a, b) => b.stopped - a.stopped || b.rate - a.rate).slice(0, 5);
   const topIds = new Set(top.slice(0, 3).map((r) => r.id));
@@ -46,34 +50,39 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
       <H1 sub="How many people visit, how many start and finish the health check, and the exact questions where people stop. Anonymous: no names, emails or answers are recorded. Times are Lagos time.">Visitors and drop-off</H1>
       {cur.needsSql && <p className="mb-4 rounded-lg bg-check-bg px-4 py-2 text-sm font-medium text-check-text">Run SQL 19 in Supabase to start counting. Counting starts from the moment it&apos;s run; earlier visits weren&apos;t recorded.</p>}
 
-      <nav className="mb-3 flex gap-2 overflow-x-auto pb-1" aria-label="Date range">
-        {PRESETS.map((p) => (
-          <Link key={p.key} href={withRange(p.key)} aria-current={range.preset === p.key ? "page" : undefined}
-            className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold whitespace-nowrap ${range.preset === p.key ? "bg-ink text-white" : "border border-line bg-surface hover:bg-ground"}`}>{p.label}</Link>
-        ))}
-      </nav>
-      <form className="mb-5 grid gap-2 rounded-xl border border-line bg-surface p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <input type="hidden" name="range" value="custom" />
-        <label className="text-xs font-semibold text-muted">From
-          <input type="datetime-local" name="from" defaultValue={range.preset === "custom" ? one("from") : toLagosLocal(range.from)} className={`${aInput} mt-1`} required />
-        </label>
-        <label className="text-xs font-semibold text-muted">To
-          <input type="datetime-local" name="to" defaultValue={range.preset === "custom" ? one("to") : toLagosLocal(now)} className={`${aInput} mt-1`} required />
-        </label>
-        <SubmitButton className={`${aBtn} whitespace-nowrap`}>Apply dates</SubmitButton>
-      </form>
+      <div className="mb-3 grid gap-2 sm:grid-cols-[minmax(0,320px)_auto] sm:justify-start">
+        <DropMenu label="Period" active={range.preset} items={[
+          ...PRESETS.map((p) => ({ key: p.key, label: p.label, href: withRange(p.key) })),
+          ...(range.preset === "custom" ? [{ key: "custom", label: "Custom dates", href: "/admin/visitors?range=custom" }] : []),
+        ]} />
+        <details className="sm:relative">
+          <summary className="flex min-h-[42px] cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-semibold whitespace-nowrap hover:bg-ground"><Icon name="calendar" size={16} strokeWidth={2.2} />Custom dates</summary>
+          <form className="mt-2 grid gap-2 rounded-xl border border-line bg-surface p-3 shadow-[var(--shadow-lg)] sm:absolute sm:left-0 sm:z-30 sm:w-[340px]">
+            <input type="hidden" name="range" value="custom" />
+            <label className="text-xs font-semibold text-muted">From
+              <input type="datetime-local" name="from" defaultValue={range.preset === "custom" ? one("from") : toLagosLocal(range.from)} className={`${aInput} mt-1`} required />
+            </label>
+            <label className="text-xs font-semibold text-muted">To
+              <input type="datetime-local" name="to" defaultValue={range.preset === "custom" ? one("to") : toLagosLocal(now)} className={`${aInput} mt-1`} required />
+            </label>
+            <SubmitButton className={`${aBtn} whitespace-nowrap`}>Apply dates</SubmitButton>
+          </form>
+        </details>
+      </div>
       <p className="mb-3 text-sm text-muted"><b className="text-ink">{range.label}</b>: {fmtSpan(range)}{prev && <> · compared with {fmtSpan(prev)}</>}</p>
 
       <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Visitors" value={t.visitors} before={tb?.visitors ?? null} sub={`${t.views.toLocaleString("en-NG")} page views`} />
         <Stat label="Opened the health check" value={stat("open").now} before={stat("open").before} sub={`${pct(stat("open").now, t.visitors)}% of visitors`} />
         <Stat label="Answered every question" value={stat("done").now} before={stat("done").before} sub={`${pct(stat("done").now, stat("open").now)}% of those who opened it`} />
-        <Stat label="Paid for their results" value={stat("paid").now} before={stat("paid").before} sub={`${pct(stat("paid").now, stat("done").now)}% of those who finished`} />
+        {features.free
+          ? <Stat label="Visitors who finished (%)" value={pct(stat("done").now, t.visitors)} before={tb ? pct(stepsBefore?.find((x) => x.key === "done")?.count ?? 0, tb.visitors) : null} sub="Percent of visitors who answered every question" />
+          : <Stat label="Paid for their results" value={stat("paid").now} before={stat("paid").before} sub={`${pct(stat("paid").now, stat("done").now)}% of those who finished`} />}
       </div>
 
       {/* The funnel: one bar per step, with how many were lost between steps. */}
       <Card className="mb-5">
-        <h2 className="text-lg font-semibold">From visit to payment</h2>
+        <h2 className="text-lg font-semibold">{features.free ? "From visit to finished check" : "From visit to payment"}</h2>
         <p className="mb-4 text-sm text-muted">Each step, and how many people were lost before the next one.{worst && <> The biggest drop is between <b className="text-ink">{worst.from.toLowerCase()}</b> and <b className="text-ink">{worst.to.toLowerCase()}</b>: {worst.lost.toLocaleString("en-NG")} people ({worst.rate}%).</>}</p>
         <ol className="flex flex-col">
           {steps.map((s, i) => {

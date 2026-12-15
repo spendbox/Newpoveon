@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buckets, customerKey, firstPayments, growth, lagosWhen, parseLagosLocal, previousRange, resolveRange, stepFor, summarise, toCsv, toLagosLocal, type Payment } from "./revenue";
+import { buckets, callSeconds, customerKey, poveUsage, usageBuckets, firstPayments, growth, lagosWhen, parseLagosLocal, previousRange, resolveRange, stepFor, summarise, toCsv, toLagosLocal, type Payment } from "./revenue";
 
 const pay = (over: Partial<Payment>): Payment => ({
   id: Math.random().toString(36), table: "plan_purchases", source: "check", amountKobo: 150000, paidAt: "2026-11-20T10:00:00Z",
@@ -106,9 +106,9 @@ describe("chart buckets", () => {
     ], r);
     expect(b).toHaveLength(7);
     expect(b.at(-1)!.label).toBe("26 Nov");
-    expect(b.at(-1)!.values).toEqual([1500, 0, 0, 0]);
-    expect(b.at(-2)!.values).toEqual([0, 0, 20000, 0]);
-    expect(b.at(-1)!.counts).toEqual([1, 0, 0, 0]);
+    expect(b.at(-1)!.values).toEqual([0, 1500, 0, 0, 0]);
+    expect(b.at(-2)!.values).toEqual([0, 0, 0, 20000, 0]);
+    expect(b.at(-1)!.counts).toEqual([0, 1, 0, 0, 0]);
   });
   it("labels hours in 12-hour time", () => {
     const b = buckets([], resolveRange("today", now));
@@ -123,5 +123,36 @@ describe("CSV", () => {
     expect(csv.split("\r\n")[0]).toContain('"Paid at (Lagos)"');
     expect(csv).toContain(`"'=HYPERLINK(""x"")"`);
     expect(csv).toContain('"Health check","1500"');
+  });
+});
+
+describe("Dr Pove minutes", () => {
+  const r = { from: new Date("2026-11-20T00:00:00Z"), to: new Date("2026-11-27T00:00:00Z") };
+  const call = (startedAt: string, o: Partial<{ endedAt: string | null; minutes: number; credit: boolean; chargedSeconds: number }> = {}) =>
+    ({ startedAt, endedAt: null, minutes: 15, credit: true, chargedSeconds: 0, ...o });
+  it("counts the minutes taken off, or how long an older paid call ran (never past its minutes)", () => {
+    expect(callSeconds(call("2026-11-21T10:00:00Z", { chargedSeconds: 125 }))).toBe(125);
+    expect(callSeconds(call("2026-11-21T10:00:00Z", { credit: false, endedAt: "2026-11-21T10:04:00Z" }))).toBe(240);
+    expect(callSeconds(call("2026-11-21T10:00:00Z", { credit: false, minutes: 5, endedAt: "2026-11-21T11:00:00Z" }))).toBe(300);
+    expect(callSeconds(call("2026-11-21T10:00:00Z", { credit: false }))).toBe(0);
+  });
+  it("adds up minutes sold, given free and used in the period, each once", () => {
+    const payments = [
+      pay({ source: "dr_pove", minutes: 20, amountKobo: 300000, paidAt: "2026-11-22T10:00:00Z", email: "a@x.ng" }),
+      pay({ source: "dr_pove", minutes: 10, amountKobo: 150000, paidAt: "2026-11-23T10:00:00Z", email: "a@x.ng" }),
+      pay({ source: "dr_pove", minutes: 60, amountKobo: 900000, paidAt: "2026-10-01T10:00:00Z" }), // before the period
+      pay({ source: "check", paidAt: "2026-11-22T10:00:00Z" }),
+    ];
+    const u = poveUsage({
+      calls: [call("2026-11-22T11:00:00Z", { chargedSeconds: 600 }), call("2026-11-01T11:00:00Z", { chargedSeconds: 900 })],
+      gifts: [{ at: "2026-11-24T09:00:00Z", seconds: 600 }], trials: [{ at: "2026-11-25T09:00:00Z", seconds: 300 }], heldSeconds: 4200, ready: true,
+    }, payments, r);
+    expect(u).toEqual({ boughtSeconds: 1800, buyers: 1, giftSeconds: 600, gifts: 1, trialSeconds: 300, trials: 1, usedSeconds: 600, calls: 1, heldSeconds: 4200 });
+  });
+  it("puts minutes used into the right day", () => {
+    const days = buckets([], r, "day");
+    const m = usageBuckets([call("2026-11-22T11:00:00Z", { chargedSeconds: 90 })], days);
+    expect(m.reduce((a, b) => a + b, 0)).toBe(1.5);
+    expect(m.filter(Boolean)).toHaveLength(1);
   });
 });

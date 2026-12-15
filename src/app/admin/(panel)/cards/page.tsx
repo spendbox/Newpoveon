@@ -1,11 +1,11 @@
 export const dynamic = "force-dynamic";
-import Link from "next/link";
 import { SubmitButton } from "@/components/buttons";
 import { DailyCard } from "@/components/daily-card";
 import { LIBRARY } from "@/lib/cards/library";
 import { loadOverrides, withOverride } from "@/lib/cards/overrides";
 import { FLAG_WHY, KIND_LABEL, TOPIC_LABEL, type Kind, type Topic } from "@/lib/cards/types";
 import { saveCardOverride } from "../../actions";
+import { DropMenu } from "../../menu";
 import { aBtn, aBtnQuiet, aInput, Badge, Card, H1 } from "../../ui";
 
 const TOPICS = Object.keys(TOPIC_LABEL) as Topic[];
@@ -41,7 +41,6 @@ export default async function CardsAdmin({ searchParams }: PageProps<"/admin/car
     for (const [k, v] of Object.entries({ q: q || null, topic, kind, only, ...p })) if (v) u.set(k, v);
     return `/admin/cards${u.size ? `?${u}` : ""}`;
   };
-  const chip = (active: boolean) => `rounded-full px-3 py-1.5 text-sm font-semibold whitespace-nowrap ${active ? "bg-ink text-white" : "border border-line bg-surface hover:bg-ground"}`;
 
   return (
     <>
@@ -51,15 +50,17 @@ export default async function CardsAdmin({ searchParams }: PageProps<"/admin/car
         <input name="q" defaultValue={q} placeholder="Search words or a card id, e.g. bp-3" className={aInput} />
         <button className={aBtn}>Search</button>
       </form>
-      <div className="mb-2 flex gap-2 overflow-x-auto pb-1">
-        <Link href={link({ topic: null })} className={chip(!topic)}>All topics</Link>
-        {TOPICS.map((t) => <Link key={t} href={link({ topic: t })} className={chip(topic === t)}>{TOPIC_LABEL[t]} ({LIBRARY.filter((c) => c.topic === t).length})</Link>)}
-      </div>
-      <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
-        <Link href={link({ kind: null, only: null })} className={chip(!kind && !only)}>Any kind</Link>
-        {KINDS.map((k) => <Link key={k} href={link({ kind: k })} className={chip(kind === k)}>{KIND_LABEL[k]}</Link>)}
-        <Link href={link({ only: "edited" })} className={chip(only === "edited")}>Edited</Link>
-        <Link href={link({ only: "hidden" })} className={chip(only === "hidden")}>Hidden</Link>
+      <div className="mb-6 grid gap-2 sm:grid-cols-2">
+        <DropMenu label="Topic" active={topic ?? "all"} items={[
+          { key: "all", label: "All topics", href: link({ topic: null }), count: LIBRARY.length },
+          ...TOPICS.map((t) => ({ key: t, label: TOPIC_LABEL[t], href: link({ topic: t }), count: LIBRARY.filter((c) => c.topic === t).length })),
+        ]} />
+        <DropMenu label="Kind" active={only ?? kind ?? "any"} items={[
+          { key: "any", label: "Any kind", href: link({ kind: null, only: null }) },
+          ...KINDS.map((k) => ({ key: k, label: KIND_LABEL[k], href: link({ kind: k, only: null }) })),
+          { key: "edited", label: "Edited", href: link({ only: "edited", kind: null }), count: edited },
+          { key: "hidden", label: "Hidden", href: link({ only: "hidden", kind: null }), count: hidden },
+        ]} />
       </div>
       {list !== shown && <p className="mb-4 text-sm text-muted">Showing Moving. Pick a topic or search to see others.</p>}
       {!list.length && <p className="text-muted">No cards match.</p>}

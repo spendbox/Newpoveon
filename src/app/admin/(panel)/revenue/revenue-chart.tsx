@@ -1,12 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { SERIES_COLORS as COLORS } from "@/lib/revenue";
 
 export type ChartBucket = { label: string; long: string; values: number[]; counts: number[] };
 type Series = { key: string; label: string };
 
-// Categorical slots 1–4 (validated for stacked bars: adjacent CVD ΔE ≥ 11.8, normal-vision ≥ 23.8).
-// Three sit under 3:1 on white, so the table view and the hover breakdown carry the numbers.
-const COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600"];
 const money = (n: number) => `₦${Math.round(n).toLocaleString("en-NG")}`;
 const short = (n: number) => (n >= 1e6 ? `₦${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}m` : n >= 1e4 ? `₦${Math.round(n / 1e3)}k` : n >= 1e3 ? `₦${Math.round(n / 100) / 10}k` : `₦${Math.round(n)}`);
 
