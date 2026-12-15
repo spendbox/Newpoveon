@@ -6,7 +6,9 @@ import { Icon } from "@/components/icons";
 import { Logo } from "@/components/ui";
 import { LoginForm } from "@/app/login/login-form";
 import { useRouter } from "@/lib/router";
-import { DOCTOR_AGREE_LABEL, DOCTOR_AGREEMENT } from "@/lib/doctors/util";
+import { AgreementPanel } from "@/components/agreement-panel";
+import { SceneMeet } from "@/components/doctor-scenes";
+import { DOCTOR_AGREE_LABEL } from "@/lib/doctors/util";
 import { joinCardAction } from "./actions";
 
 interface Pub { name: string; specialty: string | null; clinic: string | null; bio: string | null; licence: string | null; fee: number | null; accepting: boolean }
@@ -71,6 +73,7 @@ export function CardView({ slug, doctor, state, linkId }: { slug: string; doctor
           {doctor.fee ? <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5"><Icon name="coin" size={14} strokeWidth={2} />Consultation ₦{doctor.fee.toLocaleString("en-NG")}</span> : null}
         </motion.div>
         {doctor.bio && <motion.p {...rise(4)} className="relative mt-4 text-[15px] leading-relaxed text-white/85">{doctor.bio}</motion.p>}
+        <motion.div {...rise(5)} className="relative -mx-6 -mb-1 mt-2 h-[150px] overflow-hidden px-6" aria-hidden><div className="mx-auto max-w-[340px]"><SceneMeet onDark /></div></motion.div>
       </motion.section>
 
       {/* What you get */}
@@ -118,14 +121,8 @@ export function CardView({ slug, doctor, state, linkId }: { slug: string; doctor
             </motion.div>
           ) : (
             <motion.div key="agree" initial={calm ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-4">
-              <div className="rounded-[var(--radius-xl)] border border-line bg-surface p-5">
-                <h2 className="text-xl font-semibold">Before you join, in plain words</h2>
-                <div className="mt-3 flex flex-col gap-4">
-                  {DOCTOR_AGREEMENT.map((p) => (
-                    <section key={p.title}><h3 className="text-[15px] font-semibold">{p.title}</h3><ul className="mt-1 list-disc pl-5 text-[15px] text-muted">{p.points.map((x) => <li key={x}>{x}</li>)}</ul></section>
-                  ))}
-                </div>
-              </div>
+              <h2 className="text-xl font-semibold">Before you join, in plain words</h2>
+              <AgreementPanel />
               <label className="flex cursor-pointer items-start gap-3 text-[15px] leading-snug">
                 <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]" />
                 <span>{DOCTOR_AGREE_LABEL(`Dr ${doctor.name}`)}</span>
