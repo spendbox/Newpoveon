@@ -105,7 +105,12 @@ export function useCall({ id, initial, secondsLeft, serverVoice }: { id: string;
           const s = await ready;
           const ok = await play(s);
           if (s.startsWith("blob:")) URL.revokeObjectURL(s);
-          if (!ok && !job.cancelled) await synth(sentence);
+          // Never switch to the phone's own robot voice mid-call: try Dr Pove's voice once more, and if
+          // that fails too, the words are still on screen.
+          if (!ok && !job.cancelled) {
+            const again = await fetch(src).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => URL.createObjectURL(b)).catch(() => null);
+            if (again && !job.cancelled) { await play(again); URL.revokeObjectURL(again); }
+          }
         });
       },
       done: () => chain,

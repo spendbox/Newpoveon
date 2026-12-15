@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   if (!u) return new Response("sign in", { status: 401 });
   const key = process.env.ELEVENLABS_API_KEY;
   if (!key) return new Response("voice off", { status: 503 });
-  if (!allow(`speak:${u.id}`, 80, 10 * 60_000)) return new Response("slow down", { status: 429 });
+  if (!allow(`speak:${u.id}`, 600, 10 * 60_000)) return new Response("slow down", { status: 429 });
   const q = new URL(req.url).searchParams;
   const text = String(q.get("text") ?? "").trim().slice(0, 700);
   // The sentence before, so each sentence sounds like part of one reply.

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { callOf, callSummary, confirmCallPayment, isCallReference, voiceConfigured } from "@/lib/pove-call/server";
-import { secondsLeft, SEE_DOCTOR } from "@/lib/pove-call/util";
+import { planView, secondsLeft, SEE_DOCTOR } from "@/lib/pove-call/util";
+import { PovePlan } from "../../pove-plan";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getUser } from "../../data";
 import { CallScreen } from "./call-screen";
@@ -51,6 +52,10 @@ export default async function CallPage({ params, searchParams }: { params: Promi
         {sd && <p className={`mt-3 rounded-[var(--radius-md)] px-4 py-3 text-[16px] font-bold ${tone[sd.tone]}`}>{sd.label}{s?.see_doctor_reason ? <span className="mt-1 block text-[14.5px] font-medium">{s.see_doctor_reason}</span> : null}</p>}
         {!s ? <p className="mt-4 rounded-[var(--radius-lg)] bg-surface p-5 text-[15px] text-muted">The call was too short to write a summary. You can call again any time.</p> : (
           <div className="mt-4 flex flex-col gap-3">
+            {(() => {
+              const view = call.ended_at ? planView(s, call.see_doctor, call.ended_at, new Date(), true) : null;
+              return view ? <PovePlan callId={call.id} headline="Your checklist" view={view} urgent={call.see_doctor === "emergency"} summaryLink={false} /> : null;
+            })()}
             <List title="What you told me" items={s.told_me} />
             <List title="What this may fit" items={s.may_be} />
             <List title="What you can do" items={s.can_do} />

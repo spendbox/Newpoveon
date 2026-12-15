@@ -14,7 +14,60 @@ export interface Summary {
   see_doctor: SeeDoctor;
   see_doctor_reason: string;
   questions_for_doctor: string[];
+  /** The checklist for the days after the call (older calls don't have this). */
+  plan?: PlanItem[];
+  /** How many days the plan runs, 1 to 14. */
+  plan_days?: number;
+  /** Ticked items: "o3" for a one-off item, "d1:2026-12-15" for a daily item on that day. */
+  plan_done?: string[];
 }
+
+/** today: once, as soon as possible. daily: every day of the plan. this_week: once, in the next few days. */
+export type PlanWhen = "today" | "daily" | "this_week";
+export interface PlanItem { task: string; when: PlanWhen }
+export interface PlanRow { key: string; task: string; when: PlanWhen; done: boolean }
+export interface PlanView { day: number; days: number; today: PlanRow[]; week: PlanRow[]; done: number; total: number }
+
+const DAY_MS = 86_400_000;
+const lagos = (d: Date) => new Date(d.getTime() + 3_600_000).toISOString().slice(0, 10);
+const mentionsDoctor = (t: string) => /doctor|clinic|hospital|112/i.test(t);
+
+/** The plan's items. Calls from before plans existed get one from "What you can do", plus the doctor step. */
+export function planItems(s: Summary, seeDoctor: SeeDoctor | null): PlanItem[] {
+  const ok = (x: PlanItem) => x && typeof x.task === "string" && x.task.trim() && ["today", "daily", "this_week"].includes(x.when);
+  let items: PlanItem[] = Array.isArray(s.plan) ? s.plan.filter(ok).slice(0, 8) : [];
+  if (!items.length) {
+    items = s.can_do.slice(0, 4).map((task) => ({ task, when: "daily" as const }));
+    const sd = seeDoctor ?? s.see_doctor;
+    if (!items.some((x) => mentionsDoctor(x.task))) {
+      if (sd === "emergency") items.unshift({ task: "Go to hospital or call 112 now", when: "today" });
+      else if (sd === "soon") items.unshift({ task: "See a doctor today or tomorrow", when: "today" });
+      else if (sd === "routine") items.unshift({ task: "Book a visit to a doctor", when: "this_week" });
+    }
+  }
+  return items;
+}
+
+/** What the checklist shows on `now`, or null once the plan has run its days. Exported for tests. */
+export function planView(s: Summary, seeDoctor: SeeDoctor | null, endedAt: string, now = new Date(), keepOld = false): PlanView | null {
+  const items = planItems(s, seeDoctor);
+  if (!items.length) return null;
+  const days = Math.min(14, Math.max(1, Math.round(Number(s.plan_days) || 7)));
+  const start = lagos(new Date(endedAt)), today = lagos(now);
+  const day = Math.floor((Date.parse(today) - Date.parse(start)) / DAY_MS) + 1;
+  if (!keepOld && (day < 1 || day > days)) return null;
+  const doneSet = new Set(Array.isArray(s.plan_done) ? s.plan_done : []);
+  const rows = items.map((x, i): PlanRow => {
+    const key = x.when === "daily" ? `d${i}:${today}` : `o${i}`;
+    return { key, task: x.task, when: x.when, done: doneSet.has(key) };
+  });
+  const todayRows = rows.filter((r) => r.when !== "this_week");
+  const week = rows.filter((r) => r.when === "this_week");
+  return { day: Math.min(Math.max(day, 1), days), days, today: todayRows, week, done: rows.filter((r) => r.done).length, total: rows.length };
+}
+
+/** A tick key we accept from the phone. */
+export const PLAN_KEY = /^(o\d{1,2}|d\d{1,2}:\d{4}-\d{2}-\d{2})$/;
 
 export const SEE_DOCTOR: Record<SeeDoctor, { label: string; tone: "act" | "check" | "good" }> = {
   emergency: { label: "Get help now: call 112 or go to the nearest hospital", tone: "act" },

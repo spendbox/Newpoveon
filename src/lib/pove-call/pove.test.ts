@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SYSTEM_PROMPT, turnNote } from "./prompt";
-import { asSummary, cleanUtterance, expired, secondsLeft } from "./util";
+import { asSummary, cleanUtterance, expired, PLAN_KEY, planItems, planView, secondsLeft } from "./util";
 
 describe("dr pove helpers", () => {
   it("counts the time left", () => {
@@ -68,5 +68,40 @@ describe("what Dr Pove knows", () => {
       cards: [{ id: "bp", topic: "Blood pressure", status: "act", value: "152/96", summary: "High.", basis: "", next: {} as never, sensitive: false }] } as never);
     expect(lines[0]).toBe("Age 45, male.");
     expect(lines[1]).toContain("Blood pressure: 152/96, needs action");
+  });
+});
+
+describe("Dr Pove plan", () => {
+  const base = { headline: "Headache", told_me: ["x"], may_be: [], can_do: ["Rest", "Drink water"], warning_signs: [], see_doctor: "routine" as const, see_doctor_reason: "", questions_for_doctor: [] };
+  const ended = "2026-12-14T10:00:00Z";
+  it("uses the call's plan and splits today from this week", () => {
+    const s = { ...base, plan: [{ task: "See a doctor", when: "today" as const }, { task: "Check BP", when: "daily" as const }, { task: "Get a malaria test", when: "this_week" as const }], plan_days: 5 };
+    const v = planView(s, "soon", ended, new Date("2026-12-15T09:00:00Z"))!;
+    expect(v.day).toBe(2);
+    expect(v.days).toBe(5);
+    expect(v.today.map((r) => r.task)).toEqual(["See a doctor", "Check BP"]);
+    expect(v.week.map((r) => r.task)).toEqual(["Get a malaria test"]);
+    expect(v.today[1].key).toBe("d1:2026-12-15");
+  });
+  it("daily ticks reset each day, one-off ticks stay", () => {
+    const s = { ...base, plan: [{ task: "A", when: "today" as const }, { task: "B", when: "daily" as const }], plan_done: ["o0", "d1:2026-12-14"] };
+    const v = planView(s, null, ended, new Date("2026-12-15T09:00:00Z"))!;
+    expect(v.today.map((r) => r.done)).toEqual([true, false]);
+    expect(v.done).toBe(1);
+  });
+  it("ends after its days, unless asked to keep it", () => {
+    const s = { ...base, plan: [{ task: "A", when: "daily" as const }], plan_days: 3 };
+    expect(planView(s, null, ended, new Date("2026-12-18T09:00:00Z"))).toBeNull();
+    expect(planView(s, null, ended, new Date("2026-12-18T09:00:00Z"), true)?.day).toBe(3);
+  });
+  it("older calls get a plan from what they can do, with the doctor step", () => {
+    const items = planItems(base, "routine");
+    expect(items[0]).toEqual({ task: "Book a visit to a doctor", when: "this_week" });
+    expect(items.slice(1).every((x) => x.when === "daily")).toBe(true);
+  });
+  it("only accepts tidy tick keys", () => {
+    expect(PLAN_KEY.test("o3")).toBe(true);
+    expect(PLAN_KEY.test("d1:2026-12-15")).toBe(true);
+    expect(PLAN_KEY.test("x; drop")).toBe(false);
   });
 });

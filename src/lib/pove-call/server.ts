@@ -9,7 +9,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken } from "@/lib/tokens";
 import { patientContext } from "./context";
 import { SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
-import { asSummary, cleanUtterance, expired, MAX_TURNS, POVE_GREETING, secondsLeft, type SeeDoctor, type Summary, type Turn } from "./util";
+import { asSummary, cleanUtterance, expired, MAX_TURNS, PLAN_KEY, planView, POVE_GREETING, secondsLeft, type PlanView, type SeeDoctor, type Summary, type Turn } from "./util";
 
 const db = () => supabaseAdmin();
 const ID_OK = /^[0-9a-f-]{36}$/i;
@@ -88,6 +88,7 @@ export async function confirmCallPayment(reference: string, _source: "webhook" |
 const SummarySchema = z.object({
   headline: z.string(), told_me: z.array(z.string()), may_be: z.array(z.string()), can_do: z.array(z.string()), warning_signs: z.array(z.string()), tests: z.array(z.string()),
   see_doctor: z.enum(["emergency", "soon", "routine", "not_needed"]), see_doctor_reason: z.string(), questions_for_doctor: z.array(z.string()),
+  plan: z.array(z.object({ task: z.string(), when: z.enum(["today", "daily", "this_week"]) })), plan_days: z.number().int(),
 });
 
 /** The call opens with Dr Pove's greeting, so a short "connected" line comes first (the API wants a person to speak first). */
@@ -205,6 +206,30 @@ export async function endCall(call: Call): Promise<Call> {
 }
 
 export const callSummary = (c: Call) => asSummary(c.summary);
+
+/** The newest call whose plan is still running, for the Home checklist. */
+export async function currentPlan(userId: string): Promise<{ call: Call; view: PlanView } | null> {
+  const { data } = await db().from("dr_pove_calls").select(COLS).eq("user_id", userId).eq("status", "ended").not("summary", "is", null).order("ended_at", { ascending: false }).limit(3);
+  for (const call of (data ?? []) as Call[]) {
+    const s = asSummary(call.summary);
+    const view = s && call.ended_at ? planView(s, call.see_doctor, call.ended_at) : null;
+    if (view) return { call, view };
+  }
+  return null;
+}
+
+/** Tick or untick one item of a call's plan. Only the patient's own calls. */
+export async function tickPlan(userId: string, id: string, key: string, on: boolean): Promise<boolean> {
+  if (!PLAN_KEY.test(key)) return false;
+  const call = await callOf(userId, id);
+  const s = call ? asSummary(call.summary) : null;
+  if (!call || !s) return false;
+  const done = new Set(Array.isArray(s.plan_done) ? s.plan_done : []);
+  if (on) done.add(key); else done.delete(key);
+  const plan_done = [...done].slice(-300);
+  const { error } = await db().from("dr_pove_calls").update({ summary: { ...s, plan_done } }).eq("id", id).eq("user_id", userId);
+  return !error;
+}
 
 /* ---------------------------------------------------------------- Admin */
 
