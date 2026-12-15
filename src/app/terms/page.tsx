@@ -127,7 +127,7 @@ export default async function TermsPage() {
               {pove.price > 0 ? (<>
                 <li><strong>Calls use minutes.</strong> You add minutes on the Dr Pove page, {MIN_TOPUP} to {MAX_TOPUP} at a time, at <strong>₦{pove.price.toLocaleString("en-NG")} a minute</strong>. The total is shown before you pay, and you pay securely through Paystack. A consultation usually takes 5 to 10 minutes.</li>
                 <li>A call only uses the time you actually talk, and stops when your minutes run out. Minutes you don&apos;t use stay in your account for your next call. Each call starts fresh, but Dr Pove remembers your earlier calls unless you delete them.</li>
-                {pove.freeMinutes > 0 && <li><strong>New users get {pove.freeMinutes} free minutes, once per person</strong>, the first time they open Dr Pove. We may also give free minutes as a gift. Free and gifted minutes have no cash value and can&apos;t be exchanged for money or moved to another account.</li>}
+                <li>We may sometimes give minutes as a gift. Gifted minutes have no cash value and can&apos;t be exchanged for money or moved to another account.</li>
                 <li>If we change the price per minute, it only applies to minutes bought after the change. Minutes you already have keep working.</li>
                 <li><strong>Minutes you buy are not refundable</strong> once added to your account, because you can use them whenever you like. If you were charged twice, a payment went wrong, or a call failed because of a problem on our side, email {mail} and we will put it right, by giving the minutes back or refunding you.</li>
               </>) : (

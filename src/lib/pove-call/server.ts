@@ -13,7 +13,7 @@ import { patientContext } from "./brief";
 import { applyCallActions, summaryExtras } from "./agent";
 import { clearMemory, updateMemory } from "./memory";
 import { SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
-import { APP_LINKS, asSummary, CALL_MINUTES, cleanUtterance, DEFAULT_FREE_MINUTES, DEFAULT_MINUTE_PRICE, expired, MAX_TURNS, POVE_GREETING, secondsLeft, topupMinutes, usedSeconds, type SeeDoctor, type Summary, type Turn } from "./util";
+import { APP_LINKS, asSummary, CALL_MINUTES, cleanUtterance, DEFAULT_MINUTE_PRICE, expired, MAX_TURNS, POVE_GREETING, secondsLeft, topupMinutes, usedSeconds, type SeeDoctor, type Summary, type Turn } from "./util";
 
 const db = () => supabaseAdmin();
 /** Tools a plan item can open (filling the tool in ticks the item off). */
@@ -44,21 +44,19 @@ export interface CallSettings {
   /** Naira per minute of call time. 0 makes calls free, at `minutes` each. */
   price: number;
   minutes: number;
-  /** Minutes each new person gets free, once. */
-  freeMinutes: number;
 }
 
 export async function callSettings(): Promise<CallSettings> {
   // No database (or before SQL 39): use the defaults, never break a page.
-  const { data, error } = await Promise.resolve().then(() => db().from("booking_settings").select("pove_minute_price, pove_free_minutes").eq("id", 1).maybeSingle())
+  const { data, error } = await Promise.resolve().then(() => db().from("booking_settings").select("pove_minute_price").eq("id", 1).maybeSingle())
     .catch(() => ({ data: null, error: true }));
-  if (error || !data) return { price: DEFAULT_MINUTE_PRICE, minutes: CALL_MINUTES, freeMinutes: 0 }; // before SQL 39
-  return { price: data.pove_minute_price ?? DEFAULT_MINUTE_PRICE, minutes: CALL_MINUTES, freeMinutes: data.pove_free_minutes ?? DEFAULT_FREE_MINUTES };
+  if (error || !data) return { price: DEFAULT_MINUTE_PRICE, minutes: CALL_MINUTES }; // before SQL 39
+  return { price: data.pove_minute_price ?? DEFAULT_MINUTE_PRICE, minutes: CALL_MINUTES };
 }
-export async function saveCallSettings(price: number, freeMinutes: number) {
+export async function saveCallSettings(price: number) {
   const p = Math.min(10_000, Math.max(0, Math.round(price) || 0));
-  const f = Math.min(60, Math.max(0, Math.round(freeMinutes) || 0));
-  const { error } = await db().from("booking_settings").update({ pove_minute_price: p, pove_free_minutes: f }).eq("id", 1);
+  // No free starter minutes any more: keep the old setting at 0 as well.
+  const { error } = await db().from("booking_settings").update({ pove_minute_price: p, pove_free_minutes: 0 }).eq("id", 1);
   if (error) throw new Error("Couldn't save. Has SQL 39 been run?");
 }
 
@@ -104,18 +102,6 @@ export async function startTopup(user: { id: string; email: string }, minutesRaw
   return tx.authorization_url;
 }
 
-/**
- * New people get their first minutes free, once: the first time they open Dr Pove. Someone who has
- * had call time before (a row already there) doesn't get them again. Returns the minutes given.
- */
-export async function giveStarterMinutes(userId: string): Promise<number> {
-  const { price, freeMinutes } = await callSettings();
-  if (!price || !freeMinutes || !(await creditReady())) return 0;
-  const { data, error } = await db().from("pove_credits")
-    .upsert({ user_id: userId, seconds: freeMinutes * 60, trial_at: new Date().toISOString() }, { onConflict: "user_id", ignoreDuplicates: true })
-    .select("user_id");
-  return !error && data?.length ? freeMinutes : 0;
-}
 
 /** The admin gives someone free minutes (by their email). Kept with the top-ups, at ₦0. */
 export async function giftMinutes(email: string, minutes: number): Promise<{ email: string; minutes: number }> {

@@ -106,7 +106,6 @@ export const CALL_MINUTES = 15;
 export const MIN_TOPUP = 5;
 export const MAX_TOPUP = 60;
 export const DEFAULT_MINUTE_PRICE = 150;
-export const DEFAULT_FREE_MINUTES = 5;
 
 type CallTime = { status: string; minutes: number; started_at: string | null; ended_at: string | null; transcript: Turn[] };
 const lastAt = (t: Turn[]) => Math.max(0, ...t.map((x) => Date.parse(x.at) || 0));

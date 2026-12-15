@@ -457,7 +457,7 @@ export async function testEmailAction(f: FormData) {
 export async function saveCallSettingsAction(f: FormData) {
   await requireAdmin();
   let err = "";
-  try { await saveCallSettings(Number(str(f, "price", 8)), Number(str(f, "free", 3))); } catch (e) { err = (e as Error).message; }
+  try { await saveCallSettings(Number(str(f, "price", 8))); } catch (e) { err = (e as Error).message; }
   revalidatePath("/admin/dr-pove");
   redirect(`/admin/dr-pove?${err ? `err=${encodeURIComponent(err)}` : "saved=1"}`);
 }
