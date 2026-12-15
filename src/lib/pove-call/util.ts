@@ -78,8 +78,6 @@ export const SEE_DOCTOR: Record<SeeDoctor, { label: string; tone: "act" | "check
 
 export const POVE_GREETING = "Hello, I'm Dr Pove, an AI doctor model, trained to take your history and give you health guidance. I'm not a human doctor and I can't examine you, so I'll tell you if you need to see one. Our calls help me keep improving. If this is an emergency, hang up and call 112 now. What's bothering you today? Or ask me about your health check.";
 
-/** Short sounds Dr Pove makes the moment someone stops talking, so the call never feels silent while he thinks. */
-export const POVE_ACKS = ["Okay.", "Mm-hmm.", "I see.", "Alright.", "Right."] as const;
 
 /** How Dr Pove's voice should say things: 112 is "one one two", Poveon is "Pov-eon". */
 export const forSpeech = (t: string) => t.replace(/\b112\b/g, "one-one-two").replace(/Poveon/g, "Pov-eon");

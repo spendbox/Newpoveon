@@ -8,7 +8,6 @@ export type Phase = "ready" | "ringing" | "idle" | "listening" | "thinking" | "s
 const VOICE_LEVEL = 0.035; // how loud counts as speech
 const PAUSE_MS = 700; // this much quiet after speech means "I'm done"
 const GREETING_CLIP = "/voice/dr-pove/greeting.mp3";
-const ACK_CLIPS = clips.acks.map((_, i) => `/voice/dr-pove/ack-${i}.mp3`);
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 
@@ -68,7 +67,6 @@ export function useCall({ id, initial, secondsLeft, serverVoice }: { id: string;
     window.speechSynthesis.speak(u);
   }), []);
   const speakJob = useRef({ cancelled: false });
-  const lastAck = useRef(-1);
 
   /**
    * Dr Pove's reply, spoken sentence by sentence as the words arrive: the first sentence plays while the
@@ -84,14 +82,6 @@ export function useCall({ id, initial, secondsLeft, serverVoice }: { id: string;
     const then = (f: () => Promise<unknown> | unknown) => { queued++; chain = chain.then(async () => { try { await f(); } finally { queued--; } }); };
     const url = (t: string, p: string) => `/api/dr-pove/speak?text=${encodeURIComponent(t)}${p ? `&prev=${encodeURIComponent(p)}` : ""}`;
     return {
-      /** "Okay." / "Mm-hmm." the moment they stop talking, so it never feels silent. */
-      ack() {
-        if (!soundRef.current) return;
-        let i = Math.floor(Math.random() * ACK_CLIPS.length);
-        if (i === lastAck.current) i = (i + 1) % ACK_CLIPS.length;
-        lastAck.current = i;
-        then(async () => { if (!job.cancelled) await play(ACK_CLIPS[i]); });
-      },
       add(sentence: string) {
         if (!soundRef.current) { then(() => (job.cancelled ? undefined : wait(Math.min(6000, 400 + sentence.length * 55)))); return; }
         if (!serverVoice) { then(() => (job.cancelled ? undefined : synth(sentence))); return; }
@@ -174,7 +164,6 @@ export function useCall({ id, initial, secondsLeft, serverVoice }: { id: string;
     if (!recording) setTurns((t) => [...t, { role: "user", text, at: at() }]);
     setPhase("thinking");
     const sp = startSpeaker();
-    sp.ack();
     let body: BodyInit, headers: HeadersInit | undefined;
     if (recording) { const f = new FormData(); f.append("audio", input, "speech.webm"); f.append("id", id); body = f; }
     else { body = JSON.stringify({ id, text }); headers = { "content-type": "application/json" }; }
