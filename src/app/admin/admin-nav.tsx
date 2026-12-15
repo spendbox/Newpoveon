@@ -10,7 +10,7 @@ const when = (on: boolean, ...items: Item[]): Item[] => (on ? items : []);
  * consults, the doctors' area, next-launch care plans) are left out, so nothing appears twice.
  */
 const GROUPS: NavGroup[] = [
-  { title: "", items: [["/admin", "Overview", "home"], ["/admin/visitors", "Visitors and drop-off", "eye"], ...when(!features.free, ["/admin/revenue", "Revenue", "chart"])] },
+  { title: "", items: [["/admin", "Overview", "home"], ["/admin/visitors", "Visitors and drop-off", "eye"], ["/admin/revenue", "Revenue", "chart"]] },
   { title: "People", items: [["/admin/users", "Users", "user"], ["/admin/requests", "Requests", "clipboard"], ["/admin/bio-age", "Biological age", "dna"], ["/admin/dr-pove", "Dr Pove calls", "phone"]] },
   { title: "Content", items: [["/admin/cards", "Daily cards", "box"], ["/admin/challenges", "Health challenges", "target"], ["/admin/contacts", "Emergency contacts", "alert"]] },
   ...(consultsOn || features.doctors || !features.free

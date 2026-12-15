@@ -9,7 +9,7 @@ import { testEmailAction } from "../actions";
 import { Icon, type IconName } from "@/components/icons";
 import { formatWhen } from "@/lib/email";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { paystackTestMode } from "@/lib/paystack";
+import { paystackConfigured, paystackTestMode } from "@/lib/paystack";
 import { aBtn, aInput, Card, H1 } from "../ui";
 
 async function count(table: string, filter?: (q: any) => any) { // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -66,6 +66,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     ["Emails (login codes, results)", emailConfigured(), "Add RESEND_API_KEY in Vercel"],
     ["Dr Pove's brain", aiConfigured(), "Add ANTHROPIC_API_KEY in Vercel"],
     ["Dr Pove's voice", voiceConfigured(), "Add ELEVENLABS_API_KEY in Vercel"],
+    ["Payments for Dr Pove calls", paystackConfigured(), "Add PAYSTACK_SECRET_KEY in Vercel"],
   ];
   const fmt = new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeZone: site.timeZone });
   const KIND: Record<string, string> = { home_test: "Lab test", medication: "Medication", family_care: "Family care" };
@@ -74,8 +75,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     <>
       <H1 sub="Today at a glance. No health answers are shown here.">Overview</H1>
       <div className="mb-5 flex flex-col gap-2">
-        {features.free && <p className="rounded-lg bg-good-bg px-4 py-2 text-sm font-medium text-good-text">Everything is free right now: no prices are shown and nobody is asked to pay.</p>}
-        {!features.free && paystackTestMode() && <p className="rounded-lg bg-check-bg px-4 py-2 text-sm font-medium text-check-text">Paystack is in TEST mode: no real money is being taken.</p>}
+        {features.free && <p className="rounded-lg bg-good-bg px-4 py-2 text-sm font-medium text-good-text">Everything is free right now except Dr Pove calls, which are paid through Paystack.</p>}
+        {paystackTestMode() && <p className="rounded-lg bg-check-bg px-4 py-2 text-sm font-medium text-check-text">Paystack is in TEST mode: no real money is being taken.</p>}
         {placeholders > 0 && <p className="rounded-lg bg-check-bg px-4 py-2 text-sm font-medium text-check-text">{placeholders} emergency contact placeholder(s) still need a real number. <Link href="/admin/contacts" className="underline">Fix it</Link></p>}
       </div>
 

@@ -2,9 +2,9 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { features, site } from "@/config/site";
+import { site } from "@/config/site";
 import { looksUrgent } from "@/lib/doctors/util";
-import { initializeTransaction, verifyTransaction } from "@/lib/paystack";
+import { initializeTransaction, paystackConfigured, verifyTransaction } from "@/lib/paystack";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken } from "@/lib/tokens";
 import { SUMMARY_PROMPT, systemPrompt } from "./prompt";
@@ -24,7 +24,7 @@ export const voiceConfigured = () => Boolean(process.env.ELEVENLABS_API_KEY);
 
 export async function callSettings(): Promise<{ price: number; minutes: number }> {
   const { data, error } = await db().from("booking_settings").select("pove_call_price, pove_call_minutes").eq("id", 1).maybeSingle();
-  const price = features.free ? 0 : (data?.pove_call_price ?? 2000); // everything is free for now
+  const price = data?.pove_call_price ?? 2000; // Dr Pove is paid, even while the rest is free
   if (error || !data) return { price, minutes: 15 };
   return { price, minutes: data.pove_call_minutes ?? 15 };
 }
@@ -55,6 +55,7 @@ export async function startCall(user: { id: string; email: string }): Promise<{ 
   const { price, minutes } = await callSettings();
   const reference = `PC-${randomToken(9)}`;
   const free = price === 0;
+  if (!free && !paystackConfigured()) throw new Error("Payments for Dr Pove aren't switched on yet. Please try again later.");
   const { data, error } = await db().from("dr_pove_calls").insert({
     user_id: user.id, reference, amount_kobo: price * 100, minutes, status: free ? "paid" : "pending", paid_at: free ? new Date().toISOString() : null, transcript: opening(),
   }).select("id").single();
