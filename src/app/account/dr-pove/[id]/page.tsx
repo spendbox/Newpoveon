@@ -1,0 +1,68 @@
+export const dynamic = "force-dynamic";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { Icon } from "@/components/icons";
+import { callOf, callSummary, confirmCallPayment, isCallReference, voiceConfigured } from "@/lib/pove-call/server";
+import { secondsLeft, SEE_DOCTOR } from "@/lib/pove-call/util";
+import { supabaseConfigured } from "@/lib/supabase/server";
+import { getUser } from "../../data";
+import { CallScreen } from "./call-screen";
+
+export const metadata: Metadata = { title: "Dr Pove", robots: { index: false } };
+const tone = { act: "bg-act-bg text-act-text", check: "bg-sun-soft text-[#6b4700]", good: "bg-good-bg text-good-text" } as const;
+
+function List({ title, items }: { title: string; items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <section className="rounded-[var(--radius-lg)] border border-line bg-surface p-4">
+      <h2 className="text-[16px] font-semibold">{title}</h2>
+      <ul className="mt-1.5 list-disc pl-5 text-[15px] text-muted">{items.map((x) => <li key={x} className="mt-1">{x}</li>)}</ul>
+    </section>
+  );
+}
+
+export default async function CallPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (!supabaseConfigured()) redirect("/account");
+  const { id } = await params;
+  const sp = await searchParams;
+  const user = await getUser();
+  if (typeof sp.paid === "string" && isCallReference(sp.paid)) await confirmCallPayment(sp.paid, "verify").catch(() => "pending");
+  const call = await callOf(user.id, id);
+  if (!call) notFound();
+
+  if (call.status === "pending" || call.status === "failed") {
+    return (
+      <div className="max-w-xl rounded-[var(--radius-xl)] bg-surface-2 p-6">
+        <h1 className="text-xl font-bold">We haven&apos;t received your payment yet</h1>
+        <p className="mt-2 text-[15px] text-muted">If you just paid, wait a minute and refresh this page. If not, you can start again.</p>
+        <Link href="/account/dr-pove" className="mt-4 inline-flex min-h-[48px] items-center rounded-full bg-ink px-6 font-semibold text-white">Back to Dr Pove</Link>
+      </div>
+    );
+  }
+
+  if (call.status === "ended") {
+    const s = callSummary(call);
+    const sd = call.see_doctor ? SEE_DOCTOR[call.see_doctor] : null;
+    return (
+      <div className="max-w-3xl">
+        <Link href="/account/dr-pove" className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> Dr Pove</Link>
+        <h1 className="text-[28px] leading-tight font-bold">{s?.headline || "Your call with Dr Pove"}</h1>
+        {sd && <p className={`mt-3 rounded-[var(--radius-md)] px-4 py-3 text-[16px] font-bold ${tone[sd.tone]}`}>{sd.label}{s?.see_doctor_reason ? <span className="mt-1 block text-[14.5px] font-medium">{s.see_doctor_reason}</span> : null}</p>}
+        {!s ? <p className="mt-4 rounded-[var(--radius-lg)] bg-surface p-5 text-[15px] text-muted">The call was too short to write a summary. You can call again any time.</p> : (
+          <div className="mt-4 flex flex-col gap-3">
+            <List title="What you told me" items={s.told_me} />
+            <List title="What this may fit" items={s.may_be} />
+            <List title="What you can do" items={s.can_do} />
+            <List title="Go to hospital or call 112 if" items={s.warning_signs} />
+            <List title="Good things to ask a doctor" items={s.questions_for_doctor} />
+          </div>
+        )}
+        <p className="mt-4 text-[12.5px] text-subtle">Dr Pove is an AI. This is guidance, not a diagnosis, and it does not replace seeing a doctor. It never advises starting, stopping or changing a medicine. In an emergency call 112.</p>
+        <Link href="/account/dr-pove" className="mt-4 inline-flex min-h-[48px] items-center rounded-full border border-line-strong px-6 font-semibold">Call again</Link>
+      </div>
+    );
+  }
+
+  return <CallScreen id={call.id} initial={call.transcript} secondsLeft={secondsLeft(call.started_at, call.minutes)} voice={voiceConfigured()} />;
+}

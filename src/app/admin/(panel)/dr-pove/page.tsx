@@ -1,0 +1,52 @@
+export const dynamic = "force-dynamic";
+import { SubmitButton } from "@/components/buttons";
+import { callSettings, recentCalls } from "@/lib/pove-call/server";
+import { SEE_DOCTOR } from "@/lib/pove-call/util";
+import { saveCallSettingsAction } from "../../actions";
+import { aBtn, aInput, Badge, Card, H1 } from "../../ui";
+
+const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+/** Dr Pove: what a call costs, and every call as text so a clinician can check the quality. */
+export default async function DrPoveAdmin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const [{ price, minutes }, calls] = await Promise.all([callSettings(), recentCalls().catch(() => [])]);
+  return (
+    <>
+      <H1 sub="The AI clinician patients talk to. Set the price here and read the calls to check them.">Dr Pove</H1>
+      {typeof sp.err === "string" && <p role="alert" className="mb-3 rounded-lg bg-act-bg px-3 py-2 text-sm font-semibold text-act-text">{sp.err}</p>}
+      {sp.saved === "1" && <p className="mb-3 rounded-lg bg-good-bg px-3 py-2 text-sm font-semibold text-good-text">Saved.</p>}
+      <p className="mb-4 rounded-lg bg-check-bg px-3 py-2 text-sm text-check-text"><b>Before charging real patients:</b> have a licensed Nigerian doctor read some calls and the rules Dr Pove follows, and a lawyer check the wording patients see.</p>
+      <Card className="mb-5">
+        <h2 className="mb-3 text-base font-semibold">Price and length</h2>
+        <form action={saveCallSettingsAction} className="flex flex-wrap items-end gap-3">
+          <label className="text-sm font-semibold">Price per call (₦). 0 makes calls free.<input name="price" inputMode="numeric" defaultValue={price} className={`${aInput} mt-1`} /></label>
+          <label className="text-sm font-semibold">Minutes per call<input name="minutes" inputMode="numeric" defaultValue={minutes} className={`${aInput} mt-1 !w-28`} /></label>
+          <SubmitButton className={aBtn}>Save</SubmitButton>
+        </form>
+      </Card>
+      <Card>
+        <h2 className="mb-3 text-base font-semibold">Recent calls ({calls.length})</h2>
+        <ul className="divide-y divide-line">
+          {calls.map((c) => (
+            <li key={c.id} className="py-3">
+              <details>
+                <summary className="flex cursor-pointer flex-wrap items-center gap-2">
+                  <b className="min-w-0 flex-1 truncate">{c.summary?.headline || "No summary"}</b>
+                  {c.urgent && <Badge tone="warn">Emergency flagged</Badge>}
+                  {c.see_doctor && <Badge tone={c.see_doctor === "not_needed" ? "good" : "warn"}>{SEE_DOCTOR[c.see_doctor].label.split(":")[0]}</Badge>}
+                  <span className="text-xs text-muted">{c.email} · {when.format(new Date(c.created_at))}</span>
+                </summary>
+                <ol className="mt-2 flex flex-col gap-1.5 text-sm">
+                  {c.transcript.map((t, i) => <li key={i}><b>{t.role === "user" ? "Patient" : "Dr Pove"}:</b> {t.text}</li>)}
+                </ol>
+                {c.summary && <p className="mt-2 rounded bg-surface-2 p-2 text-sm"><b>Summary says:</b> may fit {c.summary.may_be.join("; ") || "nothing stated"}. {c.summary.see_doctor_reason}</p>}
+              </details>
+            </li>
+          ))}
+          {!calls.length && <li className="py-3 text-sm text-muted">No calls yet.</li>}
+        </ul>
+      </Card>
+    </>
+  );
+}

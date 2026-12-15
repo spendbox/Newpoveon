@@ -1,4 +1,5 @@
 "use server";
+import { saveCallSettings } from "@/lib/pove-call/server";
 import { testEmail } from "@/lib/email";
 import { markPaidOut, setDoctorPercent } from "@/lib/doctors/card";
 import { revalidatePath } from "next/cache";
@@ -450,4 +451,12 @@ export async function testEmailAction(f: FormData) {
   const to = str(f, "to", 120).trim().toLowerCase();
   const msg = /\S+@\S+\.\S+/.test(to) ? await testEmail(to) : "Please enter a valid email.";
   redirect(`/admin/doctors?mail=${encodeURIComponent(msg)}`);
+}
+
+export async function saveCallSettingsAction(f: FormData) {
+  await requireAdmin();
+  let err = "";
+  try { await saveCallSettings(Number(str(f, "price", 8)), Number(str(f, "minutes", 3))); } catch (e) { err = (e as Error).message; }
+  revalidatePath("/admin/dr-pove");
+  redirect(`/admin/dr-pove?${err ? `err=${encodeURIComponent(err)}` : "saved=1"}`);
 }

@@ -100,7 +100,6 @@ function Person({ look, x = 0, y = 0, scale = 1, flip = false }: { look: Look; x
       <g clipPath={`url(#h${id})`}>
         <polygon points="20,20 50,20 46,60 40,82 20,82" fill={l.dark} opacity=".34" />
         <polygon points="50,58 56,68 47,70" fill={l.dark} opacity=".4" />
-        <polygon points="56,40 74,44 74,60 60,56" fill="#fff" opacity=".1" />
         <polygon points="30,62 44,70 50,80 30,80" fill={l.dark} opacity=".18" />
         {l.beard && <path d="M27 54 C28 76 38 84 50 84 C62 84 72 76 73 54 C68 66 60 70 50 70 C40 70 32 66 27 54Z" fill={l.hair} opacity=".92" />}
       </g>
@@ -235,3 +234,12 @@ export function SceneEmergency() {
 }
 
 export const SCENES = [SceneMeet, SceneShare, SceneNote, SceneControl, SceneEmergency];
+
+/** Dr Pove's face for the call screen: head and shoulders. */
+export function DrPoveBust({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="-6 6 112 104" role="img" aria-label="Dr Pove" className={className}>
+      <Person look={{ ...DR, glasses: false }} />
+    </svg>
+  );
+}

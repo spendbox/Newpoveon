@@ -1,0 +1,79 @@
+export const dynamic = "force-dynamic";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { DrPoveBust } from "@/components/doctor-scenes";
+import { SubmitButton } from "@/components/buttons";
+import { Icon } from "@/components/icons";
+import { aiConfigured, callSettings, callsOf } from "@/lib/pove-call/server";
+import { SEE_DOCTOR } from "@/lib/pove-call/util";
+import { supabaseConfigured } from "@/lib/supabase/server";
+import { getUser } from "../data";
+import { startCallAction } from "./actions";
+
+export const metadata: Metadata = { title: "Talk to Dr Pove", robots: { index: false } };
+const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+export default async function DrPovePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (!supabaseConfigured()) redirect("/account");
+  const sp = await searchParams;
+  const user = await getUser();
+  const [{ price, minutes }, calls] = await Promise.all([callSettings(), callsOf(user.id).catch(() => [])]);
+  const on = aiConfigured();
+  return (
+    <div className="max-w-3xl">
+      <section className="overflow-hidden rounded-[var(--radius-xl)] bg-[linear-gradient(135deg,#1d2a4d_0%,#24396b_60%,#136f58_130%)] p-6 text-white">
+        <div className="flex items-center gap-4">
+          <span className="h-[92px] w-[92px] shrink-0 overflow-hidden rounded-full bg-[#dfe6f3]"><DrPoveBust className="h-full w-full" /></span>
+          <div>
+            <p className="text-[13px] font-semibold tracking-wide text-white/70 uppercase">Talk to</p>
+            <h1 className="font-display text-[30px] leading-tight font-bold">Dr Pove</h1>
+            <p className="text-[15px] text-white/85">Your AI clinician, any time of day</p>
+          </div>
+        </div>
+        <ul className="mt-5 flex flex-col gap-2 text-[15px]">
+          {["You talk. Dr Pove asks the right questions, like a clinic nurse would.", "You get clear guidance, and are told if you should see a real doctor and how soon.", "You keep a written summary you can show your doctor."].map((t) => (
+            <li key={t} className="flex items-start gap-2"><Icon name="check" size={18} strokeWidth={2.5} className="mt-0.5 shrink-0" />{t}</li>
+          ))}
+        </ul>
+      </section>
+
+      {typeof sp.err === "string" && <p role="alert" className="mt-4 rounded-[var(--radius-md)] bg-act-bg px-4 py-3 font-semibold text-act-text">{sp.err}</p>}
+
+      <section className="mt-5 rounded-[var(--radius-xl)] border border-line bg-surface p-5" aria-labelledby="start">
+        <h2 id="start" className="text-xl font-semibold">{price === 0 ? "Start a free call" : `A call costs ₦${price.toLocaleString("en-NG")}`}</h2>
+        <p className="mt-1 text-[14.5px] text-muted">Up to {minutes} minutes. You can talk or type. Find a quiet place.</p>
+        <div className="mt-3 rounded-[var(--radius-md)] bg-surface-2 p-4 text-[14.5px] text-muted">
+          <p><b className="text-ink">Please understand:</b></p>
+          <ul className="mt-1 list-disc pl-5">
+            <li>Dr Pove is an AI. It is not a human doctor and cannot examine you.</li>
+            <li>It gives guidance, not a diagnosis. It never tells you to start, stop or change a medicine.</li>
+            <li>In an emergency (chest pain, trouble breathing, fainting, stroke signs, heavy bleeding), don&apos;t call Dr Pove. Call 112 or go to the nearest hospital.</li>
+            <li>Your call is saved as text. Our team may read it to check quality.</li>
+          </ul>
+        </div>
+        <form action={startCallAction} className="mt-4 flex flex-col gap-3">
+          <label className="flex cursor-pointer items-start gap-3 text-[15px] leading-snug"><input type="checkbox" name="agree" className="mt-0.5 h-5 w-5 shrink-0" /><span>I understand Dr Pove is an AI and is not for emergencies.</span></label>
+          <SubmitButton disabled={!on} className="flex min-h-[56px] items-center justify-center gap-2 rounded-full bg-ink px-6 text-[17px] font-semibold text-white disabled:opacity-50"><Icon name="phone" size={20} strokeWidth={2.2} />{price === 0 ? "Start the call" : `Pay ₦${price.toLocaleString("en-NG")} and call`}</SubmitButton>
+          {!on && <p className="text-[13.5px] text-muted">Dr Pove isn&apos;t switched on yet. Please check back soon.</p>}
+        </form>
+      </section>
+
+      {calls.length > 0 && (
+        <section className="mt-6" aria-labelledby="past">
+          <h2 id="past" className="mb-2 text-lg font-semibold">Your past calls</h2>
+          <ul className="flex flex-col gap-2">
+            {calls.map((c) => (
+              <li key={c.id}>
+                <Link href={`/account/dr-pove/${c.id}`} className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-line bg-surface p-4 hover:shadow-[var(--shadow-md)]">
+                  <span className="min-w-0 flex-1"><b className="block truncate">{c.summary?.headline || (c.status === "ended" ? "Call" : c.status === "paid" ? "Paid, not started" : "In progress")}</b><span className="text-[13px] text-muted">{when.format(new Date(c.created_at))}{c.see_doctor ? ` · ${SEE_DOCTOR[c.see_doctor].label.split(":")[0]}` : ""}</span></span>
+                  <Icon name="arrowRight" size={16} strokeWidth={2} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
