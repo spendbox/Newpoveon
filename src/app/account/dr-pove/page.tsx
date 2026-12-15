@@ -33,7 +33,7 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
           </div>
         </div>
         <ul className="mt-5 flex flex-col gap-2 text-[15px]">
-          {["You talk. Dr Pove asks the right questions, like a clinic nurse would.", "Dr Pove already knows your health check, and what you talked about before, so you can ask about your results too.", "You get clear guidance, and are told if you should see a real doctor and how soon.", "You keep a written summary you can show your doctor."].map((t) => (
+          {["You talk. Dr Pove asks the right questions, like an experienced medic would.", "Dr Pove already knows your health check, and what you talked about before, so you can ask about your results too.", "You get clear guidance, and are told if you should see a real doctor and how soon.", "You keep a written summary you can show your doctor."].map((t) => (
             <li key={t} className="flex items-start gap-2"><Icon name="check" size={18} strokeWidth={2.5} className="mt-0.5 shrink-0" />{t}</li>
           ))}
         </ul>
@@ -75,7 +75,7 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[13px] text-muted">Deleting a call removes what was said and its summary. Items it added to your checklist stay until you tick them off.</p>
+          <p className="mt-2 text-[13px] text-muted">Deleting a call wipes everything tied to it: what was said, the summary, the checklist items and everyday cards it added, and what Dr Pove learned from it. Changes you agreed to your health check answers stay; you can change those in the check.</p>
           {calls.some((c) => c.status === "ended") && <div className="mt-2"><DeleteCall id="all" label="all past calls" /></div>}
         </section>
       )}

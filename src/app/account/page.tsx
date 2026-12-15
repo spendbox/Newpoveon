@@ -26,6 +26,7 @@ import { FamilySwitcher, type HomeFamily } from "./families-home";
 import { loadWeek } from "@/lib/checklist-server";
 import type { FamilyIn } from "@/lib/checklist";
 import { WeekChecklist } from "./week-checklist";
+import { EverydayCards } from "./everyday-cards";
 
 export const metadata: Metadata = { title: "My dashboard", robots: { index: false } };
 
@@ -104,18 +105,23 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     const top = plan.find((x) => x.tone === "act") ?? plan.find((x) => x.tone === "check");
     return top ? [{ key: `${m.id}:${top.id}`, title: top.title, note: top.detail, href: top.href ?? href, person: m.name }] : [];
   });
-  const { week, cards } = await loadWeek(user.id, { history: history as unknown as Parameters<typeof loadWeek>[1]["history"], family: familyItems });
-  const checklist = <div className="mt-4"><WeekChecklist week={week} cards={cards} userKey={user.id} /></div>;
+  const { week, everyday } = await loadWeek(user.id, { history: history as unknown as Parameters<typeof loadWeek>[1]["history"], family: familyItems });
   const latestResults = latest?.results as Results | undefined;
 
-  // Home: talk to Dr Pove, your health at a glance, and one checklist for the week.
+  // Home: talk to Dr Pove, your health at a glance, your everyday cards, and one checklist for the
+  // week. On a phone it's one column; on a wide screen the checklist sits on the right.
   return (
     <>
       <Greeting sub={!latest && family.length ? "Tap a person to see their plan" : undefined} />
       {switcher}
-      <PoveCallCard />
-      {latestResults?.cards?.length ? <HealthRing cards={latestResults.cards} /> : <NoChecksYet />}
-      {checklist}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-5">
+        <div className="min-w-0">
+          <PoveCallCard />
+          {latestResults?.cards?.length ? <HealthRing cards={latestResults.cards} /> : <NoChecksYet />}
+          <EverydayCards cards={everyday} />
+        </div>
+        <div className="mt-4 min-w-0 lg:sticky lg:top-6 lg:mt-0"><WeekChecklist week={week} /></div>
+      </div>
     </>
   );
 }

@@ -2,17 +2,14 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { Icon, type IconName } from "@/components/icons";
-import { DailyCard, KIND_LOOK, type CardView } from "@/components/daily-card";
 import { toolBySlug } from "@/lib/tools/registry";
-import { KIND_LABEL } from "@/lib/cards/types";
 import { activeDays, markActive, streak } from "@/lib/activity";
 import type { ChecklistItem, ItemKind, Week } from "@/lib/checklist";
-import { load, save, type Store } from "./plan/daily-cards";
 import { markTestAction, toggleTaskAction } from "./checklist-actions";
 
 /**
- * The one checklist on Home, for the whole week. Tap a date to see that day. Dr Pove's plan,
- * daily cards, check-ins when they're due, tests and family to-dos all live here.
+ * The one checklist on Home, for the whole week: things to do once. Tap a date to see that day.
+ * Everyday advice isn't here: it lives in the Everyday cards, which are read, not ticked.
  */
 const LOOK: Record<Exclude<ItemKind, "card">, { icon: IconName; label: string }> = {
   pove: { icon: "stethoscope", label: "From Dr Pove" },
@@ -26,42 +23,26 @@ const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const dayNum = (d: string) => Number(d.slice(8, 10));
 const longDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
-export function WeekChecklist({ week, cards, userKey }: { week: Week; cards: Record<string, CardView[]>; userKey: string }) {
+export function WeekChecklist({ week }: { week: Week }) {
   const { today } = week;
   const [sel, setSel] = useState(today);
-  const [store, setStore] = useState<Store>({ done: {} });
   const [days, setDays] = useState<string[]>([]);
   /** Ticks made here before the page reloads: key → on/off. */
   const [local, setLocal] = useState<Record<string, boolean>>({});
-  const [open, setOpen] = useState<CardView | null>(null);
   const [showWeek, setShowWeek] = useState(false);
   const [, start] = useTransition();
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- read this phone's card ticks and active days after mount
-  useEffect(() => { setStore(load(userKey)); markActive(today); setDays(activeDays()); }, [userKey, today]);
-  useEffect(() => {
-    if (!open) return;
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
-    document.addEventListener("keydown", esc);
-    document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
-  }, [open]);
-
-  const isDone = (it: ChecklistItem, day: string) => it.key in local ? local[it.key] : it.act === "card" ? (store.done[day] ?? []).includes(it.cardId!) : it.done;
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- read this phone's active days after mount
+  useEffect(() => { markActive(today); setDays(activeDays()); }, [today]);
+  const isDone = (it: ChecklistItem) => it.key in local ? local[it.key] : it.done;
   const dayItems = useMemo(() => Object.fromEntries(week.days.map((d) => [d.day, d.items])), [week]);
   const items = dayItems[sel] ?? [];
-  const count = items.filter((it) => isDone(it, sel)).length;
+  const count = items.filter((it) => isDone(it)).length;
   const future = sel > today;
   const run = streak(days, today);
 
   function tick(it: ChecklistItem, day: string) {
     if (day > today) return;
-    const on = !isDone(it, day);
-    if (it.act === "card") {
-      const list = store.done[day] ?? [];
-      const next = { done: { ...store.done, [day]: on ? [...list, it.cardId!] : list.filter((x) => x !== it.cardId) } };
-      setStore(next); save(userKey, next);
-      return;
-    }
+    const on = !isDone(it);
     setLocal((m) => ({ ...m, [it.key]: on }));
     start(async () => {
       const ok = it.act === "test" ? await markTestAction(it.ref!, it.title, on).catch(() => false) : await toggleTaskAction(it.taskId!, day, on).catch(() => false);
@@ -79,9 +60,9 @@ export function WeekChecklist({ week, cards, userKey }: { week: Week; cards: Rec
         </Link>
       );
     }
-    const on = isDone(it, day);
-    const look = it.kind === "card" ? { icon: KIND_LOOK[it.cardKind as keyof typeof KIND_LOOK]?.icon ?? "leaf", label: KIND_LABEL[it.cardKind as keyof typeof KIND_LABEL] ?? "Card" } : LOOK[it.kind];
-    const canTick = (it.act === "task" || it.act === "test" || it.act === "card") && day <= today;
+    const on = isDone(it);
+    const look = it.kind === "card" ? { icon: "leaf" as IconName, label: "Card" } : LOOK[it.kind];
+    const canTick = (it.act === "task" || it.act === "test") && day <= today;
     const circle = (
       <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${on ? "border-[#FFD166] bg-[#FFD166] text-[#161B22]" : it.urgent ? "border-[#ff8a7a]" : "border-white/40"}`}>
         {on && <Icon name="check" size={16} strokeWidth={3.2} />}
@@ -98,14 +79,6 @@ export function WeekChecklist({ week, cards, userKey }: { week: Week; cards: Rec
       </span>
     );
     const box = `flex w-full items-center gap-3 rounded-2xl p-3.5 text-left transition-colors ${on ? "bg-white/5" : "bg-white/10 hover:bg-white/15"}`;
-    if (it.act === "card") {
-      const card = (cards[day] ?? []).find((c) => c.id === it.cardId);
-      return (
-        <button type="button" onClick={() => card ? setOpen(card) : tick(it, day)} aria-haspopup="dialog" aria-label={`${it.title}${on ? ", done" : ""}. Open to see how`} className={box}>
-          {circle}{text}<Icon name="arrowRight" size={18} strokeWidth={2.2} className="shrink-0 text-white/50" />
-        </button>
-      );
-    }
     if (it.act === "link") {
       return <Link href={it.href ?? "/account"} className={box}>{circle}{text}<Icon name="arrowRight" size={18} strokeWidth={2.2} className="shrink-0 text-white/50" /></Link>;
     }
@@ -119,28 +92,10 @@ export function WeekChecklist({ week, cards, userKey }: { week: Week; cards: Rec
     );
   };
 
-  /** An "every day" item: one small line, so the daily habits don't crowd the list. */
-  const chip = (it: ChecklistItem, day: string) => {
-    const on = isDone(it, day);
-    const canTick = day <= today;
-    const ring = <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-[#FFD166] bg-[#FFD166] text-[#161B22]" : "border-white/40"}`}>{on && <Icon name="check" size={13} strokeWidth={3.4} />}</span>;
-    return (
-      <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl px-2.5 py-1.5 hover:bg-white/5">
-        <button type="button" onClick={() => tick(it, day)} disabled={!canTick} aria-label={on ? `Mark "${it.title}" as not done` : `Mark "${it.title}" as done`} className="-m-1.5 p-1.5 disabled:opacity-50">{ring}</button>
-        {it.href
-          ? <Link href={it.href} className={`min-w-0 flex-1 text-[15px] leading-snug font-semibold ${on ? "text-white/45 line-through" : ""}`}>{it.title}{it.tool && !on ? <span className="ml-1.5 text-[12px] font-semibold text-[#FFD166]">Open</span> : null}</Link>
-          : <button type="button" onClick={() => tick(it, day)} disabled={!canTick} className={`min-w-0 flex-1 text-left text-[15px] leading-snug font-semibold ${on ? "text-white/45 line-through" : ""}`}>{it.title}</button>}
-        {it.person && <span className="shrink-0 text-[12px] text-white/50">{it.person}</span>}
-      </div>
-    );
-  };
-
-  const daily = items.filter((it) => it.daily);
-  const todo = items.filter((it) => !it.daily && !isDone(it, sel));
-  const doneToday = items.filter((it) => isDone(it, sel));
-  const dailyLeft = daily.filter((it) => !isDone(it, sel));
-  const weekTodo = week.week.filter((it) => !isDone(it, today));
-  const weekDone = week.week.filter((it) => isDone(it, today));
+  const todo = items.filter((it) => !isDone(it));
+  const doneToday = items.filter((it) => isDone(it));
+  const weekTodo = week.week.filter((it) => !isDone(it));
+  const weekDone = week.week.filter((it) => isDone(it));
   const weekShown = showWeek ? weekTodo : weekTodo.slice(0, 3);
   const weekLeft = weekTodo.length;
 
@@ -161,7 +116,7 @@ export function WeekChecklist({ week, cards, userKey }: { week: Week; cards: Rec
       {/* The week: tap a date to see that day. */}
       <div role="tablist" aria-label="Days this week" className="mt-4 grid grid-cols-7 gap-1">
         {week.days.map(({ day, items: its }, i) => {
-          const all = its.length > 0 && its.every((it) => isDone(it, day));
+          const all = its.length > 0 && its.every((it) => isDone(it));
           const some = its.length > 0;
           const active = day === sel;
           return (
@@ -182,31 +137,16 @@ export function WeekChecklist({ week, cards, userKey }: { week: Week; cards: Rec
         </div>
       )}
 
-      {dailyLeft.length > 0 && (
-        <div className="mt-4 rounded-2xl bg-white/[0.06] p-1.5">
-          <p className="flex items-center justify-between px-2.5 pt-1.5 pb-0.5 text-[12px] font-bold tracking-[0.06em] text-white/60 uppercase">
-            <span className="flex items-center gap-1.5"><Icon name="refresh" size={12} strokeWidth={2.6} />Every day</span>
-            <span className="tracking-normal normal-case">{daily.filter((it) => isDone(it, sel)).length} of {daily.length}</span>
-          </p>
-          {dailyLeft.map((it) => <div key={it.key}>{chip(it, sel)}</div>)}
-          {dailyLeft.some((it) => it.why) && (
-            <details className="group px-2.5 pb-1.5">
-              <summary className="cursor-pointer list-none text-[12.5px] font-semibold text-white/55 hover:text-white/80">Why these? <span className="group-open:hidden">Show</span><span className="hidden group-open:inline">Hide</span></summary>
-              <ul className="mt-1 flex flex-col gap-1 text-[13px] leading-snug text-white/65">{dailyLeft.filter((it) => it.why).map((it) => <li key={it.key}><b className="font-semibold text-white/80">{it.title}:</b> {it.why}</li>)}</ul>
-            </details>
-          )}
-        </div>
-      )}
       {todo.length > 0 && <ul className="mt-3 flex flex-col gap-2">{todo.map((it) => <li key={it.key}>{row(it, sel)}</li>)}</ul>}
-      {!items.length && <p className="mt-4 rounded-2xl bg-white/5 p-4 text-[14.5px] text-white/65">{future ? "Things for this day show up here as they come: your plan, check-ins and cards." : "Nothing was on your list this day."}</p>}
-      {items.length > 0 && !todo.length && daily.every((it) => isDone(it, sel)) && <p className="mt-3 rounded-2xl bg-white/5 p-4 text-[14.5px] text-white/70">{sel === today ? "Everything for today is done. Well done." : "All done for this day."}</p>}
+      {!items.length && <p className="mt-4 rounded-2xl bg-white/5 p-4 text-[14.5px] text-white/65">{future ? "Things for this day show up here as they come: your plan, check-ins and tests." : "Nothing was on your list this day."}</p>}
+      {items.length > 0 && !todo.length && <p className="mt-3 rounded-2xl bg-white/5 p-4 text-[14.5px] text-white/70">{sel === today ? "Everything for today is done. Well done." : "All done for this day."}</p>}
       {future && items.length > 0 && <p className="mt-2 text-[12.5px] text-white/50">You can tick these off on the day.</p>}
       {doneToday.length > 0 && (
         <details className="group mt-3">
           <summary className="flex min-h-[40px] cursor-pointer list-none items-center gap-1.5 text-[14px] font-semibold text-white/60 hover:text-white/85">
             <Icon name="check" size={15} strokeWidth={2.6} className="text-[#FFD166]" />Done ({doneToday.length})<Icon name="arrowRight" size={14} strokeWidth={2.4} className="rotate-90 transition group-open:-rotate-90" />
           </summary>
-          <ul className="mt-1 flex flex-col gap-1">{doneToday.map((it) => <li key={it.key}>{it.daily ? chip(it, sel) : row(it, sel)}</li>)}</ul>
+          <ul className="mt-1 flex flex-col gap-1">{doneToday.map((it) => <li key={it.key}>{row(it, sel)}</li>)}</ul>
         </details>
       )}
 
@@ -233,31 +173,6 @@ export function WeekChecklist({ week, cards, userKey }: { week: Week; cards: Rec
         </div>
       )}
 
-      {open && (() => {
-        const it = items.find((x) => x.cardId === open.id);
-        const on = it ? isDone(it, sel) : false;
-        return (
-          <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={open.title}>
-            <button type="button" className="absolute inset-0 bg-[#161B22]/60" onClick={() => setOpen(null)} aria-label="Close" />
-            <div className="relative max-h-[92dvh] w-full max-w-[420px] overflow-y-auto p-3 sm:p-0">
-              <div className="mb-2 flex justify-end">
-                <button type="button" onClick={() => setOpen(null)} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#161B22] shadow-md"><Icon name="close" size={18} strokeWidth={2.4} /></button>
-              </div>
-              <DailyCard card={open} footer={
-                <div className="flex flex-col gap-2">
-                  {sel <= today && it && (
-                    <button type="button" onClick={() => { tick(it, sel); setOpen(null); }}
-                      className={`flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold whitespace-nowrap ${on ? "bg-black/10" : "bg-[#161B22] text-white"}`}>
-                      <Icon name={on ? "close" : "check"} size={18} strokeWidth={3} /> {on ? "Not done yet" : "Mark as done"}
-                    </button>
-                  )}
-                  <button type="button" onClick={() => setOpen(null)} className="h-11 text-[15px] font-semibold whitespace-nowrap opacity-75">{sel > today ? "Close" : "Maybe later"}</button>
-                </div>
-              } />
-            </div>
-          </div>
-        );
-      })()}
     </section>
   );
 }

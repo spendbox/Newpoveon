@@ -4,7 +4,7 @@ import { cardsFor } from "@/lib/cards/view";
 import { liveLibrary } from "@/lib/cards/overrides";
 import { profileFrom } from "@/lib/cards/pick";
 import { CHECKINS, checkinStatus, type HistoryRow } from "@/lib/checkins";
-import { buildWeek, lagosDate, toolOf, weekDays, type FamilyIn, type Week } from "@/lib/checklist";
+import { buildWeek, everydayCards, lagosDate, toolOf, weekDays, type EverydayCard, type FamilyIn, type Week } from "@/lib/checklist";
 import { lagosDay } from "@/lib/plan/engine";
 import type { Answers } from "@/lib/questions";
 import { goalTopics, respectKeeps } from "@/lib/rules";
@@ -24,7 +24,7 @@ export async function hasTalkedToPove(userId: string): Promise<boolean> {
 export async function loadWeek(userId: string, opts: {
   history: (HistoryRow & { answers: Answers; results: Results })[];
   family: FamilyIn[];
-}): Promise<{ week: Week; cards: Record<string, CardView[]> }> {
+}): Promise<{ week: Week; cards: Record<string, CardView[]>; everyday: EverydayCard[] }> {
   const today = lagosDay();
   const days = weekDays(today);
   const hasTalked = await hasTalkedToPove(userId).catch(() => false);
@@ -66,6 +66,15 @@ export async function loadWeek(userId: string, opts: {
     const focus = goalTopics(prefs?.goals);
     for (const d of days) cards[d] = cardsFor(answers, r, userId, d, library, focus).today;
   }
-  const cardsByDay = Object.fromEntries(Object.entries(cards).map(([d, cs]) => [d, cs.map((c) => ({ id: c.id, title: c.title, kind: c.kind, why: c.reason ?? c.why }))]));
-  return { week: buildWeek({ today, days, tasks, checkins, tests, family: opts.family, hasTalked, cardsByDay, toolDays }), cards };
+  // Everyday cards: Dr Pove's everyday advice, then today's daily cards. Older advice that only says
+  // "watch for warning signs" gets the signs from that call's summary.
+  const oldWarn = tasks.filter((t) => t.repeat === "daily" && !t.body && t.call_id && /warning|sign|watch for/i.test(t.title)).map((t) => t.call_id!);
+  const warning: Record<string, string[]> = {};
+  if (oldWarn.length) {
+    const { data } = await supabaseAdmin().from("dr_pove_calls").select("id, summary").in("id", [...new Set(oldWarn)]).eq("user_id", userId).then((r) => r, () => ({ data: null }));
+    for (const c of (data ?? []) as { id: string; summary: { warning_signs?: string[] } | null }[]) warning[c.id] = Array.isArray(c.summary?.warning_signs) ? c.summary!.warning_signs! : [];
+  }
+  const library: EverydayCard[] = (cards[today] ?? []).map((c) => ({ ...c, from: "library" as const }));
+  const everyday = hasTalked ? everydayCards(tasks, today, library, warning) : [];
+  return { week: buildWeek({ today, days, tasks, checkins, tests, family: opts.family, hasTalked, cardsByDay: {}, toolDays }), cards, everyday };
 }

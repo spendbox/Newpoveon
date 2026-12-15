@@ -1,3 +1,5 @@
+import type { Topic } from "@/lib/cards/types";
+
 /**
  * The one checklist on Home, worked out for a whole week (pure, so it can be tested).
  *
@@ -41,6 +43,8 @@ export interface Week { today: string; days: { day: string; items: ChecklistItem
 export interface TaskRow {
   id: string; source: "call" | "request" | "test"; ref: string | null; title: string; detail: string | null; href: string | null; person: string | null;
   repeat: "once" | "daily" | "week"; start_day: string; end_day: string; done_at: string | null; done_days: string[] | null; call_id: string | null;
+  /** What exactly to do, for Dr Pove's everyday cards (after SQL 37). */
+  body?: string | null;
 }
 export interface CheckinIn { id: string; title: string; minutes: number; due: boolean; dueIn: number; last: string | null }
 export interface TestIn { id: string; title: string; detail: string; urgent?: boolean }
@@ -67,6 +71,65 @@ export const CHECKIN_WHY: Record<string, string> = {
   weight: "Small changes in weight and waist move your heart and sugar risk.",
   mood: "Low mood and worry are easier to help when they're caught early.",
 };
+/**
+ * Two items that say the same thing get the same key, so nothing shows twice. Anything about calling
+ * 112 or going to hospital is one item, however it's worded.
+ */
+export function sameKey(title: string): string {
+  const t = title.toLowerCase();
+  // Everything about when to get help fast is one thing: one card, never repeated.
+  if (/\b112\b|hospital now|emergency|warning sign|danger sign|watch for|get help fast/.test(t)) return "emergency";
+  return t.replace(/[^a-z0-9 ]+/g, " ").replace(/\b(your|the|a|an|to|for|and|of|every|each|day|daily)\b/g, " ").replace(/\s+/g, " ").trim();
+}
+
+const HELP_TITLE = "When to get help fast";
+
+/** A card for the "Everyday cards" box: the daily cards, plus Dr Pove's everyday advice from a call. */
+export interface EverydayCard {
+  id: string; kind: "habit" | "swap" | "win" | "fact" | "challenge" | "check"; topic: Topic;
+  title: string; body: string; why: string; reason: string | null;
+  from: "pove" | "library"; tool?: string; person?: string; until?: string;
+}
+
+/**
+ * Today's everyday cards: Dr Pove's daily advice first (with what exactly to do), then the daily
+ * cards picked from their check. Duplicates are dropped. Exported for tests.
+ */
+export function everydayCards(tasks: TaskRow[], today: string, library: EverydayCard[], warning: Record<string, string[]> = {}): EverydayCard[] {
+  const out: EverydayCard[] = [];
+  const seen = new Set<string>();
+  for (const t of tasks) {
+    if (t.repeat !== "daily" || today < t.start_day || today > t.end_day) continue;
+    const k = sameKey(t.title);
+    const signs = t.call_id && /warning|sign|watch for/i.test(t.title) ? warning[t.call_id] ?? [] : [];
+    const body = t.body?.trim() || (signs.length ? `Go to hospital or call 112 straight away if you notice: ${signs.join("; ")}.` : t.detail?.trim() || t.title);
+    if (seen.has(k)) {
+      // A second "when to get help" line: add it to the one card instead of a new card.
+      const kept = out.find((c) => c.from === "pove" && sameKey(c.title) === k);
+      const extra = body.replace(/\.?$/, ".");
+      if (kept && k === "emergency" && !kept.body.toLowerCase().includes(extra.toLowerCase().slice(0, 30))) { kept.body = `${kept.body} ${extra}`; kept.title = HELP_TITLE; }
+      continue;
+    }
+    seen.add(k);
+    out.push({
+      id: `pove-${t.id}`, kind: k === "emergency" || signs.length ? "check" : "habit", topic: "daily", title: t.title, body,
+      why: t.detail?.trim() && t.detail.trim() !== body ? t.detail.trim() : "Dr Pove added this after your call, for the days you're getting better.",
+      reason: null, from: "pove", tool: toolOf(t.href), person: t.person ?? undefined, until: t.end_day,
+    });
+  }
+  // A one-off "call 112 if…" from a call folds into the same card, so it's said once.
+  const help = out.find((c) => c.from === "pove" && sameKey(c.title) === "emergency");
+  if (help) {
+    for (const t of tasks) {
+      if (t.repeat === "daily" || t.done_at || today < t.start_day || today > plusDays(t.end_day, CARRY_DAYS) || sameKey(t.title) !== "emergency") continue;
+      const extra = (t.body?.trim() || t.title).replace(/\.?$/, ".");
+      if (!help.body.toLowerCase().includes(extra.toLowerCase().slice(0, 30))) { help.body = `${help.body} ${extra}`; help.title = HELP_TITLE; }
+    }
+  }
+  for (const c of library) { const k = sameKey(c.title); if (!seen.has(k)) { seen.add(k); out.push(c); } }
+  return out;
+}
+
 /** The app's own tools an item can open, by link. Exported for tests. */
 export const toolOf = (href: string | null | undefined) => href?.match(/^\/tools\/([a-z-]+)/)?.[1];
 
@@ -88,6 +151,17 @@ function taskItem(t: TaskRow, day: string, done: boolean): ChecklistItem {
   };
 }
 
+/** Keep the first of any items that say the same thing (a done one wins, so ticks aren't lost). */
+function unique(items: ChecklistItem[]): ChecklistItem[] {
+  const byKey = new Map<string, ChecklistItem>();
+  for (const it of items) {
+    const k = sameKey(it.title);
+    const had = byKey.get(k);
+    if (!had || (it.done && !had.done)) byKey.set(k, it);
+  }
+  return items.filter((it) => byKey.get(sameKey(it.title)) === it);
+}
+
 export function buildWeek(x: ChecklistInput): Week {
   const { today } = x;
   // Tests the person has ticked off (kept as tasks with the test's id in ref).
@@ -100,12 +174,12 @@ export function buildWeek(x: ChecklistInput): Week {
     if (!x.hasTalked && day === today) {
       items.push({ key: "start", kind: "start", act: "link", title: "Talk to Dr Pove to build your plan", why: "He reads your health check first, then puts your plan here.", href: "/account/dr-pove", done: false });
     }
+    // "When to get help" already on an everyday card that day isn't repeated on the checklist.
+    const helpCard = visible.some((t) => t.repeat === "daily" && day >= t.start_day && day <= t.end_day && sameKey(t.title) === "emergency");
     for (const t of visible) {
-      if (t.repeat === "week") continue;
-      if (t.repeat === "daily") {
-        if (day >= t.start_day && day <= t.end_day) items.push(taskItem(t, day, (t.done_days ?? []).includes(day) || usedTool(t, day)));
-        continue;
-      }
+      // "Every day" advice isn't a to-do: it's in the Everyday cards box.
+      if (t.repeat === "week" || t.repeat === "daily") continue;
+      if (helpCard && !t.done_at && sameKey(t.title) === "emergency") continue;
       const doneDay = t.done_at ? lagosDate(t.done_at) : null;
       if (doneDay) { if (doneDay === day) items.push(taskItem(t, day, true)); continue; }
       const carry = day === today && today > t.start_day && today <= plusDays(t.end_day, CARRY_DAYS);
@@ -119,16 +193,15 @@ export function buildWeek(x: ChecklistInput): Week {
       if (lastDay === day) items.push({ ...base, done: true });
       else if (dueDay === day && day >= today) items.push({ ...base, done: false });
     }
-    if (x.hasTalked) {
-      for (const c of x.cardsByDay[day] ?? []) items.push({ key: `card:${c.id}:${day}`, kind: "card", act: "card", title: c.title, cardId: c.id, cardKind: c.kind, why: c.why, done: false });
-    }
-    return { day, items };
+    return { day, items: unique(items) };
   });
 
   const week: ChecklistItem[] = [];
   const weekStart = x.days[0], weekEnd = x.days[x.days.length - 1];
+  const helpToday = visible.some((t) => t.repeat === "daily" && today >= t.start_day && today <= t.end_day && sameKey(t.title) === "emergency");
   for (const t of visible) {
     if (t.repeat !== "week") continue;
+    if (helpToday && !t.done_at && sameKey(t.title) === "emergency") continue;
     const doneDay = t.done_at ? lagosDate(t.done_at) : null;
     if (doneDay ? doneDay >= weekStart && doneDay <= weekEnd : t.start_day <= weekEnd) week.push(taskItem(t, today, !!doneDay));
   }
@@ -139,5 +212,7 @@ export function buildWeek(x: ChecklistInput): Week {
   for (const f of x.family) week.push({ key: `family:${f.key}`, kind: "family", act: "link", title: f.title, why: f.note, href: f.href, person: f.person, done: false });
   // Not done first; urgent tests at the very top.
   week.sort((a, b) => Number(a.done) - Number(b.done) || Number(!!b.urgent) - Number(!!a.urgent));
-  return { today, days, week };
+  // Nothing twice: not within the week list, and not again if it's already on today's list.
+  const todayKeys = new Set((days.find((d) => d.day === today)?.items ?? []).map((i) => sameKey(i.title)));
+  return { today, days, week: unique(week).filter((i) => !todayKeys.has(sameKey(i.title))) };
 }

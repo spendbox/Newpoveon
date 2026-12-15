@@ -1,6 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { lagosDate, plusDays, type TaskRow } from "@/lib/checklist";
+import { lagosDate, plusDays, sameKey, type TaskRow } from "@/lib/checklist";
 
 /**
  * Dr Pove's items on the Home checklist: his plan after a call, tests he suggested, things the
@@ -12,30 +12,62 @@ const COLS = "id, source, ref, title, detail, href, person, repeat, start_day, e
 const ID_OK = /^[0-9a-f-]{36}$/i;
 const DAY_OK = /^\d{4}-\d{2}-\d{2}$/;
 
-export type NewTask = { title: string; detail?: string | null; href?: string | null; person?: string | null; repeat: TaskRow["repeat"]; source: TaskRow["source"]; ref?: string | null };
+export type NewTask = { title: string; body?: string | null; detail?: string | null; href?: string | null; person?: string | null; repeat: TaskRow["repeat"]; source: TaskRow["source"]; ref?: string | null };
 
 /** Items still relevant around this week, plus every test the patient has ticked off. */
 export async function loadTasks(userId: string, today: string): Promise<TaskRow[]> {
   const since = plusDays(today, -21);
+  // With the details column (SQL 37) if it's there.
+  const probe = await db().from("pove_tasks").select("body").limit(1);
+  const cols = probe.error ? COLS : `${COLS}, body`;
   const [recent, tests] = await Promise.all([
-    db().from("pove_tasks").select(COLS).eq("user_id", userId).gte("end_day", since).order("created_at").limit(300),
-    db().from("pove_tasks").select(COLS).eq("user_id", userId).eq("source", "test").not("ref", "is", null).not("done_at", "is", null).limit(200),
+    db().from("pove_tasks").select(cols).eq("user_id", userId).gte("end_day", since).order("created_at").limit(300),
+    db().from("pove_tasks").select(cols).eq("user_id", userId).eq("source", "test").not("ref", "is", null).not("done_at", "is", null).limit(200),
   ]);
   if (recent.error) return [];
   const seen = new Set<string>();
-  return [...(recent.data ?? []), ...(tests.data ?? [])].filter((t) => (seen.has(t.id) ? false : (seen.add(t.id), true))) as TaskRow[];
+  return ([...(recent.data ?? []), ...(tests.data ?? [])] as unknown as TaskRow[]).filter((t) => (seen.has(t.id) ? false : (seen.add(t.id), true)));
 }
 
 /** Add items. Days: one-off items are for `start`; daily and weekly ones run until start + days - 1. */
 export async function addTasks(userId: string, callId: string | null, items: NewTask[], start: string, days: number): Promise<number> {
   const span = Math.min(14, Math.max(1, Math.round(days) || 7));
-  const rows = items.filter((t) => t.title?.trim()).slice(0, 20).map((t) => ({
+  // Never the same thing twice: skip anything already on their list and still running, or repeated here.
+  const open = await loadTasks(userId, start).catch(() => [] as TaskRow[]);
+  // "When to get help" from a new call is always kept (new illness, new warning signs); Home shows
+  // all of them as one card. Within one call there's only one: extra lines are folded into it.
+  const seen = new Set(open.filter((t) => !t.done_at && t.end_day >= start && !(t.source === "test" && t.ref)).map((t) => sameKey(t.title)).filter((k) => k !== "emergency"));
+  const fresh: NewTask[] = [];
+  for (const t of items) {
+    const k = sameKey(t.title ?? "");
+    if (!k) continue;
+    if (k === "emergency") {
+      const first = fresh.find((x) => sameKey(x.title) === "emergency");
+      if (first) {
+        const extra = (t.body?.trim() || t.title.trim()).replace(/\.?$/, ".");
+        first.body = `${(first.body?.trim() || first.title.trim()).replace(/\.?$/, ".")} ${extra}`;
+        if (t.repeat === "daily") first.repeat = "daily";
+        continue;
+      }
+      fresh.push({ ...t });
+      continue;
+    }
+    if (seen.has(k)) continue;
+    seen.add(k);
+    fresh.push(t);
+  }
+  const rows = fresh.slice(0, 20).map((t) => ({
     user_id: userId, call_id: callId, source: t.source, ref: t.ref ?? null,
-    title: t.title.trim().slice(0, 200), detail: t.detail?.trim().slice(0, 400) || null, href: safeHref(t.href), person: t.person?.trim().slice(0, 60) || null,
+    title: t.title.trim().slice(0, 200), ...(t.body?.trim() ? { body: t.body.trim().slice(0, 1200) } : {}), detail: t.detail?.trim().slice(0, 400) || null, href: safeHref(t.href), person: t.person?.trim().slice(0, 60) || null,
     repeat: t.repeat, start_day: start, end_day: t.repeat === "once" ? start : plusDays(start, span - 1),
   }));
   if (!rows.length) return 0;
-  const { error } = await db().from("pove_tasks").insert(rows);
+  let { error } = await db().from("pove_tasks").insert(rows);
+  // Before SQL 37 there's no body column: save without it.
+  if (error && /body/.test(error.message)) {
+    const plain = rows.map((r) => { const c: Record<string, unknown> = { ...r }; delete c.body; return c; });
+    ({ error } = await db().from("pove_tasks").insert(plain));
+  }
   if (error) { console.error("[pove tasks]", error.message); return 0; }
   return rows.length;
 }

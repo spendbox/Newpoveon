@@ -96,7 +96,7 @@ export async function confirmCallPayment(reference: string, _source: "webhook" |
 const SummarySchema = z.object({
   headline: z.string(), told_me: z.array(z.string()), may_be: z.array(z.string()), can_do: z.array(z.string()), warning_signs: z.array(z.string()), tests: z.array(z.string()),
   see_doctor: z.enum(["emergency", "soon", "routine", "not_needed"]), see_doctor_reason: z.string(), questions_for_doctor: z.array(z.string()),
-  plan: z.array(z.object({ task: z.string(), why: z.string(), when: z.enum(["today", "daily", "this_week"]), person: z.string(), tool: z.enum(PLAN_TOOLS) })), plan_days: z.number().int(),
+  plan: z.array(z.object({ task: z.string(), why: z.string(), how: z.string(), when: z.enum(["today", "daily", "this_week"]), person: z.string(), tool: z.enum(PLAN_TOOLS) })), plan_days: z.number().int(),
   requests: z.array(z.object({ title: z.string(), link: z.enum(APP_LINKS) })),
   suggested_tests: z.array(z.object({ name: z.string(), why: z.string() })),
   answer_updates: z.array(z.object({ question_id: z.string(), answer: z.string() })),
@@ -230,14 +230,24 @@ export const callSummary = (c: Call) => asSummary(c.summary);
  * the checklist stay, as they're the patient's own. Dr Pove's notes are written again without them.
  */
 export async function deleteCalls(userId: string, which: string[] | "all"): Promise<number> {
-  let q = db().from("dr_pove_calls").delete({ count: "exact" }).eq("user_id", userId).in("status", ["ended", "failed", "pending"]);
+  // Find the calls first, so everything they left behind goes with them.
+  let find = db().from("dr_pove_calls").select("id").eq("user_id", userId).in("status", ["ended", "failed", "pending"]);
   if (which !== "all") {
     const ids = which.filter((x) => ID_OK.test(x)).slice(0, 50);
     if (!ids.length) return 0;
-    q = q.in("id", ids);
+    find = find.in("id", ids);
   }
-  const { count, error } = await q;
+  const { data: found, error: findErr } = await find;
+  if (findErr) throw new Error("Couldn't delete. Please try again.");
+  const ids = (found ?? []).map((r) => (r as { id: string }).id);
+  if (!ids.length) return 0;
+  // The checklist items and everyday cards each call added.
+  const { error: taskErr } = await db().from("pove_tasks").delete().eq("user_id", userId).in("call_id", ids);
+  if (taskErr) throw new Error("Couldn't delete. Please try again.");
+  // The calls themselves: what was said and the summary.
+  const { count, error } = await db().from("dr_pove_calls").delete({ count: "exact" }).eq("user_id", userId).in("id", ids);
   if (error) throw new Error("Couldn't delete. Please try again.");
+  // What Dr Pove learned: wiped now, then rebuilt only from the calls that are left.
   await clearMemory(userId).catch(() => undefined);
   after(() => updateMemory(userId, { fresh: true }).then(() => undefined, () => undefined));
   return count ?? 0;
