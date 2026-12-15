@@ -4,12 +4,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { SubmitButton } from "@/components/buttons";
+import { confirmDoctorPayment, isDoctorReference } from "@/lib/doctors/card";
 import { markRead, messagesOf, patientLink } from "@/lib/doctors/server";
 import { KIND_LABEL } from "@/lib/doctors/util";
 import { supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 import { getUser } from "../../data";
 import { PageHead } from "../../panels";
-import { leaveAction, sendAction, shareAction } from "../actions";
+import { leaveAction, payAction, sendAction, shareAction } from "../actions";
 
 export const metadata: Metadata = { title: "My doctor", robots: { index: false } };
 const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -23,6 +24,8 @@ export default async function DoctorPage({ params, searchParams }: { params: Pro
   const link = await patientLink(user.id, id);
   if (!link) notFound();
   await markRead(link.id, false);
+  let paidNow = false;
+  if (typeof sp.paid === "string" && isDoctorReference(sp.paid)) paidNow = (await confirmDoctorPayment(sp.paid, "verify").catch(() => "pending")) === "paid";
   const [msgs, { count: checks }] = await Promise.all([
     messagesOf(link.id),
     supabaseAdmin().from("screenings").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("paid", true),
@@ -32,9 +35,10 @@ export default async function DoctorPage({ params, searchParams }: { params: Pro
   return (
     <div className="max-w-3xl">
       <Link href="/account" className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> Home</Link>
-      <PageHead eyebrow="My doctor" title={`Dr ${d.name}`} sub={[d.licence_no ? `Licence ${d.licence_no}` : null, d.consult_fee ? `Consultation fee ₦${d.consult_fee.toLocaleString("en-NG")}` : null].filter(Boolean).join(" · ") || undefined} />
+      <PageHead eyebrow="My doctor" title={`Dr ${d.name}`} sub={[d.specialty, d.clinic, d.licence_no ? `Licence ${d.licence_no}` : null, d.consult_fee ? `Consultation fee ₦${d.consult_fee.toLocaleString("en-NG")}` : null].filter(Boolean).join(" · ") || undefined} />
 
       {sp.urgent === "1" && <p role="alert" className="mb-4 rounded-[var(--radius-md)] bg-act-bg px-4 py-3 font-semibold text-act-text">Your message was sent and marked urgent. But please don&apos;t wait for a reply: if you are very unwell, call 112 or go to the nearest hospital now.</p>}
+      {paidNow && <p role="status" className="mb-4 rounded-[var(--radius-md)] bg-good-bg px-4 py-3 font-semibold text-good-text">Payment received. Dr {d.name} has your request and will reply here.</p>}
       {typeof sp.err === "string" && <p role="alert" className="mb-4 rounded-[var(--radius-md)] bg-act-bg px-4 py-3 text-[14px] font-semibold text-act-text">{sp.err}</p>}
 
       {(asked || !checks) && (
@@ -58,6 +62,18 @@ export default async function DoctorPage({ params, searchParams }: { params: Pro
           </div>
         </form>
       </section>
+
+      {d.consult_fee ? (
+        <section className="mt-5 rounded-[var(--radius-xl)] border border-line bg-surface p-5" aria-labelledby="book">
+          <h2 id="book" className="text-lg font-semibold">Book a consultation · ₦{d.consult_fee.toLocaleString("en-NG")}</h2>
+          <p className="mt-1 text-[13.5px] text-muted">Messaging is free. Pay only if you want a proper consultation. You pay securely with Paystack, and Dr {d.name} is told straight away.</p>
+          <form action={payAction} className="mt-3 flex flex-col gap-3">
+            <input type="hidden" name="link" value={link.id} />
+            <textarea name="reason" required maxLength={1500} placeholder="Why do you want to see the doctor?" className="min-h-[90px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface p-3 text-[16px] outline-none focus:border-primary" />
+            <SubmitButton className="flex min-h-[52px] items-center justify-center rounded-full bg-ink px-6 text-[16px] font-semibold text-white">Pay ₦{d.consult_fee.toLocaleString("en-NG")} and book</SubmitButton>
+          </form>
+        </section>
+      ) : null}
 
       <section className="mt-5" aria-labelledby="msgs">
         <h2 id="msgs" className="mb-2 text-lg font-semibold">Conversation</h2>

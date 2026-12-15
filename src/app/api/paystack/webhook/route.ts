@@ -2,6 +2,7 @@ import { confirmBookingPayment, validWebhookSignature } from "@/lib/paystack";
 import { confirmPlanPayment } from "@/lib/plan/server";
 import { confirmCheckPayment } from "@/lib/check/payment";
 import { confirmFamilyPayment } from "@/lib/family/payment";
+import { confirmDoctorPayment } from "@/lib/doctors/card";
 
 export const runtime = "nodejs";
 
@@ -32,6 +33,14 @@ export async function POST(req: Request) {
       await confirmFamilyPayment(event.data.reference, "webhook");
     } catch (e) {
       console.error("[paystack webhook family]", (e as Error).message);
+      return new Response("retry", { status: 500 });
+    }
+  }
+  if (event.event === "charge.success" && event.data?.reference?.startsWith("DR-")) {
+    try {
+      await confirmDoctorPayment(event.data.reference, "webhook");
+    } catch (e) {
+      console.error("[paystack webhook doctor]", (e as Error).message);
       return new Response("retry", { status: 500 });
     }
   }
