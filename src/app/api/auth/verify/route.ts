@@ -18,7 +18,7 @@ export async function POST(req: Request) {
       return json({ error: "Too many tries. Please ask for a new code in 15 minutes." }, 429);
     }
 
-    // Someone who talked to Dr Pove as a guest: their calls and minutes come with them.
+    // Someone who talked to Dr. Pove as a guest: their calls and minutes come with them.
     const guest = await guestBeforeLogin();
     const sb = await supabaseUser();
     const { data, error } = await sb.auth.verifyOtp({ email, token: code, type: "email" });

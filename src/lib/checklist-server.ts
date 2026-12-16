@@ -14,7 +14,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { convertOldPlans } from "@/lib/pove-call/agent";
 import { loadTasks, toggleTask } from "@/lib/pove-call/tasks";
 
-/** Has this person finished at least one call with Dr Pove? The plan and daily cards start after that. */
+/** Has this person finished at least one call with Dr. Pove? The plan and daily cards start after that. */
 export async function hasTalkedToPove(userId: string): Promise<boolean> {
   const { count, error } = await supabaseAdmin().from("dr_pove_calls").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "ended");
   return !error && (count ?? 0) > 0;
@@ -66,7 +66,7 @@ export async function loadWeek(userId: string, opts: {
     const focus = goalTopics(prefs?.goals);
     for (const d of days) cards[d] = cardsFor(answers, r, userId, d, library, focus).today;
   }
-  // Everyday cards: Dr Pove's everyday advice, then today's daily cards. Older advice that only says
+  // Everyday cards: Dr. Pove's everyday advice, then today's daily cards. Older advice that only says
   // "watch for warning signs" gets the signs from that call's summary.
   const oldWarn = tasks.filter((t) => t.repeat === "daily" && !t.body && t.call_id && /warning|sign|watch for/i.test(t.title)).map((t) => t.call_id!);
   const warning: Record<string, string[]> = {};

@@ -38,7 +38,7 @@ export const checkinTag = (id: CheckinId) => ` [check-in:${id}]`;
 const tagOf = (consent: string | null | undefined): CheckinId | "edit" | "full" => {
   const m = consent?.match(/\[check-in:(\w+)\]/);
   if (m && isCheckinId(m[1])) return m[1];
-  return consent?.includes("(updated from account)") || consent?.includes("(updated by Dr Pove)") ? "edit" : "full";
+  return consent?.includes("(updated from account)") || consent?.includes("(updated by Dr. Pove)") ? "edit" : "full";
 };
 
 /** The questions in a section, given the rest of the person's answers (follow-up questions included). */

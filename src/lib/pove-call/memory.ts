@@ -7,7 +7,7 @@ import { gatherFacts } from "./facts";
 import type { Turn } from "./util";
 
 /**
- * Dr Pove's memory: his own notes about each patient, like a doctor's file. The first time, he reads
+ * Dr. Pove's memory: his own notes about each patient, like a doctor's file. The first time, he reads
  * everything the app knows (health check, check-ins, family, earlier calls) and writes it. After
  * every call he reads the conversation and updates it. It is read at the start of every call.
  * Facts the app can work out itself (numbers, results) are sent fresh each call; the memory holds
@@ -30,7 +30,7 @@ export const MemorySchema = z.object({
 });
 export type Memory = z.infer<typeof MemorySchema>;
 
-const MEMORY_PROMPT = `You are Dr Pove, an AI doctor model on the Poveon health app in Nigeria. You keep a private file of notes on each patient, like a careful family doctor, so that every call starts with you already knowing them.
+const MEMORY_PROMPT = `You are Dr. Pove, an AI doctor model on the Poveon health app in Nigeria. You keep a private file of notes on each patient, like a careful family doctor, so that every call starts with you already knowing them.
 You are given: your current notes (may be empty), everything the app knows about the patient, and sometimes the transcript of the call that just ended. Write the updated notes.
 
 RULES
@@ -84,7 +84,7 @@ export function updateMemory(userId: string, opts: { transcript?: Turn[]; force?
     // Fresh: start the notes again from what's left (after the patient deleted calls), so nothing deleted is remembered.
     const [facts, old] = await Promise.all([gatherFacts(userId), opts.fresh ? Promise.resolve(null) : loadMemory(userId)]);
     if (!opts.transcript && !opts.force && old && old.sources === facts.fingerprint) return old.memory;
-    const call = opts.transcript?.length ? `\n\nTHE CALL THAT JUST ENDED:\n${opts.transcript.map((t) => `${t.role === "user" ? "Patient" : "Dr Pove"}: ${t.text}`).join("\n")}` : "";
+    const call = opts.transcript?.length ? `\n\nTHE CALL THAT JUST ENDED:\n${opts.transcript.map((t) => `${t.role === "user" ? "Patient" : "Dr. Pove"}: ${t.text}`).join("\n")}` : "";
     try {
       const msg = await new Anthropic({ timeout: 60_000, maxRetries: 1 }).beta.messages.parse({
         model: MODEL, max_tokens: 4000,

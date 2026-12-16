@@ -17,7 +17,7 @@ describe("who the patient is, from a call", () => {
   });
 });
 
-describe("what Dr Pove is told", () => {
+describe("what Dr. Pove is told", () => {
   it("lists only what's missing", () => {
     expect(missingNote({ name: false, age: false, sex: false })).toBe("");
     const n = missingNote({ name: true, age: true, sex: false });

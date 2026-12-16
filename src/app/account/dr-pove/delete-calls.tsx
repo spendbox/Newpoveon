@@ -22,7 +22,7 @@ export function DeleteCall({ id, label }: { id: string | "all"; label: string })
     return (
       <p role="status" className={`flex items-start gap-2 rounded-[var(--radius-lg)] bg-good-bg p-3 text-[14px] font-semibold text-good-text ${all ? "" : "w-full"}`}>
         <Icon name="check" size={16} strokeWidth={2.6} className="mt-0.5 shrink-0" />
-        {all ? "Deleted. Dr Pove has forgotten all those calls, and what they added to your Home page is gone." : "Deleted. Dr Pove has forgotten this call, and what it added to your Home page is gone."}
+        {all ? "Deleted. Dr. Pove has forgotten all those calls, and what they added to your Home page is gone." : "Deleted. Dr. Pove has forgotten this call, and what it added to your Home page is gone."}
       </p>
     );
   }
@@ -35,7 +35,7 @@ export function DeleteCall({ id, label }: { id: string | "all"; label: string })
     <div role="alertdialog" aria-label="Delete this call?" className={`flex flex-wrap items-center gap-2 rounded-[var(--radius-lg)] bg-act-bg p-3 text-act-text ${all ? "" : "w-full"}`}>
       <span className="min-w-0 flex-1 basis-full text-[14px] leading-snug">
         <b className="block font-bold">{all ? "Delete every past call?" : "Delete this call?"}</b>
-        Everything tied to {all ? "them" : "it"} is wiped for good: what was said, the summary, the checklist items and everyday cards {all ? "they" : "it"} added, and everything Dr Pove learned from {all ? "them" : "it"}. He won&apos;t remember {all ? "them" : "it"}. This can&apos;t be undone.
+        Everything tied to {all ? "them" : "it"} is wiped for good: what was said, the summary, the checklist items and everyday cards {all ? "they" : "it"} added, and everything Dr. Pove learned from {all ? "them" : "it"}. He won&apos;t remember {all ? "them" : "it"}. This can&apos;t be undone.
       </span>
       <button type="button" onClick={go} disabled={busy} className="min-h-[40px] rounded-full bg-act-text px-4 text-[14px] font-bold text-white disabled:opacity-60">{busy ? "Deleting…" : "Delete"}</button>
       <button type="button" onClick={() => setAsk(false)} className="min-h-[40px] rounded-full px-3 text-[14px] font-semibold">Keep</button>

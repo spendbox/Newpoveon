@@ -117,7 +117,7 @@ export function AdminShell({ email, appName, main, groups, children }: { email: 
 
           <div className="ml-auto flex items-center gap-2 lg:ml-0">
             <ThemeToggle />
-            <Link href="/" className={`${roundBtn} hidden sm:flex`} aria-label="Open the website" title="Open the website"><Icon name="home" size={18} strokeWidth={2.3} /></Link>
+            <Link href="/?site=1" className={`${roundBtn} hidden sm:flex`} aria-label="Open the website" title="Open the website"><Icon name="home" size={18} strokeWidth={2.3} /></Link>
             <div ref={meBox} className="relative">
               <button type="button" onClick={() => setMe((m) => !m)} aria-expanded={me} aria-label="Your account" className="flex items-center gap-2.5 rounded-xl transition active:scale-95">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[linear-gradient(150deg,#2FA88A,#136F58)] text-sm font-bold text-white">{initial}</span>

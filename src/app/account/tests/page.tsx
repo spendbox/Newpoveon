@@ -23,7 +23,7 @@ export default async function Page() {
   const [{ user, history }, tests, bio] = await Promise.all([getAccount(), activeHomeTests().catch(() => [] as HomeTest[]), myBioAges().catch(() => [])]);
   const latest = history[0];
   const byCode = new Map(tests.map((t) => [t.code, t]));
-  // Tests ticked off by hand (here or on the Home checklist), and tests Dr Pove suggested on a call.
+  // Tests ticked off by hand (here or on the Home checklist), and tests Dr. Pove suggested on a call.
   const tasks = await loadTasks(user.id, lagosDay()).catch(() => []);
   const ticked = new Set(tasks.filter((t) => t.source === "test" && t.ref && t.done_at).map((t) => t.ref!));
   const fromPove = tasks.filter((t) => t.source === "test" && !t.ref);
@@ -40,7 +40,7 @@ export default async function Page() {
       {fromPove.length > 0 && (
         <section aria-labelledby="pove-tests" className="mb-9 rounded-[var(--radius-xl)] bg-[#161B22] p-5 text-white">
           <p className="text-[12px] font-bold tracking-[0.08em] text-[#FFD166] uppercase">From your calls</p>
-          <h2 id="pove-tests" className="mt-1 text-xl font-semibold">Dr Pove suggested</h2>
+          <h2 id="pove-tests" className="mt-1 text-xl font-semibold">Dr. Pove suggested</h2>
           <ul className="mt-3 flex flex-col gap-2">
             {fromPove.map((t) => (
               <li key={t.id} className={`flex flex-wrap items-center gap-3 rounded-2xl p-3.5 ${t.done_at ? "bg-white/5" : "bg-white/10"}`}>
@@ -53,7 +53,7 @@ export default async function Page() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[12.5px] text-white/55">Dr Pove is an AI. A doctor or lab decides if a test is right for you.</p>
+          <p className="mt-3 text-[12.5px] text-white/55">Dr. Pove is an AI. A doctor or lab decides if a test is right for you.</p>
         </section>
       )}
       {!latest ? <NoChecksYet /> : (

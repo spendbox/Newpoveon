@@ -14,7 +14,7 @@ export type NavGroup = { title: string; items: [href: string, label: string, ico
  */
 export function SideNav({ email, appName, badge, home, groups, tabs, center, logoutAction, logoutLabel = "Log out", menuTab = true, topBar = true, bareOnPhone = [] }: {
   email: string; appName: string; badge?: string; home: string; groups: NavGroup[]; tabs?: NavGroup["items"]; logoutAction: string; logoutLabel?: string;
-  /** A big round button in the middle of the bottom bar (Dr Pove). */ center?: { href: string; label: string };
+  /** A big round button in the middle of the bottom bar (Dr. Pove). */ center?: { href: string; label: string };
   /** Adds a "Menu" button to the bottom bar. The top bar always has one. */ menuTab?: boolean;
   /** Show the phone top bar (pages that bring their own header turn it off). */ topBar?: boolean;
   /** Pages (regular expressions, as text) where the phone bars are hidden, such as the full-screen chat with Pove. */ bareOnPhone?: string[];

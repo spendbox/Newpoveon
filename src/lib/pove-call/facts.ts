@@ -16,14 +16,14 @@ import { SEE_DOCTOR, type SeeDoctor, type Summary } from "./util";
 import { loadIntake, NO_INTAKE } from "./intake";
 
 /**
- * Everything the app knows about a patient, as plain text for Dr Pove: who they are and their
+ * Everything the app knows about a patient, as plain text for Dr. Pove: who they are and their
  * numbers, how those changed, their health check, check-ins due, tests to do, their checklist,
  * the family they look after, and earlier calls. Worked out fresh from the database, never guessed.
  */
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" });
 type Row = { id: string; created_at: string; answers: Answers; results: Results; consent_text: string | null };
 
-const kindOf = (c: string | null) => { const m = c?.match(/\[check-in:(\w+)\]/); return m ? `${m[1]} check-in` : c?.includes("updated by Dr Pove") ? "answers updated by Dr Pove" : c?.includes("updated from account") ? "answers updated" : "full health check"; };
+const kindOf = (c: string | null) => { const m = c?.match(/\[check-in:(\w+)\]/); return m ? `${m[1]} check-in` : c?.includes("updated by Dr. Pove") ? "answers updated by Dr. Pove" : c?.includes("updated from account") ? "answers updated" : "full health check"; };
 
 /** Height, weight, BMI, waist and blood pressure from their answers. Exported for tests. */
 export function bodyLine(a: Answers): string {
@@ -43,10 +43,10 @@ export function trendLines(rows: Pick<Row, "created_at" | "answers" | "results" 
   });
 }
 
-/** A guest paid without an account. Dr Pove knows, and says once how an account helps. */
+/** A guest paid without an account. Dr. Pove knows, and says once how an account helps. */
 export const GUEST_NOTE = `\nNOT LOGGED IN: this patient paid to talk to you without a Poveon account (a guest). You only know what they tell you here and in any earlier guest calls. Your summary and checklist still appear on their screen after the call. Near the end, mention once, briefly, that creating their free account (just their email) keeps their summary, checklist and your memory of them, and lets them take the free full health check. Never push it, and never make your help depend on it.`;
 
-/** What Dr Pove doesn't know yet about who they are, and how to find out. Exported for tests. */
+/** What Dr. Pove doesn't know yet about who they are, and how to find out. Exported for tests. */
 export function missingNote(m: { name: boolean; age: boolean; sex: boolean }): string {
   const list = [m.name && "first name", m.age && "age", m.sex && "sex"].filter(Boolean) as string[];
   if (!list.length) return "";

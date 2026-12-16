@@ -321,7 +321,7 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 .bm-bubble:focus-visible .bm-ring, .bm-pop:focus-visible circle:nth-of-type(2) { stroke: var(--color-ink); stroke-width: 3; }
 .bm-pop { outline: none; }
 
-/* Dr Pove "Add minutes" slider: ink fill, yellow-ringed thumb. */
+/* Dr. Pove "Add minutes" slider: ink fill, yellow-ringed thumb. */
 .pv-mins { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; margin: 0; cursor: pointer; position: relative; }
 .pv-mins::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: transparent; }
 .pv-mins::-moz-range-track { height: 10px; border-radius: 99px; background: transparent; }
@@ -393,3 +393,17 @@ html[data-admin-theme="dark"] [data-admin] {
 .lp-wave span { animation: lp-wave 1s ease-in-out infinite }
 .lp-sticker { animation: lp-pop .6s cubic-bezier(.2,1.6,.4,1) 1.4s both, lp-wobble 3.2s ease-in-out 2.2s infinite }
 .lp-mark { background: linear-gradient(#8FD3BF, #8FD3BF) no-repeat 0 92% / 100% .14em; animation: lp-mark .9s cubic-bezier(.6,0,.2,1) .7s both }
+
+/* ---------- Landing sections rise in as they scroll into view (ScrollReveal). Only once the script runs,
+   and never with reduced motion, so content is never hidden by accident. ---------- */
+.reveal-on [data-reveal]:not([data-reveal="stagger"]),
+.reveal-on [data-reveal="stagger"] > * {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity .75s cubic-bezier(.2,1,.3,1) var(--rd, 0s), transform .75s cubic-bezier(.2,1,.3,1) var(--rd, 0s);
+}
+.reveal-on [data-reveal].is-in:not([data-reveal="stagger"]),
+.reveal-on [data-reveal="stagger"].is-in > * { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on [data-reveal], .reveal-on [data-reveal="stagger"] > * { opacity: 1 !important; transform: none !important; }
+}

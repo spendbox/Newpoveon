@@ -4,15 +4,15 @@ import type { Topic } from "@/lib/cards/types";
  * The one checklist on Home, worked out for a whole week (pure, so it can be tested).
  *
  * What goes in it:
- *  - Dr Pove's plan from calls: "every day" items on each day of the plan, one-off items on their day.
- *  - Daily cards, but only once the person has talked to Dr Pove.
+ *  - Dr. Pove's plan from calls: "every day" items on each day of the plan, one-off items on their day.
+ *  - Daily cards, but only once the person has talked to Dr. Pove.
  *  - Check-ins on the day they're due (and done ones on the day they were done).
- *  - Pending tests, things they asked Dr Pove to do, and family to-dos, in "This week".
- *  - Before the first call: one item to talk to Dr Pove, who builds the plan.
+ *  - Pending tests, things they asked Dr. Pove to do, and family to-dos, in "This week".
+ *  - Before the first call: one item to talk to Dr. Pove, who builds the plan.
  */
 
 export type ItemKind = "pove" | "card" | "checkin" | "test" | "family" | "start" | "request";
-/** task: ticked on the server (Dr Pove's items). test: ticking marks a test as done. card: ticked on this phone. link: opens a page. */
+/** task: ticked on the server (Dr. Pove's items). test: ticking marks a test as done. card: ticked on this phone. link: opens a page. */
 export type ItemAct = "task" | "test" | "card" | "link";
 
 export interface ChecklistItem {
@@ -43,7 +43,7 @@ export interface Week { today: string; days: { day: string; items: ChecklistItem
 export interface TaskRow {
   id: string; source: "call" | "request" | "test"; ref: string | null; title: string; detail: string | null; href: string | null; person: string | null;
   repeat: "once" | "daily" | "week"; start_day: string; end_day: string; done_at: string | null; done_days: string[] | null; call_id: string | null;
-  /** What exactly to do, for Dr Pove's everyday cards (after SQL 37). */
+  /** What exactly to do, for Dr. Pove's everyday cards (after SQL 37). */
   body?: string | null;
 }
 export interface CheckinIn { id: string; title: string; minutes: number; due: boolean; dueIn: number; last: string | null }
@@ -84,17 +84,17 @@ export function sameKey(title: string): string {
 
 const HELP_TITLE = "When to get help fast";
 
-/** A card for the "Everyday cards" box: the daily cards, plus Dr Pove's everyday advice from a call. */
+/** A card for the "Everyday cards" box: the daily cards, plus Dr. Pove's everyday advice from a call. */
 export interface EverydayCard {
   id: string; kind: "habit" | "swap" | "win" | "fact" | "challenge" | "check"; topic: Topic;
   title: string; body: string; why: string; reason: string | null;
   from: "pove" | "library"; tool?: string; person?: string; until?: string;
-  /** Dr Pove's items behind this card (more than one when lines were folded together), to edit or delete. */
+  /** Dr. Pove's items behind this card (more than one when lines were folded together), to edit or delete. */
   taskIds?: string[];
 }
 
 /**
- * Today's everyday cards: Dr Pove's daily advice first (with what exactly to do), then the daily
+ * Today's everyday cards: Dr. Pove's daily advice first (with what exactly to do), then the daily
  * cards picked from their check. Duplicates are dropped. Exported for tests.
  */
 export function everydayCards(tasks: TaskRow[], today: string, library: EverydayCard[], warning: Record<string, string[]> = {}): EverydayCard[] {
@@ -116,7 +116,7 @@ export function everydayCards(tasks: TaskRow[], today: string, library: Everyday
     seen.add(k);
     out.push({
       id: `pove-${t.id}`, kind: k === "emergency" || signs.length ? "check" : "habit", topic: "daily", title: t.title, body,
-      why: t.detail?.trim() && t.detail.trim() !== body ? t.detail.trim() : "Dr Pove added this after your call, for the days you're getting better.",
+      why: t.detail?.trim() && t.detail.trim() !== body ? t.detail.trim() : "Dr. Pove added this after your call, for the days you're getting better.",
       reason: null, from: "pove", tool: toolOf(t.href), person: t.person ?? undefined, until: t.end_day, taskIds: [t.id],
     });
   }
@@ -176,7 +176,7 @@ export function buildWeek(x: ChecklistInput): Week {
   const days = x.days.map((day) => {
     const items: ChecklistItem[] = [];
     if (!x.hasTalked && day === today) {
-      items.push({ key: "start", kind: "start", act: "link", title: "Talk to Dr Pove to build your plan", why: "He reads your health check first, then puts your plan here.", href: "/account/dr-pove", done: false });
+      items.push({ key: "start", kind: "start", act: "link", title: "Talk to Dr. Pove to build your plan", why: "He reads your health check first, then puts your plan here.", href: "/account/dr-pove", done: false });
     }
     // "When to get help" already on an everyday card that day isn't repeated on the checklist.
     const helpCard = visible.some((t) => t.repeat === "daily" && day >= t.start_day && day <= t.end_day && sameKey(t.title) === "emergency");

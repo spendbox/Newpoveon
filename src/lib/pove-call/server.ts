@@ -73,7 +73,7 @@ export async function callsOf(userId: string): Promise<Call[]> {
   return (data ?? []) as unknown as Call[];
 }
 
-/** Dr Pove opens the call. Someone not logged in gets a greeting that asks who they are. */
+/** Dr. Pove opens the call. Someone not logged in gets a greeting that asks who they are. */
 const opening = (guest = false): Turn[] => [{ role: "assistant", text: guest ? POVE_GUEST_GREETING : POVE_GREETING, at: new Date().toISOString() }];
 
 /* ---------------------------------------------------------------- Call time */
@@ -91,7 +91,7 @@ export async function startTopup(user: { id: string; email: string }, minutesRaw
   if (!minutes) throw new Error("Please pick between 5 and 60 minutes.");
   const { price } = await callSettings();
   if (price === 0) throw new Error("Calls are free right now: no need to add minutes.");
-  if (!paystackConfigured()) throw new Error("Payments for Dr Pove aren't switched on yet. Please try again later.");
+  if (!paystackConfigured()) throw new Error("Payments for Dr. Pove aren't switched on yet. Please try again later.");
   if (!(await creditReady())) throw new Error("Adding minutes isn't ready yet. Please try again later.");
   if (!/\S+@\S+\.\S+/.test(user.email)) throw new Error("Please enter your email for the receipt.");
   const reference = `PT-${randomToken(9)}`;
@@ -103,7 +103,7 @@ export async function startTopup(user: { id: string; email: string }, minutesRaw
   if (error) throw new Error("Couldn't start the payment. Please try again.");
   const tx = await initializeTransaction({
     email: user.email, amountKobo, reference, callbackUrl: `${site.siteUrl}${back}?topup=${reference}`,
-    metadata: { purpose: "dr_pove_time", custom_fields: [{ display_name: "Product", variable_name: "product", value: `${minutes} minutes with Dr Pove` }] },
+    metadata: { purpose: "dr_pove_time", custom_fields: [{ display_name: "Product", variable_name: "product", value: `${minutes} minutes with Dr. Pove` }] },
   });
   return tx.authorization_url;
 }
@@ -158,13 +158,13 @@ async function chargeCall(call: Call, used: number) {
  * for as long as they have: what they don't use stays for next time.
  */
 export async function startCall(user: { id: string; email: string; guest?: boolean }): Promise<{ id: string; url?: string; needTime?: boolean }> {
-  if (!aiConfigured()) throw new Error("Dr Pove isn't switched on yet.");
+  if (!aiConfigured()) throw new Error("Dr. Pove isn't switched on yet.");
   const { price, minutes } = await callSettings();
   const free = price === 0;
   let row: Record<string, unknown>;
   if (free) row = { minutes, amount_kobo: 0 };
   else {
-    if (!(await creditReady())) throw new Error("Calls with Dr Pove aren't ready yet. Please try again later.");
+    if (!(await creditReady())) throw new Error("Calls with Dr. Pove aren't ready yet. Please try again later.");
     // A call already going (another tab, or tapped twice): go back to it, so the same minutes
     // can't be used by two calls at once. A started call is "live" until 3 minutes after the last words.
     const { data: open } = await db().from("dr_pove_calls").select("id, status, transcript").eq("user_id", user.id).eq("credit", true)
@@ -182,7 +182,7 @@ export async function startCall(user: { id: string; email: string; guest?: boole
     ...row, user_id: user.id, reference: `PC-${randomToken(9)}`, status: "paid", paid_at: new Date().toISOString(), transcript: opening(user.guest),
   }).select("id").single();
   if (error || !data) throw new Error("Couldn't start the call. Please try again.");
-  // Dr Pove reads up on the patient while the call connects (the first time, or when something changed).
+  // Dr. Pove reads up on the patient while the call connects (the first time, or when something changed).
   after(() => updateMemory(user.id).then(() => undefined, () => undefined));
   return { id: data.id };
 }
@@ -213,12 +213,12 @@ const SummarySchema = z.object({
   patient_details: z.object({ full_name: z.string(), sex: z.enum(["male", "female", "unknown"]), age: z.number().int() }),
 });
 
-/** The call opens with Dr Pove's greeting, so a short "connected" line comes first (the API wants a person to speak first). */
+/** The call opens with Dr. Pove's greeting, so a short "connected" line comes first (the API wants a person to speak first). */
 const asMessages = (t: Turn[]) => [{ role: "user" as const, content: "(The call has connected.)" }, ...t.map((x) => ({ role: x.role, content: x.text }))];
 
-/** Checks before Dr Pove answers. Throws a message the patient can read if the call can't go on. */
+/** Checks before Dr. Pove answers. Throws a message the patient can read if the call can't go on. */
 export function prepareTurn(call: Call, textRaw: string) {
-  if (!aiConfigured()) throw new Error("Dr Pove isn't switched on yet.");
+  if (!aiConfigured()) throw new Error("Dr. Pove isn't switched on yet.");
   if (call.status !== "paid" && call.status !== "active") throw new Error("This call has ended.");
   if (expired(call.started_at, call.minutes)) throw new Error("This call's time is up.");
   const text = cleanUtterance(textRaw);
@@ -239,7 +239,7 @@ export function splitTags(full: string) {
 }
 
 /**
- * One back-and-forth, streamed: Dr Pove's words arrive as he thinks of them, so the phone can start
+ * One back-and-forth, streamed: Dr. Pove's words arrive as he thinks of them, so the phone can start
  * speaking the first sentence straight away. Fast mode first; if that stalls before any words, a
  * normal-speed try. The patient always gets an answer, and never a guess.
  */
@@ -310,7 +310,7 @@ export async function endCall(call: Call): Promise<Call> {
   if (userTurns >= 2 && aiConfigured()) {
     try {
       const client = new Anthropic({ timeout: 45_000, maxRetries: 0 });
-      const transcript = call.transcript.map((t) => `${t.role === "user" ? "Patient" : "Dr Pove"}: ${t.text}`).join("\n");
+      const transcript = call.transcript.map((t) => `${t.role === "user" ? "Patient" : "Dr. Pove"}: ${t.text}`).join("\n");
       const msg = await client.beta.messages.parse({
         model: MODEL, max_tokens: 2000,
         output_config: { effort: "low", format: betaZodOutputFormat(SummarySchema) },
@@ -321,7 +321,7 @@ export async function endCall(call: Call): Promise<Call> {
       if (msg.stop_reason !== "refusal") summary = (msg.parsed_output as Summary | null) ?? null;
     } catch (e) { console.error("[dr-pove summary]", (e as Error).message); }
   }
-  // Who the patient is, from what they said: saved so their account knows them (and Dr Pove won't ask again).
+  // Who the patient is, from what they said: saved so their account knows them (and Dr. Pove won't ask again).
   const details = (summary as (Summary & { patient_details?: unknown }) | null)?.patient_details;
   if (details && typeof details === "object") {
     await saveIntake(call.user_id, details as Record<string, unknown>).catch((e) => console.error("[dr-pove intake]", (e as Error).message));
@@ -338,7 +338,7 @@ export async function endCall(call: Call): Promise<Call> {
   }
   await db().from("dr_pove_calls").update({ status: "ended", ended_at: ended, summary, see_doctor: seeDoctor }).eq("id", call.id);
   await chargeCall(call, usedSeconds({ ...call, ended_at: ended }));
-  // Then Dr Pove updates his notes on the patient with what was said.
+  // Then Dr. Pove updates his notes on the patient with what was said.
   if (userTurns >= 1) after(() => updateMemory(call.user_id, { transcript: call.transcript }).then(() => undefined, () => undefined));
   return { ...call, status: "ended", ended_at: ended, summary, see_doctor: seeDoctor };
 }
@@ -347,7 +347,7 @@ export const callSummary = (c: Call) => asSummary(c.summary);
 
 /**
  * Delete finished calls (one, or all of them): the words, the summary and the record. Items they put on
- * the checklist stay, as they're the patient's own. Dr Pove's notes are written again without them.
+ * the checklist stay, as they're the patient's own. Dr. Pove's notes are written again without them.
  */
 export async function deleteCalls(userId: string, which: string[] | "all"): Promise<number> {
   // Find the calls first, so everything they left behind goes with them.
@@ -367,7 +367,7 @@ export async function deleteCalls(userId: string, which: string[] | "all"): Prom
   // The calls themselves: what was said and the summary.
   const { count, error } = await db().from("dr_pove_calls").delete({ count: "exact" }).eq("user_id", userId).in("id", ids);
   if (error) throw new Error("Couldn't delete. Please try again.");
-  // What Dr Pove learned: wiped now, then rebuilt only from the calls that are left.
+  // What Dr. Pove learned: wiped now, then rebuilt only from the calls that are left.
   await clearMemory(userId).catch(() => undefined);
   after(() => updateMemory(userId, { fresh: true }).then(() => undefined, () => undefined));
   return count ?? 0;

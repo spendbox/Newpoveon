@@ -11,13 +11,9 @@ run = lambda *c, **kw: subprocess.run(c, check=True, cwd=HERE, **kw)
 def word(line, w, n=1):
     return VO[line] + [t for x, t in words[line]["words"] if x.lower() == w.lower()][n - 1]
 
-# Music: soft chords only through the night and "the right questions", then the groove comes in with Dr Pove.
-# Soft whooshes on scene changes, a ding when Dr Pove appears and on the end card.
-env = dict(os.environ,
-           QUIET=f"0:{S[3][0]}",
-           WHOOSH=",".join(str(S[n][0]) for n in range(2, 12)),
-           DING=f"{VO['d1'] - 0.3:.2f},{word('n11', 'Talk'):.2f}",
-           TICK=",".join(f"{VO[k] - 0.1:.2f}" for k in ("d2", "p1", "d3", "p2", "d4")))
+# Music: soft chords only through the night and "the right questions", then the groove comes in with Dr. Pove.
+# No whooshes, pops or dings: nothing but the voices and a steady, quiet bed of music.
+env = dict(os.environ, QUIET=f"0:{S[3][0]}", WHOOSH="", DING="", TICK="")
 run("python3", "beat.py", str(TOTAL), env=env)
 
 def measure(f):
@@ -31,16 +27,17 @@ for i, (key, t) in enumerate(VO.items()):
     f = f"vo/{key}.wav"
     loud, dur = measure(f)
     inputs += ["-i", f]
-    fx = (f"highpass=f=80,volume={-17 - loud:.2f}dB,afade=t=in:d=0.02,afade=t=out:st={max(0, dur - 0.12):.3f}:d=0.12,"
+    fx = (f"highpass=f=80,volume={-17 - loud:.2f}dB,afade=t=in:d=0.02,afade=t=out:st={max(0, dur - 0.03):.3f}:d=0.03,"
           "acompressor=threshold=-22dB:ratio=2:attack=10:release=200:makeup=1.3,equalizer=f=3200:t=q:w=1.2:g=1.5")
     parts.append(f"[{i + 1}]{fx},adelay={int(t * 1000)}:all=1[d{i}]")
 n = len(VO)
-soft = f"between(t,{S[5][0]},{S[5][1]})"  # softer under the call itself
+# The music sits at one steady, quiet level under the voices (no ducking, so it never swells up after a line),
+# a little softer under the call itself.
+soft = f"between(t,{S[5][0]},{S[5][1]})"
 graph = ";".join(parts) + ";" + "".join(f"[d{i}]" for i in range(n)) + \
-    f"amix=inputs={n}:normalize=0,apad=whole_dur={TOTAL},asplit=2[voice][key];" \
-    f"[0]lowpass=f=9000,volume=0.30,volume=0.5:enable='{soft}'[music];" \
-    "[music][key]sidechaincompress=threshold=0.02:ratio=4:attack=60:release=1500[ducked];" \
-    f"[ducked][voice]amix=inputs=2:normalize=0,atrim=0:{TOTAL}[out]"
+    f"amix=inputs={n}:normalize=0,apad=whole_dur={TOTAL}[voice];" \
+    f"[0]lowpass=f=8000,volume=0.11,volume=0.7:enable='{soft}'[music];" \
+    f"[music][voice]amix=inputs=2:normalize=0,atrim=0:{TOTAL}[out]"
 run("ffmpeg", "-y", "-v", "error", "-i", "beat.wav", *inputs, "-filter_complex", graph, "-map", "[out]", "-ar", "44100", "mix-raw.wav")
 loud, _ = measure("mix-raw.wav")
 run("ffmpeg", "-y", "-v", "error", "-i", "mix-raw.wav", "-af", f"volume={-14 - loud:.2f}dB,alimiter=limit=0.84:attack=5:release=80:level=disabled",

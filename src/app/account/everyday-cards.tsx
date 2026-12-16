@@ -10,7 +10,7 @@ import { EditItem, type EditTarget } from "./edit-item";
 const short = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
 /**
- * Everyday cards on Home: Dr Pove's everyday advice and today's daily cards. They aren't a
+ * Everyday cards on Home: Dr. Pove's everyday advice and today's daily cards. They aren't a
  * checklist. Tap to open them: each one says what to do and why, with a short video.
  */
 export function EverydayCards({ cards }: { cards: EverydayCard[] }) {
@@ -44,7 +44,7 @@ export function EverydayCards({ cards }: { cards: EverydayCard[] }) {
             <span className="block text-[12px] font-bold tracking-[0.08em] text-[#8a5a00] uppercase">Today · changes every day</span>
             <span id="everyday" className="mt-1 block font-display text-[24px] leading-tight font-bold">Everyday cards</span>
             <span className="mt-1 block text-[14.5px] leading-snug text-[#161B22]/70">
-              {cards.length} {cards.length === 1 ? "card" : "cards"}{fromPove ? `, ${fromPove} from Dr Pove` : ""}. Tap to see what to do and why, with a short video.
+              {cards.length} {cards.length === 1 ? "card" : "cards"}{fromPove ? `, ${fromPove} from Dr. Pove` : ""}. Tap to see what to do and why, with a short video.
             </span>
           </span>
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#161B22] text-[#FFD166] transition group-hover:translate-x-0.5"><Icon name="arrowRight" size={20} strokeWidth={2.4} /></span>
@@ -80,7 +80,7 @@ export function EverydayCards({ cards }: { cards: EverydayCard[] }) {
               <div className="flex flex-col gap-3">
                 {card.from === "pove" && (
                   <p className="flex items-center gap-1.5 text-[13px] font-semibold opacity-70">
-                    <Icon name="stethoscope" size={14} strokeWidth={2.4} />From Dr Pove{card.person ? ` · for ${card.person}` : ""}{card.until ? ` · every day until ${short.format(new Date(`${card.until}T12:00:00Z`))}` : ""}
+                    <Icon name="stethoscope" size={14} strokeWidth={2.4} />From Dr. Pove{card.person ? ` · for ${card.person}` : ""}{card.until ? ` · every day until ${short.format(new Date(`${card.until}T12:00:00Z`))}` : ""}
                   </p>
                 )}
                 {card.from === "pove" && card.taskIds?.length ? (

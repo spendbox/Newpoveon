@@ -1,5 +1,6 @@
 "use client";
 import { unlockSound } from "@/lib/sound";
+import { homeHref } from "@/components/home-link";
 import { useEffect, useMemo, useState } from "react";
 import { HELP } from "@/lib/help";
 import Link from "next/link";
@@ -122,7 +123,7 @@ export function Questionnaire() {
   }
 
   // Before the check starts: Pove says hello and asks whether to continue with audio.
-  if (voice.ready && voice.pref === null) return <VoiceIntro onClose={() => router.push("/")} />;
+  if (voice.ready && voice.pref === null) return <VoiceIntro onClose={() => router.push(homeHref())} />;
 
   const shell = "mx-auto w-full max-w-[460px] px-5 pt-5 pb-8 md:my-10 md:rounded-[var(--radius-xl)] md:border md:border-line md:bg-surface md:px-8 md:pt-7 md:shadow-[var(--shadow-lg)]";
 
@@ -130,7 +131,7 @@ export function Questionnaire() {
 
   // First visit: the guide says hello and asks what to call them (optional), then About you opens.
   if (progress.name === undefined && Object.keys(answers).length === 0) {
-    return <Hello onDone={(n) => { unlockSound(); update({ name: n, section: "you", currentId: null }); }} onClose={() => router.push("/")} />;
+    return <Hello onDone={(n) => { unlockSound(); update({ name: n, section: "you", currentId: null }); }} onClose={() => router.push(homeHref())} />;
   }
 
   if (brk) {
@@ -143,7 +144,7 @@ export function Questionnaire() {
 
   // The sections card: what's done and what's left.
   if (!section || sectionQs.length === 0) {
-    return <SectionHub states={states} answers={answers} name={name} shell={shell} onOpen={openSection} onResults={finish} onClose={() => router.push("/")} />;
+    return <SectionHub states={states} answers={answers} name={name} shell={shell} onOpen={openSection} onResults={finish} onClose={() => router.push(homeHref())} />;
   }
 
   const pct = Math.round((sectionAnswered / sectionQs.length) * 100);

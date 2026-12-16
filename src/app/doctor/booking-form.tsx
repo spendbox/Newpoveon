@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { homeHref } from "@/components/home-link";
 import { useRouter } from "@/lib/router";
 import { Icon } from "@/components/icons";
 import { AnswerTile } from "@/components/client";
@@ -90,7 +91,7 @@ export function BookingForm({ types, preselect, defaultReason, perk = null, acco
 
   // The ✕ in the page header asks the same question.
   useEffect(() => {
-    const ask = () => (types.length ? setLeaving(true) : router.push("/"));
+    const ask = () => (types.length ? setLeaving(true) : router.push(homeHref()));
     window.addEventListener("hc:leave-booking", ask);
     return () => window.removeEventListener("hc:leave-booking", ask);
   }, [types.length, router]);
@@ -433,7 +434,7 @@ export function BookingForm({ types, preselect, defaultReason, perk = null, acco
             <p className="mt-1 text-[15px] text-muted">{dirty ? "Your voice note, note and files won't be saved, and no consult will be booked." : "No consult will be booked."}</p>
             <div className="mt-5 flex flex-col gap-2">
               <Button autoFocus onClick={() => setLeaving(false)}>Keep booking</Button>
-              <Button variant="secondary" onClick={() => { allowLeave.current = true; router.push("/"); }}>Yes, leave</Button>
+              <Button variant="secondary" onClick={() => { allowLeave.current = true; router.push(homeHref()); }}>Yes, leave</Button>
             </div>
           </div>
         </div>

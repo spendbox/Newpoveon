@@ -6,7 +6,7 @@ const pct = (m: number) => ((m - MIN_TOPUP) / (MAX_TOPUP - MIN_TOPUP)) * 100;
 export const QUICK_MINUTES = [5, 10, 15, 30];
 
 /**
- * The one minutes selector used everywhere Dr Pove minutes are bought (home page, guest page, account):
+ * The one minutes selector used everywhere Dr. Pove minutes are bought (home page, guest page, account):
  * minutes and price centred, the slider with the usual 5 to 10 minutes marked, and quick picks.
  * Change it here and every page follows.
  */

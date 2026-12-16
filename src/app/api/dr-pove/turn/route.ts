@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 /**
- * One back-and-forth: the patient said something, Dr Pove answers, streamed line by line (JSON lines).
+ * One back-and-forth: the patient said something, Dr. Pove answers, streamed line by line (JSON lines).
  * Send typed words as JSON { id, text }, or a recording as a form { id, audio }: then it's turned into
  * text here first (one trip instead of two), and the first line says what was heard.
  */

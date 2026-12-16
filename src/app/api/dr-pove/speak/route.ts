@@ -9,7 +9,7 @@ export const maxDuration = 30;
 const VOICE_ID = "bIHbv24MWmeRgasZH58o";
 
 /**
- * Dr Pove's voice: text in, spoken audio out, streamed so the phone starts playing at the first sound.
+ * Dr. Pove's voice: text in, spoken audio out, streamed so the phone starts playing at the first sound.
  * GET (?text=...) so an audio player can stream it directly. Only for signed-in people, and short texts.
  */
 export async function GET(req: Request) {
