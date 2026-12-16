@@ -74,7 +74,10 @@ export function ResultsPanel({ history, lab = null }: { history: Row[]; lab?: La
   if (!latest) return <NoChecksYet />;
   return (
     <div className="flex flex-col gap-8">
-      <SummaryVideo results={latest.results} lab={lab} />
+      <div className="flex flex-col gap-3">
+        <SummaryVideo results={latest.results} lab={lab} />
+        <ButtonLink href="/check" variant="secondary" icon="refresh" className="w-full md:w-auto md:self-start">Retake the health check</ButtonLink>
+      </div>
       <section className="rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-8" aria-labelledby="map">
         <h2 id="map" className="text-xl font-semibold">Body map</h2>
         <p className="mt-1 text-[15px] text-muted">Tap a point to see your result there and how to improve it.</p>

@@ -14,7 +14,7 @@ import { applyCallActions, summaryExtras } from "./agent";
 import { clearMemory, updateMemory } from "./memory";
 import { saveIntake } from "./intake";
 import { SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
-import { APP_LINKS, asSummary, CALL_MINUTES, cleanUtterance, DEFAULT_MINUTE_PRICE, expired, MAX_TURNS, POVE_GREETING, secondsLeft, topupMinutes, usedSeconds, type SeeDoctor, type Summary, type Turn } from "./util";
+import { APP_LINKS, asSummary, CALL_MINUTES, cleanUtterance, DEFAULT_MINUTE_PRICE, expired, MAX_TURNS, POVE_GREETING, POVE_GUEST_GREETING, secondsLeft, topupMinutes, usedSeconds, type SeeDoctor, type Summary, type Turn } from "./util";
 
 const db = () => supabaseAdmin();
 /** Tools a plan item can open (filling the tool in ticks the item off). */
@@ -73,7 +73,8 @@ export async function callsOf(userId: string): Promise<Call[]> {
   return (data ?? []) as unknown as Call[];
 }
 
-const opening = (): Turn[] => [{ role: "assistant", text: POVE_GREETING, at: new Date().toISOString() }];
+/** Dr Pove opens the call. Someone not logged in gets a greeting that asks who they are. */
+const opening = (guest = false): Turn[] => [{ role: "assistant", text: guest ? POVE_GUEST_GREETING : POVE_GREETING, at: new Date().toISOString() }];
 
 /* ---------------------------------------------------------------- Call time */
 
@@ -156,7 +157,7 @@ async function chargeCall(call: Call, used: number) {
  * Start a call. Free calls (price 0) are 15 minutes. Otherwise the call uses the person's minutes,
  * for as long as they have: what they don't use stays for next time.
  */
-export async function startCall(user: { id: string; email: string }): Promise<{ id: string; url?: string; needTime?: boolean }> {
+export async function startCall(user: { id: string; email: string; guest?: boolean }): Promise<{ id: string; url?: string; needTime?: boolean }> {
   if (!aiConfigured()) throw new Error("Dr Pove isn't switched on yet.");
   const { price, minutes } = await callSettings();
   const free = price === 0;
@@ -172,13 +173,13 @@ export async function startCall(user: { id: string; email: string }): Promise<{ 
     if (open?.status === "active" && Date.now() - lastSaid(open.transcript as Turn[]) < 3 * 60_000) return { id: open.id };
     if (left < 60) return { id: "", needTime: true };
     if (open?.status === "paid") {
-      await db().from("dr_pove_calls").update({ minutes: Math.floor(left / 60), transcript: opening() }).eq("id", open.id);
+      await db().from("dr_pove_calls").update({ minutes: Math.floor(left / 60), transcript: opening(user.guest) }).eq("id", open.id);
       return { id: open.id };
     }
     row = { minutes: Math.max(1, Math.floor(left / 60)), amount_kobo: 0, credit: true };
   }
   const { data, error } = await db().from("dr_pove_calls").insert({
-    ...row, user_id: user.id, reference: `PC-${randomToken(9)}`, status: "paid", paid_at: new Date().toISOString(), transcript: opening(),
+    ...row, user_id: user.id, reference: `PC-${randomToken(9)}`, status: "paid", paid_at: new Date().toISOString(), transcript: opening(user.guest),
   }).select("id").single();
   if (error || !data) throw new Error("Couldn't start the call. Please try again.");
   // Dr Pove reads up on the patient while the call connects (the first time, or when something changed).

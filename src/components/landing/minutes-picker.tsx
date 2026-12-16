@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 import { loadMe, rememberMe } from "@/lib/storage";
+import { MinutesSlider } from "@/components/minutes-slider";
 
 /**
  * Pick minutes and pay to talk to Dr Pove, with no account. Someone not logged in gives an email for
@@ -17,7 +18,6 @@ export function MinutesPicker({ price, signedIn, dark = false, id, cta = "Pay an
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser storage after mount
     if (me?.email) setEmail(me.email);
   }, []);
-  const quick = [5, 10, 15, 30];
   const okEmail = signedIn || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
   const sub = dark ? "text-white/70" : "text-muted";
 
@@ -36,23 +36,7 @@ export function MinutesPicker({ price, signedIn, dark = false, id, cta = "Pay an
 
   return (
     <form onSubmit={pay} className={`rounded-[28px] p-5 md:p-6 ${dark ? "bg-[#17231f]/85 ring-1 ring-white/15 backdrop-blur" : "bg-surface shadow-[0_24px_60px_-28px_rgb(22_27_34/0.45)] ring-1 ring-line"}`}>
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <p className={`text-[13px] font-semibold ${sub}`}>How long do you want?</p>
-          <p className="mt-1 font-display text-[40px] leading-none font-bold tabular-nums">{m}<span className={`ml-1.5 text-[17px] font-semibold ${sub}`}>min</span></p>
-        </div>
-        <div className="text-right">
-          <p className={`text-[13px] font-semibold ${sub}`}>You pay</p>
-          <p className="mt-1 font-display text-[28px] leading-none font-bold tabular-nums">₦{(m * price).toLocaleString("en-NG")}</p>
-        </div>
-      </div>
-      <input type="range" min={5} max={60} step={1} value={m} onChange={(e) => setM(+e.target.value)} aria-label="Minutes" className="mt-5 w-full accent-[#1F9A78]" />
-      <div className="mt-3 grid grid-cols-4 gap-2">
-        {quick.map((q) => (
-          <button key={q} type="button" onClick={() => setM(q)} aria-pressed={m === q}
-            className={`rounded-xl py-2 text-sm font-semibold transition ${m === q ? "bg-[#1F9A78] text-white" : dark ? "bg-white/10 text-white hover:bg-white/15" : "bg-surface-2 text-ink hover:bg-line"}`}>{q} min</button>
-        ))}
-      </div>
+      <MinutesSlider value={m} onChange={setM} price={price} dark={dark} />
       {!signedIn && (
         <label className="mt-4 block">
           <span className={`text-[13px] font-semibold ${sub}`}>Your email, for the receipt</span>

@@ -1,0 +1,231 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;position:relative;background:#0B0F22;font-family:Inter,sans-serif;color:#161B22}
+.sc{position:absolute;inset:0;opacity:0;overflow:hidden}
+em{font-style:normal}
+h1,h2,h3,.disp{font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-.035em}
+@keyframes life{0%,100%{opacity:1}}
+@keyframes wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes iris{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14)}}
+@keyframes kbL{from{transform:scale(1.12) translateX(20px)}to{transform:scale(1.02) translateX(-20px)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes popbig{0%{opacity:0;transform:scale(.2) rotate(-14deg)}60%{opacity:1;transform:scale(1.08) rotate(3deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes slam{0%{opacity:0;transform:scale(1.8)}70%{opacity:1;transform:scale(.96)}100%{opacity:1;transform:scale(1)}}
+@keyframes stamp{0%{opacity:0;transform:scale(2.6) rotate(-16deg)}70%{opacity:1;transform:scale(.94) rotate(-5deg)}100%{opacity:1;transform:scale(1) rotate(-5deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(-120px)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:0;transform:translateX(160px)}to{opacity:1;transform:none}}
+@keyframes msgin{from{opacity:0;transform:translateY(30px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes out{from{opacity:1}to{opacity:0}}
+@keyframes outUp{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-50px)}}
+@keyframes in{from{opacity:0}to{opacity:1}}
+@keyframes flyL{to{opacity:0;transform:translateX(-900px) rotate(-18deg)}}
+@keyframes flyR{to{opacity:0;transform:translateX(1100px) rotate(18deg)}}
+@keyframes typing{from{max-width:0}to{max-width:16em}}
+@keyframes sparkle{0%{opacity:0;scale:.2}40%{opacity:1;scale:1.3}100%{opacity:0;scale:.6}}
+@keyframes bob{from{translate:0 0}to{translate:0 -18px}}
+@keyframes floaty{from{translate:0 0;rotate:-6deg}to{translate:0 -26px;rotate:6deg}}
+@keyframes ringout{from{opacity:.7;scale:1}to{opacity:0;scale:1.55}}
+@keyframes bar{0%,100%{scale:1 .25}50%{scale:1 1}}
+@keyframes tickbox{from{background:#fff;color:transparent;scale:.6}to{background:#136F58;border-color:#136F58;color:#fff;scale:1}}
+@keyframes pulse{from{scale:1}to{scale:1.05}}
+@keyframes underline{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes thumb{from{left:6%}to{left:38%}}
+@keyframes fill{from{width:6%}to{width:38%}}
+@keyframes press{0%,100%{scale:1}50%{scale:.92}}
+@keyframes ring72{from{stroke-dashoffset:565}to{stroke-dashoffset:158}}
+@keyframes twinkle{from{opacity:.15}to{opacity:.9}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+.wm{position:absolute;left:72px;top:54px;display:flex;align-items:center;gap:12px;font:800 34px "Bricolage Grotesque";letter-spacing:-.03em;color:#161B22;z-index:5}
+.wm.lt{color:#fff}
+.wm svg{width:42px;height:42px}
+
+/* 1. the night */
+.photo{position:absolute;inset:0}
+.photo img{width:100%;height:100%;object-fit:cover}
+.night .photo{transform:scaleX(-1)}
+.night .photo img{filter:brightness(.62) saturate(.7) sepia(.15) hue-rotate(190deg)}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,#0B1230 0%,#0B1230e6 32%,#0B123066 60%,#0B123011 100%)}
+.star{position:absolute;border-radius:50%;background:#FFE7A3;box-shadow:0 0 10px #FFE7A3}
+.clock{position:absolute;left:120px;top:190px;display:flex;align-items:center;gap:14px;padding:14px 28px;border-radius:40px;background:#ffffff1f;border:2px solid #ffffff33;font:700 34px Inter;color:#FFE7A3}
+.clock i{width:30px;height:30px;border-radius:50%;background:#FFE7A3;box-shadow:inset -9px -3px 0 #E8B84A}
+.nl{position:absolute;left:120px;font:800 92px/1.02 "Bricolage Grotesque";letter-spacing:-.04em;color:#fff;width:920px}
+.nl em{color:#FF8A6B}
+.therm{position:absolute;left:1240px;top:760px;padding:22px 34px;border-radius:30px;background:#fff;display:flex;align-items:center;gap:18px;box-shadow:0 30px 70px #0006}
+.therm b{font:800 64px "Bricolage Grotesque";color:#E2482A;letter-spacing:-.03em}
+.therm span{font:600 26px Inter;color:#4B5563}
+.closed{position:absolute;left:1420px;top:120px;padding:18px 40px;border:8px solid #FF6B4A;border-radius:22px;font:800 76px "Bricolage Grotesque";letter-spacing:.04em;color:#FF6B4A;background:#0B1230cc}
+.gwrap{position:absolute;left:120px;top:170px;width:880px}
+.gbar{height:110px;border-radius:55px;background:#fff;display:flex;align-items:center;gap:24px;padding:0 44px;box-shadow:0 20px 50px #0005}
+.gbar p{font:600 40px Inter;white-space:nowrap;overflow:hidden;color:#161B22}
+.type{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom}
+.mag{flex:none;width:40px;height:40px;border-radius:50%;border:7px solid #4285F4;position:relative}
+.mag::after{content:"";position:absolute;width:7px;height:20px;background:#4285F4;right:-11px;bottom:-17px;rotate:-45deg;border-radius:4px}
+.gres{margin-top:26px;background:#fff;border-radius:28px;padding:26px 36px;box-shadow:0 20px 50px #0004}
+.gres small{display:block;font:500 22px Inter;color:#188038}
+.gres b{display:block;font:700 36px Inter;color:#1A0DAB;margin-top:6px}
+.gres b em{color:#D93025}
+.gcount{position:absolute;left:1240px;top:250px;width:520px;text-align:center;color:#fff}
+.gcount b{display:block;font:800 220px/1 "Bricolage Grotesque";letter-spacing:-.05em;color:#FF8A6B}
+.gcount span{font:700 46px "Bricolage Grotesque"}
+
+/* 2. the right questions */
+.q{position:absolute;font:800 140px "Bricolage Grotesque";color:#ffffff14}
+.rq{position:absolute;left:0;right:0;text-align:center;color:#fff}
+.rq1{top:250px;font:700 64px "Bricolage Grotesque";letter-spacing:-.03em;color:#C9D0DA}
+.rq2{top:360px;font:800 150px/1 "Bricolage Grotesque";letter-spacing:-.05em}
+.uline{position:absolute;left:470px;width:980px;top:540px;height:16px;border-radius:8px;background:#3FA88A;transform-origin:left}
+.now{position:absolute;left:50%;top:680px;margin-left:-230px;width:460px;text-align:center;padding:20px 0;border-radius:60px;background:#FF6B4A;color:#fff;font:800 86px "Bricolage Grotesque";letter-spacing:-.03em}
+
+/* 3. meet Dr Pove */
+.glow{position:absolute;left:180px;top:120px;width:840px;height:840px;border-radius:50%;background:radial-gradient(circle,#3FA88A66 0%,#3FA88A00 65%)}
+.spark{position:absolute;width:26px;height:26px;background:#FFD166;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.bigpove{position:absolute;left:300px;top:230px;width:600px;height:600px}
+.bigpove svg,.endpove svg,.mini svg,.callFace svg{width:100%;height:100%}
+.hello{position:absolute;left:760px;top:170px;padding:24px 36px;border-radius:36px 36px 36px 8px;background:#fff;font:700 40px Inter;color:#161B22;box-shadow:0 24px 50px #0004}
+.meet{position:absolute;left:1060px;top:330px;color:#fff}
+.meet small{display:block;font:700 34px Inter;color:#8FD3BF;letter-spacing:.12em;text-transform:uppercase}
+.meet h1{font-size:170px;line-height:.95;margin:8px 0 16px}
+.meet p{font:600 44px Inter;color:#E6F4EE}
+.chips{position:absolute;left:1060px;top:720px;display:flex;gap:18px}
+.chip{padding:16px 30px;border-radius:40px;background:#ffffff1f;border:2px solid #ffffff40;font:700 34px Inter;color:#fff}
+.chip.on{background:#fff;color:#136F58;border-color:#fff}
+.honest{position:absolute;left:1060px;top:870px;font:500 26px Inter;color:#C9E6DB}
+
+/* 4. pay */
+.hl{position:absolute;left:120px;top:200px;width:760px}
+.hl h1{font-size:104px;line-height:1;color:#161B22}
+.hl h1 em{color:#136F58}
+.steps{position:absolute;left:120px;top:500px;display:flex;flex-direction:column;gap:22px}
+.step{display:flex;align-items:center;gap:24px;font:700 44px Inter;color:#161B22}
+.step i{flex:none;width:72px;height:72px;border-radius:50%;background:#136F58;color:#fff;font:800 36px "Bricolage Grotesque";font-style:normal;display:flex;align-items:center;justify-content:center}
+.phone{position:absolute;width:480px;height:940px;border-radius:64px;background:#161B22;padding:16px;box-shadow:0 50px 100px #161B2240}
+.scr{width:100%;height:100%;border-radius:50px;background:#fff;overflow:hidden;position:relative}
+.pay{left:1180px;top:80px}
+.pay .scr{padding:70px 36px 0}
+.pk{font:700 22px Inter;color:#59616d;letter-spacing:.1em;text-align:center}
+.mins{position:relative;height:150px;margin-top:22px}
+.num{position:absolute;inset:0;text-align:center;font:800 130px/150px "Bricolage Grotesque";letter-spacing:-.05em;color:#161B22;opacity:0}
+.minl{text-align:center;font:600 30px Inter;color:#4B5563}
+.track{position:relative;height:16px;border-radius:8px;background:#E2E6EC;margin:50px 6px 0}
+.trfill{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:#136F58}
+.thumbk{position:absolute;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#161B22;border:7px solid #fff;box-shadow:0 4px 14px #0004}
+.qp{display:flex;gap:10px;margin-top:44px}
+.qp span{flex:1;text-align:center;padding:16px 0;border-radius:18px;border:2px solid #E2E6EC;font:700 26px Inter;color:#161B22}
+.qp span.on{background:#E8F0EC;border-color:#136F58;color:#136F58}
+.paybtn{margin-top:56px;padding:30px 0;border-radius:24px;background:#136F58;color:#fff;text-align:center;font:700 32px Inter}
+.secure{margin-top:18px;text-align:center;font:600 22px Inter;color:#59616d}
+.paid{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.paid .ok{width:170px;height:170px;border-radius:50%;background:#136F58;color:#fff;display:flex;align-items:center;justify-content:center}
+.paid .ok svg{width:100px;height:100px}
+.paid b{font:800 50px "Bricolage Grotesque";letter-spacing:-.03em}
+.paid span{font:600 28px Inter;color:#4B5563}
+.nosign{position:absolute;left:870px;top:150px;padding:14px 26px;border-radius:30px;background:#FFC23D;font:800 30px Inter;color:#161B22}
+
+/* 5. the call */
+.call{left:200px;top:70px}
+.call .scr{background:linear-gradient(180deg,#1d2a4d 0%,#136F58 140%);color:#fff;text-align:center;padding-top:70px}
+.live{display:inline-flex;align-items:center;gap:12px;font:700 26px Inter}
+.live i{width:16px;height:16px;border-radius:50%;background:#FF6B4A}
+.guest{display:inline-block;margin-top:16px;padding:8px 20px;border-radius:20px;background:#ffffff26;font:600 22px Inter}
+.callAv{position:relative;width:250px;height:250px;margin:70px auto 0}
+.callFace{position:absolute;inset:0;border-radius:50%;background:#E6F4EE;padding:24px}
+.ring{position:absolute;inset:0;border-radius:50%;border:8px solid #8FD3BF;opacity:0}
+.cname{margin-top:34px;font:800 46px "Bricolage Grotesque";letter-spacing:-.03em}
+.ctime{font:600 26px Inter;color:#C9E6DB;margin-top:6px}
+.mic{position:absolute;left:0;right:0;top:640px;display:flex;justify-content:center;gap:10px;height:70px;opacity:0}
+.mic i{display:block;width:12px;height:70px;border-radius:6px;background:#fff;animation:bar .6s ease-in-out infinite}
+.miclab{position:absolute;left:0;right:0;top:730px;font:600 24px Inter;color:#E6F4EE;opacity:0}
+.hang{position:absolute;left:50%;bottom:50px;margin-left:-50px;width:100px;height:100px;border-radius:50%;background:#E2482A;display:flex;align-items:center;justify-content:center;color:#fff;rotate:135deg}
+.hang svg{width:48px;height:48px}
+.chat{position:absolute;left:820px;right:110px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:24px}
+.msg{max-width:860px;padding:26px 34px;font:600 36px/1.3 Inter;border-radius:34px;opacity:0;box-shadow:0 14px 34px #161B2214}
+.msg.pv{align-self:flex-start;background:#fff;color:#161B22;border-bottom-left-radius:8px}
+.msg.pv::before{content:"Dr Pove";display:block;font:700 22px Inter;color:#136F58;margin-bottom:6px}
+.msg.you{align-self:flex-end;background:#136F58;color:#fff;border-bottom-right-radius:8px}
+.msg.you::before{content:"Ada";display:block;font:700 22px Inter;color:#B5E3D3;margin-bottom:6px}
+
+/* 6. details */
+.card{position:absolute;background:#fff;border-radius:40px;box-shadow:0 30px 80px #161B221f}
+.det{left:1000px;top:150px;width:800px;padding:46px 52px}
+.det h3{font-size:46px;display:flex;align-items:center;gap:18px}
+.det h3 .mini{width:74px;height:74px;border-radius:50%;background:#E6F4EE;padding:8px}
+.pen{margin-top:10px;font:600 24px Inter;color:#136F58}
+.row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 0;border-top:2px solid #EEF1F5;margin-top:4px}
+.row:first-of-type{margin-top:26px}
+.row small{display:block;font:600 22px Inter;color:#59616d;margin-bottom:6px}
+.row p{font:700 36px Inter;color:#161B22;min-height:44px}
+.tk{flex:none;width:60px;height:60px;border-radius:50%;border:5px solid #C9D0DA;display:flex;align-items:center;justify-content:center}
+.tk svg{width:34px;height:34px}
+.big2{position:absolute;left:120px;top:250px;width:800px}
+.big2 h1{font-size:96px;line-height:1.02}
+.big2 h1 em{color:#136F58}
+.never{display:inline-block;margin-top:44px;padding:18px 34px;border-radius:40px;background:#161B22;color:#fff;font:800 42px "Bricolage Grotesque";letter-spacing:-.02em}
+
+/* 7. after the call */
+.after{position:absolute;left:0;right:0;top:80px;text-align:center}
+.after h1{font-size:84px}
+.after h1 em{color:#136F58}
+.col{top:270px;width:530px;height:600px;padding:40px 40px}
+.col .lab{display:inline-block;padding:10px 20px;border-radius:20px;font:800 22px Inter;letter-spacing:.08em;text-transform:uppercase}
+.col h3{font-size:46px;line-height:1.05;margin:22px 0 18px}
+.col p{font:500 28px/1.4 Inter;color:#4B5563}
+.ci{display:flex;align-items:center;gap:18px;padding:18px 0;border-top:2px solid #EEF1F5;font:600 28px/1.25 Inter}
+.pbox{flex:none;width:54px;height:54px;border-radius:50%;border:5px solid #C9D0DA;display:flex;align-items:center;justify-content:center;color:transparent}
+.pbox svg{width:30px;height:30px}
+.verdict{margin-top:26px;padding:28px 30px;border-radius:28px;background:#FDE9E4;color:#9A2E14;font:800 44px/1.05 "Bricolage Grotesque";letter-spacing:-.02em;text-align:center}
+.watch{margin-top:24px;font:600 25px/1.4 Inter;color:#4B5563}
+
+/* 8. keep your care */
+.keep{left:180px;top:200px;width:780px;padding:56px}
+.keep h3{font-size:62px}
+.keep p{font:500 30px/1.4 Inter;color:#4B5563;margin-top:14px}
+.field{margin-top:40px;height:96px;border-radius:24px;border:3px solid #136F58;display:flex;align-items:center;padding:0 30px;font:600 38px Inter;color:#161B22}
+.caret{display:inline-block;width:3px;height:44px;background:#136F58;margin-left:4px;animation:blink 1s steps(1) infinite}
+.keepbtn{margin-top:26px;padding:28px 0;border-radius:24px;background:#161B22;color:#fff;text-align:center;font:700 34px Inter}
+.saved{margin-top:22px;display:flex;align-items:center;gap:14px;font:700 30px Inter;color:#136F58}
+.saved svg{width:36px;height:36px}
+.endpove{position:absolute}
+.rem{left:1150px;top:300px;width:480px;height:480px}
+.wb{position:absolute;left:1180px;top:150px;padding:28px 38px;border-radius:36px 36px 8px 36px;background:#136F58;color:#fff;font:700 38px/1.25 Inter;box-shadow:0 24px 50px #136F5840}
+.memo{position:absolute;left:1120px;top:820px;width:640px;padding:22px 30px;border-radius:26px;background:#fff;font:600 26px/1.4 Inter;color:#161B22;box-shadow:0 20px 50px #161B221a}
+.memo b{color:#136F58}
+
+/* 9. health check + tools */
+.hc{position:absolute;left:120px;top:230px;width:720px}
+.hc .free{display:inline-block;padding:12px 26px;border-radius:30px;background:#FFC23D;font:800 30px Inter;color:#161B22}
+.hc h1{font-size:104px;line-height:1;margin-top:26px}
+.hc h1 em{color:#136F58}
+.hc p{font:600 36px/1.35 Inter;color:#4B5563;margin-top:30px}
+.res{left:930px;top:110px;width:870px;height:360px;padding:40px 50px;display:flex;align-items:center;gap:50px}
+.ringsvg{flex:none;width:260px;height:260px;position:relative}
+.ringsvg svg{width:100%;height:100%;rotate:-90deg}
+.ringsvg b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 90px "Bricolage Grotesque";letter-spacing:-.04em}
+.res h3{font-size:52px}
+.res p{font:500 28px/1.4 Inter;color:#4B5563;margin-top:10px}
+.tiles{position:absolute;left:930px;top:520px;width:870px;display:flex;gap:30px}
+.tile{flex:1;height:420px;border-radius:36px;padding:36px 30px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.tile .ic{position:absolute;left:30px;top:34px;width:90px;height:90px;border-radius:28px;background:#ffffff33;display:flex;align-items:center;justify-content:center}
+.tile .ic svg{width:52px;height:52px}
+.tile b{font:800 44px/1.05 "Bricolage Grotesque";letter-spacing:-.03em}
+.tile span{font:600 24px Inter;opacity:.85;margin-top:10px}
+
+/* 10. family */
+.fam{position:absolute;top:120px;width:530px;height:840px;border-radius:44px;overflow:hidden;box-shadow:0 40px 90px #0005}
+.fam img{width:100%;height:100%;object-fit:cover}
+.fam b{position:absolute;left:34px;bottom:34px;padding:16px 30px;border-radius:40px;background:#fff;font:800 44px "Bricolage Grotesque";letter-spacing:-.03em;color:#161B22}
+
+/* 11. end card */
+.f1{position:absolute;left:150px;top:250px;font-size:100px;color:#B5E3D3}
+.f2{position:absolute;left:150px;top:370px;font-size:150px;line-height:1;color:#fff}
+.f2 em{color:#FFD166}
+.endbig{left:1180px;top:160px;width:600px;height:600px}
+.bub2{position:absolute;left:1140px;top:110px;padding:24px 34px;border-radius:36px 36px 36px 8px;background:#fff;font:700 36px Inter;color:#161B22;box-shadow:0 24px 50px #0004}
+.cta{position:absolute;left:150px;top:640px;display:flex;align-items:center;gap:22px;padding:28px 48px;border-radius:60px;background:#fff;color:#136F58;font:800 46px "Bricolage Grotesque";letter-spacing:-.02em;box-shadow:0 24px 60px #0004}
+.cta svg{width:46px;height:46px}
+.endlogo{position:absolute;left:150px;top:810px;display:flex;align-items:center;gap:18px;font:800 52px "Bricolage Grotesque";letter-spacing:-.03em;color:#fff}
+.endlogo svg{width:64px;height:64px}
+.endlogo span{font:600 36px Inter;color:#B5E3D3;margin-left:14px}
+.disc{position:absolute;left:0;right:0;bottom:46px;text-align:center;font:500 26px Inter;color:#C9E6DB}
