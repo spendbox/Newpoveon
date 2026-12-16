@@ -8,7 +8,8 @@ export async function transcribe(audio: Blob): Promise<string | null> {
     const out = new FormData();
     out.append("model_id", model);
     out.append("tag_audio_events", "false");
-    out.append("file", audio, "speech.webm");
+    // Safari records mp4, Chrome and Firefox webm or ogg: name the file to match, so it's read right.
+    out.append("file", audio, `speech.${/mp4|m4a|aac/.test(audio.type) ? "mp4" : /ogg/.test(audio.type) ? "ogg" : "webm"}`);
     const r = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": key }, body: out, signal: AbortSignal.timeout(8000) }).catch(() => null);
     if (r?.ok) return String(((await r.json().catch(() => ({}))) as { text?: string }).text ?? "").trim();
     console.error("[dr-pove listen]", model, r?.status);

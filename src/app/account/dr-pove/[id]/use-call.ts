@@ -54,6 +54,7 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
   const ending = useRef(false);
   const listenRef = useRef<() => Promise<void> | void>(() => {});
   const endedRef = useRef(onEnded);
+  const wake = useRef<{ release(): Promise<void> } | null>(null);
   useEffect(() => { phaseRef.current = phase; mutedRef.current = muted; soundRef.current = sound; endedRef.current = onEnded; });
 
   /* ------------------------------------------------ Speaking */
@@ -192,6 +193,8 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
     const w = tapWaiters.current; tapWaiters.current = []; w.forEach((f) => f());
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
+    void wake.current?.release().catch(() => null);
+    wake.current = null;
     void ctx.current?.close().catch(() => null);
     ctx.current = null;
   }, [stopListening, stopAudio]);
@@ -206,11 +209,18 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
   useEffect(() => () => stopEverything(), [stopEverything]);
 
   /* ------------------------------------------------ The clock */
-  const running = phase !== "ready" && phase !== "ringing" && phase !== "ending";
+  // The clock starts once Dr. Pove has finished introducing himself (the call's time on the server also
+  // starts at the patient's first words). It counts against the real time, so if the phone sleeps for a
+  // while, it is right again the moment the screen comes back.
+  const [clockOn, setClockOn] = useState(initial.length > 1);
+  const deadline = useRef(0);
+  const running = clockOn && phase !== "ready" && phase !== "ringing" && phase !== "ending";
   useEffect(() => {
     if (!running) return;
-    const t = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
+    deadline.current = Date.now() + left * 1000;
+    const t = setInterval(() => setLeft(Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000))), 1000);
     return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the deadline is set once, when the clock starts
   }, [running]);
   useEffect(() => { if (left === 0 && running) void finish(); }, [left, running, finish]);
 
@@ -224,11 +234,12 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
     stopListening();
     setError(null);
     const at = () => new Date().toISOString();
+    setClockOn(true); // if they speak over the introduction, the clock starts then
     if (!recording) setTurns((t) => [...t, { role: "user", text, at: at() }]);
     setPhase("thinking");
     const sp = startSpeaker();
     let body: BodyInit, headers: HeadersInit | undefined;
-    if (recording) { const f = new FormData(); f.append("audio", input, "speech.webm"); f.append("id", id); body = f; }
+    if (recording) { const f = new FormData(); f.append("audio", input, `speech.${/mp4/.test(input.type) ? "mp4" : /ogg/.test(input.type) ? "ogg" : "webm"}`); f.append("id", id); body = f; }
     else { body = JSON.stringify({ id, text }); headers = { "content-type": "application/json" }; }
     const r = await fetch("/api/dr-pove/turn", { method: "POST", headers, body }).catch(() => null);
     if (!r?.ok || !r.body) {
@@ -279,7 +290,7 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
     const s = stream.current, an = analyser.current;
     if (!s || !an) return;
     const my = ++listenId.current;
-    const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "";
+    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((m) => MediaRecorder.isTypeSupported?.(m)) ?? "";
     const rec = new MediaRecorder(s, mime ? { mimeType: mime } : undefined);
     const chunks: Blob[] = [];
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
@@ -364,6 +375,43 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
     return false;
   }, [serverVoice]);
 
+  /* ------------------------------------------------ Screen and microphone */
+  // Phones turn the microphone off when the screen sleeps. So during a call the screen is kept awake
+  // (every current browser can); and if it slept anyway, coming back reconnects the mic and listens again.
+  const keepAwake = useCallback(async () => {
+    const wl = (navigator as unknown as { wakeLock?: { request(t: "screen"): Promise<{ release(): Promise<void>; addEventListener(e: "release", f: () => void): void }> } }).wakeLock;
+    if (!wl || wake.current || ending.current || document.visibilityState !== "visible") return;
+    try {
+      const lock = await wl.request("screen");
+      wake.current = lock;
+      lock.addEventListener("release", () => { if (wake.current === lock) wake.current = null; });
+    } catch { /* low battery mode or not allowed: the reconnect below still covers it */ }
+  }, []);
+  const reviveMic = useCallback(async () => {
+    if (ending.current || mode.current !== "server") return;
+    const track = stream.current?.getAudioTracks()[0];
+    if (track && track.readyState === "live" && !track.muted) return;
+    stopListening();
+    stream.current?.getTracks().forEach((t) => t.stop());
+    stream.current = null;
+    if (!(await connectMic())) return;
+    report("mic-revived");
+  }, [connectMic, stopListening, report]);
+  useEffect(() => {
+    const back = async () => {
+      if (document.visibilityState !== "visible" || ending.current || phaseRef.current === "ready") return;
+      void keepAwake();
+      try { await ctx.current?.resume(); } catch { /* it resumes on the next tap */ }
+      await reviveMic();
+      // Listening that was cut off by the sleep starts again by itself.
+      if (phaseRef.current === "listening") { stopListening(); setPhase("idle"); }
+    };
+    if (phaseRef.current !== "ready") void keepAwake(); // a call picked up again
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("pageshow", back);
+    return () => { document.removeEventListener("visibilitychange", back); window.removeEventListener("pageshow", back); };
+  }, [keepAwake, reviveMic, stopListening]);
+
   /* ------------------------------------------------ Buttons */
   async function placeCall() {
     // This tap is what lets the phone play sound and use the microphone: play a moment of silence on
@@ -371,6 +419,7 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
     const a = player();
     a.src = SILENCE;
     a.play().catch(() => undefined);
+    void keepAwake();
     try {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       ctx.current = new AC();
@@ -384,6 +433,7 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
     if (!ok) setTyping(true);
     await new Promise((r) => setTimeout(r, 1800));
     await speak([...initial].reverse().find((t) => t.role === "assistant")?.text ?? "");
+    setClockOn(true);
   }
   async function toggleMute() {
     if (!hasMic) { setError(null); if (await connectMic()) setMuted(false); return; }

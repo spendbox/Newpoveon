@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
-import { callSummary, type Call } from "@/lib/pove-call/server";
+import { callSummary, summaryMissing, type Call } from "@/lib/pove-call/server";
+import { RetrySummary } from "./retry-summary";
 import { guessDob, planItems, SEE_DOCTOR, type NewPerson } from "@/lib/pove-call/util";
 import { RELATION_LABEL, RELATIONS } from "@/lib/family/members";
 import { savePersonAction } from "./actions";
@@ -126,7 +127,7 @@ function MedPlanCard({ mp, guest }: { mp: NonNullable<ReturnType<typeof callSumm
  * The written summary after a call: the plan, what was said and what to do. `base` is where the call
  * pages live (/talk for a guest); `save` is shown under the headline (a guest's "keep your care" card).
  */
-export function CallSummary({ call, base = "/account/dr-pove", save, people }: { call: Call; base?: string; save?: ReactNode; people?: PeopleCtx }) {
+export function CallSummary({ call, base = "/account/dr-pove", save, people, summaryFailed = false }: { call: Call; base?: string; save?: ReactNode; people?: PeopleCtx; summaryFailed?: boolean }) {
     const s = callSummary(call);
     const sd = call.see_doctor ? SEE_DOCTOR[call.see_doctor] : null;
     return (
@@ -136,7 +137,7 @@ export function CallSummary({ call, base = "/account/dr-pove", save, people }: {
         {sd && <p className={`mt-3 rounded-[var(--radius-md)] px-4 py-3 text-[16px] font-bold ${tone[sd.tone]}`}>{sd.label}{s?.see_doctor_reason ? <span className="mt-1 block text-[14.5px] font-medium">{s.see_doctor_reason}</span> : null}</p>}
         {save}
         {call.see_doctor !== "emergency" && (call.see_doctor === "soon" || call.see_doctor === "routine" || (s?.tests?.length ?? 0) > 0) && <TeamHelp urgent={call.see_doctor === "soon"} tests={(s?.tests?.length ?? 0) > 0} />}
-        {!s ? <p className="mt-4 rounded-[var(--radius-lg)] bg-surface p-5 text-[15px] text-muted">The call was too short to write a summary.</p> : (
+        {!s ? (summaryMissing(call) ? <RetrySummary id={call.id} base={base} failed={summaryFailed} /> : <p className="mt-4 rounded-[var(--radius-lg)] bg-surface p-5 text-[15px] text-muted">The call was too short to write a summary.</p>) : (
           <div className="mt-4 flex flex-col gap-3">
             {(() => {
               const plan = planItems(s, call.see_doctor);

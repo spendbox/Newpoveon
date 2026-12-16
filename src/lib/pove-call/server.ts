@@ -312,26 +312,38 @@ export async function* streamTurn(prep: ReturnType<typeof prepareTurn>): AsyncGe
   yield { done: true, emergency, end: end || emergency, secondsLeft: left };
 }
 
-/** Finish the call and write the summary the patient keeps. Safe to call twice. */
-export async function endCall(call: Call): Promise<Call> {
-  if (call.status === "ended") return call;
+/**
+ * Write the summary for a call: fast mode first, then a normal-speed try with more time, so a long
+ * call still gets its plan. Null if the call was too short (fewer than 2 things said) or both tries failed.
+ */
+async function writeSummary(call: Call): Promise<Summary | null> {
   const userTurns = call.transcript.filter((t) => t.role === "user").length;
-  let summary: Summary | null = null;
-  let seeDoctor: SeeDoctor | null = null;
-  if (userTurns >= 2 && aiConfigured()) {
+  if (userTurns < 2 || !aiConfigured()) return null;
+  const transcript = call.transcript.map((t) => `${t.role === "user" ? "Patient" : "Dr. Pove"}: ${t.text}`).join("\n");
+  const extras = await summaryExtras(call.user_id).catch(() => "");
+  for (const fast of [true, false]) {
     try {
-      const client = new Anthropic({ timeout: 45_000, maxRetries: 0 });
-      const transcript = call.transcript.map((t) => `${t.role === "user" ? "Patient" : "Dr. Pove"}: ${t.text}`).join("\n");
+      const client = new Anthropic({ timeout: fast ? 90_000 : 150_000, maxRetries: 0 });
       const msg = await client.beta.messages.parse({
         model: MODEL, max_tokens: 3000,
+        ...(fast ? { speed: "fast" as const } : {}),
         output_config: { effort: "low", format: betaZodOutputFormat(SummarySchema) },
         betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
         system: SUMMARY_PROMPT,
-        messages: [{ role: "user", content: `${await summaryExtras(call.user_id).catch(() => "")}\n\nTHE CALL:\n${transcript}` }],
+        messages: [{ role: "user", content: `${extras}\n\nTHE CALL:\n${transcript}` }],
       });
-      if (msg.stop_reason !== "refusal") summary = (msg.parsed_output as Summary | null) ?? null;
-    } catch (e) { console.error("[dr-pove summary]", (e as Error).message); }
+      if (msg.stop_reason === "refusal") return null;
+      const out = (msg.parsed_output as Summary | null) ?? null;
+      if (out) return out;
+    } catch (e) { console.error(`[dr-pove summary${fast ? " fast" : ""}]`, (e as Error).message); }
   }
+  return null;
+}
+
+/** Turn a written summary into what the patient keeps: their details, loved ones, checklist, tests, plan. */
+async function keepSummary(call: Call, raw: Summary | null, ended: string): Promise<{ summary: Summary | null; seeDoctor: SeeDoctor | null }> {
+  let summary = raw;
+  let seeDoctor: SeeDoctor | null = null;
   // Who the patient is, from what they said: saved so their account knows them (and Dr. Pove won't ask again).
   const details = (summary as (Summary & { patient_details?: unknown }) | null)?.patient_details;
   if (details && typeof details === "object") {
@@ -346,17 +358,58 @@ export async function endCall(call: Call): Promise<Call> {
   if (summary) seeDoctor = call.urgent ? "emergency" : summary.see_doctor;
   else if (call.urgent) seeDoctor = "emergency";
   if (summary && call.urgent) summary = { ...summary, see_doctor: "emergency" };
-  const ended = new Date().toISOString();
   // Do what the patient asked for: checklist items, tests, corrected answers.
   if (summary) {
     const doneAfter = await applyCallActions(call.user_id, call.id, summary, seeDoctor, ended);
     summary = { ...summary, done_after: doneAfter };
   }
-  await db().from("dr_pove_calls").update({ status: "ended", ended_at: ended, summary, see_doctor: seeDoctor }).eq("id", call.id);
+  return { summary, seeDoctor };
+}
+
+/**
+ * Finish the call and write the summary the patient keeps. Safe to call twice. The call stops (and its
+ * time is counted) first, so a slow summary never costs the patient anything.
+ */
+export async function endCall(call: Call): Promise<Call> {
+  if (call.status === "ended") return call;
+  const ended = new Date().toISOString();
+  // Claim the call: only one ending writes the summary, even if two arrive together.
+  const { data: claimed } = await db().from("dr_pove_calls").update({ status: "ended", ended_at: ended }).eq("id", call.id).in("status", ["paid", "active"]).select("id");
+  if (!claimed?.length) return (await callOf(call.user_id, call.id)) ?? call;
   await chargeCall(call, usedSeconds({ ...call, ended_at: ended }));
+  const { summary, seeDoctor } = await keepSummary(call, await writeSummary(call), ended);
+  await db().from("dr_pove_calls").update({ summary, see_doctor: seeDoctor }).eq("id", call.id);
   // Then Dr. Pove updates his notes on the patient with what was said.
-  if (userTurns >= 1) after(() => updateMemory(call.user_id, { transcript: call.transcript }).then(() => undefined, () => undefined));
+  if (call.transcript.some((t) => t.role === "user")) after(() => updateMemory(call.user_id, { transcript: call.transcript }).then(() => undefined, () => undefined));
   return { ...call, status: "ended", ended_at: ended, summary, see_doctor: seeDoctor };
+}
+
+/** A finished call long enough for a summary, whose summary couldn't be written: try again. */
+export const summaryMissing = (c: Call) => c.status === "ended" && !asSummary(c.summary) && c.transcript.filter((t) => t.role === "user").length >= 2;
+export async function retrySummary(call: Call): Promise<boolean> {
+  if (!summaryMissing(call)) return false;
+  const raw = await writeSummary(call);
+  if (!raw) return false;
+  // Someone else may have finished it meanwhile: never do the call's actions twice.
+  const now = await callOf(call.user_id, call.id);
+  if (!now || !summaryMissing(now)) return true;
+  const { summary, seeDoctor } = await keepSummary(call, raw, call.ended_at ?? new Date().toISOString());
+  await db().from("dr_pove_calls").update({ summary, see_doctor: seeDoctor }).eq("id", call.id);
+  return true;
+}
+
+/**
+ * Calls left open (the screen went off, the tab was closed): finish them once their time is up or nobody
+ * has spoken for 10 minutes, so the patient still gets the summary and plan.
+ */
+export async function closeStaleCalls(userId: string): Promise<number> {
+  const { data } = await db().from("dr_pove_calls").select(await cols()).eq("user_id", userId).eq("status", "active").limit(5);
+  let n = 0;
+  for (const c of (data ?? []) as unknown as Call[]) {
+    const quiet = Date.now() - lastSaid(c.transcript) > 10 * 60_000;
+    if (expired(c.started_at, c.minutes) || quiet) { await endCall(c).catch((e) => console.error("[dr-pove close]", (e as Error).message)); n++; }
+  }
+  return n;
 }
 
 export const callSummary = (c: Call) => asSummary(c.summary);

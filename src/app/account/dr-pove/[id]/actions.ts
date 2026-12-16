@@ -1,8 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { savePersonFromCall } from "@/lib/pove-call/server";
-import { currentUser } from "@/lib/supabase/server";
+import { callOf, retrySummary, savePersonFromCall } from "@/lib/pove-call/server";
+import { currentCaller, currentUser } from "@/lib/supabase/server";
 
 /** Save someone the call was about to My family (from the card on the call's summary). */
 export async function savePersonAction(f: FormData) {
@@ -21,4 +21,16 @@ export async function savePersonAction(f: FormData) {
   } catch (e) { err = (e as Error).message; }
   revalidatePath(back);
   redirect(err ? `${back}?person=${index}&perr=${encodeURIComponent(err)}#people` : `${back}#people`);
+}
+
+/** The summary couldn't be written when the call ended: write it now. */
+export async function retrySummaryAction(f: FormData) {
+  const id = String(f.get("call") ?? "").slice(0, 40);
+  const back = String(f.get("back") ?? "") === "/talk" ? `/talk/${id}` : `/account/dr-pove/${id}`;
+  const u = await currentCaller().catch(() => null);
+  if (!u) redirect(`/login?next=${encodeURIComponent(back)}`);
+  const call = await callOf(u.id, id);
+  const ok = call ? await retrySummary(call).catch(() => false) : false;
+  revalidatePath(back);
+  redirect(ok ? back : `${back}?sumerr=1`);
 }
