@@ -1,13 +1,13 @@
 import "server-only";
 import { ageOf, type Answers } from "@/lib/questions";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { listMembers } from "@/lib/family/server";
+import { getMember, listMembers } from "@/lib/family/server";
 import { ageInMonths } from "@/lib/family/members";
 import { lagosDay } from "@/lib/plan/engine";
 import { loadIntake } from "@/lib/pove-call/intake";
 import { CONDITIONS, cleanMedSettings, NO_MED_SETTINGS, type Condition, type MedSettings } from "./formulary";
 import { cycleLine, cycleView, type CycleView, type Period } from "./cycle";
-import { cleanConditions, type HeardFacts, type MedPlan, type OnFile } from "./safety";
+import { canBePregnant, cleanConditions, type HeardFacts, type MedPlan, type OnFile } from "./safety";
 
 /**
  * Where medicines, health details and the cycle tracker are stored (SQL 41). Every read falls back
@@ -30,33 +30,50 @@ export interface HealthProfile {
 }
 export const EMPTY_PROFILE: HealthProfile = { allergies: [], no_allergies: false, conditions: [], other_conditions: "", no_conditions: false, medicines: [], no_medicines: false, pregnant: null, pregnant_at: null, breastfeeding: null, updated_at: null };
 
-export async function loadHealthProfile(userId: string): Promise<HealthProfile> {
-  const { data, error } = await db().from("health_profiles").select("*").eq("user_id", userId).maybeSingle();
+/** Whose health details: the account holder's own, or someone in their family (SQL 42). */
+export type Who = { userId: string; memberId?: undefined } | { userId: string; memberId: string };
+const where = (w: Who): { table: string; key: Record<string, string>; conflict: string; sql: string } => (w.memberId ? { table: "member_health_profiles", key: { member_id: w.memberId, owner_id: w.userId }, conflict: "member_id", sql: "SQL 42" } : { table: "health_profiles", key: { user_id: w.userId }, conflict: "user_id", sql: "SQL 41" });
+
+async function load(w: Who): Promise<HealthProfile> {
+  const t = where(w);
+  let q = db().from(t.table).select("*");
+  for (const [k, v] of Object.entries(t.key)) q = q.eq(k, v);
+  const { data, error } = await q.maybeSingle();
   if (error || !data) return EMPTY_PROFILE;
   return { ...EMPTY_PROFILE, ...data, conditions: cleanConditions(data.conditions) } as HealthProfile;
 }
+export const loadHealthProfile = (userId: string) => load({ userId });
+/** A family member's health details (only the owner's own family members). */
+export const loadMemberHealth = (ownerId: string, memberId: string) => load({ userId: ownerId, memberId });
 
 const cleanItems = (x: unknown, max = 20) => [...new Set((Array.isArray(x) ? x : []).filter((s): s is string => typeof s === "string").map((s) => s.replace(/\s+/g, " ").trim().slice(0, 60)).filter((s) => s.length > 1))].slice(0, max);
 
-/** Save what they filled in on "My health details". */
-export async function saveHealthProfile(userId: string, p: Partial<HealthProfile>) {
+async function save(w: Who, p: Partial<HealthProfile>) {
+  const t = where(w);
   const allergies = cleanItems(p.allergies), medicines = cleanItems(p.medicines), conditions = cleanConditions(p.conditions);
   const pregnant = p.pregnant === "yes" || p.pregnant === "no" || p.pregnant === "maybe" ? p.pregnant : null;
-  const before = await loadHealthProfile(userId);
+  const before = await load(w);
   const row = {
-    user_id: userId, allergies, no_allergies: !allergies.length && !!p.no_allergies,
+    ...t.key, allergies, no_allergies: !allergies.length && !!p.no_allergies,
     conditions, other_conditions: String(p.other_conditions ?? "").slice(0, 300), no_conditions: !conditions.length && !p.other_conditions && !!p.no_conditions,
     medicines, no_medicines: !medicines.length && !!p.no_medicines,
     pregnant, pregnant_at: pregnant ? (pregnant === before.pregnant && before.pregnant_at ? before.pregnant_at : new Date().toISOString()) : null,
     breastfeeding: typeof p.breastfeeding === "boolean" ? p.breastfeeding : null, updated_at: new Date().toISOString(),
   };
-  const { error } = await db().from("health_profiles").upsert(row, { onConflict: "user_id" });
-  if (error) throw new Error(/does not exist|schema cache/.test(error.message) ? "Saving isn't switched on yet (SQL 41)." : "We couldn't save that just now. Please try again.");
+  const { error } = await db().from(t.table).upsert(row, { onConflict: t.conflict });
+  if (error) throw new Error(/does not exist|schema cache/.test(error.message) ? `Saving isn't switched on yet (${t.sql}).` : "We couldn't save that just now. Please try again.");
+}
+/** Save what they filled in on "My health details". */
+export const saveHealthProfile = (userId: string, p: Partial<HealthProfile>) => save({ userId }, p);
+/** Save a family member's health details. Checks they're in the owner's family first. */
+export async function saveMemberHealth(ownerId: string, memberId: string, p: Partial<HealthProfile>) {
+  if (!(await getMember(ownerId, memberId))) throw new Error("We couldn't find that person.");
+  await save({ userId: ownerId, memberId }, p);
 }
 
-/** Add what the patient said about themselves on a call (never removes anything). Returns what changed, in plain words. */
-export async function addFromCall(userId: string, h: Partial<HeardFacts>): Promise<string[]> {
-  const p = await loadHealthProfile(userId);
+/** Add what was said on a call about this person (never removes anything). Returns what changed, in plain words. */
+async function addHeard(w: Who, h: Partial<HeardFacts>): Promise<string[]> {
+  const p = await load(w);
   const changed: string[] = [];
   const newAllergies = cleanItems(h.allergies).filter((a) => !p.allergies.some((x) => x.toLowerCase() === a.toLowerCase()));
   const newConditions = cleanConditions(h.conditions).filter((c) => !p.conditions.includes(c));
@@ -74,9 +91,11 @@ export async function addFromCall(userId: string, h: Partial<HeardFacts>): Promi
   };
   const anything = changed.length || (pregnant && pregnant !== p.pregnant) || (bf != null && bf !== p.breastfeeding) || (h.no_allergies && !p.no_allergies) || (h.no_conditions && !p.no_conditions) || (h.no_medicines && !p.no_medicines);
   if (!anything) return [];
-  await saveHealthProfile(userId, next);
+  await save(w, next);
   return changed;
 }
+export const addFromCall = (userId: string, h: Partial<HeardFacts>) => addHeard({ userId }, h);
+export const addFromCallForMember = (ownerId: string, memberId: string, h: Partial<HeardFacts>) => addHeard({ userId: ownerId, memberId }, h);
 
 /* ---------------------------------------------------------------- Cycle tracker */
 
@@ -141,11 +160,49 @@ export async function onFileForPatient(userId: string): Promise<OnFile> {
   };
 }
 
-/** A family member's age and sex from My family (matched by first name), when the medicines are for them. */
-export async function onFileForMember(userId: string, name: string): Promise<OnFile> {
+/** The family member a name points to (matched by first name), if any. */
+export async function memberNamed(userId: string, name: string) {
   const first = name.trim().split(/\s+/)[0]?.toLowerCase();
-  const m = first ? (await listMembers(userId).catch(() => [])).find((x) => x.name.split(" ")[0].toLowerCase() === first) : undefined;
-  return m ? { name: m.name, ageMonths: ageInMonths(m.dob), sex: m.sex } : { name: name.trim() || null, ageMonths: null, sex: null };
+  return first ? (await listMembers(userId).catch(() => [])).find((x) => x.name.split(" ")[0].toLowerCase() === first) ?? null : null;
+}
+
+/** A family member's age and sex from My family, and their health details, when the medicines are for them. */
+export async function onFileForMember(userId: string, name: string): Promise<OnFile & { memberId: string | null }> {
+  const m = await memberNamed(userId, name);
+  if (!m) return { name: name.trim() || null, ageMonths: null, sex: null, memberId: null };
+  const h = await loadMemberHealth(userId, m.id);
+  return {
+    name: m.name, ageMonths: ageInMonths(m.dob), sex: m.sex, memberId: m.id,
+    pregnant: pregnancyNow(h, null), breastfeeding: h.breastfeeding,
+    allergies: h.allergies, noAllergies: h.no_allergies, conditions: h.conditions, noConditions: h.no_conditions,
+    medicines: h.medicines, noMedicines: h.no_medicines,
+  };
+}
+
+/** Short lines on a health profile, for Dr. Pove. */
+function profileLines(p: HealthProfile, conditions: Condition[], woman: boolean, pregnant: "yes" | "no" | "maybe" | null): string {
+  return [
+    `allergies: ${p.allergies.length ? p.allergies.join(", ") : p.no_allergies ? "none known" : "not recorded"}`,
+    `conditions: ${conditions.length ? conditions.map((c) => CONDITIONS[c]).join(", ") : p.no_conditions ? "none" : "not recorded"}${p.other_conditions ? `; also ${p.other_conditions}` : ""}`,
+    `medicines: ${p.medicines.length ? p.medicines.join(", ") : p.no_medicines ? "none" : "not recorded"}`,
+    woman ? `pregnant: ${pregnant ?? "not recorded recently"}; breastfeeding: ${p.breastfeeding == null ? "not recorded" : p.breastfeeding ? "yes" : "no"}` : "",
+  ].filter(Boolean).join("; ");
+}
+
+/** Health details of everyone in My family who has some, for Dr. Pove. */
+async function familyHealthLines(userId: string): Promise<string> {
+  const members = await listMembers(userId).catch(() => []);
+  if (!members.length) return "";
+  const { data, error } = await db().from("member_health_profiles").select("*").eq("owner_id", userId);
+  if (error) return "";
+  const lines = members.map((m) => {
+    const row = (data ?? []).find((r) => r.member_id === m.id);
+    if (!row) return `${m.name}: no health details saved yet (ask before suggesting any medicine for them)`;
+    const h = { ...EMPTY_PROFILE, ...row, conditions: cleanConditions(row.conditions) } as HealthProfile;
+    const woman = canBePregnant({ sex: m.sex, ageMonths: ageInMonths(m.dob) });
+    return `${m.name}: ${profileLines(h, h.conditions, woman, pregnancyNow(h, null))}`;
+  });
+  return `\nHEALTH DETAILS OF THE FAMILY THEY LOOK AFTER (from each person's page in My family)\n- ${lines.join("\n- ")}`;
 }
 
 /** Their health details as lines for Dr. Pove. */
@@ -161,7 +218,8 @@ export async function healthLines(userId: string): Promise<string> {
     if (c) out.push(`Cycle tracker: ${c}`);
   }
   if (plans.length) out.push(`Medicine plans you sent before: ${plans.map((pl) => `${pl.created_at.slice(0, 10)}${pl.person ? ` for ${pl.person}` : ""}: ${pl.plan.items?.map((i) => i.name).join(", ") || "nothing passed the checks"}`).join("; ")}.`);
-  return `THEIR HEALTH DETAILS (from "My health details" in the app; they can change them there)\n- ${out.join("\n- ")}`;
+  const fam = await familyHealthLines(userId).catch(() => "");
+  return `THEIR HEALTH DETAILS (from "My health details" in the app; they can change them there)\n- ${out.join("\n- ")}${fam}`;
 }
 
 /* ---------------------------------------------------------------- Medicine plans */

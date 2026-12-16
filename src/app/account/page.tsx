@@ -28,7 +28,8 @@ import type { FamilyIn } from "@/lib/checklist";
 import { WeekChecklist } from "./week-checklist";
 import { EverydayCards } from "./everyday-cards";
 import { MedPlansCard } from "./med-plans-card";
-import { listPlans } from "@/lib/meds/server";
+import { listPlans, loadMemberHealth } from "@/lib/meds/server";
+import { HealthDetailsLink } from "./family/health-link";
 
 export const metadata: Metadata = { title: "My dashboard", robots: { index: false } };
 
@@ -80,6 +81,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   // A loved one is selected: the whole dashboard is about them.
   if (chosen) {
     const m = chosen.member;
+    const health = await loadMemberHealth(user.id, m.id);
     return (
       <>
         {switcher}
@@ -93,6 +95,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
           <Link href={`/account/family/${m.id}`} className="hidden min-h-[44px] items-center gap-1.5 rounded-full border border-line-strong px-4 text-sm font-semibold whitespace-nowrap hover:bg-surface sm:inline-flex"><Icon name="edit" size={15} strokeWidth={2.2} /> Details</Link>
         </header>
         <MemberOverview member={m} latest={chosen.latest} paid={chosen.paid} price={familyPrice} today={today} />
+        <HealthDetailsLink memberId={m.id} name={m.name.split(" ")[0]} h={health} className="mt-6" />
         <ToolsForYou person={toolPerson(m.id)} className="mt-10" />
         <Link href={`/account/family/${m.id}`} className="mt-6 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink sm:hidden"><Icon name="edit" size={15} strokeWidth={2.2} /> Change {m.name}&apos;s details</Link>
       </>
