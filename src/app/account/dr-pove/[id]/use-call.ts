@@ -321,7 +321,8 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
       const rms = Math.sqrt(sum / buf.length);
       // A microphone that went dead gives perfect silence (or the sound engine stopped): fix it, don't wait forever.
       flat = sum === 0 ? flat + 1 : 0;
-      if (flat > 30 || ctx.current?.state !== "running" || s.getAudioTracks()[0]?.readyState !== "live") {
+      // Some phones send perfect silence while you're quiet, so only a long stretch (before any speech) counts as a dead mic.
+      if ((flat > 120 && heard === 0) || ctx.current?.state !== "running" || s.getAudioTracks()[0]?.readyState !== "live") {
         clearInterval(tick); await stop(); if (my !== listenId.current) return;
         setLevel(0); report("mic-dead");
         if (await healRef.current()) void listenRef.current(); else { setPhase("idle"); setNeedTap(true); }
