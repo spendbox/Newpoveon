@@ -13,6 +13,7 @@ import { paystackConfigured, paystackTestMode } from "@/lib/paystack";
 import { buckets, inRange, naira, resolveRange, SERIES_COLORS, summarise, usageBuckets } from "@/lib/revenue";
 import { loadPayments, loadPoveUsage } from "@/lib/revenue-server";
 import { TrendChart } from "../charts";
+import { ImpactTiles } from "../impact-card";
 import { ArrowLink, Avatar, aBtn, aInput, Badge, Card, CardHead, H1, StatTile } from "../ui";
 
 async function count(table: string, filter?: (q: any) => any) { // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -138,6 +139,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
               : <StatTile icon="phone" tone="blue" title="Dr. Pove calls" value={calls.toLocaleString("en-NG")} note={`${calls7} this week · ${family} family added`} href="/admin/dr-pove" />}
             <StatTile icon="box" tone="amber" title="New requests" value={newReqs} note="Lab tests, medicines, family care" href="/admin/requests" />
           </div>
+
+          <ImpactTiles />
 
           <Card>
             <CardHead title="Revenue" sub={`Last 30 days · ${money.payments.toLocaleString("en-NG")} payments`} href="/admin/revenue" />
