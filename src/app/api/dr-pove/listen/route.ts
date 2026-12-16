@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { allow } from "@/lib/pove-call/limit";
 import { callOf } from "@/lib/pove-call/server";
-import { currentUser } from "@/lib/supabase/server";
+import { currentCaller } from "@/lib/supabase/server";
 import { transcribe } from "@/lib/pove-call/voice";
 
 export const runtime = "nodejs";
@@ -9,7 +9,7 @@ export const maxDuration = 60;
 
 /** Turns what the patient said (a short recording) into text, using ElevenLabs speech-to-text. */
 export async function POST(req: Request) {
-  const u = await currentUser().catch(() => null);
+  const u = await currentCaller().catch(() => null);
   if (!u) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   const key = process.env.ELEVENLABS_API_KEY;
   if (!key) return NextResponse.json({ error: "voice_off" }, { status: 503 });

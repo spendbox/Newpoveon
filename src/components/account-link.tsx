@@ -1,6 +1,7 @@
 "use client";
 import Link, { useLinkStatus } from "next/link";
 import { useEffect, useState } from "react";
+import { looksSignedIn } from "./home-link";
 
 /** Spinner + text while the next page loads, so a tap always feels answered. */
 function Label({ text }: { text: string }) {
@@ -21,7 +22,7 @@ export function AccountLink({ className = "" }: { className?: string }) {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read the cookie after mount
-    setSignedIn(/(?:^|; )sb-[^=]+-auth-token(?:\.0)?=/.test(document.cookie));
+    setSignedIn(looksSignedIn());
   }, []);
   return (
     <Link href="/account" className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-4 py-2 text-[15px] font-medium transition-transform hover:border-line-strong active:scale-95 ${className}`}>

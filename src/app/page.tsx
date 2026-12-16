@@ -1,276 +1,245 @@
 import Image from "next/image";
-import Link from "next/link";
-import { TrustedTools } from "@/components/trusted-tools";
-import { BioAgeTeaser } from "@/components/bio-age-teaser";
-import { currentUser } from "@/lib/supabase/server";
-import { consultsOn } from "@/lib/help";
-import { site } from "@/config/site";
-import { whatsappShareLink } from "@/lib/whatsapp";
-import { Icon } from "@/components/icons";
-import { StartButton } from "./start-button";
-import { HeroStickers } from "./hero-stickers";
-import { BodyMap } from "@/components/body-map";
-import { CountUp, Reveal } from "@/components/reveal";
-import { ExplainerVideo } from "@/components/explainer-video";
-import { DrPoveShowcase } from "@/components/dr-pove-showcase";
 import { SiteHeader } from "@/components/page-hero";
-import { READY_TOOLS } from "@/lib/tools/registry";
+import { Icon, type IconName } from "@/components/icons";
+import { PoveonMark } from "@/components/poveon-mark";
+import { callSettings } from "@/lib/pove-call/server";
+import Link from "next/link";
+import { MinutesPicker } from "@/components/landing/minutes-picker";
+import { currentCaller } from "@/lib/supabase/server";
 
-const FINDINGS: [string, string][] = [
-  ["Wellbeing (last 2 weeks)", "How you've really been feeling, out of 100."],
-  ["Heart age", "And your 10-year risk of heart attack or stroke."],
-  ["Diabetes risk", "Whether a sugar test is a good idea."],
-  ["Kidney risk", "Whether you might have hidden kidney disease."],
-  ["Sleep", "Hours, snoring and signs of sleep apnoea."],
-  ["Mood and stress", "A gentle check on low mood and worry."],
-  ["Body and blood pressure", "BMI, waist and blood pressure, in plain words."],
-  ["Check-ups you're due", "Screenings to book, based on your age and sex."],
-];
-
-const STATS: { big: string; small: string; dot: string }[] = [
-  { big: "10", small: "minutes, on your phone", dot: "bg-[#FFC23D]" },
-  { big: "8", small: "results, in plain words", dot: "bg-[#E2553A]" },
-  { big: String(READY_TOOLS.length), small: "health tools to feel better", dot: "bg-[#5B7FBF]" },
-  { big: "1", small: "place for the whole family's health", dot: "bg-brand" },
-];
-
-const PARTNERS = [
-  { name: "SYNLAB", style: "font-display font-extrabold tracking-[0.08em]" },
-  { name: "Cerba Lancet", style: "font-display font-bold tracking-tight" },
-  { name: "Foremost Radiology", style: "font-display font-semibold tracking-tight" },
-];
-
-const label = "text-[12px] font-semibold tracking-[0.18em] uppercase text-muted";
-/** Big boxes stay light: frosted white with a thin white edge. */
-const panel = "rounded-[32px] border border-white bg-surface/75 shadow-[var(--shadow-sm)]";
-const h2 = "mt-4 text-[34px] leading-[1.04] font-bold tracking-[-0.02em] text-ink md:text-[52px]";
-const darkBtn = "inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-ink px-6 text-[16px] font-semibold whitespace-nowrap text-white transition hover:bg-primary-hover";
-const lightBtn = "inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-6 text-[16px] font-semibold whitespace-nowrap text-ink transition hover:bg-surface-2";
 const wrap = "mx-auto w-full max-w-6xl px-5 md:px-8";
-
 
 export const dynamic = "force-dynamic";
 
+/** The home page: talking to Dr Pove comes first. No account needed to pay and start; log in to keep your care. */
 export default async function HomePage() {
-  // The Biological Age Check is only teased here: no price or booking until people log in.
-  const loggedIn = !!(await currentUser().catch(() => null));
-
+  const [{ price }, caller] = await Promise.all([callSettings().catch(() => ({ price: 150 })), currentCaller().catch(() => null)]);
+  const signedIn = !!caller && !caller.is_anonymous;
+  const guest = !!caller?.is_anonymous; // paid for Dr Pove without an account
+  const reasons: [IconName, string][] = [
+    ["warning", "Headache or fever"], ["heart", "Blood pressure readings"], ["family", "My child is unwell"], ["flask", "Explain my lab results"],
+    ["drop", "Sugar levels"], ["moon", "Sleep, stress and mood"], ["female", "Women's health"], ["pill", "Questions about a medicine"],
+  ];
   return (
-    <main className="w-full pb-10">
+    <main className="w-full bg-ground pb-0">
       <SiteHeader light />
+      {guest && (
+        <div className={`${wrap} pb-2`}>
+          <Link href="/talk" className="flex items-center justify-between gap-3 rounded-2xl bg-[#136F58] px-4 py-3 text-[15px] font-semibold text-white">
+            <span>Welcome back. Your minutes and calls with Dr Pove are here.</span>
+            <Icon name="arrowRight" size={18} strokeWidth={2.4} className="shrink-0" />
+          </Link>
+        </div>
+      )}
 
-      {/* ---------------- Hero: light and calm, one real photo ---------------- */}
-      <section className={`${wrap} grid items-center gap-10 pt-4 pb-12 md:grid-cols-[1.1fr_1fr] md:gap-14 md:pt-10 md:pb-20`}>
+      {/* ---------------- Hero: the call is the product ---------------- */}
+      <section className={`${wrap} grid items-center gap-10 pt-4 pb-14 md:grid-cols-[1.05fr_1fr] md:gap-14 md:pt-10 md:pb-20`}>
         <div>
-          <h1 style={{ "--d": "80ms" } as React.CSSProperties} className="pv-rise text-[48px] leading-[0.98] font-bold tracking-[-0.03em] text-ink md:text-[80px]">
-            How healthy are you, <span className="text-subtle">really?</span>
+          <p className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-[13px] font-semibold shadow-[var(--shadow-sm)] ring-1 ring-line">
+            <span className="relative flex h-2.5 w-2.5"><span className="absolute inset-0 animate-ping rounded-full bg-[#2FB08C] opacity-60" /><span className="relative h-2.5 w-2.5 rounded-full bg-[#1F9A78]" /></span>
+            Dr Pove is available now
+          </p>
+          <h1 className="mt-5 text-[46px] leading-[0.98] font-bold tracking-[-0.03em] text-ink md:text-[76px]">
+            Feeling unwell? <span className="text-[#136F58]">Talk to Dr&nbsp;Pove</span> now.
           </h1>
-          <p style={{ "--d": "180ms" } as React.CSSProperties} className="pv-rise mt-6 max-w-md text-[18px] leading-relaxed text-muted md:text-[20px]">
-            Your wellbeing, heart age, diabetes and kidney risk, and more. Ten minutes, on your phone.
+          <p className="mt-6 max-w-md text-[18px] leading-relaxed text-muted md:text-[20px]">
+            Tell him what&apos;s wrong. He listens, asks the right questions and tells you what to do next, by voice or by text. No sign-up to start.
           </p>
-          <div style={{ "--d": "280ms" } as React.CSSProperties} className="pv-rise mt-8 max-w-md"><StartButton /></div>
-          <p style={{ "--d": "360ms" } as React.CSSProperties} className="pv-rise mt-5 flex items-center gap-2 text-[13px] text-subtle">
-            <Icon name="shield" size={16} strokeWidth={2} /> Built on WHO screening tools. Private. Not a diagnosis.
-          </p>
+          <div className="mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
+            <a href="#start" className="flex min-h-[60px] flex-1 items-center justify-center gap-2.5 rounded-2xl bg-[linear-gradient(160deg,#2FB08C,#136F58)] px-6 text-[18px] font-bold text-white shadow-[0_14px_30px_-12px_rgb(19_111_88/0.8)]">
+              <Icon name="phone" size={21} strokeWidth={2.4} /> Talk to Dr Pove
+            </a>
+            <a href="#how" className="flex min-h-[60px] items-center justify-center rounded-2xl bg-surface px-6 text-[16px] font-semibold ring-1 ring-line">How it works</a>
+          </div>
+          <p className="mt-4 text-[14px] text-muted">₦{price.toLocaleString("en-NG")} a minute · most consultations take 5 to 10 minutes</p>
+          <p className="mt-5 flex items-start gap-2 text-[13px] text-subtle"><Icon name="shield" size={16} strokeWidth={2} className="mt-0.5 shrink-0" /> Dr Pove is an AI doctor model, not a human doctor. Not a diagnosis. In an emergency call 112.</p>
         </div>
 
-        {/* A real person, with fun facts people find out along the way */}
-        <div style={{ "--d": "150ms" } as React.CSSProperties} className="pv-zoom relative pb-8 md:pb-0" aria-label="Things you'll find out along the way">
-          <div className="pv-photo aspect-[5/4] rounded-[32px]">
-            <Image src="/photos/celebrate.jpg" alt="A smiling man celebrating" fill priority sizes="(min-width: 768px) 45vw, 100vw" className="object-cover object-[60%_40%]" />
+        {/* A real person on a call, with the live call card. */}
+        <div className="relative pb-6 md:pb-0">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] md:aspect-[5/6]">
+            <Image src="/photos/phone-woman.jpg" alt="A woman talking on her phone" fill priority sizes="(min-width: 768px) 45vw, 100vw" className="object-cover object-[50%_30%]" />
           </div>
-          <div className="pv-bob absolute top-10 -left-2 rounded-[20px] border border-white bg-surface/90 px-4 py-3 text-ink shadow-[var(--shadow-md)] backdrop-blur md:top-14 md:-left-10 md:px-5 md:py-4">
-            <p className="text-[12px] font-semibold text-muted">Days you&apos;ve been alive</p>
-            <p className="mt-1 font-display text-[26px] leading-none font-bold tracking-tight md:text-[34px]">11,688</p>
-          </div>
-          <HeroStickers />
-        </div>
-      </section>
-
-      {/* ---------------- The check in numbers: light tiles, a coloured dot each ---------------- */}
-      <section className={`${wrap} grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4`} aria-label="The check in numbers">
-        {STATS.map((s) => (
-          <div key={s.big} className={`${panel} p-5 md:p-7`}>
-            <span className={`block h-2.5 w-2.5 rounded-full ${s.dot}`} aria-hidden="true" />
-            <p className="mt-4 font-display text-[48px] leading-none font-bold tracking-[-0.04em] text-ink md:text-[72px]"><CountUp to={Number(s.big)} /></p>
-            <p className="mt-2 max-w-[14rem] text-[15px] leading-snug text-muted md:text-[16px]">{s.small}</p>
-          </div>
-        ))}
-      </section>
-
-      {/* ---------------- Explainer video ---------------- */}
-      <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="watch">
-        <Reveal className="grid items-end gap-6 md:grid-cols-[1.2fr_1fr] md:gap-16">
-          <div>
-            <p className={label}>See it in 90 seconds</p>
-            <h2 id="watch" className={h2}>How Poveon works.</h2>
-          </div>
-          <p className="max-w-md text-[17px] text-muted">The check, your results, the check-ups you&apos;re due for, a plan that&apos;s truly yours, your whole family, and Dr Pove. All in 90 seconds.</p>
-        </Reveal>
-        <Reveal delay={120} className={`${panel} mt-8 p-2 md:p-3`}>
-          <ExplainerVideo src="/video/poveon-explainer.mp4" poster="/video/poveon-explainer-poster.jpg" minutes="90 sec" />
-        </Reveal>
-      </section>
-
-      {/* ---------------- Real people ---------------- */}
-      <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="for-you">
-        <Reveal className="grid items-end gap-6 md:grid-cols-[1.2fr_1fr] md:gap-16">
-          <h2 id="for-you" className={h2}>Health checks for real life.</h2>
-          <p className="max-w-md text-[17px] text-muted">Busy parents, grandparents, young professionals, the gym crew and the gym-shy. Ten minutes tells you where you stand, and what to do next.</p>
-        </Reveal>
-        <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-[2fr_1fr_1fr] md:gap-4">
-          <Reveal className="pv-photo col-span-2 aspect-[3/2] md:col-span-1 md:aspect-auto md:h-[420px]">
-            <Image src="/photos/women-group.jpg" alt="Four women laughing together in sportswear" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-          </Reveal>
-          <Reveal delay={120} className="pv-photo aspect-[3/4] md:aspect-auto md:h-[420px]">
-            <Image src="/photos/man-glasses.jpg" alt="A smiling man in glasses with his arms folded" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-[62%_50%]" />
-          </Reveal>
-          <Reveal delay={240} className="pv-photo aspect-[3/4] md:aspect-auto md:h-[420px]">
-            <Image src="/photos/elder-woman.jpg" alt="An older woman in a blue and yellow wrapper and headtie, laughing" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-[50%_30%]" />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ---------------- What you'll find out ---------------- */}
-      <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="find-out">
-        <div className={`${panel} grid gap-8 p-5 md:grid-cols-[1fr_1.6fr] md:gap-14 md:p-10`}>
-          <Reveal>
-            <p className={label}>What you&apos;ll find out</p>
-            <h2 id="find-out" className={h2}>Eight things worth knowing.</h2>
-            <p className="mt-4 max-w-sm text-[17px] text-muted">Each result in plain words, with what to do next. No jargon, no scare tactics.</p>
-            <div className="pv-photo mt-8 hidden aspect-[4/3] md:block">
-              <Image src="/photos/food.jpg" alt="Water, greens, kiwi, banana and an apple on a green table" fill sizes="30vw" className="object-cover" />
+          <div className="absolute right-3 bottom-3 left-3 rounded-[24px] bg-surface/95 p-4 shadow-[var(--shadow-lg)] ring-1 ring-white backdrop-blur md:-left-10 md:right-auto md:bottom-8 md:w-[340px]">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[linear-gradient(160deg,#2FB08C,#136F58)]"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface"><PoveonMark size={20} /></span></span>
+              <div className="min-w-0 flex-1"><p className="text-[15px] font-bold">Dr Pove</p><p className="text-[12px] text-good-text">● Listening…</p></div>
+              <span className="rounded-lg bg-surface-2 px-2 py-1 font-display text-[13px] font-bold tabular-nums">08:42 left</span>
             </div>
-          </Reveal>
-          <ol className="grid gap-2.5 sm:grid-cols-2">
-            {FINDINGS.map(([t, d], i) => (
-              <Reveal as="li" key={t} delay={(i % 2) * 90 + Math.floor(i / 2) * 50} className="flex gap-4 rounded-[22px] border border-line bg-surface p-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink font-display text-[13px] font-bold text-white tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <h3 className="text-[17px] font-semibold tracking-tight">{t}</h3>
-                  <p className="mt-1 text-[14px] leading-snug text-muted">{d}</p>
-                </div>
-              </Reveal>
-            ))}
-          </ol>
+            <div className="mt-3 flex h-8 items-center justify-center gap-[3px]" aria-hidden="true">
+              {[6, 14, 22, 12, 28, 18, 9, 24, 16, 30, 12, 20, 8, 26, 14, 10, 22, 6].map((h, i) => <span key={i} className="w-[4px] rounded-full bg-[#1F9A78]" style={{ height: h, opacity: 0.45 + (i % 4) * 0.15 }} />)}
+            </div>
+            <div className="mt-3 flex flex-col gap-2 text-[13.5px] leading-snug">
+              <p className="self-end rounded-2xl rounded-br-md bg-[#136F58] px-3 py-2 text-white">I&apos;ve had a headache since yesterday.</p>
+              <p className="max-w-[92%] rounded-2xl rounded-bl-md bg-surface-2 px-3 py-2">I&apos;m sorry. Is it on one side or all over? And have you checked your blood pressure recently?</p>
+            </div>
+          </div>
+          <div className="absolute -top-3 right-4 rotate-3 rounded-2xl bg-[#FFD166] px-3 py-2 text-[13px] font-bold text-[#161B22] shadow-[var(--shadow-md)] md:-right-4">Remembers you next time</div>
         </div>
       </section>
 
-      {/* ---------------- Body map ---------------- */}
-      <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="explore">
-        <div className={`${panel} p-5 md:p-10`}>
-          <Reveal>
-            <p className={label}>What we check</p>
-            <h2 id="explore" className={`${h2} max-w-2xl`}>Tap the body to see what we look at.</h2>
-            <p className="mt-4 max-w-xl text-[17px] text-muted">Each part opens a full guide: what it means, how to improve it, and when to see a doctor.</p>
-          </Reveal>
-          <div className="mt-8"><BodyMap mode="explore" /></div>
+      {/* ---------------- Start: pick minutes and pay ---------------- */}
+      <section id="start" className={`${wrap} scroll-mt-20`}>
+        <div className="grid items-center gap-8 rounded-[36px] bg-[#EAF4EF] p-6 md:grid-cols-[1fr_440px] md:gap-12 md:p-12">
+          <div>
+            <p className="text-[13px] font-bold tracking-[0.08em] text-[#136F58] uppercase">Start in under a minute</p>
+            <h2 className="mt-2 text-[34px] leading-tight font-bold tracking-tight md:text-[46px]">Choose your minutes, pay, and start talking.</h2>
+            <ul className="mt-6 flex flex-col gap-3 text-[16px]">
+              {["No account, no forms. Just pay and talk.", "You only use the minutes you talk. The rest stay for next time.", "After the call, add your email to keep your summary and care plan."].map((t) => (
+                <li key={t} className="flex items-start gap-3"><span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1F9A78] text-white"><Icon name="check" size={14} strokeWidth={3} /></span>{t}</li>
+              ))}
+            </ul>
+          </div>
+          <MinutesPicker price={price} signedIn={signedIn} id="start" />
         </div>
       </section>
 
       {/* ---------------- How it works ---------------- */}
-      <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="how">
-        <div className={`${panel} p-5 md:p-10`}>
-          <div className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
-            <Reveal>
-              <p className={label}>How it works</p>
-              <h2 id="how" className={h2}>Three steps. That&apos;s it.</h2>
-              <ol className="mt-8 grid gap-3">
-                {[
-                  ["Chat", "Answer friendly questions, one at a time. Most are a single tap."],
-                  ["See your results", "Straight away, in plain words, with a copy sent to your email."],
-                  ["Take the next step", consultsOn ? "Talk to a doctor, book a lab test, or check again later." : "Chat with our team, book a lab test, or check again later."],
-                ].map(([t, d], i) => (
-                  <li key={t} className="flex gap-4 rounded-[22px] border border-line bg-surface p-4">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink font-display text-[17px] font-bold text-white">{i + 1}</span>
-                    <span><span className="block text-[18px] font-semibold">{t}</span><span className="mt-0.5 block text-[15px] text-muted">{d}</span></span>
+      <section id="how" className={`${wrap} scroll-mt-20 pt-16 md:pt-24`}>
+        <p className="text-[13px] font-bold tracking-[0.08em] text-[#136F58] uppercase">How it works</p>
+        <h2 className="mt-2 max-w-2xl text-[34px] leading-tight font-bold tracking-tight md:text-[46px]">From &ldquo;I don&apos;t feel well&rdquo; to a clear plan in minutes.</h2>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {([
+            ["/photos/man-glasses.jpg", "object-[50%_25%]", "1", "Pay and talk", "Pick 5 to 60 minutes and pay with Paystack. The call starts straight away, by voice or by typing."],
+            ["/photos/mama-blue.jpg", "object-[50%_20%]", "2", "Dr Pove takes your history", "Like a good doctor, he asks what happened, for how long, what makes it better or worse, and what you've tried."],
+            ["/photos/open-arms.jpg", "object-[50%_20%]", "3", "Get your care", "A clear summary, what it may be, whether to see a doctor, and a checklist of next steps. Add your email to keep it."],
+          ] as const).map(([src, pos, n, t, d]) => (
+            <div key={t} className="overflow-hidden rounded-[28px] bg-surface shadow-[var(--shadow-sm)] ring-1 ring-line">
+              <div className="relative aspect-[4/3]">
+                <Image src={src} alt="" fill sizes="(min-width: 768px) 33vw, 100vw" className={`object-cover ${pos}`} />
+                <span className="absolute top-4 left-4 flex h-10 w-10 items-center justify-center rounded-full bg-surface font-display text-[17px] font-bold text-[#136F58] shadow-[var(--shadow-md)]">{n}</span>
+              </div>
+              <div className="p-6">
+                <h3 className="text-[21px] font-bold">{t}</h3>
+                <p className="mt-2 text-[15.5px] leading-relaxed text-muted">{d}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ---------------- What people ask: photo cards ---------------- */}
+      <section className={`${wrap} pt-16 md:pt-24`}>
+        <h2 className="text-[34px] leading-tight font-bold tracking-tight md:text-[46px]">For the whole family</h2>
+        <p className="mt-3 max-w-xl text-[17px] text-muted">Call for yourself, your child or your parents. Dr Pove asks about the person you&apos;re calling for.</p>
+        <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+          {([
+            ["/photos/mom-baby.jpg", "object-[60%_30%]", "My child is unwell", "Fever, cough, rashes, not eating"],
+            ["/photos/papa-hat.jpg", "object-[50%_25%]", "Blood pressure", "Readings, headaches, dizziness"],
+            ["/photos/elder-woman.jpg", "object-[50%_20%]", "Sugar levels", "Diabetes questions and readings"],
+            ["/photos/women-flex.jpg", "object-[40%_30%]", "Women's health", "Periods, pregnancy, menopause"],
+          ] as const).map(([src, pos, t, d]) => (
+            <a key={t} href="#start" className="group relative aspect-[3/4] overflow-hidden rounded-[24px]">
+              <Image src={src} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" className={`object-cover ${pos} transition duration-500 group-hover:scale-105`} />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+              <span className="absolute right-4 bottom-4 left-4 text-white">
+                <span className="block text-[17px] leading-tight font-bold md:text-[20px]">{t}</span>
+                <span className="mt-1 block text-[13px] text-white/80 md:text-[14px]">{d}</span>
+              </span>
+            </a>
+          ))}
+        </div>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {reasons.filter(([, t]) => !["My child is unwell", "Sugar levels", "Women's health"].includes(t)).map(([icon, t]) => (
+            <a key={t} href="#start" className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-[14px] font-semibold ring-1 ring-line"><Icon name={icon} size={16} strokeWidth={2.3} className="text-[#136F58]" />{t}</a>
+          ))}
+        </div>
+      </section>
+
+      {/* ---------------- What you get ---------------- */}
+      <section className={`${wrap} pt-16 md:pt-24`}>
+        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-14">
+          <div className="relative pb-24 md:pb-0">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] md:aspect-[5/6]">
+              <Image src="/photos/celebrate.jpg" alt="A man smiling and celebrating" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover object-[45%_30%]" />
+            </div>
+            <div className="absolute right-3 -bottom-2 left-3 rounded-[24px] bg-surface p-5 shadow-[var(--shadow-lg)] ring-1 ring-line md:-right-8 md:-bottom-6 md:left-auto md:w-[330px]">
+              <p className="text-[12px] font-bold tracking-[0.06em] text-muted uppercase">Your checklist</p>
+              <ul className="mt-2 flex flex-col gap-2.5 text-[14.5px]">
+                {[["Drink 6 to 8 glasses of water today", true], ["Check your blood pressure tomorrow", false], ["Sleep before 11pm for 3 nights", false]].map(([t, done]) => (
+                  <li key={t as string} className="flex items-center gap-3">
+                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${done ? "bg-[#1F9A78] text-white" : "ring-2 ring-line-strong"}`}>{done && <Icon name="check" size={13} strokeWidth={3} />}</span>
+                    <span className={done ? "text-muted line-through" : ""}>{t as string}</span>
                   </li>
                 ))}
-              </ol>
-            </Reveal>
-            <Reveal delay={120} className="pv-photo aspect-[4/3] md:aspect-[4/5]">
-              <Image src="/photos/phone-woman.jpg" alt="A woman smiling at her phone on a sofa" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------------- For the family: a pale sage box ---------------- */}
-      <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="family">
-        <div className="grid items-center gap-8 rounded-[32px] border border-white bg-primary-soft p-5 md:grid-cols-[1fr_1.1fr] md:gap-14 md:p-10">
-          <Reveal>
-            <p className={label}>For the people you love</p>
-            <h2 id="family" className={h2}>Do it for yourself. And do it for your family member.</h2>
-            <p className="mt-4 max-w-md text-[17px] leading-relaxed text-muted">The people who raised you deserve to walk into their next check-up knowing what to ask. The questions take about ten minutes and are simple enough to answer together.</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/family-check" className={darkBtn}>
-                <Icon name="family" size={20} strokeWidth={2} /> Check on someone you love
-              </Link>
-              <a href={whatsappShareLink(`I just checked my health on ${site.appName}. Do yours too: ${site.siteUrl}`)} target="_blank" rel="noopener noreferrer" className={lightBtn}>
-                <Icon name="whatsapp" className="h-5 w-5" /> Send it on WhatsApp
-              </a>
+              </ul>
             </div>
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted">
-              Answer together or for them. Health checks for parents, plus strength and falls checks after 60. Growth charts, vaccines and milestones for children.
-            </p>
-          </Reveal>
-          <div className="grid grid-cols-2 gap-3">
-            <Reveal delay={120} className="pv-photo row-span-2 rounded-[24px]">
-              <Image src="/photos/open-arms.jpg" alt="A smiling young man in glasses holding his arms out" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-[50%_20%]" />
-            </Reveal>
-            <Reveal delay={240} className="pv-photo aspect-[4/5] rounded-[24px]">
-              <Image src="/photos/mama-blue.jpg" alt="An older woman in a blue blouse, smiling" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-[50%_30%]" />
-            </Reveal>
-            <Reveal delay={360} className="pv-photo aspect-[4/5] rounded-[24px]">
-              <Image src="/photos/papa-hat.jpg" alt="An older man in glasses and a hat, smiling" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover object-top" />
-            </Reveal>
-            <Reveal delay={480} className="pv-photo col-span-2 aspect-[16/9] rounded-[24px]">
-              <Image src="/photos/mom-baby.jpg" alt="A smiling mother holding her wide-eyed baby" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover object-[50%_35%]" />
-            </Reveal>
+          </div>
+          <div>
+            <p className="text-[13px] font-bold tracking-[0.08em] text-[#136F58] uppercase">After your call</p>
+            <h2 className="mt-2 text-[34px] leading-tight font-bold tracking-tight md:text-[46px]">Leave with a plan, not just a chat.</h2>
+            <p className="mt-4 max-w-md text-[17px] leading-relaxed text-muted">Every call ends with a written summary and a checklist made for you. Dr Pove remembers what you told him, so next time you don&apos;t start again.</p>
+            <ul className="mt-6 flex flex-col gap-3 text-[16px]">
+              {["A summary of what you discussed", "Whether you need to see a doctor, and how soon", "A checklist that ticks off as you go", "Your account set up from your call, no long forms"].map((t) => (
+                <li key={t} className="flex items-start gap-3"><span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EAF4EF] text-[#136F58]"><Icon name="check" size={14} strokeWidth={3} /></span>{t}</li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* ---------------- Dr Pove: the AI doctor model, with a call that plays itself ---------------- */}
-      <section className={`${wrap} pt-16 md:pt-24`} aria-labelledby="dr-pove">
-        <Reveal><DrPoveShowcase /></Reveal>
-      </section>
-
-      <div className={wrap}>
-        <Reveal><BioAgeTeaser loggedIn={loggedIn} className="pt-16 md:pt-24" photo={{ src: "/photos/women-flex.jpg", alt: "Two women flexing their arms and smiling" }} /></Reveal>
-      </div>
-
-      {/* ---------------- Lab partners (names as text, not their official logos) ---------------- */}
-      <section className={`${wrap} py-14 md:py-20`} aria-labelledby="partners">
-        <p id="partners" className={`${label} text-center`}>Tests done with trusted labs</p>
-        <ul className="mt-6 grid grid-cols-1 items-center gap-6 sm:grid-cols-3 sm:gap-4">
-          {PARTNERS.map((p) => (
-            <Reveal as="li" key={p.name} delay={PARTNERS.indexOf(p) * 100} className="flex flex-col items-center text-center text-ink/60 transition-colors hover:text-ink">
-              <span className={`text-[26px] leading-none whitespace-nowrap md:text-[32px] ${p.style}`}>{p.name}</span>
-            </Reveal>
+      {/* ---------------- Safe ---------------- */}
+      <section className={`${wrap} pt-16 md:pt-28`}>
+        <div className="grid gap-4 md:grid-cols-3">
+          {([
+            ["stethoscope", "Knows when you need a doctor", "If something needs a doctor in person, Dr Pove tells you clearly, and how soon."],
+            ["alert", "Not for emergencies", "Chest pain, trouble breathing, heavy bleeding or fainting: call 112 or go to the nearest hospital now."],
+            ["lock", "Private", "Your calls are yours. Delete any call, any time, and Dr Pove forgets it."],
+          ] as [IconName, string, string][]).map(([icon, t, d]) => (
+            <div key={t} className="rounded-[28px] bg-surface p-6 ring-1 ring-line">
+              <Icon name={icon} size={26} strokeWidth={2.3} className="text-[#136F58]" />
+              <h3 className="mt-4 text-[19px] font-bold">{t}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted">{d}</p>
+            </div>
           ))}
-        </ul>
+        </div>
       </section>
 
-      <div className={`${wrap} pb-8`}><TrustedTools /></div>
+      {/* ---------------- Then the check ---------------- */}
+      <section className={`${wrap} pt-16 md:pt-24`}>
+        <div className="grid overflow-hidden rounded-[32px] bg-surface ring-1 ring-line md:grid-cols-2">
+          <div className="relative aspect-[16/10] md:aspect-auto md:min-h-[380px]">
+            <Image src="/photos/women-group.jpg" alt="Four women smiling together" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover object-[50%_30%]" />
+          </div>
+          <div className="flex flex-col justify-center p-6 md:p-12">
+            <p className="text-[13px] font-bold tracking-[0.08em] text-[#136F58] uppercase">Free with your account</p>
+            <h2 className="mt-2 text-[28px] leading-tight font-bold md:text-[38px]">Then, a full health check</h2>
+            <p className="mt-3 text-[16px] leading-relaxed text-muted">A 10-minute check of your wellbeing, heart age, and diabetes and kidney risk. Dr Pove reads it before your next call, and what he already learned from you is filled in for you.</p>
+            <Link href={signedIn ? "/check" : "/login?next=/check"} className="mt-6 inline-flex min-h-[52px] items-center justify-center gap-2 self-start rounded-2xl bg-ink px-6 text-[16px] font-bold text-white">
+              {signedIn ? "Start my free health check" : "Log in to take the free check"} <Icon name="arrowRight" size={18} strokeWidth={2.4} />
+            </Link>
+          </div>
+        </div>
+      </section>
 
-      {/* ---------------- Privacy + last call ---------------- */}
-      <section className={wrap} aria-labelledby="private">
-        <div className={`${panel} grid items-center gap-8 p-5 md:grid-cols-[1.4fr_1fr] md:p-10`}>
-          <Reveal>
-            <p className={label}>Private by design</p>
-            <h2 id="private" className={h2}>Your answers are yours.</h2>
-            <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-muted">
-              They stay on your phone until you ask for your results. We keep them under the Nigeria Data Protection Act, never sell them, and you can delete them at any time.{" "}
-              <Link href="/privacy" className="font-semibold text-ink underline underline-offset-2">Privacy notice</Link>
-            </p>
-          </Reveal>
-          <Reveal delay={150} className="w-full md:max-w-sm md:justify-self-end">
-            <div className="pv-photo mb-5 aspect-[3/2] rounded-[24px]">
-              <Image src="/photos/stretch.jpg" alt="A smiling woman stretching" fill sizes="(min-width: 768px) 30vw, 100vw" className="object-cover object-[55%_30%]" />
-            </div>
-            <StartButton compact />
-          </Reveal>
+      {/* ---------------- Questions ---------------- */}
+      <section className={`${wrap} pt-16 md:pt-24`}>
+        <h2 className="text-[34px] leading-tight font-bold tracking-tight md:text-[46px]">Questions</h2>
+        <div className="mt-6 flex flex-col gap-3">
+          {[
+            ["Is Dr Pove a real doctor?", "Dr Pove is an AI doctor model, not a human doctor. He takes your history and gives health guidance, but he can't examine you, his guidance isn't a diagnosis, and he never tells you to start, stop or change a medicine."],
+            ["Do I need an account?", "Not to start. Pay and talk straight away. To keep your summary, checklist and Dr Pove's memory of you, add your email after the call."],
+            ["What if I don't use all my minutes?", "They stay in your account for your next call. A call only uses the time you actually talk."],
+            ["Can I get a refund?", "Bought minutes aren't refundable, because you can use them any time. If a payment or call went wrong on our side, we'll put it right."],
+          ].map(([q, a]) => (
+            <details key={q} className="group rounded-2xl bg-surface p-5 ring-1 ring-line">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[17px] font-semibold">{q}<Icon name="plus" size={18} strokeWidth={2.4} className="shrink-0 transition group-open:rotate-45" /></summary>
+              <p className="mt-3 text-[15.5px] leading-relaxed text-muted">{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* ---------------- Final call to action ---------------- */}
+      <section className="relative mt-16 overflow-hidden bg-[#0F1A17] py-16 text-white md:mt-24 md:py-24">
+        <Image src="/photos/phone-woman.jpg" alt="" fill sizes="100vw" className="object-cover object-[75%_30%] md:object-[50%_30%] opacity-60" />
+        <span className="absolute inset-0 bg-gradient-to-b from-[#0F1A17]/70 to-[#0F1A17] md:bg-gradient-to-r md:from-[#0F1A17] md:via-[#0F1A17]/80 md:to-[#0F1A17]/10" />
+        <div className={`${wrap} relative grid items-center gap-10 md:grid-cols-[1fr_440px]`}>
+          <div>
+            <h2 className="text-[38px] leading-[1.02] font-bold tracking-tight md:text-[56px]">Don&apos;t wait and worry. Ask Dr Pove.</h2>
+            <p className="mt-4 max-w-md text-[17px] text-white/70">Available day and night. Most people have their answer in under 10 minutes.</p>
+          </div>
+          <MinutesPicker price={price} signedIn={signedIn} dark id="end" />
         </div>
       </section>
     </main>

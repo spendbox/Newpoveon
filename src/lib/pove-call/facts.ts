@@ -13,6 +13,7 @@ import { answersLines, resultsLines } from "./context";
 import { loadTasks } from "./tasks";
 import { lagosDate } from "@/lib/checklist";
 import { SEE_DOCTOR, type SeeDoctor, type Summary } from "./util";
+import { loadIntake, NO_INTAKE } from "./intake";
 
 /**
  * Everything the app knows about a patient, as plain text for Dr Pove: who they are and their
@@ -42,28 +43,43 @@ export function trendLines(rows: Pick<Row, "created_at" | "answers" | "results" 
   });
 }
 
+/** A guest paid without an account. Dr Pove knows, and says once how an account helps. */
+export const GUEST_NOTE = `\nNOT LOGGED IN: this patient paid to talk to you without a Poveon account (a guest). You only know what they tell you here and in any earlier guest calls. Your summary and checklist still appear on their screen after the call. Near the end, mention once, briefly, that creating their free account (just their email) keeps their summary, checklist and your memory of them, and lets them take the free full health check. Never push it, and never make your help depend on it.`;
+
+/** What Dr Pove doesn't know yet about who they are, and how to find out. Exported for tests. */
+export function missingNote(m: { name: boolean; age: boolean; sex: boolean }): string {
+  const list = [m.name && "first name", m.age && "age", m.sex && "sex"].filter(Boolean) as string[];
+  if (!list.length) return "";
+  return `\nNOT KNOWN YET: ${list.join(", ")}. Ask for ${list.length > 1 ? "these" : "this"} naturally as part of taking their history, early on: a first name to greet them, and age and sex because they change what a complaint may be (ask sex only if it isn't clear from what they say). One short question at a time, never as a form. Whatever they tell you is saved to their profile after the call, so they won't be asked again. If they are calling about someone else (a child, a parent), ask that person's age and sex instead, and don't save them as the patient's own.`;
+}
+
 export interface Facts { text: string; fingerprint: string; name: string | null; hasCheck: boolean }
 
 export async function gatherFacts(userId: string, excludeCallId?: string): Promise<Facts> {
   const sb = supabaseAdmin();
   const today = lagosDay();
-  const [profile, hist, calls, members, tasks] = await Promise.all([
+  const [profile, hist, calls, members, tasks, intake, guest] = await Promise.all([
     sb.from("profiles").select("full_name").eq("id", userId).maybeSingle().then((r) => r.data, () => null),
     sb.from("screenings").select("id, created_at, answers, results, consent_text").eq("user_id", userId).eq("paid", true).order("created_at", { ascending: false }).limit(12).then((r) => (r.data ?? []) as Row[], () => [] as Row[]),
     sb.from("dr_pove_calls").select("id, created_at, summary, see_doctor").eq("user_id", userId).eq("status", "ended").order("created_at", { ascending: false }).limit(12).then((r) => r.data ?? [], () => []),
     listMembers(userId).catch(() => []),
     loadTasks(userId, today).catch(() => []),
+    loadIntake(userId).catch(() => NO_INTAKE),
+    sb.auth.admin.getUserById(userId).then((r) => Boolean(r.data.user?.is_anonymous), () => false),
   ]);
   const out: string[] = [];
-  const name = String(profile?.full_name ?? "").trim() || null;
+  const name = String(profile?.full_name ?? "").trim() || intake.full_name || null;
   const latest = hist[0];
   const a = (latest?.answers ?? {}) as Answers;
   const r = latest?.results;
 
   // Who they are.
-  const age = ageOf(a);
-  const who = [name ? `Name: ${name}` : "Name: not known (ask for their first name early on)", age != null && `age ${age}`, r?.sex && r.sex, bodyLine(a)].filter(Boolean).join("; ");
+  const age = ageOf(a) ?? intake.age;
+  const sex = r?.sex ?? intake.sex;
+  const who = [name ? `Name: ${name}` : "Name: not known", age != null && `age ${age}`, sex, bodyLine(a)].filter(Boolean).join("; ");
   out.push(`ABOUT THE PATIENT\n${who}.`);
+  out.push(missingNote({ name: !name, age: age == null, sex: !sex }));
+  if (guest) out.push(GUEST_NOTE);
 
   // Health check.
   if (r?.cards?.length) {

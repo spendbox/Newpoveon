@@ -8,7 +8,8 @@ import type { Turn } from "@/lib/pove-call/util";
  * outer frame of every page, instead of inside the call page, so going to another page doesn't hang
  * up. Minimised, it shows as a small bar at the top of the screen.
  */
-export interface CallSession { id: string; initial: Turn[]; secondsLeft: number; voice: boolean }
+/** `base`: where the call pages live: /account/dr-pove, or /talk for a guest (no account yet). */
+export interface CallSession { id: string; initial: Turn[]; secondsLeft: number; voice: boolean; base?: string }
 interface Ctx { session: CallSession | null; minimized: boolean; open: (s: CallSession) => void; setMinimized: (m: boolean) => void; close: () => void }
 
 const CallCtx = createContext<Ctx | null>(null);

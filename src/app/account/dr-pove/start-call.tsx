@@ -12,8 +12,11 @@ const POINTS: { icon: "user" | "info" | "alert" | "heart" | "lock"; text: React.
   { icon: "lock", text: <>Your call is saved as text. We use calls to keep improving Dr Pove, and our team may read them to check quality, without your name or contact details.</> },
 ];
 
+/** Without an account, Dr Pove only knows what you tell him (and remembers it once you save your care). */
+const GUEST_POINT: (typeof POINTS)[number] = { icon: "heart", text: <>You&apos;re not logged in. Dr Pove only knows what you tell him. <b>Add your email after the call</b> to keep your summary and checklist, and so he remembers you.</> };
+
 /** The yellow Start button. Before the call: a short "please understand" with a round tick. */
-export function StartCall({ disabled }: { disabled?: boolean }) {
+export function StartCall({ disabled, action = startCallAction, guest = false }: { disabled?: boolean; action?: (f: FormData) => void | Promise<void>; guest?: boolean }) {
   const [open, setOpen] = useState(false);
   const [agree, setAgree] = useState(false);
   useEffect(() => {
@@ -38,14 +41,14 @@ export function StartCall({ disabled }: { disabled?: boolean }) {
             </div>
             <p className="mt-1 text-[14.5px] text-muted">Please understand this about Dr Pove.</p>
             <ul className="mt-4 flex flex-col gap-3">
-              {POINTS.map((p, i) => (
+              {(guest ? POINTS.map((p) => (p.icon === "heart" ? GUEST_POINT : p)) : POINTS).map((p, i) => (
                 <li key={i} className="flex items-start gap-3 text-[15px] leading-snug">
                   <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${p.icon === "alert" ? "bg-act-bg text-act-text" : "bg-surface-2 text-ink"}`}><Icon name={p.icon} size={18} strokeWidth={2.2} /></span>
                   <span className="pt-1.5">{p.text}</span>
                 </li>
               ))}
             </ul>
-            <form action={startCallAction} className="mt-5">
+            <form action={action} className="mt-5">
               {agree && <input type="hidden" name="agree" value="on" />}
               <button type="button" role="checkbox" aria-checked={agree} onClick={() => setAgree((a) => !a)}
                 className={`flex w-full items-center gap-3 rounded-[20px] border-2 p-3.5 text-left text-[15px] font-semibold transition ${agree ? "border-brand bg-good-bg" : "border-line hover:border-line-strong"}`}>

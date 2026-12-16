@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { allow } from "@/lib/pove-call/limit";
 import { callOf, prepareTurn, streamTurn } from "@/lib/pove-call/server";
-import { currentUser } from "@/lib/supabase/server";
+import { currentCaller } from "@/lib/supabase/server";
 import { transcribe } from "@/lib/pove-call/voice";
 
 export const runtime = "nodejs";
@@ -13,7 +13,7 @@ export const maxDuration = 60;
  * text here first (one trip instead of two), and the first line says what was heard.
  */
 export async function POST(req: Request) {
-  const u = await currentUser().catch(() => null);
+  const u = await currentCaller().catch(() => null);
   if (!u) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   let b: { id?: string; text?: string } | null = null;
   let audio: Blob | null = null;

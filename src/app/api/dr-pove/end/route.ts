@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { callOf, endCall } from "@/lib/pove-call/server";
-import { currentUser } from "@/lib/supabase/server";
+import { currentCaller } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
-  const u = await currentUser().catch(() => null);
+  const u = await currentCaller().catch(() => null);
   if (!u) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   const b = (await req.json().catch(() => null)) as { id?: string } | null;
   const call = b?.id ? await callOf(u.id, b.id) : null;

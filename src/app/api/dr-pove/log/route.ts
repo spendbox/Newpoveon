@@ -1,12 +1,12 @@
 import { allow } from "@/lib/pove-call/limit";
-import { currentUser, supabaseAdmin } from "@/lib/supabase/server";
+import { currentCaller, supabaseAdmin } from "@/lib/supabase/server";
 
 /**
  * The phone tells us when Dr Pove's voice couldn't be played ("blocked" by the phone, or "failed"
  * after every retry), so we can see how often it happens and on which phones. Kept on the call.
  */
 export async function POST(req: Request) {
-  const u = await currentUser().catch(() => null);
+  const u = await currentCaller().catch(() => null);
   if (!u || !allow(`voicelog:${u.id}`, 30, 10 * 60_000)) return new Response(null, { status: 204 });
   const b = await req.json().catch(() => ({}));
   const what = b.what === "blocked" ? "blocked" : "failed";
