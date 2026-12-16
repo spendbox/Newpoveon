@@ -11,6 +11,7 @@ const OPENERS: Record<string, string> = {
   "see-doctor": "Hello, Dr. Pove said I should see a doctor soon. Can you help me see one?",
   physician: "Hello, I'd like to speak with a licensed physician about my call with Dr. Pove.",
   tests: "Hello, Dr. Pove suggested some tests. Can you collect my sample?",
+  pharmacist: "Hello, Dr. Pove sent me a medicine plan. Can a pharmacist check it with me?",
 };
 
 /**

@@ -24,6 +24,8 @@ export function poveonGuide(): string {
   - ${checkins}
 - Tests: blood tests can be collected at home or done at partner labs (SYNLAB, Cerba Lancet), and scans at Foremost Radiology. People order them in Tests. Other checks (like a Pap smear or eye check) are done at a clinic.
 - Biological Age Check: a blood test that estimates how old the body is compared with real age.
+- My health details (in the menu): their medicine allergies, long-term conditions, the medicines they take, and pregnancy or breastfeeding. They can change it any time; you add what they tell you on a call. Cycle tracker: women log their periods to see cycle length, the next period, the fertile window and a late period.
+- Medicine plans: over-the-counter medicines you suggest arrive on Home as a medicine plan, with the dose for the person's age and who must not take them, after the app's safety checks. They should show it to a pharmacist before buying. Older plans are under "Older plans".
 - Family: people can add parents, children, a spouse and others. Adults get their own health check; older people get strength, balance, falls and medicines checks; children get growth charts, vaccines, milestones and a behaviour check. Families can share with each other.
 - Health tools (free, in the app):
   - ${tools}

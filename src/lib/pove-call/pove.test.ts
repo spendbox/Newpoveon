@@ -22,7 +22,10 @@ describe("dr pove helpers", () => {
     const p = SYSTEM_PROMPT + "\n" + turnNote({ minutesLeft: 1, urgentHint: true });
     expect(SYSTEM_PROMPT).not.toMatch(/\$\{/); // no per-turn values, so it can be cached
     expect(p).toContain("112");
-    expect(p).toContain("Never tell anyone to start, stop, change or skip a medicine");
+    expect(p).toContain("Never tell them to start, stop, change or skip a prescribed medicine");
+    expect(p).toContain("ONLY from POVEON'S OVER-THE-COUNTER MEDICINE LIST");
+    expect(p).toContain("If you are unsure about anything");
+    expect(p).toContain("Never ask this of a man, a child under 10");
     expect(p).toContain("nearly up");
     expect(p).toContain("MAY DESCRIBE AN EMERGENCY");
   });

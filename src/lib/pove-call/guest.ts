@@ -41,7 +41,7 @@ export async function adoptGuest(guestId: string | null, userId: string) {
   const { data: g } = await sb.auth.admin.getUserById(guestId);
   if (!g.user?.is_anonymous) return;
 
-  for (const table of ["dr_pove_calls", "pove_topups", "pove_tasks"]) {
+  for (const table of ["dr_pove_calls", "pove_topups", "pove_tasks", "pove_med_plans", "cycle_periods"]) {
     const { error } = await sb.from(table).update({ user_id: userId }).eq("user_id", guestId);
     if (error) console.error(`[pove adopt ${table}]`, error.message);
   }
@@ -61,6 +61,9 @@ export async function adoptGuest(guestId: string | null, userId: string) {
     }, { onConflict: "user_id" });
     if (i.full_name) await sb.from("profiles").update({ full_name: i.full_name }).eq("id", userId).is("full_name", null);
   }
+  // Health details: moved over if the account has none yet.
+  const { data: hp } = await sb.from("health_profiles").select("user_id").eq("user_id", userId).maybeSingle().then((r) => r, () => ({ data: null }));
+  if (!hp) await sb.from("health_profiles").update({ user_id: userId }).eq("user_id", guestId).then(() => undefined, () => undefined);
   // The guest itself goes (with its notes and empty minutes). Dr. Pove rewrites his notes with everything.
   const { error } = await sb.auth.admin.deleteUser(guestId);
   if (error) console.error("[pove adopt delete]", error.message);

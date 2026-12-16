@@ -7,6 +7,9 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken, sha256 } from "@/lib/tokens";
 import { listMembers } from "@/lib/family/server";
 import { myFamilies } from "@/lib/families/server";
+import { formularyText } from "@/lib/meds/formulary";
+import { buildPlan, mergeFacts } from "@/lib/meds/safety";
+import { addFromCall, healthLines, medSettings, onFileForMember, onFileForPatient, savePlan } from "@/lib/meds/server";
 import { RELATION_LABEL } from "@/lib/family/members";
 import { lagosDate } from "@/lib/checklist";
 import { applyEdits, questionCatalog } from "./answer-edits";
@@ -28,12 +31,14 @@ async function latestCheck(userId: string) {
 
 /** Extra facts the summary step needs: the questions with current answers, and the family's names. */
 export async function summaryExtras(userId: string): Promise<string> {
-  const [check, members, families] = await Promise.all([latestCheck(userId).catch(() => null), listMembers(userId).catch(() => []), myFamilies(userId).catch(() => [])]);
+  const [check, members, families, meds, health] = await Promise.all([latestCheck(userId).catch(() => null), listMembers(userId).catch(() => []), myFamilies(userId).catch(() => []), medSettings().catch(() => undefined), healthLines(userId).catch(() => "")]);
   const parts: string[] = [];
   if (check?.answers) parts.push(`THEIR HEALTH CHECK QUESTIONS (id | question | current answer | allowed answer):\n${questionCatalog(check.answers)}`);
   else parts.push("They have no health check yet, so answer_updates must be empty.");
   parts.push(members.length ? `FAMILY IN THEIR ACCOUNT: ${members.map((m) => `${m.name} (${RELATION_LABEL[m.relation].toLowerCase()})`).join(", ")}` : "FAMILY IN THEIR ACCOUNT: nobody yet.");
   parts.push(families.length ? `THEIR FAMILIES (groups in the app): ${families.map((f) => `"${f.name}"`).join(", ")}` : "THEIR FAMILIES (groups in the app): none, so new_people family must be \"\".");
+  if (health) parts.push(health);
+  parts.push(formularyText(meds));
   return parts.join("\n\n");
 }
 
@@ -87,6 +92,38 @@ export async function applyCallActions(userId: string, callId: string, s: Summar
       if (n) done.push(`Added ${n} item${n === 1 ? "" : "s"} to your checklist on Home.`);
     }
   } catch (e) { console.error("[pove actions]", (e as Error).message); }
+  try { done.push(...(await medicineActions(userId, callId, s))); } catch (e) { console.error("[pove meds]", (e as Error).message); }
+  return done;
+}
+
+/** A review note must never tell anyone to change a medicine or give a dose. Exported for tests. */
+export const safeReviewNote = (n: unknown) => typeof n === "string" && n.trim().length > 5 && !/\b(stop|start|skip|double|increase|decrease|reduce|switch)\b/i.test(n) && !/\d\s?(mg|ml|mcg|g)\b/i.test(n);
+
+/**
+ * Medicines: what the patient said about their own allergies, conditions and medicines goes into
+ * their health details; then every medicine Dr. Pove suggested is checked (safety.ts) and the ones
+ * that pass become a medicine plan on Home. The summary keeps a short copy for the call page.
+ */
+async function medicineActions(userId: string, callId: string, s: Summary): Promise<string[]> {
+  const done: string[] = [];
+  const heard = s.med_facts;
+  const forPerson = (heard?.for_person ?? "").trim();
+  if (heard && !forPerson) {
+    const added = await addFromCall(userId, heard).catch(() => []);
+    if (added.length) done.push(`Added to your health details: ${added.join("; ")}.`);
+  }
+  const picks = (s.medicines ?? []).filter((m) => m && typeof m.slug === "string");
+  if (!picks.length) return done;
+  const [onFile, settings] = await Promise.all([forPerson ? onFileForMember(userId, forPerson) : onFileForPatient(userId), medSettings()]);
+  const patient = mergeFacts(heard, onFile);
+  const plan = buildPlan(picks, patient, settings);
+  const aiNotes = (s.med_review ?? []).filter(safeReviewNote).slice(0, 3).map((n) => `${n.trim().replace(/[.]?$/, ".")} Ask your pharmacist or doctor before changing anything.`);
+  plan.review = [...aiNotes, ...plan.review.filter((r) => !aiNotes.length || !r.startsWith("We couldn't check"))].slice(0, 6);
+  const person = patient.name ?? (forPerson || null);
+  const id = await savePlan(userId, callId, person, plan);
+  s.med_plan = { id, person: person ?? "", items: plan.items.map((i) => ({ name: i.name, dose: i.dose })), left_out: plan.left_out.length };
+  if (plan.items.length) done.push(`Sent a medicine plan${person ? ` for ${person}` : ""} to Home (${plan.items.length} medicine${plan.items.length === 1 ? "" : "s"}). Show it to a pharmacist before you buy.`);
+  else done.push("The medicines discussed didn't pass the safety checks, so none were added. Please ask a pharmacist.");
   return done;
 }
 

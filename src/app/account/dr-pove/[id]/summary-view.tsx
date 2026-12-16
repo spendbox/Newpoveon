@@ -107,6 +107,21 @@ function People({ callId, people, ctx }: { callId: string; people: NewPerson[]; 
   );
 }
 
+/** The medicine plan this call sent (after the safety checks), with a link to the full plan. */
+function MedPlanCard({ mp, guest }: { mp: NonNullable<ReturnType<typeof callSummary>>["med_plan"] & object; guest: boolean }) {
+  return (
+    <section className="rounded-[var(--radius-lg)] border border-line bg-surface p-4">
+      <h2 className="flex items-center gap-2 text-[16px] font-bold"><Icon name="pill" size={18} strokeWidth={2} className="text-[#136F58]" /> Medicine plan{mp.person ? ` for ${mp.person}` : ""}</h2>
+      {mp.items.length ? (
+        <ul className="mt-2 flex flex-col gap-2">{mp.items.map((i) => <li key={i.name} className="text-[15px]"><b className="font-semibold">{i.name}</b><span className="block text-[14px] text-muted">{i.dose}</span></li>)}</ul>
+      ) : <p className="mt-1 text-[15px] text-muted">The medicines discussed didn&apos;t pass the safety checks. Please ask a pharmacist.</p>}
+      {mp.left_out > 0 && mp.items.length > 0 && <p className="mt-2 text-[13.5px] text-muted">{mp.left_out} left out for safety (see the plan).</p>}
+      <p className="mt-3 rounded-[var(--radius-md)] bg-sun-soft px-3 py-2 text-[14px] text-[#5a3d00]">Show it to a pharmacist before you buy. Dr. Pove is an AI, not a pharmacist.</p>
+      {!guest && mp.id && <Link href={`/account/medicines/${mp.id}`} className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#136F58] px-5 text-[14.5px] font-bold text-white">Open the full plan <Icon name="arrowRight" size={16} strokeWidth={2.2} /></Link>}
+    </section>
+  );
+}
+
 /**
  * The written summary after a call: the plan, what was said and what to do. `base` is where the call
  * pages live (/talk for a guest); `save` is shown under the headline (a guest's "keep your care" card).
@@ -138,6 +153,7 @@ export function CallSummary({ call, base = "/account/dr-pove", save, people }: {
                 </section>
               );
             })()}
+            {s.med_plan && <MedPlanCard mp={s.med_plan} guest={base === "/talk"} />}
             {people && (s.new_people?.length ?? 0) > 0 && <People callId={call.id} people={s.new_people!} ctx={people} />}
             <List title="What you told me" items={s.told_me} />
             <List title="What this may fit" items={s.may_be} />
