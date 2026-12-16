@@ -314,11 +314,11 @@ export async function* streamTurn(prep: ReturnType<typeof prepareTurn>): AsyncGe
 
 /**
  * Write the summary for a call: fast mode first, then a normal-speed try with more time, so a long
- * call still gets its plan. Null if the call was too short (fewer than 2 things said) or both tries failed.
+ * call still gets its plan. Null if the patient said nothing or both tries failed.
  */
 async function writeSummary(call: Call): Promise<Summary | null> {
   const userTurns = call.transcript.filter((t) => t.role === "user").length;
-  if (userTurns < 2 || !aiConfigured()) return null;
+  if (userTurns < 1 || !aiConfigured()) return null;
   const transcript = call.transcript.map((t) => `${t.role === "user" ? "Patient" : "Dr. Pove"}: ${t.text}`).join("\n");
   const extras = await summaryExtras(call.user_id).catch(() => "");
   for (const fast of [true, false]) {
@@ -385,7 +385,7 @@ export async function endCall(call: Call): Promise<Call> {
 }
 
 /** A finished call long enough for a summary, whose summary couldn't be written: try again. */
-export const summaryMissing = (c: Call) => c.status === "ended" && !asSummary(c.summary) && c.transcript.filter((t) => t.role === "user").length >= 2;
+export const summaryMissing = (c: Call) => c.status === "ended" && !asSummary(c.summary) && c.transcript.some((t) => t.role === "user");
 export async function retrySummary(call: Call): Promise<boolean> {
   if (!summaryMissing(call)) return false;
   const raw = await writeSummary(call);
@@ -396,6 +396,21 @@ export async function retrySummary(call: Call): Promise<boolean> {
   const { summary, seeDoctor } = await keepSummary(call, raw, call.ended_at ?? new Date().toISOString());
   await db().from("dr_pove_calls").update({ summary, see_doctor: seeDoctor }).eq("id", call.id);
   return true;
+}
+
+/**
+ * The patient left the browser and came back: the call was paused while they were away, so the time
+ * away isn't counted. Only quiet time counts as away (nothing said meanwhile), at most 10 minutes.
+ * Returns the seconds left.
+ */
+export async function resumeCall(call: Call, awaySec: number): Promise<number> {
+  if (call.status !== "active" || !call.started_at) return secondsLeft(call.started_at, call.minutes);
+  const quiet = Math.floor((Date.now() - lastSaid(call.transcript)) / 1000);
+  const gap = Math.max(0, Math.min(Math.floor(awaySec), quiet, 600));
+  if (gap < 3) return secondsLeft(call.started_at, call.minutes);
+  const started = new Date(Date.parse(call.started_at) + gap * 1000).toISOString();
+  await db().from("dr_pove_calls").update({ started_at: started }).eq("id", call.id).eq("started_at", call.started_at);
+  return secondsLeft(started, call.minutes);
 }
 
 /**
