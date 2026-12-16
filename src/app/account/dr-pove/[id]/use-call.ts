@@ -55,7 +55,12 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
   const listenRef = useRef<() => Promise<void> | void>(() => {});
   const endedRef = useRef(onEnded);
   const wake = useRef<{ release(): Promise<void> } | null>(null);
-  useEffect(() => { phaseRef.current = phase; mutedRef.current = muted; soundRef.current = sound; endedRef.current = onEnded; });
+  /** The microphone stopped and only a tap can bring it back (phones ask for one after a sleep). */
+  const [needTap, setNeedTap] = useState(false);
+  const needTapRef = useRef(false);
+  /** Bring a stopped microphone back: true if it works again. Set further down. */
+  const healRef = useRef<() => Promise<boolean>>(async () => false);
+  useEffect(() => { phaseRef.current = phase; mutedRef.current = muted; soundRef.current = sound; endedRef.current = onEnded; needTapRef.current = needTap; });
 
   /* ------------------------------------------------ Speaking */
   // Dr. Pove must always be heard. Each sentence is played on one audio player that the first tap
@@ -214,7 +219,10 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
   // while, it is right again the moment the screen comes back.
   const [clockOn, setClockOn] = useState(initial.length > 1);
   const deadline = useRef(0);
-  const running = clockOn && phase !== "ready" && phase !== "ringing" && phase !== "ending";
+  // Leaving the browser pauses the call: phones stop the page, so the clock stops too and the time away isn't counted.
+  const [paused, setPaused] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const running = clockOn && !paused && phase !== "ready" && phase !== "ringing" && phase !== "ending";
   useEffect(() => {
     if (!running) return;
     deadline.current = Date.now() + left * 1000;
@@ -287,15 +295,20 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
   /* ------------------------------------------------ Listening */
   // With the ElevenLabs key: record, notice when they stop talking, then turn it into text on the server.
   const listenServer = useCallback(async () => {
-    const s = stream.current, an = analyser.current;
-    if (!s || !an) return;
+    // Never sit at "Your turn" with a dead microphone: check it first, and bring it back if it stopped.
+    const healthy = () => stream.current?.getAudioTracks()[0]?.readyState === "live" && !!analyser.current && ctx.current?.state === "running";
+    if (!healthy()) {
+      try { await Promise.race([ctx.current?.resume(), wait(800)]); } catch { /* checked below */ }
+      if (!healthy() && !(await healRef.current())) { setPhase("idle"); setNeedTap(true); report("mic-needs-tap"); return; }
+    }
+    const s = stream.current!, an = analyser.current!;
     const my = ++listenId.current;
     const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((m) => MediaRecorder.isTypeSupported?.(m)) ?? "";
     const rec = new MediaRecorder(s, mime ? { mimeType: mime } : undefined);
     const chunks: Blob[] = [];
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     const buf = new Uint8Array(an.fftSize);
-    let heard = 0, lastVoice = 0;
+    let heard = 0, lastVoice = 0, flat = 0;
     const began = Date.now();
     rec.start();
     setPhase("listening");
@@ -306,6 +319,14 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
       let sum = 0;
       for (const v of buf) { const x = (v - 128) / 128; sum += x * x; }
       const rms = Math.sqrt(sum / buf.length);
+      // A microphone that went dead gives perfect silence (or the sound engine stopped): fix it, don't wait forever.
+      flat = sum === 0 ? flat + 1 : 0;
+      if (flat > 30 || ctx.current?.state !== "running" || s.getAudioTracks()[0]?.readyState !== "live") {
+        clearInterval(tick); await stop(); if (my !== listenId.current) return;
+        setLevel(0); report("mic-dead");
+        if (await healRef.current()) void listenRef.current(); else { setPhase("idle"); setNeedTap(true); }
+        return;
+      }
       setLevel(Math.min(1, rms * 6));
       const now = Date.now();
       if (rms > VOICE_LEVEL) { heard++; lastVoice = now; }
@@ -319,7 +340,7 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
       // One trip: the recording goes with the turn, and the reply streams back.
       await send(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
     }, 100);
-  }, [send]);
+  }, [send, report]);
 
   // Without the key: the phone's own speech recognition (Chrome on Android, Safari on iPhone).
   const listenBrowser = useCallback(() => {
@@ -343,10 +364,13 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
 
   // Whenever it's the patient's turn, the mic is on and works, listen by itself.
   useEffect(() => {
-    if (phase !== "idle" || muted || !hasMic || ending.current) return;
-    const t = setTimeout(() => { if (phaseRef.current === "idle" && !mutedRef.current) void listenRef.current(); }, 350);
-    return () => clearTimeout(t);
-  }, [phase, muted, hasMic]);
+    if (phase !== "idle" || muted || !hasMic || paused || needTap || ending.current) return;
+    const go = () => { if (phaseRef.current === "idle" && !mutedRef.current && !needTapRef.current && !ending.current) void listenRef.current(); };
+    const t = setTimeout(go, 350);
+    // Still not listening a few seconds later (the phone refused): try again, so it never stays on "Your turn".
+    const again = setInterval(go, 3000);
+    return () => { clearTimeout(t); clearInterval(again); };
+  }, [phase, muted, hasMic, paused, needTap]);
 
   /** Get the microphone ready. Tries the best way first. */
   const connectMic = useCallback(async (): Promise<boolean> => {
@@ -356,7 +380,7 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
           const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
           ctx.current = new AC();
         }
-        await ctx.current.resume();
+        await Promise.race([ctx.current.resume(), wait(800)]);
         const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
         stream.current = s;
         const an = ctx.current.createAnalyser();
@@ -387,30 +411,65 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
       lock.addEventListener("release", () => { if (wake.current === lock) wake.current = null; });
     } catch { /* low battery mode or not allowed: the reconnect below still covers it */ }
   }, []);
-  const reviveMic = useCallback(async () => {
-    if (ending.current || mode.current !== "server") return;
+  const reviveMic = useCallback(async (force = false): Promise<boolean> => {
+    if (ending.current || mode.current !== "server") return mode.current === "browser";
     const track = stream.current?.getAudioTracks()[0];
-    if (track && track.readyState === "live" && !track.muted) return;
+    if (!force && track?.readyState === "live" && analyser.current && ctx.current?.state === "running") return true;
     stopListening();
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
-    if (!(await connectMic())) return;
+    analyser.current = null;
+    if (ctx.current?.state === "closed") ctx.current = null;
+    if (!(await connectMic())) return false;
+    if (ctx.current?.state !== "running") return false;
     report("mic-revived");
+    return true;
   }, [connectMic, stopListening, report]);
+  useEffect(() => { healRef.current = () => reviveMic(true); }, [reviveMic]);
+  /** The "Tap to keep talking" button: the tap lets the phone turn the microphone and sound back on. */
+  const continueCall = useCallback(async () => {
+    player().play().catch(() => undefined);
+    try { await Promise.race([ctx.current?.resume(), wait(800)]); } catch { /* reconnect below */ }
+    const ok = await reviveMic(true);
+    setNeedTap(!ok);
+    if (!ok) setError("Your phone stopped the microphone. Check it's allowed for this site, or type to Dr. Pove.");
+    else { setError(null); if (phaseRef.current === "idle") void listenRef.current(); }
+  }, [player, reviveMic]);
+  const hiddenAt = useRef(0);
   useEffect(() => {
+    const away = () => {
+      if (document.visibilityState !== "hidden" || ending.current || phaseRef.current === "ready" || hiddenAt.current) return;
+      hiddenAt.current = Date.now();
+      setPaused(true);
+      stopListening();
+      if (phaseRef.current === "listening") setPhase("idle");
+    };
     const back = async () => {
       if (document.visibilityState !== "visible" || ending.current || phaseRef.current === "ready") return;
+      const gone = hiddenAt.current ? Date.now() - hiddenAt.current : 0;
+      hiddenAt.current = 0;
       void keepAwake();
-      try { await ctx.current?.resume(); } catch { /* it resumes on the next tap */ }
-      await reviveMic();
-      // Listening that was cut off by the sleep starts again by itself.
+      try { await Promise.race([ctx.current?.resume(), wait(800)]); } catch { /* it resumes on the next tap */ }
+      if (gone > 10 * 60_000) { setPaused(false); void finish(); return; } // away too long: the call ends and the plan is written
+      if (gone > 3000) {
+        const r = await fetch("/api/dr-pove/resume", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, away: Math.round(gone / 1000) }) }).then((x) => x.json()).catch(() => null) as { secondsLeft?: number; ended?: boolean } | null;
+        if (r?.ended) { setPaused(false); void finish(); return; }
+        if (typeof r?.secondsLeft === "number") setLeft(r.secondsLeft);
+        setNotice("Welcome back. The call was paused while you were away, and that time wasn't counted.");
+        setTimeout(() => setNotice(null), 7000);
+      }
+      setPaused(false);
+      if (!(await reviveMic())) setNeedTap(true);
+      // Listening that was cut off starts again by itself.
       if (phaseRef.current === "listening") { stopListening(); setPhase("idle"); }
     };
+    const change = () => (document.visibilityState === "hidden" ? away() : void back());
     if (phaseRef.current !== "ready") void keepAwake(); // a call picked up again
-    document.addEventListener("visibilitychange", back);
-    window.addEventListener("pageshow", back);
-    return () => { document.removeEventListener("visibilitychange", back); window.removeEventListener("pageshow", back); };
-  }, [keepAwake, reviveMic, stopListening]);
+    document.addEventListener("visibilitychange", change);
+    window.addEventListener("pagehide", away);
+    window.addEventListener("pageshow", change);
+    return () => { document.removeEventListener("visibilitychange", change); window.removeEventListener("pagehide", away); window.removeEventListener("pageshow", change); };
+  }, [id, keepAwake, reviveMic, stopListening, finish]);
 
   /* ------------------------------------------------ Buttons */
   async function placeCall() {
@@ -423,7 +482,7 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
     try {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       ctx.current = new AC();
-      await ctx.current.resume();
+      await Promise.race([ctx.current.resume(), wait(800)]);
       const c = ctx.current;
       const beep = (at: number) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 440; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.08, at + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.9); o.connect(g).connect(c.destination); o.start(at); o.stop(at + 1); };
       beep(c.currentTime); beep(c.currentTime + 1.1);
@@ -449,5 +508,5 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
 
   const last = [...turns].reverse().find((t) => t.role === "assistant")?.text ?? "";
   const lastYou = turns[turns.length - 1]?.role === "user" ? turns[turns.length - 1].text : "";
-  return { turns, phase, left, error, emergency, muted, hasMic, typing, sound, level, draft, last, lastYou, blocked, voiceTrouble, unblock, setDraft, setTyping, placeCall, toggleMute, toggleSound, finish, submitDraft };
+  return { needTap, continueCall, clockOn, paused, notice, turns, phase, left, error, emergency, muted, hasMic, typing, sound, level, draft, last, lastYou, blocked, voiceTrouble, unblock, setDraft, setTyping, placeCall, toggleMute, toggleSound, finish, submitDraft };
 }

@@ -32,11 +32,14 @@ function Avatar({ size, ring, talking, level, listening }: { size: number; ring:
   );
 }
 
+/** The clock: not counting during Dr. Pove's introduction, or while the patient was away. */
+export const clockText = (c: CallControls) => (!c.clockOn ? "Intro · not counted" : c.paused ? "Paused" : fmt(c.left));
+
 /** A call with Dr. Pove: a light, calm screen with a floating button bar. */
 export function CallScreen({ c, onMinimize }: { c: CallControls; onMinimize: () => void }) {
   const connected = c.phase !== "ready" && c.phase !== "ringing";
   const busy = c.phase === "ringing" || c.phase === "ending";
-  const status = c.phase === "idle" && c.muted ? "Muted" : STATUS[c.phase];
+  const status = c.phase === "idle" && c.muted ? "Muted" : c.phase === "idle" && c.needTap ? "Tap below so Dr. Pove can hear you" : c.phase === "idle" && c.paused ? "Paused" : STATUS[c.phase];
   const caption = c.phase === "ready" ? "" : c.error ?? c.last;
 
   const emergency = c.emergency && (
@@ -65,7 +68,7 @@ export function CallScreen({ c, onMinimize }: { c: CallControls; onMinimize: () 
             <Icon name="arrowLeft" size={18} strokeWidth={2.4} className="-rotate-90" />
           </button>
         )}
-        <span className="rounded-full bg-surface px-3 py-1.5 text-[13px] font-semibold text-muted tabular-nums shadow-sm">{connected ? fmt(c.left) : "Dr. Pove"}</span>
+        <span className="rounded-full bg-surface px-3 py-1.5 text-[13px] font-semibold text-muted tabular-nums shadow-sm">{connected ? clockText(c) : "Dr. Pove"}</span>
       </span>
       <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-semibold text-brand shadow-sm"><Icon name="shield" size={13} strokeWidth={2.4} />AI doctor model</span>
     </div>
@@ -88,8 +91,14 @@ export function CallScreen({ c, onMinimize }: { c: CallControls; onMinimize: () 
     {connected && c.voiceTrouble && c.sound && !c.blocked && (
       <p role="status" className="mx-4 mb-3 rounded-[var(--radius-lg)] bg-sun-soft px-4 py-3 text-center text-[14px] text-[#6b4700]">The line is weak, so Dr. Pove&apos;s last words are written above. Check your phone&apos;s volume. He&apos;ll keep talking as the line improves.</p>
     )}
+    {connected && c.needTap && !c.blocked && (
+      <button type="button" onClick={() => void c.continueCall()} className="mx-4 mb-3 flex min-h-[64px] items-center justify-center gap-3 rounded-[var(--radius-lg)] bg-[#161B22] text-[18px] font-bold text-white shadow-lg">
+        <Icon name="mic" size={24} strokeWidth={2.4} className="text-[#6EE7B7]" />Tap to keep talking
+      </button>
+    )}
+    {connected && c.notice && <p role="status" className="mx-4 mb-3 rounded-[var(--radius-lg)] bg-surface px-4 py-3 text-center text-[14px] font-medium text-ink shadow-sm">{c.notice}</p>}
     {emergency}{typeBox}
-    {c.phase === "ready" ? <div className="flex flex-col items-center gap-2 pb-4"><CallBtn onClick={() => void c.placeCall()} /><span className="text-[14px] font-semibold">Call Dr. Pove</span></div> : (
+    {c.phase === "ready" ? <div className="flex flex-col items-center gap-2 pb-4"><CallBtn onClick={() => void c.placeCall()} /><span className="text-[14px] font-semibold">Call Dr. Pove</span><span className="mt-1 max-w-[30ch] text-center text-[13px] text-muted">Stay on this screen during the call. If you leave the browser, the call pauses until you come back.</span></div> : (
       <div className="mx-auto flex items-center gap-3 rounded-full bg-surface p-2.5 shadow-[0_12px_40px_-12px_rgba(22,27,34,0.35)]">
         <Ctl icon={micIcon} label="Mute" on={c.muted || !c.hasMic} disabled={busy} onClick={() => void c.toggleMute()} />
         <Ctl icon="edit" label="Type" on={c.typing} disabled={busy} onClick={() => c.setTyping(!c.typing)} />

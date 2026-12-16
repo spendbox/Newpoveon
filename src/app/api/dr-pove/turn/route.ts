@@ -41,10 +41,13 @@ export async function POST(req: Request) {
   const enc = new TextEncoder();
   const body = new ReadableStream({
     async start(ctrl) {
-      if (heard) ctrl.enqueue(enc.encode(JSON.stringify({ heard: prep.text }) + "\n"));
-      try { for await (const ev of streamTurn(prep)) ctrl.enqueue(enc.encode(JSON.stringify(ev) + "\n")); }
+      // If the phone drops the line mid-answer, keep going anyway: the turn is only saved at the end.
+      let open = true;
+      const put = (x: unknown) => { if (!open) return; try { ctrl.enqueue(enc.encode(JSON.stringify(x) + "\n")); } catch { open = false; } };
+      if (heard) put({ heard: prep.text });
+      try { for await (const ev of streamTurn(prep)) put(ev); }
       catch (e) { console.error("[dr-pove turn stream]", (e as Error).message); }
-      ctrl.close();
+      try { ctrl.close(); } catch { /* the phone already hung up */ }
     },
   });
   return new Response(body, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
