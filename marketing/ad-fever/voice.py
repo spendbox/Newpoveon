@@ -24,7 +24,7 @@ LINES = {
     "f1": (NARRATOR, FUN, "Fever. Body pain. Is it malaria? Typhoid? Village people?"),
     "d1": (POVE, DOC, "Hello, I'm Dr Pove. Let's find out properly."),
     "q1": (POVE, DOC, "How many days now? Any cough or sore throat? Any pain when you pass urine?"),
-    "n1": (NARRATOR, UPBEAT, "He asks the right questions, then tells me what to do, and if I need a doctor."),
+    "n1": (NARRATOR, UPBEAT, "He asks you the right questions, tells you what to do, and if you need a doctor."),
     "e1": (NARRATOR, UPBEAT, "Feeling unwell? Talk to Dr Pove."),
     "e2": (POVE, DOC_SLOW, "I'm here whenever you need me."),
 }

@@ -146,8 +146,8 @@
   ]
  },
  "n1": {
-  "text": "He asks the right questions, then tells me what to do, and if I need a doctor.",
-  "len": 4.891,
+  "text": "He asks you the right questions, tells you what to do, and if you need a doctor.",
+  "len": 4.671,
   "words": [
    [
     "He",
@@ -155,67 +155,67 @@
    ],
    [
     "asks",
-    0.185
+    0.206
+   ],
+   [
+    "you",
+    0.577
    ],
    [
     "the",
-    0.522
+    0.751
    ],
    [
     "right",
-    0.685
+    0.902
    ],
    [
     "questions",
-    0.952
-   ],
-   [
-    "then",
-    1.59
+    1.204
    ],
    [
     "tells",
-    1.892
+    2.075
    ],
    [
-    "me",
-    2.298
+    "you",
+    2.423
    ],
    [
     "what",
-    2.449
+    2.562
    ],
    [
     "to",
-    2.67
+    2.771
    ],
    [
     "do",
-    2.832
+    2.922
    ],
    [
     "and",
-    3.309
+    3.213
    ],
    [
     "if",
-    3.564
+    3.468
    ],
    [
-    "I",
-    3.715
+    "you",
+    3.631
    ],
    [
     "need",
-    3.819
+    3.805
    ],
    [
     "a",
-    4.028
+    4.107
    ],
    [
     "doctor",
-    4.133
+    4.199
    ]
   ]
  },
