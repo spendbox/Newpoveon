@@ -10,11 +10,13 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken } from "@/lib/tokens";
 import { READY_TOOLS } from "@/lib/tools/registry";
 import { patientContext } from "./brief";
-import { applyCallActions, summaryExtras } from "./agent";
+import { cleanMember, consentText, isChild } from "@/lib/family/members";
+import { assignDependant } from "@/lib/families/server";
+import { applyCallActions, familyNames, summaryExtras } from "./agent";
 import { clearMemory, updateMemory } from "./memory";
 import { saveIntake } from "./intake";
 import { SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
-import { APP_LINKS, asSummary, CALL_MINUTES, cleanUtterance, DEFAULT_MINUTE_PRICE, expired, MAX_TURNS, POVE_GREETING, POVE_GUEST_GREETING, secondsLeft, topupMinutes, usedSeconds, type SeeDoctor, type Summary, type Turn } from "./util";
+import { APP_LINKS, asSummary, cleanNewPeople, CALL_MINUTES, cleanUtterance, DEFAULT_MINUTE_PRICE, expired, MAX_TURNS, PERSON_RELATIONS, POVE_GREETING, POVE_GUEST_GREETING, secondsLeft, topupMinutes, usedSeconds, type SeeDoctor, type Summary, type Turn } from "./util";
 
 const db = () => supabaseAdmin();
 /** Tools a plan item can open (filling the tool in ticks the item off). */
@@ -211,6 +213,7 @@ const SummarySchema = z.object({
   suggested_tests: z.array(z.object({ name: z.string(), why: z.string() })),
   answer_updates: z.array(z.object({ question_id: z.string(), answer: z.string() })),
   patient_details: z.object({ full_name: z.string(), sex: z.enum(["male", "female", "unknown"]), age: z.number().int() }),
+  new_people: z.array(z.object({ name: z.string(), relation: z.enum(PERSON_RELATIONS), sex: z.enum(["male", "female", "unknown"]), age_years: z.number().int(), family: z.string() })),
 });
 
 /** The call opens with Dr. Pove's greeting, so a short "connected" line comes first (the API wants a person to speak first). */
@@ -327,6 +330,11 @@ export async function endCall(call: Call): Promise<Call> {
     await saveIntake(call.user_id, details as Record<string, unknown>).catch((e) => console.error("[dr-pove intake]", (e as Error).message));
     delete (summary as { patient_details?: unknown }).patient_details;
   }
+  // Loved ones the call was about: offered on the summary, never saved without the patient.
+  if (summary) {
+    const people = cleanNewPeople(summary.new_people, await familyNames(call.user_id).catch(() => []));
+    if (people.length) summary.new_people = people; else delete summary.new_people;
+  }
   if (summary) seeDoctor = call.urgent ? "emergency" : summary.see_doctor;
   else if (call.urgent) seeDoctor = "emergency";
   if (summary && call.urgent) summary = { ...summary, see_doctor: "emergency" };
@@ -383,3 +391,28 @@ export async function recentCalls(limit = 50): Promise<(Call & { email: string }
   return rows.map((r) => ({ ...r, email: (profs ?? []).find((p) => p.id === r.user_id)?.email ?? "" }));
 }
 
+
+/* ---------------------------------------------------------------- People from a call */
+
+/**
+ * Save someone the call was about to My family, once the patient has checked their details and ticked
+ * the consent box. Optionally puts them in one of the patient's families. Returns the new profile's id.
+ */
+export async function savePersonFromCall(userId: string, callId: string, index: number, input: { member: unknown; consent: boolean; familyId: string }): Promise<string> {
+  const call = await callOf(userId, callId);
+  const s = call ? asSummary(call.summary) : null;
+  const person = s?.new_people?.[index];
+  if (!call || !s || !person) throw new Error("We couldn't find that person. Please refresh the page.");
+  if (person.saved_id) return person.saved_id;
+  const m = cleanMember(input.member);
+  if (!m) throw new Error("Please check the name, date of birth and sex.");
+  if (!input.consent) throw new Error("Please tick the box to confirm.");
+  const { data, error } = await db().from("family_members")
+    .insert({ ...m, owner_id: userId, consent: consentText(m.name, isChild(m.dob)), consent_at: new Date().toISOString() })
+    .select("id").single();
+  if (error || !data) { console.error("[pove person]", error?.message); throw new Error("We couldn't save that just now. Please try again."); }
+  if (ID_OK.test(input.familyId)) await assignDependant(userId, data.id, input.familyId).catch(() => undefined);
+  const people = s.new_people!.map((p, i) => (i === index ? { ...p, name: m.name, saved_id: data.id as string } : p));
+  await db().from("dr_pove_calls").update({ summary: { ...s, new_people: people } }).eq("id", call.id).eq("user_id", userId);
+  return data.id as string;
+}
