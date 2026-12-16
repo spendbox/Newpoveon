@@ -71,44 +71,46 @@ function Choice<T extends string | boolean>({ value, set, options, label }: { va
   );
 }
 
-export function HealthForm({ initial, woman }: { initial: Profile; woman: "yes" | "no" | "unknown" }) {
+export function HealthForm({ initial, woman, action = saveHealthAction, hidden = {}, name }: { initial: Profile; woman: "yes" | "no" | "unknown"; action?: (f: FormData) => Promise<void>; hidden?: Record<string, string>; name?: string }) {
+  const their = name ? `${name}'s` : "my";
   const [p, setP] = useState<Profile>(initial);
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setP((x) => ({ ...x, [k]: v }));
   const toggle = (c: Condition) => set("conditions", p.conditions.includes(c) ? p.conditions.filter((x) => x !== c) : [...p.conditions, c]);
   return (
-    <form action={saveHealthAction} className="flex max-w-2xl flex-col gap-4">
+    <form action={action} className="flex max-w-2xl flex-col gap-4">
       <input type="hidden" name="data" value={JSON.stringify(p)} />
-      <Card icon="alert" tone="bg-act-bg text-act-text" title="Medicine allergies" sub="Any medicine that gave you a rash, swelling or trouble breathing.">
+      {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+      <Card icon="alert" tone="bg-act-bg text-act-text" title="Medicine allergies" sub={`Any medicine that gave ${name ? "them" : "you"} a rash, swelling or trouble breathing.`}>
         <ListInput label="Add an allergy" items={p.allergies} setItems={(x) => set("allergies", x)} placeholder="For example penicillin" picks={ALLERGY_PICKS} />
-        <NoneBox on={p.no_allergies} set={(v) => set("no_allergies", v)} disabled={p.allergies.length > 0}>I have no known medicine allergies</NoneBox>
+        <NoneBox on={p.no_allergies} set={(v) => set("no_allergies", v)} disabled={p.allergies.length > 0}>{name ? `${name} has no known medicine allergies` : "I have no known medicine allergies"}</NoneBox>
       </Card>
 
-      <Card icon="heart" tone="bg-[#EAF4EF] text-[#136F58]" title="Long-term conditions" sub="Tap any a doctor has told you about.">
+      <Card icon="heart" tone="bg-[#EAF4EF] text-[#136F58]" title="Long-term conditions" sub={`Tap any a doctor has told ${name ? "them" : "you"} about.`}>
         <div className="flex flex-wrap gap-2">{CONDITION_KEYS.map((c) => {
           const on = p.conditions.includes(c);
           return <button key={c} type="button" onClick={() => toggle(c)} aria-pressed={on} className={`${chip} ${on ? "border-[#136F58] bg-[#EAF4EF] text-[#0F5A48]" : "border-line-strong bg-white"}`}>{on && <Icon name="check" size={14} strokeWidth={2.6} />}{CONDITIONS[c]}</button>;
         })}</div>
         <label className="mt-4 block text-[15px] font-semibold">Anything else<input value={p.other_conditions} onChange={(e) => set("other_conditions", e.target.value.slice(0, 300))} placeholder="For example thyroid problem" className="mt-1.5 block min-h-[48px] w-full rounded-[var(--radius-md)] border border-line-strong bg-white px-3.5 text-[16px] font-normal" /></label>
-        <NoneBox on={p.no_conditions} set={(v) => set("no_conditions", v)} disabled={p.conditions.length > 0 || !!p.other_conditions.trim()}>I have none of these</NoneBox>
+        <NoneBox on={p.no_conditions} set={(v) => set("no_conditions", v)} disabled={p.conditions.length > 0 || !!p.other_conditions.trim()}>{name ? `${name} has none of these` : "I have none of these"}</NoneBox>
       </Card>
 
-      <Card icon="pill" tone="bg-sun-soft text-[#6b4700]" title="Medicines I take" sub="Everything you take regularly, including herbal remedies and supplements.">
+      <Card icon="pill" tone="bg-sun-soft text-[#6b4700]" title={name ? `Medicines ${name} takes` : "Medicines I take"} sub={`Everything ${name ? "they take" : "you take"} regularly, including herbal remedies and supplements.`}>
         <ListInput label="Add a medicine" items={p.medicines} setItems={(x) => set("medicines", x)} placeholder="For example amlodipine 5 mg" />
-        <NoneBox on={p.no_medicines} set={(v) => set("no_medicines", v)} disabled={p.medicines.length > 0}>I don&apos;t take any medicines</NoneBox>
+        <NoneBox on={p.no_medicines} set={(v) => set("no_medicines", v)} disabled={p.medicines.length > 0}>{name ? `${name} doesn't take any medicines` : "I don't take any medicines"}</NoneBox>
       </Card>
 
       {woman !== "no" && (
         <Card icon="female" tone="bg-[#FCE8EF] text-[#B4235A]" title="Pregnancy" sub={woman === "unknown" ? "For women only. Many medicines aren't safe in pregnancy." : "Many medicines aren't safe in pregnancy or when breastfeeding."}>
           <div className="flex flex-col gap-4">
-            <Choice label="Are you pregnant?" value={p.pregnant} set={(v) => set("pregnant", v)} options={[["no", "No"], ["yes", "Yes"], ["maybe", "Not sure"]]} />
-            <Choice label="Are you breastfeeding?" value={p.breastfeeding} set={(v) => set("breastfeeding", v)} options={[[false, "No"], [true, "Yes"]]} />
+            <Choice label={name ? `Is ${name} pregnant?` : "Are you pregnant?"} value={p.pregnant} set={(v) => set("pregnant", v)} options={[["no", "No"], ["yes", "Yes"], ["maybe", "Not sure"]]} />
+            <Choice label={name ? `Is ${name} breastfeeding?` : "Are you breastfeeding?"} value={p.breastfeeding} set={(v) => set("breastfeeding", v)} options={[[false, "No"], [true, "Yes"]]} />
           </div>
           <p className="mt-3 text-[13px] text-muted">We ask again after a month, as this changes.</p>
         </Card>
       )}
 
       <div>
-        <SubmitButton pendingText="Saving…" className="flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#136F58] px-8 text-[16px] font-bold text-white md:w-auto">Save my health details</SubmitButton>
+        <SubmitButton pendingText="Saving…" className="flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#136F58] px-8 text-[16px] font-bold text-white md:w-auto">Save {their} health details</SubmitButton>
       </div>
     </form>
   );

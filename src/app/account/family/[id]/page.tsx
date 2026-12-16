@@ -16,6 +16,9 @@ import { paymentsReady } from "@/lib/paystack";
 import { loadPlanSettings } from "@/lib/plan/settings";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getUser } from "../../data";
+import { loadMemberHealth } from "@/lib/meds/server";
+import { firstName } from "@/lib/family/members";
+import { HealthDetailsLink } from "../health-link";
 import { PageHead } from "../../panels";
 
 export const metadata: Metadata = { title: "Family", robots: { index: false } };
@@ -32,6 +35,7 @@ export default async function MemberPage({ params, searchParams }: PageProps<"/a
   if (!member) notFound();
   const latest = await latestByKind(user.id, member.id).catch(() => ({}) as Awaited<ReturnType<typeof latestByKind>>);
   const paid = isPaid(member);
+  const health = await loadMemberHealth(user.id, member.id);
   const price = paid ? 0 : (await loadPlanSettings()).familyPrice;
   return (
     <div className="max-w-3xl">
@@ -42,6 +46,7 @@ export default async function MemberPage({ params, searchParams }: PageProps<"/a
       {saved === "all" && !justPaid && <div className="mb-5"><Notice tone="good">Saved. {member.name}&apos;s results are below.</Notice></div>}
       {!isChild(member.dob) && <div className="mb-5"><ShareLink memberId={member.id} name={member.name} /></div>}
       <MemberOverview member={member} latest={latest} paid={paid} price={price} today={lagosDay()} />
+      <HealthDetailsLink memberId={member.id} name={firstName(member)} h={health} className="mt-6" />
       <MemberSettings member={member} />
     </div>
   );

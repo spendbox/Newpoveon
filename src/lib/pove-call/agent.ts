@@ -9,7 +9,7 @@ import { listMembers } from "@/lib/family/server";
 import { myFamilies } from "@/lib/families/server";
 import { formularyText } from "@/lib/meds/formulary";
 import { buildPlan, mergeFacts } from "@/lib/meds/safety";
-import { addFromCall, healthLines, medSettings, onFileForMember, onFileForPatient, savePlan } from "@/lib/meds/server";
+import { addFromCall, addFromCallForMember, healthLines, medSettings, memberNamed, onFileForMember, onFileForPatient, savePlan } from "@/lib/meds/server";
 import { RELATION_LABEL } from "@/lib/family/members";
 import { lagosDate } from "@/lib/checklist";
 import { applyEdits, questionCatalog } from "./answer-edits";
@@ -111,6 +111,11 @@ async function medicineActions(userId: string, callId: string, s: Summary): Prom
   if (heard && !forPerson) {
     const added = await addFromCall(userId, heard).catch(() => []);
     if (added.length) done.push(`Added to your health details: ${added.join("; ")}.`);
+  } else if (heard && forPerson) {
+    // Someone in My family: what was said about them goes on their page too.
+    const m = await memberNamed(userId, forPerson).catch(() => null);
+    const added = m ? await addFromCallForMember(userId, m.id, heard).catch(() => []) : [];
+    if (m && added.length) done.push(`Added to ${m.name}'s health details: ${added.join("; ")}.`);
   }
   const picks = (s.medicines ?? []).filter((m) => m && typeof m.slug === "string");
   if (!picks.length) return done;
