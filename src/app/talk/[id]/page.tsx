@@ -25,7 +25,7 @@ export default async function GuestCallPage({ params }: { params: Promise<{ id: 
     <main className="w-full bg-ground pb-16">
       <SiteHeader light />
       <div className="mx-auto w-full max-w-3xl px-5 md:px-8">
-        {call.status === "ended" ? <CallSummary call={call} base="/talk" save={<div className="mt-4"><SaveCare next={`/account/dr-pove/${call.id}`} compact /></div>} />
+        {call.status === "ended" ? <CallSummary call={call} base="/talk" people="guest" save={<div className="mt-4"><SaveCare next={`/account/dr-pove/${call.id}`} compact /></div>} />
           : call.status === "pending" || call.status === "failed" ? (
             <div className="rounded-[28px] bg-surface-2 p-6">
               <h1 className="text-xl font-bold">This call hasn&apos;t started</h1>

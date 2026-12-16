@@ -29,6 +29,54 @@ export interface Summary {
   answer_updates?: { question_id: string; answer: string }[];
   /** What was actually done after the call, in plain words (shown on the summary). */
   done_after?: string[];
+  /** Loved ones the call was about who aren't in My family yet: offered on the summary, saved only once the patient confirms. */
+  new_people?: NewPerson[];
+}
+
+export const PERSON_RELATIONS = ["mother", "father", "child", "spouse", "grandparent", "sibling", "other"] as const;
+/** Someone the call was about, as Dr. Pove heard them. `saved_id` is set once they're saved to My family. */
+export interface NewPerson {
+  name: string;
+  relation: (typeof PERSON_RELATIONS)[number];
+  sex: "male" | "female" | "unknown";
+  /** Whole years, or -1 if not said. */
+  age_years: number;
+  /** One of the patient's families that fits them, or "". */
+  family: string;
+  saved_id?: string;
+}
+
+const firstWord = (s: string) => s.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+
+/**
+ * Tidy the people Dr. Pove heard about: a real first name, a known relation, a sensible age, at most 3,
+ * and nobody already in My family (same first name). Exported for tests.
+ */
+export function cleanNewPeople(raw: unknown, existingNames: string[] = []): NewPerson[] {
+  if (!Array.isArray(raw)) return [];
+  const taken = new Set(existingNames.map(firstWord));
+  const out: NewPerson[] = [];
+  for (const x of raw) {
+    if (!x || typeof x !== "object") continue;
+    const r = x as Record<string, unknown>;
+    const name = typeof r.name === "string" ? r.name.replace(/[^\p{L}\p{M}' -]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40) : "";
+    if (name.length < 2 || taken.has(firstWord(name))) continue;
+    const relation = PERSON_RELATIONS.includes(r.relation as NewPerson["relation"]) ? (r.relation as NewPerson["relation"]) : "other";
+    const sex = r.sex === "male" || r.sex === "female" ? r.sex : "unknown";
+    const age = Number.isInteger(r.age_years) && (r.age_years as number) >= 0 && (r.age_years as number) <= 110 ? (r.age_years as number) : -1;
+    const family = typeof r.family === "string" ? r.family.trim().slice(0, 60) : "";
+    taken.add(firstWord(name));
+    out.push({ name, relation, sex, age_years: age, family, ...(typeof r.saved_id === "string" ? { saved_id: r.saved_id } : {}) });
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+
+/** A first guess at a date of birth from an age in years (the middle of that year), or "" if unknown. YYYY-MM-DD. */
+export function guessDob(ageYears: number, today: Date = new Date()): string {
+  if (!(ageYears >= 1)) return "";
+  const y = today.getFullYear() - ageYears - (today.getMonth() < 6 ? 1 : 0);
+  return `${y}-07-01`;
 }
 
 /** today: once, as soon as possible. daily: every day of the plan. this_week: once, in the next few days. */

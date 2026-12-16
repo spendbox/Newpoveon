@@ -6,6 +6,7 @@ import { insertScreening } from "@/lib/screening-insert";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken, sha256 } from "@/lib/tokens";
 import { listMembers } from "@/lib/family/server";
+import { myFamilies } from "@/lib/families/server";
 import { RELATION_LABEL } from "@/lib/family/members";
 import { lagosDate } from "@/lib/checklist";
 import { applyEdits, questionCatalog } from "./answer-edits";
@@ -27,12 +28,18 @@ async function latestCheck(userId: string) {
 
 /** Extra facts the summary step needs: the questions with current answers, and the family's names. */
 export async function summaryExtras(userId: string): Promise<string> {
-  const [check, members] = await Promise.all([latestCheck(userId).catch(() => null), listMembers(userId).catch(() => [])]);
+  const [check, members, families] = await Promise.all([latestCheck(userId).catch(() => null), listMembers(userId).catch(() => []), myFamilies(userId).catch(() => [])]);
   const parts: string[] = [];
   if (check?.answers) parts.push(`THEIR HEALTH CHECK QUESTIONS (id | question | current answer | allowed answer):\n${questionCatalog(check.answers)}`);
   else parts.push("They have no health check yet, so answer_updates must be empty.");
-  if (members.length) parts.push(`FAMILY IN THEIR ACCOUNT: ${members.map((m) => `${m.name} (${RELATION_LABEL[m.relation].toLowerCase()})`).join(", ")}`);
+  parts.push(members.length ? `FAMILY IN THEIR ACCOUNT: ${members.map((m) => `${m.name} (${RELATION_LABEL[m.relation].toLowerCase()})`).join(", ")}` : "FAMILY IN THEIR ACCOUNT: nobody yet.");
+  parts.push(families.length ? `THEIR FAMILIES (groups in the app): ${families.map((f) => `"${f.name}"`).join(", ")}` : "THEIR FAMILIES (groups in the app): none, so new_people family must be \"\".");
   return parts.join("\n\n");
+}
+
+/** Names of the people already in My family, so the summary doesn't offer them again. */
+export async function familyNames(userId: string): Promise<string[]> {
+  return (await listMembers(userId)).map((m) => m.name);
 }
 
 async function saveAnswerEdits(userId: string, edits: NonNullable<Summary["answer_updates"]>): Promise<{ changed: string[]; skipped: string[] }> {

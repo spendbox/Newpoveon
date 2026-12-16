@@ -2,12 +2,14 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { callOf, confirmCallPayment, isCallReference, voiceConfigured } from "@/lib/pove-call/server";
+import { callOf, callSummary, confirmCallPayment, isCallReference, voiceConfigured } from "@/lib/pove-call/server";
 import { secondsLeft } from "@/lib/pove-call/util";
 import { CallSummary } from "./summary-view";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getUser } from "../../data";
 import { CallLauncher } from "./call-launcher";
+import { myFamilies } from "@/lib/families/server";
+import { listMembers } from "@/lib/family/server";
 
 export const metadata: Metadata = { title: "Dr. Pove", robots: { index: false } };
 export default async function CallPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -29,7 +31,13 @@ export default async function CallPage({ params, searchParams }: { params: Promi
     );
   }
 
-  if (call.status === "ended") return <CallSummary call={call} />;
+  if (call.status === "ended") {
+    // People the call was about: the card needs the families they could go in, and who's already saved.
+    const asked = callSummary(call)?.new_people?.length ? await Promise.all([myFamilies(user.id).catch(() => []), listMembers(user.id).catch(() => [])]) : null;
+    const pi = Number(sp.person), perr = typeof sp.perr === "string" ? sp.perr.slice(0, 160) : "";
+    const people = asked ? { families: asked[0].map((f) => ({ id: f.id, name: f.name })), memberNames: asked[1].map((m) => m.name), ...(perr && Number.isInteger(pi) ? { error: { index: pi, message: perr } } : {}) } : undefined;
+    return <CallSummary call={call} people={people} />;
+  }
 
   return <CallLauncher id={call.id} initial={call.transcript} secondsLeft={secondsLeft(call.started_at, call.minutes)} voice={voiceConfigured()} />;
 }

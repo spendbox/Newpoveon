@@ -2,7 +2,12 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
 import { callSummary, type Call } from "@/lib/pove-call/server";
-import { planItems, SEE_DOCTOR } from "@/lib/pove-call/util";
+import { guessDob, planItems, SEE_DOCTOR, type NewPerson } from "@/lib/pove-call/util";
+import { RELATION_LABEL, RELATIONS } from "@/lib/family/members";
+import { savePersonAction } from "./actions";
+
+/** What the "people from this call" card needs: the patient's families and who's already saved, or "guest" before they have an account. */
+export type PeopleCtx = { families: { id: string; name: string }[]; memberNames: string[]; error?: { index: number; message: string } } | "guest";
 
 const tone = { act: "bg-act-bg text-act-text", check: "bg-sun-soft text-[#6b4700]", good: "bg-good-bg text-good-text" } as const;
 
@@ -38,11 +43,75 @@ function TeamHelp({ urgent, tests }: { urgent: boolean; tests: boolean }) {
   );
 }
 
+const relWord = (p: NewPerson) => (p.relation === "other" ? "" : RELATION_LABEL[p.relation].toLowerCase());
+const field = "mt-1 block min-h-[46px] w-full rounded-[var(--radius-md)] border border-line-strong bg-white px-3 text-[16px]";
+
+/**
+ * Loved ones the call was about who aren't in My family yet. Nothing is saved until the patient checks
+ * the details, ticks the consent box and taps Save. Dr. Pove suggests a family to put them in.
+ */
+function People({ callId, people, ctx }: { callId: string; people: NewPerson[]; ctx: PeopleCtx }) {
+  const names = new Set(ctx === "guest" ? [] : ctx.memberNames.map((n) => n.split(" ")[0].toLowerCase()));
+  const shown = people.map((p, i) => ({ p, i })).filter(({ p }) => p.saved_id || !names.has(p.name.split(" ")[0].toLowerCase()));
+  if (!shown.length) return null;
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <section id="people" className="scroll-mt-20 rounded-[var(--radius-lg)] border border-line bg-surface p-4">
+      <h2 className="flex items-center gap-2 text-[16px] font-bold"><Icon name="family" size={18} strokeWidth={2} className="text-[#136F58]" /> Save them to your family</h2>
+      <p className="mt-1 text-[14.5px] text-muted">Dr. Pove heard about {shown.length === 1 ? "someone" : "people"} you look after. Save {shown.length === 1 ? "them" : "each one"} to My family to keep their health in one place, run their checks and call about them again.</p>
+      <ul className="mt-3 flex flex-col gap-2.5">
+        {shown.map(({ p, i }) => {
+          const who = [relWord(p), p.age_years > 0 ? `about ${p.age_years}` : p.age_years === 0 ? "a baby" : ""].filter(Boolean).join(", ");
+          if (p.saved_id) return (
+            <li key={i} className="flex flex-col gap-2 rounded-[var(--radius-md)] bg-good-bg px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <span className="flex items-center gap-2 text-[15px] font-semibold text-good-text"><Icon name="check" size={18} strokeWidth={2.4} className="shrink-0" /> {p.name} is in My family</span>
+              <Link href={`/account/family/${p.saved_id}`} className="inline-flex min-h-[44px] shrink-0 items-center justify-center self-start rounded-full border border-line-strong bg-white px-5 text-[14.5px] font-semibold sm:self-auto">Open {p.name.split(" ")[0]}&apos;s profile</Link>
+            </li>
+          );
+          if (ctx === "guest") return (
+            <li key={i} className="rounded-[var(--radius-md)] border border-line bg-white px-3.5 py-3 text-[15px]"><span className="font-semibold">{p.name}</span>{who ? <span className="text-muted"> · {who}</span> : null}<span className="mt-0.5 block text-[13.5px] text-muted">Keep your care above, then save {p.name.split(" ")[0]} to your family from this summary.</span></li>
+          );
+          const err = ctx.error?.index === i ? ctx.error.message : "";
+          const suggested = ctx.families.find((f) => f.name.toLowerCase() === p.family.toLowerCase()) ?? (ctx.families.length === 1 ? ctx.families[0] : undefined);
+          return (
+            <li key={i}>
+              <details open={!!err} className="group rounded-[var(--radius-md)] border border-line bg-white">
+                <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-2.5 [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0 text-[15px]"><span className="font-semibold">{p.name}</span>{who ? <span className="text-muted"> · {who}</span> : null}</span>
+                  <span className="inline-flex min-h-[40px] shrink-0 items-center rounded-full bg-[#136F58] px-4 text-[14px] font-bold text-white group-open:bg-surface-2 group-open:text-ink"><span className="group-open:hidden">Save</span><span className="hidden group-open:inline">Close</span></span>
+                </summary>
+                <form action={savePersonAction} className="grid gap-3 border-t border-line px-3.5 pt-3 pb-4 sm:grid-cols-2">
+                  <input type="hidden" name="call" value={callId} />
+                  <input type="hidden" name="index" value={i} />
+                  <label className="text-[13.5px] font-semibold">Name<input name="name" defaultValue={p.name} required maxLength={40} className={field} /></label>
+                  <label className="text-[13.5px] font-semibold">They are your<select name="relation" defaultValue={p.relation} className={field}>{RELATIONS.map((r) => <option key={r} value={r}>{RELATION_LABEL[r]}</option>)}</select></label>
+                  <label className="text-[13.5px] font-semibold">Date of birth<input type="date" name="dob" defaultValue={guessDob(p.age_years)} max={today} required className={field} />{p.age_years > 0 && <span className="mt-1 block text-[12.5px] font-normal text-muted">A guess from their age. Change it if you know it.</span>}</label>
+                  <fieldset className="text-[13.5px] font-semibold"><legend>Sex</legend>
+                    <div className="mt-1 flex gap-2">{(["female", "male"] as const).map((x) => (
+                      <label key={x} className="flex min-h-[46px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-md)] border border-line-strong text-[15px] font-medium has-[:checked]:border-[#136F58] has-[:checked]:bg-[#EAF4EF]"><input type="radio" name="sex" value={x} defaultChecked={p.sex === x} required className="accent-[#136F58]" />{x === "female" ? "Female" : "Male"}</label>
+                    ))}</div>
+                  </fieldset>
+                  {ctx.families.length > 0 ? (
+                    <label className="text-[13.5px] font-semibold sm:col-span-2">Add to a family<select name="family" defaultValue={suggested?.id ?? ""} className={field}><option value="">Not now (you can add them later)</option>{ctx.families.map((f) => <option key={f.id} value={f.id}>{f.name}{f.id === suggested?.id ? " (suggested)" : ""}</option>)}</select></label>
+                  ) : <p className="text-[13.5px] text-muted sm:col-span-2">You can put them in a family later, from <Link href="/account/families" className="font-semibold text-ink underline">Families</Link>.</p>}
+                  <label className="flex items-start gap-2.5 text-[14px] sm:col-span-2"><input type="checkbox" name="consent" required className="mt-1 h-5 w-5 shrink-0 accent-[#136F58]" /><span>I&apos;m their parent or guardian, or they know I&apos;m adding them and agree that I can keep their health answers here.</span></label>
+                  {err && <p role="alert" className="rounded-[var(--radius-md)] bg-act-bg px-3 py-2 text-[14px] font-semibold text-act-text sm:col-span-2">{err}</p>}
+                  <button className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#136F58] px-6 text-[15px] font-bold text-white sm:col-span-2 sm:justify-self-start">Save {p.name.split(" ")[0]} to My family</button>
+                </form>
+              </details>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 /**
  * The written summary after a call: the plan, what was said and what to do. `base` is where the call
  * pages live (/talk for a guest); `save` is shown under the headline (a guest's "keep your care" card).
  */
-export function CallSummary({ call, base = "/account/dr-pove", save }: { call: Call; base?: string; save?: ReactNode }) {
+export function CallSummary({ call, base = "/account/dr-pove", save, people }: { call: Call; base?: string; save?: ReactNode; people?: PeopleCtx }) {
     const s = callSummary(call);
     const sd = call.see_doctor ? SEE_DOCTOR[call.see_doctor] : null;
     return (
@@ -69,6 +138,7 @@ export function CallSummary({ call, base = "/account/dr-pove", save }: { call: C
                 </section>
               );
             })()}
+            {people && (s.new_people?.length ?? 0) > 0 && <People callId={call.id} people={s.new_people!} ctx={people} />}
             <List title="What you told me" items={s.told_me} />
             <List title="What this may fit" items={s.may_be} />
             <List title="What you can do" items={s.can_do} />
