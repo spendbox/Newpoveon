@@ -2,6 +2,8 @@ import "server-only";
 import { gatherFacts } from "./facts";
 import { adminNotes, poveonGuide } from "./knowledge";
 import { memoryForCall, memoryText } from "./memory";
+import { formularyText } from "@/lib/meds/formulary";
+import { healthLines, medSettings } from "@/lib/meds/server";
 
 /**
  * Everything Dr. Pove reads before he speaks: what Poveon is and can do, the latest facts about the
@@ -24,15 +26,19 @@ const HOW_TO_USE = `HOW TO USE WHAT YOU KNOW
 export async function patientContext(userId: string, callId: string): Promise<string> {
   const hit = cache.get(callId);
   if (hit && Date.now() - hit.at < TTL && hit.withMemory) return hit.text;
-  const [facts, memory, notes] = await Promise.all([
+  const [facts, memory, notes, health, meds] = await Promise.all([
     gatherFacts(userId, callId),
     memoryForCall(userId).catch(() => null),
     adminNotes().catch(() => ""),
+    healthLines(userId).catch(() => ""),
+    medSettings().catch(() => undefined),
   ]);
   const text = [
     poveonGuide(),
     notes ? `LATEST NEWS FROM THE POVEON TEAM (trust this over the guide above if they differ)\n${notes}` : "",
     `WHAT YOU KNOW ABOUT THIS PATIENT (from their Poveon account; they agreed to share it with you)\n${facts.text}`,
+    health,
+    formularyText(meds),
     memory ? memoryText(memory) : "YOUR NOTES ON THIS PATIENT: none yet. This is your first call with them.",
     HOW_TO_USE,
   ].filter(Boolean).join("\n\n");

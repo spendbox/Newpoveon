@@ -482,3 +482,17 @@ export async function savePoveKnowledgeAction(f: FormData) {
   revalidatePath("/admin/dr-pove");
   redirect(`/admin/dr-pove?${err ? `err=${encodeURIComponent(err)}` : "saved=1"}`);
 }
+
+/** Admin → Medicines: switch medicines on or off, a pharmacist's note per medicine, and extra rules for Dr. Pove. */
+export async function saveMedSettingsAction(f: FormData) {
+  await requireAdmin();
+  const { FORMULARY } = await import("@/lib/meds/formulary");
+  const { saveMedSettings } = await import("@/lib/meds/server");
+  const off = FORMULARY.filter((m) => f.get(`on_${m.slug}`) !== "on").map((m) => m.slug);
+  const notes: Record<string, string> = {};
+  for (const m of FORMULARY) { const n = String(f.get(`note_${m.slug}`) ?? "").trim(); if (n) notes[m.slug] = n.slice(0, 600); }
+  let err = "";
+  try { await saveMedSettings({ off, notes, rules: String(f.get("rules") ?? "").slice(0, 6000) }); } catch (e) { err = (e as Error).message; }
+  revalidatePath("/admin/medicines");
+  redirect(`/admin/medicines?${err ? `err=${encodeURIComponent(err)}` : "saved=1"}`);
+}

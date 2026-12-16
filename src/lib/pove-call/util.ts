@@ -31,6 +31,14 @@ export interface Summary {
   done_after?: string[];
   /** Loved ones the call was about who aren't in My family yet: offered on the summary, saved only once the patient confirms. */
   new_people?: NewPerson[];
+  /** What Dr. Pove heard about the person any medicines are for (see meds/safety). */
+  med_facts?: import("@/lib/meds/safety").HeardFacts;
+  /** Over-the-counter medicines Dr. Pove suggested, before the safety checks. */
+  medicines?: { slug: string; reason: string }[];
+  /** Notes from a basic review of medicines they already take. */
+  med_review?: string[];
+  /** The medicine plan that was sent, once checked: its id and what passed. */
+  med_plan?: { id: string | null; person: string; items: { name: string; dose: string }[]; left_out: number };
 }
 
 export const PERSON_RELATIONS = ["mother", "father", "child", "spouse", "grandparent", "sibling", "other"] as const;

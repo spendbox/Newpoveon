@@ -11,6 +11,7 @@ import { randomToken } from "@/lib/tokens";
 import { READY_TOOLS } from "@/lib/tools/registry";
 import { patientContext } from "./brief";
 import { cleanMember, consentText, isChild } from "@/lib/family/members";
+import { MED_SLUGS } from "@/lib/meds/formulary";
 import { assignDependant } from "@/lib/families/server";
 import { applyCallActions, familyNames, summaryExtras } from "./agent";
 import { clearMemory, updateMemory } from "./memory";
@@ -213,6 +214,13 @@ const SummarySchema = z.object({
   suggested_tests: z.array(z.object({ name: z.string(), why: z.string() })),
   answer_updates: z.array(z.object({ question_id: z.string(), answer: z.string() })),
   patient_details: z.object({ full_name: z.string(), sex: z.enum(["male", "female", "unknown"]), age: z.number().int() }),
+  med_facts: z.object({
+    for_person: z.string(), age_years: z.number().int(), age_months: z.number().int(), sex: z.enum(["male", "female", "unknown"]),
+    pregnant: z.enum(["yes", "no", "maybe", "not_asked"]), breastfeeding: z.enum(["yes", "no", "not_asked"]),
+    allergies: z.array(z.string()), no_allergies: z.boolean(), conditions: z.array(z.string()), no_conditions: z.boolean(), medicines: z.array(z.string()), no_medicines: z.boolean(),
+  }),
+  medicines: z.array(z.object({ slug: z.enum(MED_SLUGS), reason: z.string() })),
+  med_review: z.array(z.string()),
   new_people: z.array(z.object({ name: z.string(), relation: z.enum(PERSON_RELATIONS), sex: z.enum(["male", "female", "unknown"]), age_years: z.number().int(), family: z.string() })),
 });
 
@@ -315,7 +323,7 @@ export async function endCall(call: Call): Promise<Call> {
       const client = new Anthropic({ timeout: 45_000, maxRetries: 0 });
       const transcript = call.transcript.map((t) => `${t.role === "user" ? "Patient" : "Dr. Pove"}: ${t.text}`).join("\n");
       const msg = await client.beta.messages.parse({
-        model: MODEL, max_tokens: 2000,
+        model: MODEL, max_tokens: 3000,
         output_config: { effort: "low", format: betaZodOutputFormat(SummarySchema) },
         betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
         system: SUMMARY_PROMPT,
