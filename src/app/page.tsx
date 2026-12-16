@@ -1,3 +1,4 @@
+import { ExplainerVideo } from "@/components/explainer-video";
 import Image from "next/image";
 import { SiteHeader } from "@/components/page-hero";
 import { Icon, type IconName } from "@/components/icons";
@@ -35,46 +36,51 @@ export default async function HomePage() {
       {/* ---------------- Hero: the call is the product ---------------- */}
       <section className={`${wrap} grid items-center gap-10 pt-4 pb-14 md:grid-cols-[1.05fr_1fr] md:gap-14 md:pt-10 md:pb-20`}>
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-[13px] font-semibold shadow-[var(--shadow-sm)] ring-1 ring-line">
-            <span className="relative flex h-2.5 w-2.5"><span className="absolute inset-0 animate-ping rounded-full bg-[#2FB08C] opacity-60" /><span className="relative h-2.5 w-2.5 rounded-full bg-[#1F9A78]" /></span>
-            Dr Pove is available now
-          </p>
-          <h1 className="mt-5 text-[46px] leading-[0.98] font-bold tracking-[-0.03em] text-ink md:text-[76px]">
-            Feeling unwell? <span className="text-[#136F58]">Talk to Dr&nbsp;Pove</span> now.
+          <h1 className="lp-in mt-2 text-[46px] leading-[0.98] font-bold tracking-[-0.03em] text-ink md:text-[76px]">
+            Feeling unwell? <span className="lp-mark text-[#136F58]">Talk to Dr&nbsp;Pove</span> now.
           </h1>
-          <p className="mt-6 max-w-md text-[18px] leading-relaxed text-muted md:text-[20px]">
+          <p className="lp-in mt-6 max-w-md text-[18px] leading-relaxed text-muted [--d:.12s] md:text-[20px]">
             Tell him what&apos;s wrong. He listens, asks the right questions and tells you what to do next, by voice or by text. No sign-up to start.
           </p>
-          <div className="mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
+          <div className="lp-in mt-8 flex max-w-md flex-col gap-3 [--d:.24s] sm:flex-row">
             <a href="#start" className="flex min-h-[60px] flex-1 items-center justify-center gap-2.5 rounded-2xl bg-[linear-gradient(160deg,#2FB08C,#136F58)] px-6 text-[18px] font-bold text-white shadow-[0_14px_30px_-12px_rgb(19_111_88/0.8)]">
               <Icon name="phone" size={21} strokeWidth={2.4} /> Talk to Dr Pove
             </a>
             <a href="#how" className="flex min-h-[60px] items-center justify-center rounded-2xl bg-surface px-6 text-[16px] font-semibold ring-1 ring-line">How it works</a>
           </div>
-          <p className="mt-4 text-[14px] text-muted">₦{price.toLocaleString("en-NG")} a minute · most consultations take 5 to 10 minutes</p>
-          <p className="mt-5 flex items-start gap-2 text-[13px] text-subtle"><Icon name="shield" size={16} strokeWidth={2} className="mt-0.5 shrink-0" /> Dr Pove is an AI doctor model, not a human doctor. Not a diagnosis. In an emergency call 112.</p>
+          <p className="lp-in mt-4 text-[14px] text-muted [--d:.34s]">₦{price.toLocaleString("en-NG")} a minute · most consultations take 5 to 10 minutes</p>
+          <p className="lp-in mt-5 flex items-start gap-2 text-[13px] text-subtle [--d:.42s]"><Icon name="shield" size={16} strokeWidth={2} className="mt-0.5 shrink-0" /> Dr Pove is an AI doctor model, not a human doctor. Not a diagnosis. In an emergency call 112.</p>
         </div>
 
         {/* A real person on a call, with the live call card. */}
         <div className="relative pb-6 md:pb-0">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] md:aspect-[5/6]">
-            <Image src="/photos/phone-woman.jpg" alt="A woman talking on her phone" fill priority sizes="(min-width: 768px) 45vw, 100vw" className="object-cover object-[50%_30%]" />
+          <div className="lp-photo relative aspect-[4/5] overflow-hidden rounded-[32px] md:aspect-[5/6]">
+            <Image src="/photos/phone-woman.jpg" alt="A woman talking on her phone" fill priority sizes="(min-width: 768px) 45vw, 100vw" className="lp-kb object-cover object-[50%_30%]" />
           </div>
-          <div className="absolute right-3 bottom-3 left-3 rounded-[24px] bg-surface/95 p-4 shadow-[var(--shadow-lg)] ring-1 ring-white backdrop-blur md:-left-10 md:right-auto md:bottom-8 md:w-[340px]">
+          <div className="lp-card absolute right-3 bottom-3 left-3 rounded-[24px] bg-surface/95 p-4 shadow-[var(--shadow-lg)] ring-1 ring-white backdrop-blur md:-left-10 md:right-auto md:bottom-8 md:w-[340px]">
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[linear-gradient(160deg,#2FB08C,#136F58)]"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface"><PoveonMark size={20} /></span></span>
               <div className="min-w-0 flex-1"><p className="text-[15px] font-bold">Dr Pove</p><p className="text-[12px] text-good-text">● Listening…</p></div>
               <span className="rounded-lg bg-surface-2 px-2 py-1 font-display text-[13px] font-bold tabular-nums">08:42 left</span>
             </div>
-            <div className="mt-3 flex h-8 items-center justify-center gap-[3px]" aria-hidden="true">
-              {[6, 14, 22, 12, 28, 18, 9, 24, 16, 30, 12, 20, 8, 26, 14, 10, 22, 6].map((h, i) => <span key={i} className="w-[4px] rounded-full bg-[#1F9A78]" style={{ height: h, opacity: 0.45 + (i % 4) * 0.15 }} />)}
+            <div className="lp-wave mt-3 flex h-8 items-center justify-center gap-[3px]" aria-hidden="true">
+              {[6, 14, 22, 12, 28, 18, 9, 24, 16, 30, 12, 20, 8, 26, 14, 10, 22, 6].map((h, i) => <span key={i} className="w-[4px] rounded-full bg-[#1F9A78]" style={{ height: h, opacity: 0.45 + (i % 4) * 0.15, animationDelay: `${(i % 6) * 0.12}s` }} />)}
             </div>
             <div className="mt-3 flex flex-col gap-2 text-[13.5px] leading-snug">
-              <p className="self-end rounded-2xl rounded-br-md bg-[#136F58] px-3 py-2 text-white">I&apos;ve had a headache since yesterday.</p>
-              <p className="max-w-[92%] rounded-2xl rounded-bl-md bg-surface-2 px-3 py-2">I&apos;m sorry. Is it on one side or all over? And have you checked your blood pressure recently?</p>
+              <p className="lp-msg self-end rounded-2xl rounded-br-md bg-[#136F58] [--d:1.1s] px-3 py-2 text-white">I&apos;ve had a headache since yesterday.</p>
+              <p className="lp-msg max-w-[92%] rounded-2xl rounded-bl-md bg-surface-2 [--d:1.9s] px-3 py-2">I&apos;m sorry. Is it on one side or all over? And have you checked your blood pressure recently?</p>
             </div>
           </div>
-          <div className="absolute -top-3 right-4 rotate-3 rounded-2xl bg-[#FFD166] px-3 py-2 text-[13px] font-bold text-[#161B22] shadow-[var(--shadow-md)] md:-right-4">Remembers you next time</div>
+          <div className="lp-sticker absolute -top-3 right-4 rotate-3 rounded-2xl bg-[#FFD166] px-3 py-2 text-[13px] font-bold text-[#161B22] shadow-[var(--shadow-md)] md:-right-4">Remembers you next time</div>
+        </div>
+      </section>
+
+      {/* ---------------- The explainer video ---------------- */}
+      <section className={`${wrap} pb-14 md:pb-20`}>
+        <div className="mx-auto max-w-4xl">
+          <p className="text-center text-[13px] font-bold tracking-[0.08em] text-[#136F58] uppercase">See it in action</p>
+          <h2 className="mt-2 mb-6 text-center text-[30px] leading-tight font-bold tracking-tight md:text-[40px]">How a call with Dr Pove works</h2>
+          <ExplainerVideo src="/video/dr-pove-explainer.mp4" poster="/video/dr-pove-explainer-poster.jpg" minutes="2 min" />
         </div>
       </section>
 
