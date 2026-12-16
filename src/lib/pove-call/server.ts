@@ -247,7 +247,7 @@ export async function* streamTurn(prep: ReturnType<typeof prepareTurn>): AsyncGe
     let timer = setTimeout(() => ac.abort(), 20_000); // until the first words
     try {
       const stream = new Anthropic({ maxRetries: 0 }).beta.messages.stream({
-        model: MODEL, max_tokens: 500,
+        model: MODEL, max_tokens: 2500, // his silent thinking counts too: room so the reply (and its question) is never cut off
         cache_control: { type: "ephemeral" },
         output_config: { effort: "low" },
         betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
@@ -266,6 +266,7 @@ export async function* streamTurn(prep: ReturnType<typeof prepareTurn>): AsyncGe
       }
       const msg = await stream.finalMessage();
       clearTimeout(timer);
+      if (msg.stop_reason === "max_tokens") console.error("[dr-pove turn] reply cut off at the length limit");
       if (msg.stop_reason === "refusal" && !sent) full = "";
       break;
     } catch (e) {
