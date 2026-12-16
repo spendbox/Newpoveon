@@ -1,27 +1,22 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { after } from "next/server";
-import { z } from "zod";
 import { site } from "@/config/site";
 import { looksUrgent } from "@/lib/doctors/util";
 import { initializeTransaction, paystackConfigured, verifyTransaction } from "@/lib/paystack";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken } from "@/lib/tokens";
-import { READY_TOOLS } from "@/lib/tools/registry";
 import { patientContext } from "./brief";
 import { cleanMember, consentText, isChild } from "@/lib/family/members";
-import { MED_SLUGS } from "@/lib/meds/formulary";
 import { assignDependant } from "@/lib/families/server";
 import { applyCallActions, familyNames, summaryExtras } from "./agent";
 import { clearMemory, updateMemory } from "./memory";
 import { saveIntake } from "./intake";
+import { parseSummaryText, SUMMARY_SHAPE } from "./summary-schema";
 import { SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
-import { APP_LINKS, asSummary, cleanNewPeople, CALL_MINUTES, cleanUtterance, DEFAULT_MINUTE_PRICE, expired, MAX_TURNS, PERSON_RELATIONS, POVE_GREETING, POVE_GUEST_GREETING, secondsLeft, topupMinutes, usedSeconds, type SeeDoctor, type Summary, type Turn } from "./util";
+import { asSummary, cleanNewPeople, CALL_MINUTES, cleanUtterance, DEFAULT_MINUTE_PRICE, expired, MAX_TURNS, POVE_GREETING, POVE_GUEST_GREETING, secondsLeft, topupMinutes, usedSeconds, type SeeDoctor, type Summary, type Turn } from "./util";
 
 const db = () => supabaseAdmin();
-/** Tools a plan item can open (filling the tool in ticks the item off). */
-const PLAN_TOOLS = ["none", ...READY_TOOLS.map((t) => t.slug).filter((x) => x !== "family-watch" && x !== "genotype" && x !== "lab-explainer")] as [string, ...string[]];
 const ID_OK = /^[0-9a-f-]{36}$/i;
 const MODEL = "claude-opus-5-5";
 
@@ -206,24 +201,6 @@ export async function confirmCallPayment(reference: string, _source: "webhook" |
 
 /* ---------------------------------------------------------------- The conversation */
 
-const SummarySchema = z.object({
-  headline: z.string(), told_me: z.array(z.string()), may_be: z.array(z.string()), can_do: z.array(z.string()), warning_signs: z.array(z.string()), tests: z.array(z.string()),
-  see_doctor: z.enum(["emergency", "soon", "routine", "not_needed"]), see_doctor_reason: z.string(), questions_for_doctor: z.array(z.string()),
-  plan: z.array(z.object({ task: z.string(), why: z.string(), how: z.string(), when: z.enum(["today", "daily", "this_week"]), person: z.string(), tool: z.enum(PLAN_TOOLS) })), plan_days: z.number().int(),
-  requests: z.array(z.object({ title: z.string(), link: z.enum(APP_LINKS) })),
-  suggested_tests: z.array(z.object({ name: z.string(), why: z.string() })),
-  answer_updates: z.array(z.object({ question_id: z.string(), answer: z.string() })),
-  patient_details: z.object({ full_name: z.string(), sex: z.enum(["male", "female", "unknown"]), age: z.number().int() }),
-  med_facts: z.object({
-    for_person: z.string(), age_years: z.number().int(), age_months: z.number().int(), sex: z.enum(["male", "female", "unknown"]),
-    pregnant: z.enum(["yes", "no", "maybe", "not_asked"]), breastfeeding: z.enum(["yes", "no", "not_asked"]),
-    allergies: z.array(z.string()), no_allergies: z.boolean(), conditions: z.array(z.string()), no_conditions: z.boolean(), medicines: z.array(z.string()), no_medicines: z.boolean(),
-  }),
-  medicines: z.array(z.object({ slug: z.enum(MED_SLUGS), reason: z.string() })),
-  med_review: z.array(z.string()),
-  new_people: z.array(z.object({ name: z.string(), relation: z.enum(PERSON_RELATIONS), sex: z.enum(["male", "female", "unknown"]), age_years: z.number().int(), family: z.string() })),
-});
-
 /** The call opens with Dr. Pove's greeting, so a short "connected" line comes first (the API wants a person to speak first). */
 const asMessages = (t: Turn[]) => [{ role: "user" as const, content: "(The call has connected.)" }, ...t.map((x) => ({ role: x.role, content: x.text }))];
 
@@ -263,14 +240,14 @@ export async function* streamTurn(prep: ReturnType<typeof prepareTurn>): AsyncGe
   const note = turnNote({ minutesLeft: Math.max(1, Math.ceil(left / 60)), urgentHint });
 
   let full = "", sent = 0;
-  for (const fast of [true, false]) {
+  // Two tries if the first stalls before any words. (Fast mode isn't on for this account, so both are normal speed.)
+  for (const fast of [false, false]) {
     if (sent) break;
     const ac = new AbortController();
-    let timer = setTimeout(() => ac.abort(), fast ? 12_000 : 20_000); // until the first words
+    let timer = setTimeout(() => ac.abort(), 20_000); // until the first words
     try {
       const stream = new Anthropic({ maxRetries: 0 }).beta.messages.stream({
         model: MODEL, max_tokens: 500,
-        ...(fast ? { speed: "fast" as const } : {}),
         cache_control: { type: "ephemeral" },
         output_config: { effort: "low" },
         betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
@@ -321,21 +298,23 @@ async function writeSummary(call: Call): Promise<Summary | null> {
   if (userTurns < 1 || !aiConfigured()) return null;
   const transcript = call.transcript.map((t) => `${t.role === "user" ? "Patient" : "Dr. Pove"}: ${t.text}`).join("\n");
   const extras = await summaryExtras(call.user_id).catch(() => "");
-  for (const fast of [true, false]) {
+  // Two tries. The shape is described in the prompt and checked in code (see summary-schema.ts).
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const client = new Anthropic({ timeout: fast ? 90_000 : 150_000, maxRetries: 0 });
-      const msg = await client.beta.messages.parse({
-        model: MODEL, max_tokens: 3000,
-        ...(fast ? { speed: "fast" as const } : {}),
-        output_config: { effort: "low", format: betaZodOutputFormat(SummarySchema) },
+      const client = new Anthropic({ timeout: 120_000, maxRetries: 1 });
+      const msg = await client.beta.messages.create({
+        model: MODEL, max_tokens: 4000,
+        output_config: { effort: "low" },
         betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-        system: SUMMARY_PROMPT,
+        system: `${SUMMARY_PROMPT}\n\nREPLY FORMAT: one JSON object only, no other words, following this JSON Schema exactly (every field present; empty lists, "" or 0 when unknown):\n${SUMMARY_SHAPE}`,
         messages: [{ role: "user", content: `${extras}\n\nTHE CALL:\n${transcript}` }],
       });
       if (msg.stop_reason === "refusal") return null;
-      const out = (msg.parsed_output as Summary | null) ?? null;
+      const text = msg.content.map((c) => (c.type === "text" ? c.text : "")).join("");
+      const out = parseSummaryText(text);
       if (out) return out;
-    } catch (e) { console.error(`[dr-pove summary${fast ? " fast" : ""}]`, (e as Error).message); }
+      console.error("[dr-pove summary] unreadable reply", msg.stop_reason, text.slice(0, 200));
+    } catch (e) { console.error("[dr-pove summary]", (e as Error).message); }
   }
   return null;
 }
