@@ -13,7 +13,7 @@ import { addTasks, clearOpenTasksOfCall, hasTasksForCall } from "./tasks";
 import { tasksFromSummary, type SeeDoctor, type Summary } from "./util";
 
 /**
- * What Dr Pove does when a call ends: puts his plan, the patient's requests and suggested tests on
+ * What Dr. Pove does when a call ends: puts his plan, the patient's requests and suggested tests on
  * the Home checklist, and changes health check answers the patient corrected on the call. Changed
  * answers are saved as a new entry in their history, so their results, progress and wellbeing
  * update the normal way.
@@ -57,7 +57,7 @@ async function saveAnswerEdits(userId: string, edits: NonNullable<Summary["answe
   const { error } = await insertScreening(sb, {
     user_id: userId, email: check.email, answers: clean, results, results_version: RESULTS_VERSION, paid: true,
     heart_age: results.heart?.heartAge.value ?? null, risk_percent: results.heart?.riskPercent ?? null, wellbeing_score: results.wellbeing?.score ?? null,
-    consent_at: new Date().toISOString(), consent_text: `${CONSENT_TEXT} (updated by Dr Pove)`, owner_token_hash: sha256(randomToken()),
+    consent_at: new Date().toISOString(), consent_text: `${CONSENT_TEXT} (updated by Dr. Pove)`, owner_token_hash: sha256(randomToken()),
   });
   if (error) { console.error("[pove answers]", error.message); return { changed: [], skipped }; }
   await sb.from("profiles").update({ latest_answers: clean, updated_at: new Date().toISOString() }).eq("id", userId);

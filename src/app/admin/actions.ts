@@ -462,7 +462,7 @@ export async function saveCallSettingsAction(f: FormData) {
   redirect(`/admin/dr-pove?${err ? `err=${encodeURIComponent(err)}` : "saved=1"}`);
 }
 
-/** Give a patient free minutes for Dr Pove calls. */
+/** Give a patient free minutes for Dr. Pove calls. */
 export async function giftMinutesAction(f: FormData) {
   await requireAdmin();
   let q = "";
@@ -474,7 +474,7 @@ export async function giftMinutesAction(f: FormData) {
   redirect(`/admin/dr-pove?${q}`);
 }
 
-/** What's new at Poveon, for Dr Pove to know on every call. */
+/** What's new at Poveon, for Dr. Pove to know on every call. */
 export async function savePoveKnowledgeAction(f: FormData) {
   await requireAdmin();
   let err = "";

@@ -108,7 +108,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   const { week, everyday } = await loadWeek(user.id, { history: history as unknown as Parameters<typeof loadWeek>[1]["history"], family: familyItems });
   const latestResults = latest?.results as Results | undefined;
 
-  // Home: talk to Dr Pove, your health at a glance, your everyday cards, and one checklist for the
+  // Home: talk to Dr. Pove, your health at a glance, your everyday cards, and one checklist for the
   // week. On a phone it's one column; on a wide screen the checklist sits on the right.
   return (
     <>

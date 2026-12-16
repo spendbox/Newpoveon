@@ -10,7 +10,7 @@ import { secondsLeft } from "@/lib/pove-call/util";
 import { currentCaller, supabaseConfigured } from "@/lib/supabase/server";
 import { SaveCare } from "../save-care";
 
-export const metadata: Metadata = { title: "Dr Pove", robots: { index: false } };
+export const metadata: Metadata = { title: "Dr. Pove", robots: { index: false } };
 
 /** A guest's call: the live call, then the written summary with "keep your care". */
 export default async function GuestCallPage({ params }: { params: Promise<{ id: string }> }) {
@@ -29,7 +29,7 @@ export default async function GuestCallPage({ params }: { params: Promise<{ id: 
           : call.status === "pending" || call.status === "failed" ? (
             <div className="rounded-[28px] bg-surface-2 p-6">
               <h1 className="text-xl font-bold">This call hasn&apos;t started</h1>
-              <Link href="/talk" className="mt-4 inline-flex min-h-[48px] items-center rounded-full bg-ink px-6 font-semibold text-white">Back to Dr Pove</Link>
+              <Link href="/talk" className="mt-4 inline-flex min-h-[48px] items-center rounded-full bg-ink px-6 font-semibold text-white">Back to Dr. Pove</Link>
             </div>
           ) : <CallLauncher id={call.id} initial={call.transcript} secondsLeft={secondsLeft(call.started_at, call.minutes)} voice={voiceConfigured()} base="/talk" />}
       </div>

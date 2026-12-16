@@ -25,7 +25,7 @@ export function ActiveCall({ session, minimized, setMinimized, close }: { sessio
     if (path === page) router.push(base === "/talk" ? "/talk" : "/account");
   }
 
-  // The round Dr Pove button in the bottom bar opens the call that's already going, not a new one.
+  // The round Dr. Pove button in the bottom bar opens the call that's already going, not a new one.
   useEffect(() => { if (minimized && path === base) setMinimized(false); }, [path, base, minimized, setMinimized]);
 
   // Minimised, the page moves down by the bar's height so the bar never covers the menu button.
@@ -43,15 +43,15 @@ export function ActiveCall({ session, minimized, setMinimized, close }: { sessio
   const status = c.phase === "idle" && c.muted ? "Muted" : STATUS[c.phase];
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[65] flex justify-center bg-ground/90 px-3 pt-[max(env(safe-area-inset-top),10px)] pb-1.5 backdrop-blur md:bg-transparent md:backdrop-blur-none">
-      <div role="region" aria-label="Call with Dr Pove" className="pointer-events-auto flex w-full max-w-md items-center gap-2 rounded-full bg-[linear-gradient(135deg,#1d2a4d_0%,#24396b_70%,#136f58_140%)] p-1.5 pr-2 text-white shadow-[0_14px_40px_-10px_rgba(22,27,34,0.55)]">
+      <div role="region" aria-label="Call with Dr. Pove" className="pointer-events-auto flex w-full max-w-md items-center gap-2 rounded-full bg-[linear-gradient(135deg,#1d2a4d_0%,#24396b_70%,#136f58_140%)] p-1.5 pr-2 text-white shadow-[0_14px_40px_-10px_rgba(22,27,34,0.55)]">
         <button type="button" onClick={() => { if (c.blocked) c.unblock(); setMinimized(false); }} aria-label="Open the call" className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
           <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(160deg,#eef3fb,#cfe3dc)]">
             {(talking || c.phase === "listening") && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-[#6EE7B7]/40 motion-reduce:hidden" />}
             <Pove size={34} doctor talking={talking} />
           </span>
           <span className="min-w-0 flex-1">
-            <b className="block text-[14px] leading-tight">Dr Pove <span className="font-semibold text-white/70 tabular-nums">· {fmt(c.left)}</span></b>
-            <span className="block truncate text-[12.5px] font-semibold text-[#6EE7B7]">{c.blocked ? "Tap to hear Dr Pove" : !c.sound ? "Voice off" : c.error ?? status} · Tap to open</span>
+            <b className="block text-[14px] leading-tight">Dr. Pove <span className="font-semibold text-white/70 tabular-nums">· {fmt(c.left)}</span></b>
+            <span className="block truncate text-[12.5px] font-semibold text-[#6EE7B7]">{c.blocked ? "Tap to hear Dr. Pove" : !c.sound ? "Voice off" : c.error ?? status} · Tap to open</span>
           </span>
         </button>
         <button type="button" onClick={() => void c.toggleMute()} aria-pressed={c.muted || !c.hasMic} aria-label="Mute" disabled={c.phase === "ending"}

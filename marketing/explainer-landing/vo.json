@@ -1,7 +1,7 @@
 {
  "n1": {
   "text": "It's late at night. Your little one is burning up... and the clinic is closed.",
-  "len": 5.478,
+  "len": 4.955,
   "words": [
    [
     "It's",
@@ -9,65 +9,65 @@
    ],
    [
     "late",
-    0.245
+    0.263
    ],
    [
     "at",
-    0.5
+    0.53
    ],
    [
     "night",
-    0.64
+    0.693
    ],
    [
     "Your",
-    1.36
+    1.274
    ],
    [
     "little",
-    1.592
+    1.541
    ],
    [
     "one",
-    1.94
+    1.877
    ],
    [
     "is",
-    2.254
+    2.086
    ],
    [
     "burning",
-    2.567
+    2.33
    ],
    [
     "up",
-    3.055
+    2.806
    ],
    [
     "and",
-    4.018
+    3.537
    ],
    [
     "the",
-    4.204
+    3.746
    ],
    [
     "clinic",
-    4.309
+    3.874
    ],
    [
     "is",
-    4.726
+    4.292
    ],
    [
     "closed",
-    4.901
+    4.455
    ]
   ]
  },
  "n2": {
   "text": "Google gives you a hundred scary answers.",
-  "len": 3.762,
+  "len": 3.139,
   "words": [
    [
     "Google",
@@ -75,33 +75,33 @@
    ],
    [
     "gives",
-    0.43
+    0.615
    ],
    [
     "you",
-    0.708
+    1.08
    ],
    [
     "a",
-    0.998
+    1.37
    ],
    [
     "hundred",
-    1.289
+    1.637
    ],
    [
     "scary",
-    1.834
+    2.055
    ],
    [
     "answers",
-    2.357
+    2.519
    ]
   ]
  },
  "n3": {
   "text": "What you really need is someone to ask you the right questions. Right now.",
-  "len": 5.46,
+  "len": 4.971,
   "words": [
    [
     "What",
@@ -109,61 +109,61 @@
    ],
    [
     "you",
-    0.241
+    0.29
    ],
    [
     "really",
-    0.485
+    0.476
    ],
    [
     "need",
-    0.938
+    0.848
    ],
    [
     "is",
-    1.565
+    1.173
    ],
    [
     "someone",
-    1.832
+    1.416
    ],
    [
     "to",
-    2.366
+    1.904
    ],
    [
     "ask",
-    2.563
+    2.125
    ],
    [
     "you",
-    2.97
+    2.461
    ],
    [
     "the",
-    3.132
+    2.601
    ],
    [
     "right",
-    3.307
+    2.74
    ],
    [
     "questions",
-    3.643
+    3.007
    ],
    [
     "Right",
-    4.781
+    4.145
    ],
    [
     "now",
-    5.141
+    4.551
    ]
   ]
  },
  "d1": {
-  "text": "Hello, I'm Dr Pove.",
-  "len": 1.449,
+  "text": "Hello, I'm Doctor Pove.",
+  "len": 1.451,
   "words": [
    [
     "Hello",
@@ -171,107 +171,135 @@
    ],
    [
     "I'm",
-    0.496
+    0.509
    ],
    [
-    "Dr",
-    0.728
+    "Doctor",
+    0.718
    ],
    [
     "Pove",
-    1.076
+    1.031
    ]
   ]
  },
  "n4": {
-  "text": "Meet Dr Pove, an AI doctor model on Pov-eon. Talk to him in minutes, by voice or by text.",
-  "len": 8.269,
+  "text": "Meet Doctor Pove, an AI doctor model on Pov-eon. Talk to him in minutes, by voice or by text, for yourself, or for someone you love.",
+  "len": 11.079,
   "words": [
    [
     "Meet",
     0
    ],
    [
-    "Dr",
+    "Doctor",
     0.337
    ],
    [
     "Pove",
-    0.778
+    0.72
    ],
    [
     "an",
-    1.683
+    1.591
    ],
    [
     "AI",
-    1.939
+    1.881
    ],
    [
     "doctor",
-    2.403
+    2.392
    ],
    [
     "model",
-    2.81
+    2.833
    ],
    [
     "on",
-    3.297
+    3.274
    ],
    [
     "Pov",
-    3.553
+    3.506
    ],
    [
     "eon",
-    3.936
+    3.831
    ],
    [
     "Talk",
-    4.505
+    5.143
    ],
    [
     "to",
-    4.83
+    5.433
    ],
    [
     "him",
-    4.981
+    5.561
    ],
    [
     "in",
-    5.248
+    5.817
    ],
    [
     "minutes",
-    5.468
+    6.037
    ],
    [
     "by",
-    6.385
+    6.803
    ],
    [
     "voice",
-    6.664
+    7.07
    ],
    [
     "or",
-    7.152
+    7.546
    ],
    [
     "by",
-    7.372
+    7.755
    ],
    [
     "text",
-    7.593
+    7.988
+   ],
+   [
+    "for",
+    8.719
+   ],
+   [
+    "yourself",
+    8.94
+   ],
+   [
+    "or",
+    9.59
+   ],
+   [
+    "for",
+    9.799
+   ],
+   [
+    "someone",
+    9.985
+   ],
+   [
+    "you",
+    10.553
+   ],
+   [
+    "love",
+    10.739
    ]
   ]
  },
  "n5": {
-  "text": "No sign-up needed. Choose your minutes, pay securely with Paystack, and start talking.",
-  "len": 6.855,
+  "text": "No sign-up needed. Choose your minutes, pay securely with Paystack, and start talking. Any minutes you don't use are saved for your next call.",
+  "len": 10.617,
   "words": [
    [
     "No",
@@ -279,61 +307,105 @@
    ],
    [
     "sign",
-    0.383
+    0.313
    ],
    [
     "up",
-    0.755
+    0.592
    ],
    [
     "needed",
-    0.952
+    0.731
    ],
    [
     "Choose",
-    2.322
+    1.695
    ],
    [
     "your",
-    2.647
+    2.043
    ],
    [
     "minutes",
-    2.81
+    2.229
    ],
    [
     "pay",
-    3.367
+    2.961
    ],
    [
     "securely",
-    3.657
+    3.286
    ],
    [
     "with",
-    4.272
+    4.052
    ],
    [
     "Paystack",
-    4.528
+    4.319
    ],
    [
     "and",
-    5.526
+    5.213
    ],
    [
     "start",
-    5.782
+    5.468
    ],
    [
     "talking",
-    6.2
+    5.817
+   ],
+   [
+    "Any",
+    7.001
+   ],
+   [
+    "minutes",
+    7.314
+   ],
+   [
+    "you",
+    7.709
+   ],
+   [
+    "don't",
+    7.906
+   ],
+   [
+    "use",
+    8.255
+   ],
+   [
+    "are",
+    8.731
+   ],
+   [
+    "saved",
+    8.998
+   ],
+   [
+    "for",
+    9.509
+   ],
+   [
+    "your",
+    9.729
+   ],
+   [
+    "next",
+    9.915
+   ],
+   [
+    "call",
+    10.217
    ]
   ]
  },
  "d2": {
   "text": "You're not logged in, so we're meeting for the first time. What's your first name, and what's bothering you today?",
-  "len": 6.195,
+  "len": 5.571,
   "words": [
    [
     "You're",
@@ -341,135 +413,135 @@
    ],
    [
     "not",
-    0.169
+    0.194
    ],
    [
     "logged",
-    0.32
+    0.356
    ],
    [
     "in",
-    0.668
+    0.67
    ],
    [
     "so",
-    0.9
+    0.867
    ],
    [
     "we're",
-    1.063
+    1.018
    ],
    [
     "meeting",
-    1.272
+    1.216
    ],
    [
     "for",
-    1.562
+    1.483
    ],
    [
     "the",
-    1.678
+    1.599
    ],
    [
     "first",
-    1.817
+    1.715
    ],
    [
     "time",
-    2.131
+    1.97
    ],
    [
     "What's",
-    3.152
+    3.015
    ],
    [
     "your",
-    3.396
+    3.294
    ],
    [
     "first",
-    3.547
+    3.468
    ],
    [
     "name",
-    3.837
+    3.793
    ],
    [
     "and",
-    4.197
+    4.188
    ],
    [
     "what's",
-    4.371
+    4.385
    ],
    [
     "bothering",
-    4.604
+    4.64
    ],
    [
     "you",
-    4.987
+    5.024
    ],
    [
     "today",
-    5.138
+    5.151
    ]
   ]
  },
  "p1": {
-  "text": "I'm Ada. My daughter has had a fever since last night.",
-  "len": 4.826,
+  "text": "I'm Benny. My daughter has had a fever since last night.",
+  "len": 3.352,
   "words": [
    [
     "I'm",
     0
    ],
    [
-    "Ada",
-    0.36
+    "Benny",
+    0.273
    ],
    [
     "My",
-    1.718
+    1.132
    ],
    [
     "daughter",
-    1.939
+    1.318
    ],
    [
     "has",
-    2.345
+    1.585
    ],
    [
     "had",
-    2.624
+    1.771
    ],
    [
     "a",
-    2.926
+    1.98
    ],
    [
     "fever",
-    3.077
+    2.072
    ],
    [
     "since",
-    3.587
+    2.467
    ],
    [
     "last",
-    3.947
+    2.792
    ],
    [
     "night",
-    4.284
+    3.106
    ]
   ]
  },
  "d3": {
-  "text": "I'm sorry, Ada. How old is she? And is she drinking and passing urine normally?",
-  "len": 5.289,
+  "text": "I'm sorry, Benny. How old is she? And is she drinking and passing urine normally?",
+  "len": 3.639,
   "words": [
    [
     "I'm",
@@ -477,65 +549,65 @@
    ],
    [
     "sorry",
-    0.221
+    0.226
    ],
    [
-    "Ada",
-    0.534
+    "Benny",
+    0.493
    ],
    [
     "How",
-    1.173
+    0.877
    ],
    [
     "old",
-    1.382
+    1.086
    ],
    [
     "is",
-    1.591
+    1.283
    ],
    [
     "she",
-    1.707
+    1.399
    ],
    [
     "And",
-    2.426
+    1.666
    ],
    [
     "is",
-    2.612
+    1.829
    ],
    [
     "she",
-    2.694
+    1.91
    ],
    [
     "drinking",
-    2.844
+    2.049
    ],
    [
     "and",
-    3.262
+    2.421
    ],
    [
     "passing",
-    3.413
+    2.548
    ],
    [
     "urine",
-    3.82
+    2.943
    ],
    [
     "normally",
-    4.087
+    3.199
    ]
   ]
  },
  "p2": {
   "text": "She's four. She's drinking, just less than usual.",
-  "len": 3.79,
+  "len": 3.562,
   "words": [
    [
     "She's",
@@ -543,37 +615,37 @@
    ],
    [
     "four",
-    0.312
+    0.395
    ],
    [
     "She's",
-    1.298
+    1.115
    ],
    [
     "drinking",
-    1.612
+    1.405
    ],
    [
     "just",
-    2.39
+    1.985
    ],
    [
     "less",
-    2.68
+    2.368
    ],
    [
     "than",
-    2.924
+    2.659
    ],
    [
     "usual",
-    3.144
+    2.902
    ]
   ]
  },
  "d4": {
-  "text": "Thank you. Let's go through this together.",
-  "len": 1.833,
+  "text": "Thank you, Benny. Let's go through this together.",
+  "len": 2.232,
   "words": [
    [
     "Thank",
@@ -581,33 +653,37 @@
    ],
    [
     "you",
-    0.257
+    0.199
+   ],
+   [
+    "Benny",
+    0.315
    ],
    [
     "Let's",
-    0.71
+    1.058
    ],
    [
     "go",
-    0.942
+    1.279
    ],
    [
     "through",
-    1.047
+    1.383
    ],
    [
     "this",
-    1.244
+    1.581
    ],
    [
     "together",
-    1.395
+    1.732
    ]
   ]
  },
  "n6": {
-  "text": "As you talk, Dr Pove fills in your details for you, so you're never asked twice.",
-  "len": 6.31,
+  "text": "As you talk, Doctor Pove takes notes and saves your details, so you're never asked twice.",
+  "len": 5.693,
   "words": [
    [
     "As",
@@ -615,69 +691,69 @@
    ],
    [
     "you",
-    0.225
+    0.252
    ],
    [
     "talk",
-    0.399
+    0.426
    ],
    [
-    "Dr",
-    1.003
+    "Doctor",
+    0.983
    ],
    [
     "Pove",
-    1.409
+    1.401
    ],
    [
-    "fills",
-    1.711
+    "takes",
+    1.831
    ],
    [
-    "in",
-    2.047
+    "notes",
+    2.26
+   ],
+   [
+    "and",
+    2.678
+   ],
+   [
+    "saves",
+    2.91
    ],
    [
     "your",
-    2.198
+    3.235
    ],
    [
     "details",
-    2.396
-   ],
-   [
-    "for",
-    2.814
-   ],
-   [
-    "you",
-    3.011
+    3.398
    ],
    [
     "so",
-    3.615
+    4.06
    ],
    [
     "you're",
-    3.859
+    4.269
    ],
    [
     "never",
-    4.114
+    4.454
    ],
    [
     "asked",
-    4.439
+    4.756
    ],
    [
     "twice",
-    5.008
+    5.093
    ]
   ]
  },
  "n7": {
   "text": "When the call ends, you get a clear summary, a checklist for the next few days, and an honest answer on whether to see a doctor, and how soon.",
-  "len": 11.397,
+  "len": 10.12,
   "words": [
    [
     "When",
@@ -685,121 +761,287 @@
    ],
    [
     "the",
-    0.29
+    0.228
    ],
    [
     "call",
-    0.441
+    0.379
    ],
    [
     "ends",
-    0.848
+    0.716
    ],
    [
     "you",
-    1.521
+    1.354
    ],
    [
     "get",
-    1.718
+    1.54
    ],
    [
     "a",
-    1.997
+    1.737
    ],
    [
     "clear",
-    2.194
+    1.865
    ],
    [
     "summary",
-    2.612
+    2.318
    ],
    [
     "a",
-    3.634
+    3.131
    ],
    [
     "checklist",
-    3.808
+    3.363
    ],
    [
     "for",
-    4.54
+    4.129
    ],
    [
     "the",
-    4.725
+    4.315
    ],
    [
     "next",
-    4.853
+    4.454
    ],
    [
     "few",
-    5.178
+    4.779
    ],
    [
     "days",
-    5.445
+    5.046
    ],
    [
     "and",
-    6.281
+    5.685
    ],
    [
     "an",
-    6.49
+    5.952
    ],
    [
     "honest",
-    6.606
+    6.114
    ],
    [
     "answer",
-    7.105
+    6.579
    ],
    [
     "on",
-    7.744
+    7.09
    ],
    [
     "whether",
-    7.988
+    7.299
    ],
    [
     "to",
-    8.359
+    7.67
    ],
    [
     "see",
-    8.522
+    7.856
    ],
    [
     "a",
-    8.777
+    8.123
    ],
    [
     "doctor",
-    8.882
+    8.285
    ],
    [
     "and",
-    9.683
+    9.04
    ],
    [
     "how",
-    9.938
+    9.33
    ],
    [
     "soon",
-    10.263
+    9.62
+   ]
+  ]
+ },
+ "n12": {
+  "text": "Need to see a doctor quickly? The Pov-eon team can help. Doctor Pove can also suggest tests, and we'll collect your sample at home, or connect you with a licensed physician for a prescription, or anything you want explained.",
+  "len": 15.565,
+  "words": [
+   [
+    "Need",
+    0
+   ],
+   [
+    "to",
+    0.245
+   ],
+   [
+    "see",
+    0.361
+   ],
+   [
+    "a",
+    0.558
+   ],
+   [
+    "doctor",
+    0.663
+   ],
+   [
+    "quickly",
+    1.127
+   ],
+   [
+    "The",
+    2.242
+   ],
+   [
+    "Pov",
+    2.463
+   ],
+   [
+    "eon",
+    2.846
+   ],
+   [
+    "team",
+    3.101
+   ],
+   [
+    "can",
+    3.449
+   ],
+   [
+    "help",
+    3.682
+   ],
+   [
+    "Doctor",
+    4.935
+   ],
+   [
+    "Pove",
+    5.319
+   ],
+   [
+    "can",
+    5.632
+   ],
+   [
+    "also",
+    5.864
+   ],
+   [
+    "suggest",
+    6.271
+   ],
+   [
+    "tests",
+    6.758
+   ],
+   [
+    "and",
+    7.316
+   ],
+   [
+    "we'll",
+    7.536
+   ],
+   [
+    "collect",
+    7.745
+   ],
+   [
+    "your",
+    8.105
+   ],
+   [
+    "sample",
+    8.268
+   ],
+   [
+    "at",
+    8.709
+   ],
+   [
+    "home",
+    8.906
+   ],
+   [
+    "or",
+    9.591
+   ],
+   [
+    "connect",
+    9.8
+   ],
+   [
+    "you",
+    10.218
+   ],
+   [
+    "with",
+    10.369
+   ],
+   [
+    "a",
+    10.566
+   ],
+   [
+    "licensed",
+    10.671
+   ],
+   [
+    "physician",
+    11.251
+   ],
+   [
+    "for",
+    11.855
+   ],
+   [
+    "a",
+    12.064
+   ],
+   [
+    "prescription",
+    12.145
+   ],
+   [
+    "or",
+    13.318
+   ],
+   [
+    "anything",
+    13.62
+   ],
+   [
+    "you",
+    14.154
+   ],
+   [
+    "want",
+    14.351
+   ],
+   [
+    "explained",
+    14.665
    ]
   ]
  },
  "n8": {
-  "text": "Add your email to keep it all, and Dr Pove will remember you next time.",
-  "len": 5.995,
+  "text": "Add your email to keep it all, and Doctor Pove will remember you next time.",
+  "len": 5.446,
   "words": [
    [
     "Add",
@@ -807,65 +1049,65 @@
    ],
    [
     "your",
-    0.228
+    0.257
    ],
    [
     "email",
-    0.449
+    0.455
    ],
    [
     "to",
-    0.867
+    0.884
    ],
    [
     "keep",
-    1.041
+    1.024
    ],
    [
     "it",
-    1.331
+    1.326
    ],
    [
     "all",
-    1.494
+    1.558
    ],
    [
     "and",
-    2.051
+    2.208
    ],
    [
-    "Dr",
-    2.295
+    "Doctor",
+    2.498
    ],
    [
     "Pove",
-    2.748
+    2.928
    ],
    [
     "will",
-    3.294
+    3.601
    ],
    [
     "remember",
-    3.584
+    3.891
    ],
    [
     "you",
-    4.187
+    4.484
    ],
    [
     "next",
-    4.373
+    4.692
    ],
    [
     "time",
-    4.663
+    5.006
    ]
   ]
  },
  "n9": {
-  "text": "Then take the free ten-minute health check, and use Pov-eon's tools to sleep better, ease stress, and keep an eye on your blood pressure.",
-  "len": 10.143,
+  "text": "Then take the free ten-minute health check. It's built on proven tools, like the World Health Organization's wellbeing index and heart risk charts, and the questionnaires doctors use for mood, anxiety and diabetes risk.",
+  "len": 15.735,
   "words": [
    [
     "Then",
@@ -873,109 +1115,381 @@
    ],
    [
     "take",
-    0.266
+    0.302
    ],
    [
     "the",
-    0.556
+    0.546
    ],
    [
     "free",
-    0.718
+    0.708
    ],
    [
     "ten",
-    1.032
+    1.022
    ],
    [
     "minute",
-    1.334
+    1.265
    ],
    [
     "health",
-    1.705
+    1.66
    ],
    [
     "check",
-    2.054
+    2.009
    ],
    [
-    "and",
-    2.727
+    "It's",
+    2.752
    ],
    [
-    "use",
-    2.982
-   ],
-   [
-    "Pov",
-    3.319
-   ],
-   [
-    "eon's",
-    3.725
-   ],
-   [
-    "tools",
-    4.051
-   ],
-   [
-    "to",
-    4.492
-   ],
-   [
-    "sleep",
-    4.689
-   ],
-   [
-    "better",
-    5.084
-   ],
-   [
-    "ease",
-    5.92
-   ],
-   [
-    "stress",
-    6.291
-   ],
-   [
-    "and",
-    7.15
-   ],
-   [
-    "keep",
-    7.429
-   ],
-   [
-    "an",
-    7.743
-   ],
-   [
-    "eye",
-    7.94
+    "built",
+    3.135
    ],
    [
     "on",
-    8.311
+    3.541
    ],
    [
-    "your",
-    8.486
+    "proven",
+    3.75
+   ],
+   [
+    "tools",
+    4.249
+   ],
+   [
+    "like",
+    5.027
+   ],
+   [
+    "the",
+    5.294
+   ],
+   [
+    "World",
+    5.457
+   ],
+   [
+    "Health",
+    5.793
+   ],
+   [
+    "Organization's",
+    6.142
+   ],
+   [
+    "wellbeing",
+    7.152
+   ],
+   [
+    "index",
+    7.732
+   ],
+   [
+    "and",
+    8.278
+   ],
+   [
+    "heart",
+    8.58
+   ],
+   [
+    "risk",
+    8.928
+   ],
+   [
+    "charts",
+    9.253
+   ],
+   [
+    "and",
+    10.101
+   ],
+   [
+    "the",
+    10.321
+   ],
+   [
+    "questionnaires",
+    10.461
+   ],
+   [
+    "doctors",
+    11.331
+   ],
+   [
+    "use",
+    11.9
+   ],
+   [
+    "for",
+    12.179
+   ],
+   [
+    "mood",
+    12.458
+   ],
+   [
+    "anxiety",
+    13.166
+   ],
+   [
+    "and",
+    14.095
+   ],
+   [
+    "diabetes",
+    14.478
+   ],
+   [
+    "risk",
+    15.395
+   ]
+  ]
+ },
+ "n13": {
+  "text": "Your results become a daily checklist, and more than fifteen tools: for stress and mood, sleep, blood pressure and heart health, food and lab results, quitting smoking, and caring for your family.",
+  "len": 16.265,
+  "words": [
+   [
+    "Your",
+    0
+   ],
+   [
+    "results",
+    0.29
+   ],
+   [
+    "become",
+    0.801
+   ],
+   [
+    "a",
+    1.231
+   ],
+   [
+    "daily",
+    1.498
+   ],
+   [
+    "checklist",
+    1.95
+   ],
+   [
+    "and",
+    2.856
+   ],
+   [
+    "more",
+    3.077
+   ],
+   [
+    "than",
+    3.286
+   ],
+   [
+    "fifteen",
+    3.564
+   ],
+   [
+    "tools",
+    4.098
+   ],
+   [
+    "for",
+    5.422
+   ],
+   [
+    "stress",
+    5.619
+   ],
+   [
+    "and",
+    6.223
+   ],
+   [
+    "mood",
+    6.513
+   ],
+   [
+    "sleep",
+    7.198
    ],
    [
     "blood",
-    8.66
+    7.999
    ],
    [
     "pressure",
-    8.962
+    8.406
+   ],
+   [
+    "and",
+    9.16
+   ],
+   [
+    "heart",
+    9.497
+   ],
+   [
+    "health",
+    9.799
+   ],
+   [
+    "food",
+    11.029
+   ],
+   [
+    "and",
+    11.54
+   ],
+   [
+    "lab",
+    11.842
+   ],
+   [
+    "results",
+    12.132
+   ],
+   [
+    "quitting",
+    13.177
+   ],
+   [
+    "smoking",
+    13.63
+   ],
+   [
+    "and",
+    14.477
+   ],
+   [
+    "caring",
+    14.733
+   ],
+   [
+    "for",
+    15.267
+   ],
+   [
+    "your",
+    15.476
+   ],
+   [
+    "family",
+    15.685
+   ]
+  ]
+ },
+ "n14": {
+  "text": "Every tool and checklist card is built from medical guidelines and research, from the World Health Organization, NICE and more, and names its sources.",
+  "len": 11.879,
+  "words": [
+   [
+    "Every",
+    0
+   ],
+   [
+    "tool",
+    0.426
+   ],
+   [
+    "and",
+    0.949
+   ],
+   [
+    "checklist",
+    1.262
+   ],
+   [
+    "card",
+    1.831
+   ],
+   [
+    "is",
+    2.284
+   ],
+   [
+    "built",
+    2.574
+   ],
+   [
+    "from",
+    2.934
+   ],
+   [
+    "medical",
+    3.213
+   ],
+   [
+    "guidelines",
+    3.689
+   ],
+   [
+    "and",
+    4.455
+   ],
+   [
+    "research",
+    4.699
+   ],
+   [
+    "from",
+    6.138
+   ],
+   [
+    "the",
+    6.382
+   ],
+   [
+    "World",
+    6.545
+   ],
+   [
+    "Health",
+    6.916
+   ],
+   [
+    "Organization",
+    7.253
+   ],
+   [
+    "NICE",
+    8.704
+   ],
+   [
+    "and",
+    9.25
+   ],
+   [
+    "more",
+    9.552
+   ],
+   [
+    "and",
+    10.144
+   ],
+   [
+    "names",
+    10.469
+   ],
+   [
+    "its",
+    10.887
+   ],
+   [
+    "sources",
+    11.119
    ]
   ]
  },
  "n10": {
   "text": "For you, your children, and your parents.",
-  "len": 3.344,
+  "len": 2.952,
   "words": [
    [
     "For",
@@ -983,33 +1497,33 @@
    ],
    [
     "you",
-    0.255
+    0.267
    ],
    [
     "your",
-    0.778
+    0.813
    ],
    [
     "children",
-    0.987
+    1.057
    ],
    [
     "and",
-    1.649
+    1.765
    ],
    [
     "your",
-    1.881
+    2.055
    ],
    [
     "parents",
-    2.055
+    2.252
    ]
   ]
  },
  "n11": {
-  "text": "Feeling unwell? Talk to Dr Pove.",
-  "len": 2.527,
+  "text": "Feeling unwell? Talk to Doctor Pove.",
+  "len": 3.127,
   "words": [
    [
     "Feeling",
@@ -1017,29 +1531,29 @@
    ],
    [
     "unwell",
-    0.418
+    0.441
    ],
    [
     "Talk",
-    1.393
+    1.823
    ],
    [
     "to",
-    1.683
+    2.113
    ],
    [
-    "Dr",
-    1.811
+    "Doctor",
+    2.264
    ],
    [
     "Pove",
-    2.148
+    2.647
    ]
   ]
  },
  "d5": {
   "text": "I'm here whenever you need me.",
-  "len": 1.488,
+  "len": 1.769,
   "words": [
    [
     "I'm",
@@ -1047,23 +1561,23 @@
    ],
    [
     "here",
-    0.313
+    0.267
    ],
    [
     "whenever",
-    0.58
+    0.522
    ],
    [
     "you",
-    0.94
-   ],
-   [
-    "need",
     1.068
    ],
    [
+    "need",
+    1.254
+   ],
+   [
     "me",
-    1.3
+    1.509
    ]
   ]
  }

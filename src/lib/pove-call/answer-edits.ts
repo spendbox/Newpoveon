@@ -2,7 +2,7 @@ import { isValidAnswer, QUESTION_BY_ID, visibleQuestions, type AnswerValue, type
 import { answerText } from "@/lib/chat-thread";
 
 /**
- * Changing health check answers from a call (pure, so it can be tested). Dr Pove gets a short list
+ * Changing health check answers from a call (pure, so it can be tested). Dr. Pove gets a short list
  * of the questions with the allowed answers; what he sends back is checked against that list, and
  * anything that doesn't fit is dropped. Date of birth is never changed this way.
  */
@@ -19,7 +19,7 @@ export function questionCatalog(a: Answers): string {
   }).join("\n");
 }
 
-/** Read one answer as Dr Pove wrote it. Null if it doesn't fit the question. */
+/** Read one answer as Dr. Pove wrote it. Null if it doesn't fit the question. */
 export function parseAnswer(q: Question, raw: string): AnswerValue | null {
   const s = raw.trim();
   let v: unknown = null;

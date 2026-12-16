@@ -36,13 +36,13 @@ export async function supabaseUser() {
   });
 }
 
-/** The logged-in person. A guest (someone who paid for Dr Pove without an account) is not logged in. */
+/** The logged-in person. A guest (someone who paid for Dr. Pove without an account) is not logged in. */
 export async function currentUser() {
   const u = await currentCaller();
   return u && !u.is_anonymous ? u : null;
 }
 
-/** Whoever is using the site with a session: a logged-in person, or a guest talking to Dr Pove. */
+/** Whoever is using the site with a session: a logged-in person, or a guest talking to Dr. Pove. */
 export async function currentCaller() {
   if (!supabaseConfigured()) return null;
   const sb = await supabaseUser();

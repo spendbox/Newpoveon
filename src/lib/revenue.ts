@@ -1,5 +1,5 @@
 /**
- * Revenue: every payment Poveon has received, from the website (Dr Pove minutes, health checks, plans,
+ * Revenue: every payment Poveon has received, from the website (Dr. Pove minutes, health checks, plans,
  * consults) and
  * from WhatsApp (entered by the team). Pure functions: date ranges in Lagos time, totals, growth and
  * the chart buckets. The page and the CSV download both use these.
@@ -7,11 +7,11 @@
 
 export type Source = "dr_pove" | "check" | "plan" | "consult" | "bio_age" | "lab_test" | "medicine" | "other";
 export type Table = "plan_purchases" | "bookings" | "offline_payments" | "pove_topups" | "dr_pove_calls";
-/** Payments that can be marked refunded here. Dr Pove minutes are not refundable (see the terms). */
+/** Payments that can be marked refunded here. Dr. Pove minutes are not refundable (see the terms). */
 export const REFUNDABLE: Table[] = ["plan_purchases", "bookings", "offline_payments"];
 
 export const SOURCES: { key: Source; label: string; online: boolean }[] = [
-  { key: "dr_pove", label: "Dr Pove minutes", online: true },
+  { key: "dr_pove", label: "Dr. Pove minutes", online: true },
   { key: "check", label: "Health check", online: true },
   { key: "plan", label: "Plan", online: true },
   { key: "bio_age", label: "Biological Age Check", online: false },
@@ -25,7 +25,7 @@ export const isSource = (s: string): s is Source => SOURCES.some((x) => x.key ==
 
 /** The chart folds the sources into five series, always in this order (so a colour always means the same thing). */
 export const SERIES: { key: string; label: string; sources: Source[] }[] = [
-  { key: "pove", label: "Dr Pove", sources: ["dr_pove"] },
+  { key: "pove", label: "Dr. Pove", sources: ["dr_pove"] },
   { key: "check", label: "Health checks", sources: ["check"] },
   { key: "bio", label: "Biological age", sources: ["bio_age"] },
   { key: "lab", label: "Lab tests and medicines", sources: ["lab_test", "medicine"] },
@@ -48,7 +48,7 @@ export type Payment = {
   reference: string | null;
   via: string; // "paystack", "transfer", "cash"...
   description: string | null;
-  /** Dr Pove: minutes bought with this payment. */
+  /** Dr. Pove: minutes bought with this payment. */
   minutes?: number;
   refundedAt: string | null;
   refundNote: string | null;
@@ -273,7 +273,7 @@ export function toCsv(list: Payment[]): string {
   return [head, ...rows].map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
 }
 
-// ---------------------------------------------------------------- Dr Pove minutes: bought, given free and used
+// ---------------------------------------------------------------- Dr. Pove minutes: bought, given free and used
 export type PoveCallUse = { startedAt: string; endedAt: string | null; minutes: number; credit: boolean; chargedSeconds: number };
 export type PoveGrant = { at: string; seconds: number };
 export type PoveData = { calls: PoveCallUse[]; gifts: PoveGrant[]; trials: PoveGrant[]; heldSeconds: number; ready: boolean };
@@ -288,7 +288,7 @@ export function callSeconds(c: PoveCallUse): number {
 
 export type PoveUsage = { boughtSeconds: number; buyers: number; giftSeconds: number; gifts: number; trialSeconds: number; trials: number; usedSeconds: number; calls: number; heldSeconds: number };
 
-/** Dr Pove in a period: minutes paid for, minutes given free (gifts and starter minutes), and minutes talked. */
+/** Dr. Pove in a period: minutes paid for, minutes given free (gifts and starter minutes), and minutes talked. */
 export function poveUsage(d: PoveData, payments: Payment[], r: { from: Date; to: Date }): PoveUsage {
   const within = (iso: string) => inRange({ paidAt: iso }, r);
   const bought = payments.filter((p) => p.source === "dr_pove" && !p.refundedAt && inRange(p, r));
@@ -305,7 +305,7 @@ export function poveUsage(d: PoveData, payments: Payment[], r: { from: Date; to:
   };
 }
 
-/** Minutes talked to Dr Pove in each chart bucket. */
+/** Minutes talked to Dr. Pove in each chart bucket. */
 export function usageBuckets(calls: PoveCallUse[], list: { start: Date; end: Date }[]): number[] {
   const out = list.map(() => 0);
   for (const c of calls) {

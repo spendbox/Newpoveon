@@ -1,5 +1,5 @@
 import voiceClips from "@/lib/voice/dr-pove-voice.json";
-/** Pure helpers for Dr Pove calls (no database), so they can be tested. */
+/** Pure helpers for Dr. Pove calls (no database), so they can be tested. */
 export type Role = "user" | "assistant";
 export interface Turn { role: Role; text: string; at: string }
 export type SeeDoctor = "emergency" | "soon" | "routine" | "not_needed";
@@ -23,9 +23,9 @@ export interface Summary {
   plan_done?: string[];
   /** Things the patient asked for that the app can't do by itself (for example deleting something). */
   requests?: { title: string; link: string }[];
-  /** Tests Dr Pove suggested on the call, for the Tests page and checklist. */
+  /** Tests Dr. Pove suggested on the call, for the Tests page and checklist. */
   suggested_tests?: { name: string; why: string }[];
-  /** Health check answers to change, as Dr Pove heard them. */
+  /** Health check answers to change, as Dr. Pove heard them. */
   answer_updates?: { question_id: string; answer: string }[];
   /** What was actually done after the call, in plain words (shown on the summary). */
   done_after?: string[];
@@ -85,12 +85,12 @@ export const SEE_DOCTOR: Record<SeeDoctor, { label: string; tone: "act" | "check
   not_needed: { label: "No doctor visit needed right now, if things stay as they are", tone: "good" },
 };
 
-export const POVE_GREETING = "Hello, I'm Dr Pove, an AI doctor model, trained to take your history and give you health guidance. I'm not a human doctor and I can't examine you, so I'll tell you if you need to see one. Our calls help me keep improving. If this is an emergency, hang up and call 112 now. What's bothering you today? Or ask me about your health check.";
-/** For someone who isn't logged in: Dr Pove doesn't know them yet, so he asks their name. Recorded as guest-greeting.mp3. */
+export const POVE_GREETING = "Hello, I'm Dr. Pove, an AI doctor model, trained to take your history and give you health guidance. I'm not a human doctor and I can't examine you, so I'll tell you if you need to see one. Our calls help me keep improving. If this is an emergency, hang up and call 112 now. What's bothering you today? Or ask me about your health check.";
+/** For someone who isn't logged in: Dr. Pove doesn't know them yet, so he asks their name. Recorded as guest-greeting.mp3. */
 export const POVE_GUEST_GREETING = voiceClips.guestGreeting;
 
 
-/** How Dr Pove's voice should say things: 112 is "one one two", Poveon is "Pov-eon". */
+/** How Dr. Pove's voice should say things: 112 is "one one two", Poveon is "Pov-eon". */
 export const forSpeech = (t: string) => t.replace(/\b112\b/g, "one-one-two").replace(/Poveon/g, "Pov-eon");
 
 export const MAX_TURNS = 60;
@@ -143,6 +143,7 @@ export function takeSentences(buf: string, all = false): { out: string[]; rest: 
   const ends = /[.!?…]\s+(?=\S)/g;
   let from = 0, m: RegExpExecArray | null;
   while ((m = ends.exec(rest))) {
+    if (/\b(?:Dr|Mr|Mrs|Ms|Prof|St)\.$/i.test(rest.slice(0, m.index + 1))) continue; // "Dr. Pove" is not a sentence end
     const piece = rest.slice(from, m.index + 1).trim();
     if (piece.split(/\s+/).length < 2) continue;
     out.push(piece);
@@ -171,7 +172,7 @@ export function tasksFromSummary(s: Summary, seeDoctor: SeeDoctor | null): TaskD
     repeat: p.when === "daily" ? "daily" : p.when === "today" ? "once" : "week", source: "call",
   }));
   for (const r of Array.isArray(s.requests) ? s.requests.slice(0, 5) : []) {
-    if (r?.title?.trim()) out.push({ title: r.title.trim(), detail: "You asked Dr Pove for this on your call.", href: link(r.link), person: null, repeat: "week", source: "request" });
+    if (r?.title?.trim()) out.push({ title: r.title.trim(), detail: "You asked Dr. Pove for this on your call.", href: link(r.link), person: null, repeat: "week", source: "request" });
   }
   for (const t of Array.isArray(s.suggested_tests) ? s.suggested_tests.slice(0, 4) : []) {
     if (t?.name?.trim()) out.push({ title: t.name.trim(), detail: t.why?.trim() || null, href: "/account/tests", person: null, repeat: "week", source: "test" });

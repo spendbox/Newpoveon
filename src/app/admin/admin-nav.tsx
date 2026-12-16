@@ -7,7 +7,7 @@ const L = (href: string, label: string, icon: AdminLink["icon"]): AdminLink => (
 /** The pages shown as pills in the top bar on a computer. The rest sit under "More". */
 export const ADMIN_MAIN: AdminLink[] = [
   L("/admin", "Overview", "home"), L("/admin/revenue", "Revenue", "chart"), L("/admin/visitors", "Visitors", "eye"),
-  L("/admin/users", "Users", "user"), L("/admin/dr-pove", "Dr Pove", "phone"), L("/admin/requests", "Requests", "clipboard"),
+  L("/admin/users", "Users", "user"), L("/admin/dr-pove", "Dr. Pove", "phone"), L("/admin/requests", "Requests", "clipboard"),
 ];
 
 /**
@@ -16,7 +16,7 @@ export const ADMIN_MAIN: AdminLink[] = [
  */
 export const ADMIN_GROUPS: AdminGroup[] = [
   { title: "", items: [L("/admin", "Overview", "home"), L("/admin/revenue", "Revenue", "chart"), L("/admin/visitors", "Visitors and drop-off", "eye")] },
-  { title: "People", items: [L("/admin/users", "Users", "user"), L("/admin/requests", "Requests", "clipboard"), L("/admin/bio-age", "Biological age", "dna"), L("/admin/dr-pove", "Dr Pove calls", "phone")] },
+  { title: "People", items: [L("/admin/users", "Users", "user"), L("/admin/requests", "Requests", "clipboard"), L("/admin/bio-age", "Biological age", "dna"), L("/admin/dr-pove", "Dr. Pove calls", "phone")] },
   { title: "Content", items: [L("/admin/cards", "Daily cards", "box"), L("/admin/challenges", "Health challenges", "target"), L("/admin/contacts", "Emergency contacts", "alert")] },
   ...(consultsOn || features.doctors || !features.free
     ? [{ title: "Money and doctors", items: [

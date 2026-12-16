@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { lagosDate, plusDays, sameKey, type TaskRow } from "@/lib/checklist";
 
 /**
- * Dr Pove's items on the Home checklist: his plan after a call, tests he suggested, things the
+ * Dr. Pove's items on the Home checklist: his plan after a call, tests he suggested, things the
  * patient asked him to do, and tests the patient has ticked off. Everything here fails softly
  * (an empty list) until SQL 35 has been run.
  */

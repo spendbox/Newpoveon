@@ -3,7 +3,7 @@ import type { Results } from "@/lib/scoring/results";
 import { visibleQuestions, type Answers, type Topic } from "@/lib/questions";
 import { answerText } from "@/lib/chat-thread";
 
-/** Turn saved results into plain lines Dr Pove can read. Exported for tests. */
+/** Turn saved results into plain lines Dr. Pove can read. Exported for tests. */
 export function resultsLines(r: Results): string[] {
   const out: string[] = [`Age ${r.age}, ${r.sex}.`];
   if (r.heart) {
@@ -23,7 +23,7 @@ export function resultsLines(r: Results): string[] {
 const TWO_WEEKS: Topic[] = ["Wellbeing", "Mood", "Worry"];
 
 /**
- * The person's own answers from the health check, in plain words and grouped by topic, so Dr Pove
+ * The person's own answers from the health check, in plain words and grouped by topic, so Dr. Pove
  * can confirm them instead of asking again. Date of birth is left out (the age is already given).
  * Exported for tests.
  */

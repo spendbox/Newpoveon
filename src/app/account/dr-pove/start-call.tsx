@@ -5,15 +5,15 @@ import { Icon } from "@/components/icons";
 import { startCallAction } from "./actions";
 
 const POINTS: { icon: "user" | "info" | "alert" | "heart" | "lock"; text: React.ReactNode }[] = [
-  { icon: "user", text: <><b>Dr Pove is an AI doctor model</b>, not a human doctor. It takes your history and gives guidance, but can&apos;t examine you.</> },
+  { icon: "user", text: <><b>Dr. Pove is an AI doctor model</b>, not a human doctor. It takes your history and gives guidance, but can&apos;t examine you.</> },
   { icon: "info", text: <>Its guidance is <b>not a diagnosis</b>. It never tells you to start, stop or change a medicine.</> },
   { icon: "alert", text: <><b>Not for emergencies.</b> For chest pain, trouble breathing, fainting, stroke signs or heavy bleeding, call 112 or go to the nearest hospital.</> },
-  { icon: "heart", text: <>Dr Pove knows your health check and remembers your earlier calls, so its advice fits you.</> },
-  { icon: "lock", text: <>Your call is saved as text. We use calls to keep improving Dr Pove, and our team may read them to check quality, without your name or contact details.</> },
+  { icon: "heart", text: <>Dr. Pove knows your health check and remembers your earlier calls, so its advice fits you.</> },
+  { icon: "lock", text: <>Your call is saved as text. We use calls to keep improving Dr. Pove, and our team may read them to check quality, without your name or contact details.</> },
 ];
 
-/** Without an account, Dr Pove only knows what you tell him (and remembers it once you save your care). */
-const GUEST_POINT: (typeof POINTS)[number] = { icon: "heart", text: <>You&apos;re not logged in. Dr Pove only knows what you tell him. <b>Add your email after the call</b> to keep your summary and checklist, and so he remembers you.</> };
+/** Without an account, Dr. Pove only knows what you tell him (and remembers it once you save your care). */
+const GUEST_POINT: (typeof POINTS)[number] = { icon: "heart", text: <>You&apos;re not logged in. Dr. Pove only knows what you tell him. <b>Add your email after the call</b> to keep your summary and checklist, and so he remembers you.</> };
 
 /** The yellow Start button. Before the call: a short "please understand" with a round tick. */
 export function StartCall({ disabled, action = startCallAction, guest = false }: { disabled?: boolean; action?: (f: FormData) => void | Promise<void>; guest?: boolean }) {
@@ -39,7 +39,7 @@ export function StartCall({ disabled, action = startCallAction, guest = false }:
               <h2 id="pu-h" className="text-[22px] font-bold">Before you start</h2>
               <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-surface-2"><Icon name="close" size={18} strokeWidth={2.4} /></button>
             </div>
-            <p className="mt-1 text-[14.5px] text-muted">Please understand this about Dr Pove.</p>
+            <p className="mt-1 text-[14.5px] text-muted">Please understand this about Dr. Pove.</p>
             <ul className="mt-4 flex flex-col gap-3">
               {(guest ? POINTS.map((p) => (p.icon === "heart" ? GUEST_POINT : p)) : POINTS).map((p, i) => (
                 <li key={i} className="flex items-start gap-3 text-[15px] leading-snug">

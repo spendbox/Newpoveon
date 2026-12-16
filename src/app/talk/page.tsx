@@ -13,10 +13,10 @@ import { currentCaller, supabaseConfigured } from "@/lib/supabase/server";
 import { startGuestCallAction } from "./actions";
 import { SaveCare } from "./save-care";
 
-export const metadata: Metadata = { title: "Talk to Dr Pove", robots: { index: false } };
+export const metadata: Metadata = { title: "Talk to Dr. Pove", robots: { index: false } };
 const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
-/** Dr Pove for someone without an account: minutes left, start a call, past calls, and "keep your care". */
+/** Dr. Pove for someone without an account: minutes left, start a call, past calls, and "keep your care". */
 export default async function TalkPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!supabaseConfigured()) redirect("/");
   const sp = await searchParams;
@@ -35,7 +35,7 @@ export default async function TalkPage({ searchParams }: { searchParams: Promise
       <SiteHeader light />
       <div className="mx-auto w-full max-w-5xl px-5 md:px-8">
         {typeof sp.err === "string" && <p role="alert" className="mb-4 rounded-2xl bg-act-bg px-4 py-3 font-semibold text-act-text">{sp.err}</p>}
-        {added !== null && <p role="status" className="mb-4 flex items-center gap-2 rounded-2xl bg-good-bg px-4 py-3 font-semibold text-good-text"><Icon name="check" size={18} strokeWidth={2.6} />Paid. {Math.round(added / 60)} minutes added. Dr Pove is ready.</p>}
+        {added !== null && <p role="status" className="mb-4 flex items-center gap-2 rounded-2xl bg-good-bg px-4 py-3 font-semibold text-good-text"><Icon name="check" size={18} strokeWidth={2.6} />Paid. {Math.round(added / 60)} minutes added. Dr. Pove is ready.</p>}
         {topup && added === null && <p role="status" className="mb-4 rounded-2xl bg-surface-2 px-4 py-3 font-semibold">We haven&apos;t received your payment yet. If you just paid, wait a moment and refresh this page.</p>}
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
@@ -44,7 +44,7 @@ export default async function TalkPage({ searchParams }: { searchParams: Promise
               <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(160deg,#eef3fb,#cfe3dc)] sm:h-20 sm:w-20"><Pove size={52} doctor /></span>
               <div className="min-w-0">
                 <p className="text-[12px] font-bold tracking-[.08em] text-white/70 uppercase">Talk to</p>
-                <h1 id="dp" className="font-display text-[30px] leading-[1.05] font-extrabold">Dr Pove</h1>
+                <h1 id="dp" className="font-display text-[30px] leading-[1.05] font-extrabold">Dr. Pove</h1>
                 <p className="mt-0.5 text-[13.5px] text-white/75">Your AI doctor. Talk or type.</p>
               </div>
             </div>
@@ -61,14 +61,14 @@ export default async function TalkPage({ searchParams }: { searchParams: Promise
             {ready
               ? <StartCall disabled={!on} action={startGuestCallAction} guest />
               : <a href="#add" className="flex min-h-[56px] items-center justify-center gap-2.5 rounded-full bg-[#FFD166] px-6 text-[17px] font-bold text-ink"><Icon name="plus" size={20} strokeWidth={2.4} />Add minutes to start</a>}
-            {!on && <p className="text-[13px] text-white/75">Dr Pove isn&apos;t switched on yet. Please check back soon.</p>}
-            <p className="text-[12.5px] text-white/65">Dr Pove is an AI doctor model, not a human doctor. Not for emergencies: call 112.</p>
+            {!on && <p className="text-[13px] text-white/75">Dr. Pove isn&apos;t switched on yet. Please check back soon.</p>}
+            <p className="text-[12.5px] text-white/65">Dr. Pove is an AI doctor model, not a human doctor. Not for emergencies: call 112.</p>
           </section>
 
           <div className="flex flex-col gap-4">
             <div id="add" className="scroll-mt-20">
               {!ready && sp.need === "1" && <p className="mb-2 font-semibold text-act-text">You&apos;ve used your minutes. Add more to keep talking.</p>}
-              <MinutesPicker price={price} signedIn={false} id="add" cta={ready ? "Pay for more minutes" : "Pay and talk to Dr Pove"} />
+              <MinutesPicker price={price} signedIn={false} id="add" cta={ready ? "Pay for more minutes" : "Pay and talk to Dr. Pove"} />
             </div>
           </div>
         </div>
