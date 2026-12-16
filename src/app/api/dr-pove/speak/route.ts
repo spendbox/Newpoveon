@@ -1,5 +1,5 @@
 import { allow } from "@/lib/pove-call/limit";
-import { currentUser } from "@/lib/supabase/server";
+import { currentCaller } from "@/lib/supabase/server";
 import { forSpeech } from "@/lib/pove-call/util";
 
 export const runtime = "nodejs";
@@ -13,7 +13,7 @@ const VOICE_ID = "bIHbv24MWmeRgasZH58o";
  * GET (?text=...) so an audio player can stream it directly. Only for signed-in people, and short texts.
  */
 export async function GET(req: Request) {
-  const u = await currentUser().catch(() => null);
+  const u = await currentCaller().catch(() => null);
   if (!u) return new Response("sign in", { status: 401 });
   const key = process.env.ELEVENLABS_API_KEY;
   if (!key) return new Response("voice off", { status: 503 });

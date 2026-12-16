@@ -12,6 +12,7 @@ import { READY_TOOLS } from "@/lib/tools/registry";
 import { patientContext } from "./brief";
 import { applyCallActions, summaryExtras } from "./agent";
 import { clearMemory, updateMemory } from "./memory";
+import { saveIntake } from "./intake";
 import { SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
 import { APP_LINKS, asSummary, CALL_MINUTES, cleanUtterance, DEFAULT_MINUTE_PRICE, expired, MAX_TURNS, POVE_GREETING, secondsLeft, topupMinutes, usedSeconds, type SeeDoctor, type Summary, type Turn } from "./util";
 
@@ -84,19 +85,23 @@ export async function creditOf(userId: string): Promise<number> {
 }
 
 /** Buy call time: any whole number of minutes from 5 to 60, at the admin's price per minute. Returns the Paystack page. */
-export async function startTopup(user: { id: string; email: string }, minutesRaw: unknown): Promise<string> {
+export async function startTopup(user: { id: string; email: string }, minutesRaw: unknown, back = "/account/dr-pove"): Promise<string> {
   const minutes = topupMinutes(minutesRaw);
   if (!minutes) throw new Error("Please pick between 5 and 60 minutes.");
   const { price } = await callSettings();
   if (price === 0) throw new Error("Calls are free right now: no need to add minutes.");
   if (!paystackConfigured()) throw new Error("Payments for Dr Pove aren't switched on yet. Please try again later.");
   if (!(await creditReady())) throw new Error("Adding minutes isn't ready yet. Please try again later.");
+  if (!/\S+@\S+\.\S+/.test(user.email)) throw new Error("Please enter your email for the receipt.");
   const reference = `PT-${randomToken(9)}`;
   const amountKobo = price * minutes * 100;
-  const { error } = await db().from("pove_topups").insert({ user_id: user.id, reference, seconds: minutes * 60, amount_kobo: amountKobo });
+  const row = { user_id: user.id, reference, seconds: minutes * 60, amount_kobo: amountKobo };
+  // The receipt email is kept too (after SQL 40), so the admin can see who paid before they have an account.
+  let { error } = await db().from("pove_topups").insert({ ...row, email: user.email.toLowerCase() });
+  if (error) ({ error } = await db().from("pove_topups").insert(row));
   if (error) throw new Error("Couldn't start the payment. Please try again.");
   const tx = await initializeTransaction({
-    email: user.email, amountKobo, reference, callbackUrl: `${site.siteUrl}/account/dr-pove?topup=${reference}`,
+    email: user.email, amountKobo, reference, callbackUrl: `${site.siteUrl}${back}?topup=${reference}`,
     metadata: { purpose: "dr_pove_time", custom_fields: [{ display_name: "Product", variable_name: "product", value: `${minutes} minutes with Dr Pove` }] },
   });
   return tx.authorization_url;
@@ -204,6 +209,7 @@ const SummarySchema = z.object({
   requests: z.array(z.object({ title: z.string(), link: z.enum(APP_LINKS) })),
   suggested_tests: z.array(z.object({ name: z.string(), why: z.string() })),
   answer_updates: z.array(z.object({ question_id: z.string(), answer: z.string() })),
+  patient_details: z.object({ full_name: z.string(), sex: z.enum(["male", "female", "unknown"]), age: z.number().int() }),
 });
 
 /** The call opens with Dr Pove's greeting, so a short "connected" line comes first (the API wants a person to speak first). */
@@ -313,6 +319,12 @@ export async function endCall(call: Call): Promise<Call> {
       });
       if (msg.stop_reason !== "refusal") summary = (msg.parsed_output as Summary | null) ?? null;
     } catch (e) { console.error("[dr-pove summary]", (e as Error).message); }
+  }
+  // Who the patient is, from what they said: saved so their account knows them (and Dr Pove won't ask again).
+  const details = (summary as (Summary & { patient_details?: unknown }) | null)?.patient_details;
+  if (details && typeof details === "object") {
+    await saveIntake(call.user_id, details as Record<string, unknown>).catch((e) => console.error("[dr-pove intake]", (e as Error).message));
+    delete (summary as { patient_details?: unknown }).patient_details;
   }
   if (summary) seeDoctor = call.urgent ? "emergency" : summary.see_doctor;
   else if (call.urgent) seeDoctor = "emergency";

@@ -12,7 +12,8 @@ import type { CallSession } from "./provider";
 export function ActiveCall({ session, minimized, setMinimized, close }: { session: CallSession; minimized: boolean; setMinimized: (m: boolean) => void; close: () => void }) {
   const router = useRouter();
   const path = usePathname();
-  const page = `/account/dr-pove/${session.id}`;
+  const base = session.base ?? "/account/dr-pove";
+  const page = `${base}/${session.id}`;
   const c = useCall({
     id: session.id, initial: session.initial, secondsLeft: session.secondsLeft, serverVoice: session.voice,
     // Hung up: show the summary.
@@ -21,11 +22,11 @@ export function ActiveCall({ session, minimized, setMinimized, close }: { sessio
 
   function minimize() {
     setMinimized(true);
-    if (path === page) router.push("/account");
+    if (path === page) router.push(base === "/talk" ? "/talk" : "/account");
   }
 
   // The round Dr Pove button in the bottom bar opens the call that's already going, not a new one.
-  useEffect(() => { if (minimized && path === "/account/dr-pove") setMinimized(false); }, [path, minimized, setMinimized]);
+  useEffect(() => { if (minimized && path === base) setMinimized(false); }, [path, base, minimized, setMinimized]);
 
   // Minimised, the page moves down by the bar's height so the bar never covers the menu button.
   useEffect(() => {

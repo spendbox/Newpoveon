@@ -1,6 +1,7 @@
 import { afterLogin, clientIp, MIN_USER_PASSWORD, tooMany } from "@/lib/auth-flow";
 import { handleError, isEmail, json, readJson } from "@/lib/http";
 import { supabaseConfigured, supabaseUser } from "@/lib/supabase/server";
+import { adoptGuest, guestBeforeLogin } from "@/lib/pove-call/guest";
 
 /** Step 2 for new people (or a forgotten password): check the emailed code, then save the chosen password. */
 export async function POST(req: Request) {
@@ -17,6 +18,8 @@ export async function POST(req: Request) {
       return json({ error: "Too many tries. Please ask for a new code in 15 minutes." }, 429);
     }
 
+    // Someone who talked to Dr Pove as a guest: their calls and minutes come with them.
+    const guest = await guestBeforeLogin();
     const sb = await supabaseUser();
     const { data, error } = await sb.auth.verifyOtp({ email, token: code, type: "email" });
     if (error || !data.user) return json({ error: "That code is wrong or has expired. Check the email or ask for a new code." }, 400);
@@ -26,6 +29,7 @@ export async function POST(req: Request) {
       return json({ error: "Your email is confirmed, but we couldn't save that password. Please try a different one." }, 400);
     }
     await afterLogin(data.user, { passwordSet: true });
+    await adoptGuest(guest, data.user.id).catch((e) => console.error("[adopt guest]", (e as Error).message));
     return json({ ok: true });
   } catch (e) {
     return handleError(e);

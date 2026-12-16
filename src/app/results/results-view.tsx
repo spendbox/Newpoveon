@@ -255,16 +255,6 @@ function Reveal({ results, answers, name, saved, offer, signedIn }: { results: R
       {support && <SupportScreen onClose={() => setSupport(false)} />}
       <ResultsMenu results={results} signedIn={signedIn} paidNotSignedIn={!!saved?.paid && !signedIn} />
 
-      {saved?.paid && signedIn && (
-        <section className="mt-4 flex flex-col gap-3 rounded-[var(--radius-xl)] bg-[#FFD166] p-5 text-[#161B22]" aria-label="Your plan">
-          <p className="flex items-center gap-2 text-[13px] font-bold tracking-[0.06em] uppercase"><Icon name="check" size={16} strokeWidth={3} /> {saved.covered ? "Free with your plan" : "Payment received"}</p>
-          <h2 className="font-display text-[24px] leading-tight font-bold">{saved.covered ? "Your results are saved" : "Next: set up your plan"}</h2>
-          <p className="text-[15px] text-[#161B22]/80">{saved.covered
-            ? "Your plan is still running, so this check cost nothing. Have a look at your results, then see today's cards."
-            : <>Pick what you want to work on and what you&apos;re keeping, and we&apos;ll make your daily cards around it{offer.perk ? `. You also get ${perkText(offer.perk)} while it's active` : ""}.</>}</p>
-          <ButtonLink href="/account/plan" icon="target">{saved.covered ? "Open my plan" : "Choose my goals"}</ButtonLink>
-        </section>
-      )}
       {saved?.paid && !signedIn && (
         <section className="mt-4 rounded-[var(--radius-xl)] border border-primary/30 bg-primary-soft p-5" aria-labelledby="setup-login">
           <p className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.06em] text-primary uppercase"><Icon name="check" size={16} strokeWidth={3} /> Payment received</p>
