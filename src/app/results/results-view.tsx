@@ -268,6 +268,7 @@ function Reveal({ results, answers, name, saved, offer, signedIn }: { results: R
 
       {/* A short narrated video of these results, drawn live from them */}
       <SummaryVideo results={results} className="mt-4" />
+      <ButtonLink href="/check" variant="secondary" icon="refresh" className="mt-3 w-full">Retake the health check</ButtonLink>
 
       {/* Headline: wellbeing (WHO-5), valid at every age */}
       {results.wellbeing && <div className="mt-4"><WellbeingHero w={results.wellbeing} /></div>}
@@ -369,6 +370,16 @@ function Reveal({ results, answers, name, saved, offer, signedIn }: { results: R
           ))}
         </div>
       </section>
+
+      {/* Logged out: the health tools open once they log in. */}
+      {!signedIn && (
+        <section className="mt-6 rounded-[var(--radius-xl)] bg-[#161B22] p-5 text-white md:p-6" aria-labelledby="tools-login">
+          <p className="text-[13px] font-semibold tracking-[0.06em] text-[#8FD3BF] uppercase">More when you log in</p>
+          <h2 id="tools-login" className="mt-1 text-[22px] leading-tight font-semibold">Your health tools are waiting</h2>
+          <p className="mt-1.5 text-[15px] text-white/75">Log in to use Poveon&apos;s health tools, picked for these results: BP Week, Sleep Reset, Mood Steps, Calm Kit, Quit Coach and more. Your results and checklist stay in one place.</p>
+          <ButtonLink href="/login?next=/tools" icon="user" className="mt-4 w-full bg-[#FFD166]! text-[#161B22]! hover:bg-[#FFC23D]!">Log in to see my tools</ButtonLink>
+        </section>
+      )}
 
       {/* Body map */}
       <section className="mt-8 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-8" aria-labelledby="bodymap">

@@ -7,7 +7,8 @@ import { takeSentences, type Turn } from "@/lib/pove-call/util";
 export type Phase = "ready" | "ringing" | "idle" | "listening" | "thinking" | "speaking" | "ending";
 const VOICE_LEVEL = 0.035; // how loud counts as speech
 const PAUSE_MS = 700; // this much quiet after speech means "I'm done"
-const GREETING_CLIP = "/voice/dr-pove/greeting.mp3";
+/** The greetings are recorded clips, so the first words always sound right. */
+const GREETING_CLIPS: Record<string, string> = { [clips.greeting]: "/voice/dr-pove/greeting.mp3", [clips.guestGreeting]: "/voice/dr-pove/guest-greeting.mp3" };
 const SILENCE = "/voice/silence.mp3";
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -174,7 +175,8 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
     setPhase("speaking");
     try {
       if (!soundRef.current) { await wait(Math.min(5000, 600 + text.length * 35)); return; }
-      if (text === clips.greeting && (await playSure(GREETING_CLIP, async () => GREETING_CLIP, () => ending.current))) return;
+      const clip = GREETING_CLIPS[text];
+      if (clip && (await playSure(clip, async () => clip, () => ending.current))) return;
       const sp = startSpeaker();
       for (const x of takeSentences(text, true).out) sp.add(x);
       await sp.done();
