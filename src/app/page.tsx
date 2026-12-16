@@ -9,6 +9,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MinutesPicker } from "@/components/landing/minutes-picker";
 import { currentCaller } from "@/lib/supabase/server";
+import { impactCached, proofStats } from "@/lib/impact";
+import { ProofStats } from "@/components/landing/proof-stats";
 
 const wrap = "mx-auto w-full max-w-6xl px-5 md:px-8";
 
@@ -16,7 +18,8 @@ export const dynamic = "force-dynamic";
 
 /** The home page: talking to Dr. Pove comes first. No account needed to pay and start; log in to keep your care. */
 export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [{ price }, caller, sp] = await Promise.all([callSettings().catch(() => ({ price: 150 })), currentCaller().catch(() => null), searchParams]);
+  const [{ price }, caller, sp, done] = await Promise.all([callSettings().catch(() => ({ price: 150 })), currentCaller().catch(() => null), searchParams, impactCached()]);
+  const proof = proofStats(done);
   const signedIn = !!caller && !caller.is_anonymous;
   // Logged in: home is the dashboard (the logo, "cancel" and every link home end up there). The landing page
   // is for visitors and guests; ?site=1 still opens it (the admin's "Open the website" link).
@@ -55,6 +58,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <a href="#how" className="flex min-h-[60px] items-center justify-center rounded-2xl bg-surface px-6 text-[16px] font-semibold ring-1 ring-line">How it works</a>
           </div>
           <p className="lp-in mt-4 text-[14px] text-muted [--d:.34s]">₦{price.toLocaleString("en-NG")} a minute · minutes you don&apos;t use are saved for your next call</p>
+          {proof.length > 0 && <div className="lp-in mt-7 [--d:.38s]"><ProofStats stats={proof} /></div>}
           <p className="lp-in mt-5 flex items-start gap-2 text-[13px] text-subtle [--d:.42s]"><Icon name="shield" size={16} strokeWidth={2} className="mt-0.5 shrink-0" /> Dr. Pove is an AI doctor model, not a human doctor. Not a diagnosis. In an emergency call 112.</p>
         </div>
 

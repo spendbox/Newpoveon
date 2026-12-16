@@ -1,0 +1,43 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+
+/**
+ * Real numbers from Poveon, counting up when they come into view. Each is already rounded down on
+ * the server, and shown with a "+" so it never claims more than has happened.
+ */
+export function ProofStats({ stats }: { stats: { value: number; label: string }[] }) {
+  const ref = useRef<HTMLDListElement>(null);
+  // 0 to 1: how far the count has got. Starts full, so the page (and anyone without JavaScript) shows the real numbers.
+  const [t, setT] = useState(1);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const start = performance.now();
+      const step = (now: number) => {
+        const p = Math.min(1, (now - start) / 1400);
+        setT(1 - Math.pow(1 - p, 3));
+        if (p < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, []);
+  if (!stats.length) return null;
+  return (
+    <dl ref={ref} className={`grid max-w-md grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5 ${stats.length > 2 ? "sm:max-w-xl sm:grid-cols-4" : ""}`}>
+      {stats.map((s) => (
+        <div key={s.label} className="min-w-0">
+          <dt className="sr-only">{s.label}</dt>
+          <dd className="text-[26px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums md:text-[30px]">{Math.round(s.value * t).toLocaleString("en-NG")}+</dd>
+          <dd className="mt-1.5 text-[13px] leading-snug text-muted">{s.label}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
