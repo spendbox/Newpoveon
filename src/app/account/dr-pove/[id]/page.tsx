@@ -1,8 +1,10 @@
 export const dynamic = "force-dynamic";
+// Ending a call left open, or writing a summary again, can take a minute or two.
+export const maxDuration = 300;
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { callOf, callSummary, confirmCallPayment, isCallReference, voiceConfigured } from "@/lib/pove-call/server";
+import { callOf, callSummary, closeStaleCalls, confirmCallPayment, isCallReference, voiceConfigured } from "@/lib/pove-call/server";
 import { secondsLeft } from "@/lib/pove-call/util";
 import { CallSummary } from "./summary-view";
 import { supabaseConfigured } from "@/lib/supabase/server";
@@ -18,8 +20,10 @@ export default async function CallPage({ params, searchParams }: { params: Promi
   const sp = await searchParams;
   const user = await getUser();
   if (typeof sp.paid === "string" && isCallReference(sp.paid)) await confirmCallPayment(sp.paid, "verify").catch(() => "pending");
-  const call = await callOf(user.id, id);
+  let call = await callOf(user.id, id);
   if (!call) notFound();
+  // Left open (the screen went off, the tab was closed) and its time is up: finish it and write the plan.
+  if (call.status === "active" && (await closeStaleCalls(user.id))) call = (await callOf(user.id, id)) ?? call;
 
   if (call.status === "pending" || call.status === "failed") {
     return (
@@ -36,7 +40,7 @@ export default async function CallPage({ params, searchParams }: { params: Promi
     const asked = callSummary(call)?.new_people?.length ? await Promise.all([myFamilies(user.id).catch(() => []), listMembers(user.id).catch(() => [])]) : null;
     const pi = Number(sp.person), perr = typeof sp.perr === "string" ? sp.perr.slice(0, 160) : "";
     const people = asked ? { families: asked[0].map((f) => ({ id: f.id, name: f.name })), memberNames: asked[1].map((m) => m.name), ...(perr && Number.isInteger(pi) ? { error: { index: pi, message: perr } } : {}) } : undefined;
-    return <CallSummary call={call} people={people} />;
+    return <CallSummary call={call} people={people} summaryFailed={sp.sumerr === "1"} />;
   }
 
   return <CallLauncher id={call.id} initial={call.transcript} secondsLeft={secondsLeft(call.started_at, call.minutes)} voice={voiceConfigured()} />;

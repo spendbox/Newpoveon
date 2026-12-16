@@ -3,7 +3,7 @@ import { callOf, endCall } from "@/lib/pove-call/server";
 import { currentCaller } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function POST(req: Request) {
   const u = await currentCaller().catch(() => null);

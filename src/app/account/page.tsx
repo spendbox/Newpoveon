@@ -30,6 +30,8 @@ import { EverydayCards } from "./everyday-cards";
 import { MedPlansCard } from "./med-plans-card";
 import { listPlans, loadMemberHealth } from "@/lib/meds/server";
 import { HealthDetailsLink } from "./family/health-link";
+import { after } from "next/server";
+import { closeStaleCalls } from "@/lib/pove-call/server";
 
 export const metadata: Metadata = { title: "My dashboard", robots: { index: false } };
 
@@ -49,6 +51,8 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     loadPlanSettings().catch(() => null), listMembers(user.id).catch(() => []),
   ]);
   // What tools know about each person, for the family member view.
+  // A Dr. Pove call left open (the screen went off) is finished in the background, so its plan gets written.
+  after(() => closeStaleCalls(user.id).then(() => undefined, () => undefined));
   const toolPeople = await loadPeople(user.id).catch(() => []);
   const toolPerson = (id: string) => toolPeople.find((x) => x.id === id);
   const familyPrice = settings?.familyPrice ?? 750;
