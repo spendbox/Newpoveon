@@ -449,17 +449,20 @@ button:not(:disabled):active, [role="button"]:active, .mx-press:active { transit
 @keyframes mx-shim { to { background-position: -150% 0; } }
 @keyframes mx-hand { to { --mx-p: 118%; } }
 
-/* 6 Button to progress */
-.mx-prog { display: flex; align-items: center; min-height: 60px; }
-.mx-prog-btn { position: relative; width: 100%; height: 60px; overflow: hidden; transition: height .45s var(--mx-out), border-radius .45s var(--mx-out), box-shadow .3s, background .3s; }
-.mx-prog-label { display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: opacity .2s, transform .35s var(--mx-out); }
-.mx-prog-bar { position: absolute; inset: 0; opacity: 0; transition: opacity .2s; }
-.mx-prog-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: #1F9A78; }
-.mx-prog.is-busy .mx-prog-btn { height: 12px; border-radius: 999px !important; background: #E3E8EE !important; box-shadow: none !important; opacity: 1 !important; }
-.mx-prog.is-busy .mx-prog-label { opacity: 0; transform: scale(.8); }
+/* 6 Button to progress: the button itself fills like a bar while it works */
+.mx-prog { position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; justify-content: center; width: 100%; transition: transform .45s var(--mx-spring), box-shadow .3s; }
+.mx-prog:disabled { cursor: default; }
+.mx-prog.is-busy { cursor: wait; transform: scale(.985); }
+.mx-prog-label { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.mx-prog-bar { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.mx-prog-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgb(255 255 255 / .2); box-shadow: 8px 0 18px -6px rgb(255 255 255 / .55); }
 .mx-prog.is-busy .mx-prog-bar { opacity: 1; }
-.mx-prog.is-busy .mx-prog-bar i { animation: mx-fill 6s cubic-bezier(.1,.6,.2,1) .35s forwards; }
-@keyframes mx-fill { to { width: 92%; } }
+.mx-prog.is-busy .mx-prog-bar i { animation: mx-fill 5s cubic-bezier(.1,.6,.2,1) forwards; }
+.mx-prog-spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-top-color: transparent; animation: mx-spin .8s linear infinite; }
+@keyframes mx-fill { to { width: 94%; } }
+@keyframes mx-spin { to { transform: rotate(360deg); } }
+@keyframes mx-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.mx-shake { animation: mx-shake .4s ease-in-out; }
 
 /* 7 Origin-aware menus: grow out of the button that opened them */
 .mx-pop { animation: mx-pop .42s var(--mx-spring) both; transform-origin: var(--mx-origin, 24px 0); }
@@ -492,7 +495,8 @@ button:not(:disabled):active, [role="button"]:active, .mx-press:active { transit
 @keyframes mx-beat { 40% { transform: scale(1.25); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .mx-toggle i, .mx-hold-fill, .mx-heart-lvl, .mx-search, .mx-prog-btn { transition-duration: .01ms !important; }
+  .mx-toggle i, .mx-hold-fill, .mx-heart-lvl, .mx-search, .mx-prog { transition-duration: .01ms !important; }
+  .mx-shake { animation: none; }
   .mx-toggle i.mx-go, .mx-heart svg, .mx-pop, .mx-sk-ghost i { animation: none !important; }
   .mx-sk-go { animation-duration: .01ms; }
 }
@@ -500,7 +504,7 @@ button:not(:disabled):active, [role="button"]:active, .mx-press:active { transit
 /* ================= Landing: sections as stacked cards (CardStack) ================= */
 .cs-stack { position: relative; background: #0B1512; }
 .cs-card { position: sticky; top: 0; min-height: 100svh; padding: 8px clamp(6px, 1.1vw, 14px); }
-.cs-in { position: relative; min-height: calc(100svh - 16px); border-radius: 34px; overflow: hidden; transform-origin: 50% 0; display: flex; align-items: center; padding: 96px 0 56px; }
+.cs-in { position: relative; min-height: calc(100svh - 16px); border-radius: 34px; overflow: hidden; transform-origin: 50% 0; display: flex; align-items: center; padding: 96px 0 104px; }
 .cs-in > .cs-wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 44px); position: relative; z-index: 1; }
 .cs-js .cs-in { will-change: transform; }
 .cs-shade { position: absolute; inset: 0; z-index: 4; background: #000; opacity: 0; pointer-events: none; }
@@ -512,5 +516,5 @@ button:not(:disabled):active, [role="button"]:active, .mx-press:active { transit
 @keyframes cs-badge { from { transform: rotate(-30deg) scale(.4); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
 .cs-sticker { animation: cs-bob 4s ease-in-out infinite; }
 @keyframes cs-bob { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(2deg) translateY(-8px); } }
-@media (max-width: 640px) { .cs-badge { width: 60px; height: 60px; border-radius: 18px; } .cs-in { border-radius: 26px; padding: 84px 0 40px; } }
+@media (max-width: 640px) { .cs-badge { width: 60px; height: 60px; border-radius: 18px; } .cs-in { border-radius: 26px; padding: 84px 0 100px; } }
 @media (prefers-reduced-motion: reduce) { .cs-sticker, .cs-js .cs-on .cs-badge { animation: none; } .cs-js .cs-rise { opacity: 1; transform: none; } }

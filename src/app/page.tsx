@@ -1,5 +1,6 @@
 import { ExplainerVideo } from "@/components/explainer-video";
 import { CardStack } from "@/components/landing/card-stack";
+import { StickyTalk } from "@/components/landing/sticky-talk";
 import { AfterCallExample, FaqSearch } from "@/components/landing/landing-bits";
 import Image from "next/image";
 import { SiteHeader } from "@/components/page-hero";
@@ -42,6 +43,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <main className="cs-stack w-full">
       <CardStack />
+      <StickyTalk />
       {/* ---------- 1 Hero ---------- */}
       <section data-card className="cs-card">
         <div className="cs-in bg-[radial-gradient(120%_90%_at_90%_10%,#1d7a62_0%,#0F3D32_55%,#0a2a23_100%)] text-white">
