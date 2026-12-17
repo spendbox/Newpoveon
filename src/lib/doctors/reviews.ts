@@ -13,11 +13,11 @@ import { drName, mdcnText } from "./review-lines";
 export { drName, mdcnText };
 
 /**
- * Doctors review Dr. Pove's calls (SQL 43). No login: the admin adds a doctor's email, every finished
+ * Doctors review Pove's calls (SQL 43). No login: the admin adds a doctor's email, every finished
  * call becomes a case, and the cases go round the active doctors in turn. Each doctor gets an email
  * with a private link for that one case. A case not opened in time moves to the next doctor (its old
  * link stops working). From the link the doctor agrees or not, leaves a note and can write a
- * prescription. The patient sees who reviewed it, and Dr. Pove remembers it.
+ * prescription. The patient sees who reviewed it, and Pove remembers it.
  * Everything here fails quietly before SQL 43 is run.
  */
 const db = () => supabaseAdmin();
@@ -59,7 +59,7 @@ export async function addReviewDoctor(input: { name: string; email: string; mdcn
   const { error } = await db().from("review_doctors").insert({ name, email, mdcn });
   if (error) throw new Error(error.code === "23505" ? "That email is already on the list." : /relation|does not exist/i.test(error.message) ? "Run SQL 43 first (doctor reviews)." : "Couldn't add the doctor.");
   const html = layout("You're on Poveon's doctor panel", `<p style="font-size:16px;line-height:24px">Hello ${esc(drName(name))},</p>
-<p style="font-size:16px;line-height:24px">${esc(site.appName)} has added you to its doctor panel. When it's your turn, we'll email you a private link to review one of Dr. Pove's calls: the patient's age, sex, what they said and what Dr. Pove advised. No name, no login.</p>
+<p style="font-size:16px;line-height:24px">${esc(site.appName)} has added you to its doctor panel. When it's your turn, we'll email you a private link to review one of Pove's calls: the patient's age, sex, what they said and what Pove advised. No name, no login.</p>
 <p style="font-size:16px;line-height:24px">From the link you can agree with the plan, leave a note for the patient and write a prescription. Each link is for you only, so please don't forward it.</p>`);
   await sendEmail(email, `You're on ${site.appName}'s doctor panel`, html, `${site.appName} has added you to its doctor panel. When it's your turn we'll email you a private link to review a call. No login needed.`);
 }
@@ -251,7 +251,7 @@ export async function submitReview(token: string, input: { agree: boolean; notes
     ]);
     if (doc) await emailDoctorConfirm(doc as ReviewDoctor, next, token, first).catch(() => undefined);
     if (doc) await emailPatient(doc as ReviewDoctor, next, first).catch(() => undefined);
-    // Prescribed medicines go on the person's health details, so Dr. Pove and the safety checks know them.
+    // Prescribed medicines go on the person's health details, so Pove and the safety checks know them.
     if (rx.length) {
       const meds = rx.map((l) => `${l.drug}${l.strength ? ` ${l.strength}` : ""}`.slice(0, 60));
       const forPerson = (asSummary(call?.summary)?.med_facts?.for_person ?? "").trim();
@@ -323,12 +323,12 @@ async function emailNewCase(doc: ReviewDoctor, r: Review, token: string) {
   const within = r.urgent ? OPEN_WITHIN_H.urgent : OPEN_WITHIN_H.normal;
   const subject = `${r.urgent ? "Urgent: " : ""}New case to review (${caseRef(r.id)})`;
   const html = layout(r.urgent ? "An urgent case to review" : "A new case to review", [
-    p(`Hello ${esc(drName(doc.name))}, it's your turn to review one of Dr. Pove's calls.`),
+    p(`Hello ${esc(drName(doc.name))}, it's your turn to review one of Pove's calls.`),
     p(`Please open it within ${within} hour${within === 1 ? "" : "s"}, or it moves to the next doctor. No login: the link is for you only.`),
     `<p style="margin:20px 0">${button(reviewUrl(token), "Open the case")}</p>`,
     `<p style="font-size:13px;color:#5E706A;margin:0">Case ${caseRef(r.id)}. The link works for ${LINK_DAYS} days.</p>`,
   ].join(""));
-  await sendEmail(doc.email, subject, html, `It's your turn to review a Dr. Pove call (case ${caseRef(r.id)}). Open it within ${within} hours: ${reviewUrl(token)}`);
+  await sendEmail(doc.email, subject, html, `It's your turn to review a Pove call (case ${caseRef(r.id)}). Open it within ${within} hours: ${reviewUrl(token)}`);
 }
 
 async function emailDoctorConfirm(doc: ReviewDoctor, r: Review, token: string, first: boolean) {
@@ -336,7 +336,7 @@ async function emailDoctorConfirm(doc: ReviewDoctor, r: Review, token: string, f
   const what = r.rx.length ? "review and prescription" : "review";
   const html = layout(first ? `Your ${what} was sent` : `Your changes were sent`, [
     p(`Thank you, ${esc(drName(doc.name))}. We've sent your ${what} for case ${caseRef(r.id)} to the patient.`),
-    p(`<b>Your decision:</b> ${r.agree ? "You agreed with Dr. Pove's plan." : "You changed Dr. Pove's plan."}`),
+    p(`<b>Your decision:</b> ${r.agree ? "You agreed with Pove's plan." : "You changed Pove's plan."}`),
     r.notes ? p(`<b>Your note:</b><br>${esc(r.notes).replace(/\n/g, "<br>")}`) : "",
     rx ? p("<b>Your prescription:</b>") + rx : "",
     p(`You can make changes from the same link until it expires.`),
@@ -352,11 +352,11 @@ async function emailPatient(doc: ReviewDoctor, r: Review, first: boolean) {
   const url = `${site.siteUrl}/account/dr-pove/${r.call_id}`;
   const who = `${drName(doc.name)}${doc.mdcn ? ` (${mdcnText(doc.mdcn)})` : ""}`;
   const html = layout(first ? "A doctor has reviewed your call" : "Your doctor updated their review", [
-    p(`${esc(who)}, a licensed doctor on ${esc(site.appName)}'s panel, ${first ? "has reviewed" : "has updated their review of"} your call with Dr. Pove.`),
-    p(r.agree ? "They agree with Dr. Pove's plan." : "They've changed part of the plan. Please read their note."),
+    p(`${esc(who)}, a licensed doctor on ${esc(site.appName)}'s panel, ${first ? "has reviewed" : "has updated their review of"} your call with Pove.`),
+    p(r.agree ? "They agree with Pove's plan." : "They've changed part of the plan. Please read their note."),
     r.rx.length ? p(`They've written a prescription for you (${r.rx.length} medicine${r.rx.length === 1 ? "" : "s"}). Show it to a pharmacist.`) : "",
     `<p style="margin:20px 0">${button(url, "See the review")}</p>`,
   ].join(""));
-  await sendEmail(email, first ? `${drName(doc.name)} reviewed your call` : `${drName(doc.name)} updated your review`, html, `${who} ${first ? "reviewed" : "updated their review of"} your call with Dr. Pove. See it here: ${url}`);
+  await sendEmail(email, first ? `${drName(doc.name)} reviewed your call` : `${drName(doc.name)} updated your review`, html, `${who} ${first ? "reviewed" : "updated their review of"} your call with Pove. See it here: ${url}`);
   if (first) await db().from("call_reviews").update({ patient_told_at: new Date().toISOString() }).eq("id", r.id);
 }

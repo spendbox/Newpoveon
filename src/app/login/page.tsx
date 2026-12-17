@@ -7,7 +7,7 @@ import { LoginForm } from "./login-form";
 export const metadata: Metadata = { title: "Log in" };
 
 const PERKS: [IconName, string, string][] = [
-  ["chat", "Dr. Pove remembers you", "Your past calls, so you never start again"],
+  ["chat", "Pove remembers you", "Your past calls, so you never start again"],
   ["clipboard", "Summaries and checklists", "Every call's plan, kept in one place"],
   ["family", "Your family too", "Look after your child or parents from one account"],
 ];

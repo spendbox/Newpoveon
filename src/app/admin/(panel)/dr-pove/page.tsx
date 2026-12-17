@@ -12,11 +12,11 @@ import { ImpactTiles } from "../../impact-card";
 
 const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
-/** Dr. Pove: what a call costs, and every call as text so a clinician can check the quality. */
+/** Pove: what a call costs, and every call as text so a clinician can check the quality. */
 export default async function DrPoveAdmin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const [{ price, minutes }, calls, notes] = await Promise.all([callSettings(), recentCalls().catch(() => []), adminNotes().catch(() => "")]);
-  // Calls where the phone couldn't play Dr. Pove's voice (after SQL 36).
+  // Calls where the phone couldn't play Pove's voice (after SQL 36).
   const issues = new Map<string, number>();
   if (calls.length) {
     const { data } = await supabaseAdmin().from("dr_pove_calls").select("id, voice_issues").in("id", calls.map((c) => c.id)).gt("voice_issues", 0).then((r) => r, () => ({ data: null }));
@@ -24,11 +24,11 @@ export default async function DrPoveAdmin({ searchParams }: { searchParams: Prom
   }
   return (
     <>
-      <H1 sub="The AI doctor model patients talk to. Set the price here and read the calls to check them.">Dr. Pove</H1>
+      <H1 sub="The AI health assistant patients talk to. Set the price here and read the calls to check them.">Pove</H1>
       <div className="mb-5"><ImpactTiles /></div>
       {typeof sp.err === "string" && <p role="alert" className="mb-3 rounded-lg bg-act-bg px-3 py-2 text-sm font-semibold text-act-text">{sp.err}</p>}
       {sp.saved === "1" && <p className="mb-3 rounded-lg bg-good-bg px-3 py-2 text-sm font-semibold text-good-text">Saved.</p>}
-      <p className="mb-4 rounded-lg bg-check-bg px-3 py-2 text-sm text-check-text"><b>Before charging real patients:</b> have a licensed Nigerian doctor read some calls and the rules Dr. Pove follows, and a lawyer check the wording patients see.</p>
+      <p className="mb-4 rounded-lg bg-check-bg px-3 py-2 text-sm text-check-text"><b>Before charging real patients:</b> have a licensed Nigerian doctor read some calls and the rules Pove follows, and a lawyer check the wording patients see.</p>
       {typeof sp.gift === "string" && <p className="mb-3 rounded-lg bg-good-bg px-3 py-2 text-sm font-semibold text-good-text">{sp.gift}</p>}
       <Card className="mb-5">
         <h2 className="mb-1 text-base font-semibold">Price of calls</h2>
@@ -51,7 +51,7 @@ export default async function DrPoveAdmin({ searchParams }: { searchParams: Prom
       </Card>
       <Card className="mb-5">
         <h2 className="mb-1 text-base font-semibold">What&apos;s new at Poveon</h2>
-        <p className="mb-3 text-sm text-muted">Dr. Pove already knows the app (pages, tools, tests, check-ins, family) and updates that by himself when the app changes. Add news he should know here: new tests or labs, prices, offers, opening hours, anything patients may ask. Plain sentences. He reads it at the start of every call.</p>
+        <p className="mb-3 text-sm text-muted">Pove already knows the app (pages, tools, tests, check-ins, family) and updates that by himself when the app changes. Add news he should know here: new tests or labs, prices, offers, opening hours, anything patients may ask. Plain sentences. He reads it at the start of every call.</p>
         <form action={savePoveKnowledgeAction} className="flex flex-col gap-3">
           <textarea name="notes" rows={6} maxLength={6000} defaultValue={notes} placeholder="For example: From January, home sample collection is available in Abuja as well as Lagos." className={`${aInput} !w-full`} />
           <SubmitButton className={`${aBtn} self-start`}>Save</SubmitButton>
@@ -71,7 +71,7 @@ export default async function DrPoveAdmin({ searchParams }: { searchParams: Prom
                   <span className="text-xs text-muted">{c.email} · {when.format(new Date(c.created_at))}</span>
                 </summary>
                 <ol className="mt-2 flex flex-col gap-1.5 text-sm">
-                  {c.transcript.map((t, i) => <li key={i}><b>{t.role === "user" ? "Patient" : "Dr. Pove"}:</b> {t.text}</li>)}
+                  {c.transcript.map((t, i) => <li key={i}><b>{t.role === "user" ? "Patient" : "Pove"}:</b> {t.text}</li>)}
                 </ol>
                 {c.summary && <p className="mt-2 rounded bg-surface-2 p-2 text-sm"><b>Summary says:</b> may fit {c.summary.may_be.join("; ") || "nothing stated"}. {c.summary.see_doctor_reason}</p>}
               </details>

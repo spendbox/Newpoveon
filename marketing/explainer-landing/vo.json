@@ -162,8 +162,8 @@
   ]
  },
  "d1": {
-  "text": "Hello, I'm Doctor Pove.",
-  "len": 1.451,
+  "text": "Hello, I'm Pove.",
+  "len": 1.319,
   "words": [
    [
     "Hello",
@@ -171,129 +171,121 @@
    ],
    [
     "I'm",
-    0.509
-   ],
-   [
-    "Doctor",
-    0.718
+    0.532
    ],
    [
     "Pove",
-    1.031
+    0.799
    ]
   ]
  },
  "n4": {
-  "text": "Meet Doctor Pove, an AI doctor model on Pov-eon. Talk to him in minutes, by voice or by text, for yourself, or for someone you love.",
-  "len": 11.079,
+  "text": "Meet Pove, an AI health assistant on Pov-eon. Talk to him in minutes, by voice or by text, for yourself, or for someone you love.",
+  "len": 9.722,
   "words": [
    [
     "Meet",
     0
    ],
    [
-    "Doctor",
-    0.337
-   ],
-   [
     "Pove",
-    0.72
+    0.36
    ],
    [
     "an",
-    1.591
+    0.952
    ],
    [
     "AI",
-    1.881
+    1.231
    ],
    [
-    "doctor",
-    2.392
+    "health",
+    1.672
    ],
    [
-    "model",
-    2.833
+    "assistant",
+    1.985
    ],
    [
     "on",
-    3.274
+    2.635
    ],
    [
     "Pov",
-    3.506
+    2.821
    ],
    [
     "eon",
-    3.831
+    3.111
    ],
    [
     "Talk",
-    5.143
+    3.959
    ],
    [
     "to",
-    5.433
+    4.272
    ],
    [
     "him",
-    5.561
+    4.423
    ],
    [
     "in",
-    5.817
+    4.656
    ],
    [
     "minutes",
-    6.037
+    4.83
    ],
    [
     "by",
-    6.803
+    5.457
    ],
    [
     "voice",
-    7.07
+    5.724
    ],
    [
     "or",
-    7.546
+    6.177
    ],
    [
     "by",
-    7.755
+    6.409
    ],
    [
     "text",
-    7.988
+    6.676
    ],
    [
     "for",
-    8.719
+    7.268
    ],
    [
     "yourself",
-    8.94
+    7.477
    ],
    [
     "or",
-    9.59
+    8.406
    ],
    [
     "for",
-    9.799
+    8.591
    ],
    [
     "someone",
-    9.985
+    8.777
    ],
    [
     "you",
-    10.553
+    9.265
    ],
    [
     "love",
-    10.739
+    9.462
    ]
   ]
  },
@@ -682,8 +674,8 @@
   ]
  },
  "n6": {
-  "text": "As you talk, Doctor Pove takes notes and saves your details, so you're never asked twice.",
-  "len": 5.693,
+  "text": "As you talk, Pove takes notes and saves your details, so you're never asked twice.",
+  "len": 5.568,
   "words": [
    [
     "As",
@@ -691,63 +683,59 @@
    ],
    [
     "you",
-    0.252
+    0.251
    ],
    [
     "talk",
-    0.426
-   ],
-   [
-    "Doctor",
-    0.983
+    0.425
    ],
    [
     "Pove",
-    1.401
+    0.913
    ],
    [
     "takes",
-    1.831
+    1.296
    ],
    [
     "notes",
-    2.26
+    1.668
    ],
    [
     "and",
-    2.678
+    2.039
    ],
    [
     "saves",
-    2.91
+    2.271
    ],
    [
     "your",
-    3.235
+    2.678
    ],
    [
     "details",
-    3.398
+    2.863
    ],
    [
     "so",
-    4.06
+    3.746
    ],
    [
     "you're",
-    4.269
+    3.978
    ],
    [
     "never",
-    4.454
+    4.245
    ],
    [
     "asked",
-    4.756
+    4.605
    ],
    [
     "twice",
-    5.093
+    4.988
    ]
   ]
  },
@@ -1040,8 +1028,8 @@
   ]
  },
  "n12": {
-  "text": "Need to see a doctor quickly? The Pov-eon team can help. Doctor Pove can also suggest tests, and we'll collect your sample at home, or connect you with a licensed physician for a prescription, or anything you want explained.",
-  "len": 15.565,
+  "text": "Need to see a doctor quickly? The Pov-eon team can help. Pove can also suggest tests, and we'll collect your sample at home, or connect you with a licensed physician for a prescription, or anything you want explained.",
+  "len": 14.511,
   "words": [
    [
     "Need",
@@ -1049,165 +1037,161 @@
    ],
    [
     "to",
-    0.245
+    0.195
    ],
    [
     "see",
-    0.361
+    0.311
    ],
    [
     "a",
-    0.558
+    0.531
    ],
    [
     "doctor",
-    0.663
+    0.624
    ],
    [
     "quickly",
-    1.127
+    0.984
    ],
    [
     "The",
-    2.242
+    1.762
    ],
    [
     "Pov",
-    2.463
+    1.948
    ],
    [
     "eon",
-    2.846
+    2.25
    ],
    [
     "team",
-    3.101
+    2.459
    ],
    [
     "can",
-    3.449
+    2.784
    ],
    [
     "help",
-    3.682
-   ],
-   [
-    "Doctor",
-    4.935
+    3.027
    ],
    [
     "Pove",
-    5.319
+    4.212
    ],
    [
     "can",
-    5.632
+    4.548
    ],
    [
     "also",
-    5.864
+    4.815
    ],
    [
     "suggest",
-    6.271
+    5.245
    ],
    [
     "tests",
-    6.758
+    5.744
    ],
    [
     "and",
-    7.316
+    6.313
    ],
    [
     "we'll",
-    7.536
+    6.534
    ],
    [
     "collect",
-    7.745
+    6.801
    ],
    [
     "your",
-    8.105
+    7.23
    ],
    [
     "sample",
-    8.268
+    7.404
    ],
    [
     "at",
-    8.709
+    7.822
    ],
    [
     "home",
-    8.906
+    7.997
    ],
    [
     "or",
-    9.591
+    8.786
    ],
    [
     "connect",
-    9.8
+    8.983
    ],
    [
     "you",
-    10.218
+    9.506
    ],
    [
     "with",
-    10.369
+    9.738
    ],
    [
     "a",
-    10.566
+    9.959
    ],
    [
     "licensed",
-    10.671
+    10.098
    ],
    [
     "physician",
-    11.251
+    10.69
    ],
    [
     "for",
-    11.855
+    11.375
    ],
    [
     "a",
-    12.064
+    11.549
    ],
    [
     "prescription",
-    12.145
+    11.619
    ],
    [
     "or",
-    13.318
+    12.734
    ],
    [
     "anything",
-    13.62
+    12.966
    ],
    [
     "you",
-    14.154
+    13.43
    ],
    [
     "want",
-    14.351
+    13.593
    ],
    [
     "explained",
-    14.665
+    13.871
    ]
   ]
  },
  "n8": {
-  "text": "Add your email to keep it all, and Doctor Pove will remember you next time.",
-  "len": 5.446,
+  "text": "Add your email to keep it all, and Pove will remember you next time.",
+  "len": 4.513,
   "words": [
    [
     "Add",
@@ -1215,59 +1199,55 @@
    ],
    [
     "your",
-    0.257
+    0.207
    ],
    [
     "email",
-    0.455
+    0.392
    ],
    [
     "to",
-    0.884
+    0.776
    ],
    [
     "keep",
-    1.024
+    0.938
    ],
    [
     "it",
-    1.326
+    1.24
    ],
    [
     "all",
-    1.558
+    1.426
    ],
    [
     "and",
-    2.208
-   ],
-   [
-    "Doctor",
-    2.498
+    2.041
    ],
    [
     "Pove",
-    2.928
+    2.308
    ],
    [
     "will",
-    3.601
+    2.703
    ],
    [
     "remember",
-    3.891
+    2.958
    ],
    [
     "you",
-    4.484
+    3.562
    ],
    [
     "next",
-    4.692
+    3.748
    ],
    [
     "time",
-    5.006
+    4.073
    ]
   ]
  },
@@ -1688,8 +1668,8 @@
   ]
  },
  "n11": {
-  "text": "Feeling unwell? Talk to Doctor Pove.",
-  "len": 3.127,
+  "text": "Feeling unwell? Talk to Pove.",
+  "len": 2.429,
   "words": [
    [
     "Feeling",
@@ -1697,23 +1677,19 @@
    ],
    [
     "unwell",
-    0.441
+    0.627
    ],
    [
     "Talk",
-    1.823
+    1.579
    ],
    [
     "to",
-    2.113
-   ],
-   [
-    "Doctor",
-    2.264
+    1.869
    ],
    [
     "Pove",
-    2.647
+    2.009
    ]
   ]
  },

@@ -1,7 +1,7 @@
-"""Records the Dr Pove ad's voice lines with ElevenLabs and writes vo.json (length + when each word is spoken).
+"""Records the Pove ad's voice lines with ElevenLabs and writes vo.json (length + when each word is spoken).
 
 Needs the ElevenLabs key in ELEVENLABS_API_KEY (or the environment's `Value` variable) and api.elevenlabs.io allowed.
-Two voices: Ifeoma (young Nigerian woman) is the patient and narrator; Dr Pove speaks in his own app voice.
+Two voices: Ifeoma (young Nigerian woman) is the patient and narrator; Pove speaks in his own app voice.
 
 Usage: python3 voice.py            records every line
        python3 voice.py c2 e1      re-records only those lines
@@ -11,11 +11,11 @@ import base64, json, os, ssl, subprocess, sys, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEY = os.environ.get("ELEVENLABS_API_KEY") or os.environ.get("Value")
 NARRATOR = "C0KiHtVXjYRdjHRQE461"  # Ifeoma
-POVE = os.environ.get("POVE_VOICE", "bIHbv24MWmeRgasZH58o")  # Dr Pove: Will, the same voice as in the app
+POVE = os.environ.get("POVE_VOICE", "bIHbv24MWmeRgasZH58o")  # Pove: Will, the same voice as in the app
 MODEL = "eleven_multilingual_v2"
 FUN = {"stability": 0.32, "similarity_boost": 0.8, "style": 0.55, "use_speaker_boost": True, "speed": 1.0}
 UPBEAT = {"stability": 0.4, "similarity_boost": 0.8, "style": 0.45, "use_speaker_boost": True, "speed": 1.0}
-# Dr Pove: calm, warm and natural (more style made him sound odd next to the narrator).
+# Pove: calm, warm and natural (more style made him sound odd next to the narrator).
 DOC = {"stability": 0.55, "similarity_boost": 0.85, "style": 0.2, "use_speaker_boost": True, "speed": 0.97}
 DOC_SLOW = {**DOC, "stability": 0.6, "speed": 0.88}  # the sign-off: unhurried
 
@@ -27,8 +27,8 @@ LINES = {
     "g1": (NARRATOR, FUN, "Google says it's serious."),
     "g2": (NARRATOR, FUN, "Aunty says it's village people."),
     "g3": (NARRATOR, UPBEAT, "Me? I just want somebody to ask me the right questions."),
-    # 3. Dr Pove arrives
-    "d1": (POVE, DOC, "Hello! I'm Dr Pove. Tell me what's going on."),
+    # 3. Pove arrives
+    "d1": (POVE, DOC, "Hello! I'm Pove. Tell me what's going on."),
     # 4. the call
     "c1": (NARRATOR, UPBEAT, "Headache since evening, and my stomach is not settling."),
     "c2": (POVE, DOC, "Sorry about that. Any fever? And how much water have you had today?"),
@@ -39,7 +39,7 @@ LINES = {
     # 6. the plan
     "p1": (NARRATOR, UPBEAT, "Then I get a plan, right on my phone."),
     # 7. end
-    "e1": (NARRATOR, UPBEAT, "Feeling funny? Talk to Dr Pove. Your first five minutes are free."),
+    "e1": (NARRATOR, UPBEAT, "Feeling funny? Talk to Pove. Your first five minutes are free."),
     "e2": (POVE, DOC_SLOW, "I'm here whenever you need me."),
 }
 

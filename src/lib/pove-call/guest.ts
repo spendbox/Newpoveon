@@ -5,9 +5,9 @@ import { currentCaller, supabaseAdmin, supabaseUser } from "@/lib/supabase/serve
 import { updateMemory } from "./memory";
 
 /**
- * Talking to Dr. Pove without an account. Someone who pays from the home page gets a private guest
+ * Talking to Pove without an account. Someone who pays from the home page gets a private guest
  * session (Supabase's anonymous sign-in): a real, separate user with no email. Their minutes, calls,
- * checklist and Dr. Pove's notes are kept under it. When they create an account or log in, all of it
+ * checklist and Pove's notes are kept under it. When they create an account or log in, all of it
  * moves to that account (`adoptGuest`), and the guest is removed.
  */
 const db = () => supabaseAdmin();
@@ -64,7 +64,7 @@ export async function adoptGuest(guestId: string | null, userId: string) {
   // Health details: moved over if the account has none yet.
   const { data: hp } = await sb.from("health_profiles").select("user_id").eq("user_id", userId).maybeSingle().then((r) => r, () => ({ data: null }));
   if (!hp) await sb.from("health_profiles").update({ user_id: userId }).eq("user_id", guestId).then(() => undefined, () => undefined);
-  // The guest itself goes (with its notes and empty minutes). Dr. Pove rewrites his notes with everything.
+  // The guest itself goes (with its notes and empty minutes). Pove rewrites his notes with everything.
   const { error } = await sb.auth.admin.deleteUser(guestId);
   if (error) console.error("[pove adopt delete]", error.message);
   after(() => updateMemory(userId, { fresh: true }).then(() => undefined, () => undefined));

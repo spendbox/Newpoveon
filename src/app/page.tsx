@@ -17,7 +17,7 @@ import { ProofStats } from "@/components/landing/proof-stats";
 
 export const dynamic = "force-dynamic";
 
-/** The home page: talking to Dr. Pove comes first. No account needed to pay and start; log in to keep your care. */
+/** The home page: talking to Pove comes first. No account needed to pay and start; log in to keep your care. */
 export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [{ price }, caller, sp, done] = await Promise.all([callSettings().catch(() => ({ price: 150 })), currentCaller().catch(() => null), searchParams, impactCached()]);
   const proof = proofStats(done);
@@ -25,18 +25,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   // Logged in: home is the dashboard (the logo, "cancel" and every link home end up there). The landing page
   // is for visitors and guests; ?site=1 still opens it (the admin's "Open the website" link).
   if (signedIn && !sp.site) redirect("/account");
-  const guest = !!caller?.is_anonymous; // paid for Dr. Pove without an account
+  const guest = !!caller?.is_anonymous; // paid for Pove without an account
   const reasons: [IconName, string][] = [
     ["warning", "Headache or fever"], ["heart", "Blood pressure readings"], ["family", "My child is unwell"], ["flask", "Explain my lab results"],
     ["drop", "Sugar levels"], ["moon", "Sleep, stress and mood"], ["female", "Women's health"], ["pill", "Questions about a medicine"],
   ];
   const faq: [string, string][] = [
-    ["Is Dr. Pove a real doctor?", "Dr. Pove is an AI doctor model, not a human doctor. He takes your history and gives health guidance, but he can't examine you, his guidance isn't a diagnosis, and he never tells you to start, stop or change a medicine. That's why a licensed doctor on the Poveon team reviews every call."],
-    ["Does a real doctor see my call?", "Yes. After every call, a licensed doctor on the Poveon team reviews your case and checks Dr. Pove's advice. They can add a note or a prescription, and reach out to you when your case needs it. You'll see who reviewed it on your call page, and we email you when they have. Your name isn't shown to them."],
-    ["Do I need an account?", "Not to start. Pay and talk straight away. To keep your summary, checklist and Dr. Pove's memory of you, add your email after the call."],
+    ["Is Pove a real doctor?", "Pove is an AI health assistant, not a human doctor. He takes your history and gives health guidance, but he can't examine you, his guidance isn't a diagnosis, and he never tells you to start, stop or change a medicine. That's why a licensed doctor on the Poveon team reviews every call."],
+    ["Does a real doctor see my call?", "Yes. After every call, a licensed doctor on the Poveon team reviews your case and checks Pove's advice. They can add a note or a prescription, and reach out to you when your case needs it. You'll see who reviewed it on your call page, and we email you when they have. Your name isn't shown to them."],
+    ["Do I need an account?", "Not to start. Pay and talk straight away. To keep your summary, checklist and Pove's memory of you, add your email after the call."],
     ["What if I don't use all my minutes?", "They're saved in your account. A call only uses the time you actually talk, so you can use the rest for another consultation whenever you need it."],
-    ["Can I call for someone else?", "Yes. Talk to Dr. Pove for yourself or for someone you love, like your child or your parents. Just tell him who the call is about."],
-    ["Can Dr. Pove help me see a doctor or do tests?", "Yes, with the Poveon team. If you need a doctor soon, our team helps you see one quickly. Dr. Pove can suggest tests, and we collect your sample at home or at a partner lab. We can also connect you with a licensed physician for a prescription, or anything you want explained."],
+    ["Can I call for someone else?", "Yes. Talk to Pove for yourself or for someone you love, like your child or your parents. Just tell him who the call is about."],
+    ["Can Pove help me see a doctor or do tests?", "Yes, with the Poveon team. If you need a doctor soon, our team helps you see one quickly. Pove can suggest tests, and we collect your sample at home or at a partner lab. We can also connect you with a licensed physician for a prescription, or anything you want explained."],
     ["Can I get a refund?", "Bought minutes aren't refundable, because you can use them any time. If a payment or call went wrong on our side, we'll put it right."],
   ];
   const kick = "text-[14px] font-bold text-[#136F58]";
@@ -54,20 +54,20 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <div>
               {guest && (
                 <Link href="/talk" className="mb-6 flex items-center justify-between gap-3 rounded-2xl bg-white/10 px-4 py-3 text-[15px] font-semibold text-white ring-1 ring-white/20">
-                  <span>Welcome back. Your minutes and calls with Dr. Pove are here.</span>
+                  <span>Welcome back. Your minutes and calls with Pove are here.</span>
                   <Icon name="arrowRight" size={18} strokeWidth={2.4} className="shrink-0" />
                 </Link>
               )}
-              <h1 className="cs-rise font-display text-[44px] leading-[0.98] font-bold tracking-[-0.035em] md:text-[80px]">Feeling unwell? <span className="text-[#FFD166]">Talk to Dr.&nbsp;Pove</span> now.</h1>
+              <h1 className="cs-rise font-display text-[44px] leading-[0.98] font-bold tracking-[-0.035em] md:text-[80px]">Feeling unwell? <span className="text-[#FFD166]">Talk to Pove</span> now.</h1>
               <p className="cs-rise mt-6 max-w-md text-[18px] leading-relaxed text-white/75 [--d:.1s] md:text-[20px]">Tell him what&apos;s wrong. He listens, asks the right questions and tells you what to do next, by voice or by text. Then a real doctor reviews your call. No sign-up to start.</p>
               <div className="cs-rise mt-8 flex flex-wrap gap-3 [--d:.2s]">
                 <a href="#start" className="mx-mag inline-flex min-h-[60px] items-center justify-center gap-2.5 rounded-full bg-[#FFC23D] px-7 text-[18px] font-bold text-[#161B22] shadow-[0_16px_34px_-14px_rgb(255_194_61/0.8)] transition-transform active:scale-95">
-                  <span data-mx-label className="inline-flex items-center gap-2.5"><Icon name="mic" size={21} strokeWidth={2.4} />Talk to Dr. Pove</span>
+                  <span data-mx-label className="inline-flex items-center gap-2.5"><Icon name="mic" size={21} strokeWidth={2.4} />Talk to Pove</span>
                 </a>
                 <a href="#how" className="inline-flex min-h-[60px] items-center justify-center rounded-full bg-white/10 px-6 text-[16px] font-semibold ring-1 ring-white/25 transition-transform active:scale-95">How it works</a>
               </div>
               {proof.length > 0 && <div className="cs-rise mt-8 [--d:.28s]"><ProofStats stats={proof} dark /></div>}
-              <p className="cs-rise mt-6 flex items-start gap-2 text-[13px] text-white/65 [--d:.34s]"><Icon name="shield" size={16} strokeWidth={2} className="mt-0.5 shrink-0" />Dr. Pove is an AI, not a doctor. Guidance, not a diagnosis. In an emergency, call 112.</p>
+              <p className="cs-rise mt-6 flex items-start gap-2 text-[13px] text-white/65 [--d:.34s]"><Icon name="shield" size={16} strokeWidth={2} className="mt-0.5 shrink-0" />Pove is an AI, not a doctor. Guidance, not a diagnosis. In an emergency, call 112.</p>
             </div>
             <div className="cs-rise relative mx-auto w-full max-w-[520px] pt-4 [--d:.15s] md:mr-0">
               <div className="cs-sticker absolute -top-1 right-0 z-10 rounded-[18px] bg-[#FFD166] px-4 py-2.5 text-[14px] font-extrabold text-[#161B22] shadow-[0_18px_36px_-12px_rgb(0_0_0/0.6)] md:-right-7">Remembers you next time</div>
@@ -76,7 +76,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 <div className="absolute right-3 bottom-3 left-3 rounded-[24px] bg-white/95 p-4 text-ink shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)] backdrop-blur">
                   <div className="flex items-center gap-3">
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[linear-gradient(160deg,#2FB08C,#136F58)]"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface"><PoveonMark size={20} /></span></span>
-                    <div className="min-w-0 flex-1"><p className="text-[15px] font-bold">Dr. Pove</p><p className="text-[12px] font-semibold text-good-text">● Listening…</p></div>
+                    <div className="min-w-0 flex-1"><p className="text-[15px] font-bold">Pove</p><p className="text-[12px] font-semibold text-good-text">● Listening…</p></div>
                   </div>
                   <div className="lp-wave mt-3 flex h-12 items-center justify-center gap-[3px]" aria-hidden="true">
                     {[6, 14, 22, 12, 28, 18, 9, 24, 16, 30, 12, 20, 8, 26, 14, 10, 22, 6, 18, 12].map((h, i) => <span key={i} className="w-[4px] rounded-full bg-[#1F9A78]" style={{ height: h * 1.4, animationDelay: `${(i % 6) * 0.12}s` }} />)}
@@ -98,7 +98,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <div className="mt-9 grid gap-4 md:grid-cols-3 md:gap-5">
               {([
                 ["/photos/man-glasses.jpg", "object-[50%_25%]", "1", "Pay and talk", "Pick 5 to 60 minutes and pay with Paystack. The call starts straight away, by voice or by typing."],
-                ["/photos/mama-blue.jpg", "object-[50%_20%]", "2", "Dr. Pove takes your history", "Like a good doctor, he asks what happened, for how long, what makes it better or worse, and what you've tried."],
+                ["/photos/mama-blue.jpg", "object-[50%_20%]", "2", "Pove takes your history", "Like a good doctor, he asks what happened, for how long, what makes it better or worse, and what you've tried."],
                 ["/photos/open-arms.jpg", "object-[50%_20%]", "3", "Get your care", "A clear summary, a checklist of next steps, and a real doctor who reviews your call. Add your email to keep it."],
               ] as const).map(([src, pos, n, t, d], i) => (
                 <div key={t} className="cs-rise grid grid-cols-[112px_minmax(0,1fr)] overflow-hidden rounded-[26px] bg-surface md:block" style={{ ["--d" as string]: `${0.12 + i * 0.08}s` }}>
@@ -172,7 +172,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <p className="cs-rise text-[14px] font-bold text-[#8FD3BF]">Start in under a minute</p>
               <h2 className={`cs-rise mt-2 ${h2} [--d:.06s]`}>Choose your minutes, pay, and start talking.</h2>
               <div className="cs-rise mt-6 [--d:.12s]"><ExplainerVideo src="/video/dr-pove-explainer.mp4" poster="/video/dr-pove-explainer-poster.jpg" minutes="3 min" /></div>
-              <p className="cs-rise mt-3 text-[14px] text-white/60 [--d:.16s]">Watch how a call with Dr. Pove works, then start yours.</p>
+              <p className="cs-rise mt-3 text-[14px] text-white/60 [--d:.16s]">Watch how a call with Pove works, then start yours.</p>
             </div>
             <div className="cs-rise text-ink [--d:.14s]"><MinutesPicker price={price} signedIn={signedIn} id="start" /></div>
           </div>
@@ -187,7 +187,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <div>
               <p className={`cs-rise ${kick}`}>After your call</p>
               <h2 className={`cs-rise mt-2 ${h2} [--d:.06s]`}>Leave with a plan, not just a chat.</h2>
-              <p className="cs-rise mt-4 max-w-md text-[17px] leading-relaxed text-muted [--d:.12s]">Every call ends with a written summary and a checklist made for you. Dr. Pove remembers what you told him, so next time you don&apos;t start again.</p>
+              <p className="cs-rise mt-4 max-w-md text-[17px] leading-relaxed text-muted [--d:.12s]">Every call ends with a written summary and a checklist made for you. Pove remembers what you told him, so next time you don&apos;t start again.</p>
               <ul className="cs-rise mt-6 flex flex-col gap-3 text-[16px] [--d:.18s]">
                 {["Whether you need to see a doctor, and how soon", "A checklist that ticks off as you go", "Your account set up from your call, no long forms"].map((t) => (
                   <li key={t} className="flex items-start gap-3"><span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EAF4EF] text-[#136F58]"><Icon name="check" size={14} strokeWidth={3} /></span>{t}</li>
@@ -212,9 +212,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   <h2 className={`cs-rise mt-1 ${h2} [--d:.06s]`}>Behind every call, a&nbsp;real&nbsp;doctor.</h2>
                 </div>
               </div>
-              <p className="cs-rise mt-5 max-w-md text-[17px] leading-relaxed text-white/75 [--d:.12s]">Dr. Pove is an AI. So after every call, a licensed doctor on the Poveon team reads your case and checks his advice. You&apos;ll see their name on your call.</p>
+              <p className="cs-rise mt-5 max-w-md text-[17px] leading-relaxed text-white/75 [--d:.12s]">Pove is an AI. So after every call, a licensed doctor on the Poveon team reads your case and checks his advice. You&apos;ll see their name on your call.</p>
               <ul className="cs-rise mt-6 flex flex-col gap-3 text-[16px] [--d:.18s]">
-                {([["check", "Reviews each case and checks Dr. Pove's plan"], ["pill", "Adds a note, or a prescription if you need one"], ["chat", "Reaches out to you when your case needs it"]] as [IconName, string][]).map(([ic, t]) => (
+                {([["check", "Reviews each case and checks Pove's plan"], ["pill", "Adds a note, or a prescription if you need one"], ["chat", "Reaches out to you when your case needs it"]] as [IconName, string][]).map(([ic, t]) => (
                   <li key={t} className="flex items-start gap-3"><span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#8FD3BF]/15 text-[#8FD3BF]"><Icon name={ic} size={15} strokeWidth={2.6} /></span>{t}</li>
                 ))}
               </ul>
@@ -226,7 +226,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   <span><b className="block text-[16.5px]">Reviewed by your Poveon doctor</b><span className="block text-[13px] text-white/80">Licensed by the MDCN</span></span>
                 </div>
                 <div className="flex flex-col gap-3 p-5">
-                  <p className="flex items-center gap-2 text-[15px] font-semibold text-good-text"><Icon name="check" size={17} strokeWidth={2.6} />Agrees with Dr. Pove&apos;s plan</p>
+                  <p className="flex items-center gap-2 text-[15px] font-semibold text-good-text"><Icon name="check" size={17} strokeWidth={2.6} />Agrees with Pove&apos;s plan</p>
                   <p className="rounded-2xl bg-surface-2 px-4 py-3 text-[14.5px] leading-relaxed">Keep up the fluids and rest. If the fever isn&apos;t down by tomorrow, see a doctor.</p>
                   <div className="rounded-2xl border border-line px-4 py-3">
                     <p className="text-[11.5px] font-bold tracking-wider text-[#136F58] uppercase">Prescription</p>
@@ -258,9 +258,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </div>
             <div className="mt-9 grid gap-4 md:grid-cols-3">
               {([
-                ["stethoscope", "Knows when you need a doctor", "If something needs a doctor in person, Dr. Pove tells you clearly, and how soon.", "bg-[#EAF4EF] text-[#136F58]"],
+                ["stethoscope", "Knows when you need a doctor", "If something needs a doctor in person, Pove tells you clearly, and how soon.", "bg-[#EAF4EF] text-[#136F58]"],
                 ["alert", "Not for emergencies", "Chest pain, trouble breathing, heavy bleeding or fainting: call 112 or go to the nearest hospital now.", "bg-act-bg text-act-text"],
-                ["lock", "Private", "Your calls are yours. Delete any call, any time, and Dr. Pove forgets it.", "bg-[#EAF4EF] text-[#136F58]"],
+                ["lock", "Private", "Your calls are yours. Delete any call, any time, and Pove forgets it.", "bg-[#EAF4EF] text-[#136F58]"],
               ] as [IconName, string, string, string][]).map(([icon, t, d, tone], i) => (
                 <div key={t} className="cs-rise rounded-[26px] bg-surface p-6 md:p-7" style={{ ["--d" as string]: `${0.12 + i * 0.08}s` }}>
                   <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tone}`}><Icon name={icon} size={24} strokeWidth={2.2} /></span>
@@ -284,7 +284,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <div>
               <p className={`cs-rise ${kick}`}>With your account</p>
               <h2 className={`cs-rise mt-2 ${h2} [--d:.06s]`}>Then, a full health check</h2>
-              <p className="cs-rise mt-4 max-w-md text-[17px] leading-relaxed text-muted [--d:.12s]">A 10-minute check of your wellbeing, heart age, and diabetes and kidney risk. Dr. Pove reads it before your next call, and what he already learned from you is filled in for you.</p>
+              <p className="cs-rise mt-4 max-w-md text-[17px] leading-relaxed text-muted [--d:.12s]">A 10-minute check of your wellbeing, heart age, and diabetes and kidney risk. Pove reads it before your next call, and what he already learned from you is filled in for you.</p>
               <Link href={signedIn ? "/check" : "/login?next=/check"} className="cs-rise mx-mag mt-7 inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full bg-ink px-7 text-[16px] font-bold text-white transition-transform active:scale-95 [--d:.18s]">
                 <span data-mx-label className="inline-flex items-center gap-2">{signedIn ? "Start my health check" : "Log in to take the check"} <Icon name="arrowRight" size={18} strokeWidth={2.4} /></span>
               </Link>
@@ -321,9 +321,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <span className="absolute inset-0 bg-gradient-to-b from-[#0F1A17]/75 to-[#0F1A17] md:bg-gradient-to-r md:from-[#0F1A17] md:via-[#0F1A17]/80 md:to-[#0F1A17]/10" />
           <div className="cs-wrap grid items-center gap-10 md:grid-cols-[1fr_440px]">
             <div>
-              <h2 className="cs-rise font-display text-[40px] leading-[1.02] font-bold tracking-[-0.03em] md:text-[64px]">Don&apos;t wait and worry. Ask Dr. Pove.</h2>
+              <h2 className="cs-rise font-display text-[40px] leading-[1.02] font-bold tracking-[-0.03em] md:text-[64px]">Don&apos;t wait and worry. Ask Pove.</h2>
               <p className="cs-rise mt-4 max-w-md text-[17px] text-white/70 [--d:.08s]">Available day and night. Most people have their answer in under 10 minutes.</p>
-              <p className="cs-rise mt-6 text-[13px] text-white/55 [--d:.14s]">Dr. Pove is an AI, not a doctor. Guidance, not a diagnosis. In an emergency, call 112.</p>
+              <p className="cs-rise mt-6 text-[13px] text-white/55 [--d:.14s]">Pove is an AI, not a doctor. Guidance, not a diagnosis. In an emergency, call 112.</p>
             </div>
             <div className="cs-rise [--d:.12s]"><MinutesPicker price={price} signedIn={signedIn} dark id="end" /></div>
           </div>

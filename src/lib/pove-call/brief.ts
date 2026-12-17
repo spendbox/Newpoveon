@@ -6,7 +6,7 @@ import { formularyText } from "@/lib/meds/formulary";
 import { healthLines, medSettings } from "@/lib/meds/server";
 
 /**
- * Everything Dr. Pove reads before he speaks: what Poveon is and can do, the latest facts about the
+ * Everything Pove reads before he speaks: what Poveon is and can do, the latest facts about the
  * patient, and his own notes from before. Built once per call and reused for every turn, so the
  * AI sees the exact same text each time (it can reuse what it read, which keeps replies fast).
  */

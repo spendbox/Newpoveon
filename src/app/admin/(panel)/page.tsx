@@ -81,9 +81,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
   const switches: [string, boolean, string][] = [
     ["Emails (login codes, results)", emailConfigured(), "Add RESEND_API_KEY in Vercel"],
-    ["Dr. Pove's brain", aiConfigured(), "Add ANTHROPIC_API_KEY in Vercel"],
-    ["Dr. Pove's voice", voiceConfigured(), "Add ELEVENLABS_API_KEY in Vercel"],
-    ["Payments for Dr. Pove calls", paystackConfigured(), "Add PAYSTACK_SECRET_KEY in Vercel"],
+    ["Pove's brain", aiConfigured(), "Add ANTHROPIC_API_KEY in Vercel"],
+    ["Pove's voice", voiceConfigured(), "Add ELEVENLABS_API_KEY in Vercel"],
+    ["Payments for Pove calls", paystackConfigured(), "Add PAYSTACK_SECRET_KEY in Vercel"],
   ];
   const fmt = new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeZone: site.timeZone });
   const KIND: Record<string, string> = { home_test: "Lab test", medication: "Medication", family_care: "Family care" };
@@ -136,7 +136,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             <StatTile icon="clipboard" tone="violet" title="Checks finished" value={completed.toLocaleString("en-NG")} note={`${completed30} in the last 30 days`} href="/admin/visitors" />
             {consultsOn
               ? <StatTile icon="stethoscope" tone="red" title="Upcoming consults" value={upcomingN} note={`${paid} paid · ${unpaid} unpaid`} href="/admin/bookings" />
-              : <StatTile icon="phone" tone="blue" title="Dr. Pove calls" value={calls.toLocaleString("en-NG")} note={`${calls7} this week · ${family} family added`} href="/admin/dr-pove" />}
+              : <StatTile icon="phone" tone="blue" title="Pove calls" value={calls.toLocaleString("en-NG")} note={`${calls7} this week · ${family} family added`} href="/admin/dr-pove" />}
             <StatTile icon="box" tone="amber" title="New requests" value={newReqs} note="Lab tests, medicines, family care" href="/admin/requests" />
           </div>
 
@@ -149,8 +149,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           </Card>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <ChartCard title="Dr. Pove minutes used" value={`${Math.round(usedTotal).toLocaleString("en-NG")} min`} href="/admin/revenue?source=dr_pove">
-              <TrendChart name="Dr. Pove minutes used" points={usedLine} unit="minutes" color={SERIES_COLORS[0]} height={150} />
+            <ChartCard title="Pove minutes used" value={`${Math.round(usedTotal).toLocaleString("en-NG")} min`} href="/admin/revenue?source=dr_pove">
+              <TrendChart name="Pove minutes used" points={usedLine} unit="minutes" color={SERIES_COLORS[0]} height={150} />
             </ChartCard>
             <ChartCard title="New users" value={joins.length.toLocaleString("en-NG")} href="/admin/users">
               <TrendChart name="New users" points={joinLine} unit="count" color="#3D7FE0" height={150} />

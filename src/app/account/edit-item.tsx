@@ -6,7 +6,7 @@ import { deleteTaskAction, editTaskAction } from "./checklist-actions";
 
 export interface EditTarget { ids: string[]; title: string; note: string; noteLabel: string; kind: "item" | "card" }
 
-/** Change or delete one of your items: a checklist item, or an everyday card from Dr. Pove. */
+/** Change or delete one of your items: a checklist item, or an everyday card from Pove. */
 export function EditItem({ target, onClose }: { target: EditTarget; onClose: () => void }) {
   const router = useRouter();
   const [title, setTitle] = useState(target.title);

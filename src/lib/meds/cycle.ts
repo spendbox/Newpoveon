@@ -73,7 +73,7 @@ export function cycleView(list: Period[], today: string): CycleView | null {
   };
 }
 
-/** One line for Dr. Pove about her cycle. */
+/** One line for Pove about her cycle. */
 export function cycleLine(v: CycleView | null): string {
   if (!v) return "";
   const bits = [

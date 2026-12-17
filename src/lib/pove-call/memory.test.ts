@@ -13,7 +13,7 @@ describe("the weekly checklist", () => {
   it("runs Monday to Sunday", () => {
     expect(weekDays("2026-12-16")).toEqual(["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"]);
   });
-  it("asks for a first talk with Dr. Pove before anything else, and holds cards back until then", () => {
+  it("asks for a first talk with Pove before anything else, and holds cards back until then", () => {
     const w = buildWeek({ ...base, hasTalked: false, cardsByDay: { "2026-12-16": [{ id: "c1", title: "Walk", kind: "move" }] } });
     const today = w.days.find((d) => d.day === "2026-12-16")!.items;
     expect(today.map((i) => i.kind)).toEqual(["start"]);

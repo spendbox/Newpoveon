@@ -11,7 +11,7 @@ export const mdcnText = (n: string) => (n.trim() ? (/^mdcn/i.test(n.trim()) ? n.
 
 const db = () => supabaseAdmin();
 
-/** Doctor reviews of a patient's calls, for Dr. Pove (his facts and memory). Newest first. */
+/** Doctor reviews of a patient's calls, for Pove (his facts and memory). Newest first. */
 export async function reviewLines(userId: string): Promise<{ text: string; key: string }> {
   const { data, error } = await db().from("call_reviews").select("id, call_id, agree, notes, rx, reviewed_at, doctor_id, edits").eq("user_id", userId).eq("status", "reviewed").order("reviewed_at", { ascending: false }).limit(8);
   if (error || !data?.length) return { text: "", key: "" };

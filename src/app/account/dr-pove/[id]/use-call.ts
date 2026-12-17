@@ -20,7 +20,7 @@ const browserRecognizer = (): (new () => Rec) | null => {
 };
 
 /**
- * Everything a call with Dr. Pove does, without how it looks: ringing, speaking in Pove's voice,
+ * Everything a call with Pove does, without how it looks: ringing, speaking in Pove's voice,
  * hands-free listening (it notices when you stop talking), typing, the clock and hanging up.
  * Listening uses ElevenLabs when the server has the key (`serverVoice`), otherwise the phone's own
  * speech recognition, otherwise typing.
@@ -30,7 +30,7 @@ export type CallControls = ReturnType<typeof useCall>;
 export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id: string; initial: Turn[]; secondsLeft: number; serverVoice: boolean; onEnded?: () => void }) {
   const router = useRouter();
   const [turns, setTurns] = useState<Turn[]>(initial);
-  // A new call, or one just picked up again, starts with the "Place call" tap; Dr. Pove then speaks first.
+  // A new call, or one just picked up again, starts with the "Place call" tap; Pove then speaks first.
   const [phase, setPhase] = useState<Phase>(initial.length > 1 ? "idle" : "ready");
   const [left, setLeft] = useState(secondsLeft);
   const [error, setError] = useState<string | null>(null);
@@ -63,9 +63,9 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
   useEffect(() => { phaseRef.current = phase; mutedRef.current = muted; soundRef.current = sound; endedRef.current = onEnded; needTapRef.current = needTap; });
 
   /* ------------------------------------------------ Speaking */
-  // Dr. Pove must always be heard. Each sentence is played on one audio player that the first tap
+  // Pove must always be heard. Each sentence is played on one audio player that the first tap
   // unlocked; a player that stalls, errors or gets paused by the phone is noticed and retried; and if
-  // the phone blocks sound, a big "Tap to hear Dr. Pove" button appears instead of silence.
+  // the phone blocks sound, a big "Tap to hear Pove" button appears instead of silence.
   const [blocked, setBlocked] = useState(false);
   const [voiceTrouble, setVoiceTrouble] = useState(false);
   const tapWaiters = useRef<(() => void)[]>([]);
@@ -109,7 +109,7 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
   }), [player]);
   /** The phone refused to play sound: show the button and wait for the tap. */
   const waitForTap = useCallback(() => new Promise<void>((res) => { setBlocked(true); tapWaiters.current.push(res); }), []);
-  /** The "Tap to hear Dr. Pove" button. Playing inside the tap unlocks sound for the rest of the call. */
+  /** The "Tap to hear Pove" button. Playing inside the tap unlocks sound for the rest of the call. */
   const unblock = useCallback(() => {
     const a = player();
     a.play().catch(() => undefined);
@@ -150,7 +150,7 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
   const speakJob = useRef({ cancelled: false });
 
   /**
-   * Dr. Pove's reply, spoken sentence by sentence as the words arrive: the first sentence plays while the
+   * Pove's reply, spoken sentence by sentence as the words arrive: the first sentence plays while the
    * rest is still being written, and the next sentence's audio is fetched while the current one plays.
    */
   const startSpeaker = useCallback(() => {
@@ -214,7 +214,7 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
   useEffect(() => () => stopEverything(), [stopEverything]);
 
   /* ------------------------------------------------ The clock */
-  // The clock starts once Dr. Pove has finished introducing himself (the call's time on the server also
+  // The clock starts once Pove has finished introducing himself (the call's time on the server also
   // starts at the patient's first words). It counts against the real time, so if the phone sleeps for a
   // while, it is right again the moment the screen comes back.
   const [clockOn, setClockOn] = useState(initial.length > 1);
@@ -392,11 +392,11 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
         setHasMic(true);
         return true;
       } catch (e) {
-        if ((e as { name?: string })?.name === "NotAllowedError") { setError("Please allow the microphone so Dr. Pove can hear you, or type instead."); return false; }
+        if ((e as { name?: string })?.name === "NotAllowedError") { setError("Please allow the microphone so Pove can hear you, or type instead."); return false; }
       }
     }
     if (browserRecognizer()) { mode.current = "browser"; setHasMic(true); return true; }
-    setError("This phone can't listen here, so please type to Dr. Pove.");
+    setError("This phone can't listen here, so please type to Pove.");
     return false;
   }, [serverVoice]);
 
@@ -433,7 +433,7 @@ export function useCall({ id, initial, secondsLeft, serverVoice, onEnded }: { id
     try { await Promise.race([ctx.current?.resume(), wait(800)]); } catch { /* reconnect below */ }
     const ok = await reviveMic(true);
     setNeedTap(!ok);
-    if (!ok) setError("Your phone stopped the microphone. Check it's allowed for this site, or type to Dr. Pove.");
+    if (!ok) setError("Your phone stopped the microphone. Check it's allowed for this site, or type to Pove.");
     else { setError(null); if (phaseRef.current === "idle") void listenRef.current(); }
   }, [player, reviveMic]);
   const hiddenAt = useRef(0);

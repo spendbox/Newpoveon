@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     if (tooMany(`login:${email}`, 8, 15 * 60 * 1000) || tooMany(`login-ip:${clientIp(req)}`, 30, 15 * 60 * 1000)) {
       return json({ error: "Too many tries. Please wait 15 minutes, or reset your password." }, 429);
     }
-    // Someone who talked to Dr. Pove as a guest: their calls and minutes come with them.
+    // Someone who talked to Pove as a guest: their calls and minutes come with them.
     const guest = await guestBeforeLogin();
     const sb = await supabaseUser();
     const { data, error } = await sb.auth.signInWithPassword({ email, password: String(b.password ?? "").slice(0, 200) });

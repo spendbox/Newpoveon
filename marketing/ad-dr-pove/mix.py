@@ -11,7 +11,7 @@ run = lambda *c, **kw: subprocess.run(c, check=True, cwd=HERE, **kw)
 def word(line, w, n=1):
     return VO[line] + [t for x, t in words[line]["words"] if x.lower() == w.lower()][n - 1]
 
-# Music: silent at 2 a.m., drops in with Google, soft whooshes on scene changes, a ding when Dr Pove
+# Music: silent at 2 a.m., drops in with Google, soft whooshes on scene changes, a ding when Pove
 # appears and on "free". No pops between the lines. The music dips under the voices and comes back
 # slowly, so it doesn't jump up in the short gaps between lines.
 bang = word("h1", "banging")

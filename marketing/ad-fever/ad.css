@@ -64,7 +64,7 @@ em{font-style:normal}
 .want{position:absolute;left:70px;right:70px;top:960px;text-align:center;font:800 112px/1.02 "Bricolage Grotesque";letter-spacing:-.04em}
 .want em{color:#FFD166}
 
-/* 3 Dr Pove arrives */
+/* 3 Pove arrives */
 .glow{position:absolute;left:90px;top:330px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,#8FD3BF66 0%,#8FD3BF22 45%,transparent 70%)}
 .spark{position:absolute;width:44px;height:44px;background:#FFD166;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0}
 .bigpove{position:absolute;left:240px;top:400px;width:600px;height:600px;border-radius:50%;background:linear-gradient(160deg,#eef3fb,#cfe3dc);display:flex;align-items:center;justify-content:center;box-shadow:0 40px 100px #0006}

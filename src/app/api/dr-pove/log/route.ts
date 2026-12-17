@@ -2,7 +2,7 @@ import { allow } from "@/lib/pove-call/limit";
 import { currentCaller, supabaseAdmin } from "@/lib/supabase/server";
 
 /**
- * The phone tells us when Dr. Pove's voice couldn't be played ("blocked" by the phone, or "failed"
+ * The phone tells us when Pove's voice couldn't be played ("blocked" by the phone, or "failed"
  * after every retry), so we can see how often it happens and on which phones. Kept on the call.
  */
 export async function POST(req: Request) {

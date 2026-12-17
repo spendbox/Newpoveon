@@ -49,7 +49,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
   const step = stepFor(range);
   const raw = buckets(cur, range, step);
   const chart = raw.map((x) => ({ label: x.label, long: x.long, values: x.values, counts: x.counts }));
-  // Dr. Pove: money in and minutes out, for the same period.
+  // Pove: money in and minutes out, for the same period.
   const pove = poveUsage(poveData, everything, range);
   const poveBefore = prev ? poveUsage(poveData, everything, prev) : null;
   const usedLine = usageBuckets(poveData.calls, raw).map((v, i) => ({ label: raw[i].label, long: raw[i].long, value: v }));
@@ -79,7 +79,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
   return (
     <>
       <span id="top" />
-      <H1 sub="Every payment, counted once: Dr. Pove minutes, health checks, plans and consults paid on the website, and payments your team records from WhatsApp. Also how many Dr. Pove minutes were used. Times are Lagos time." action={<><a href={`/admin/revenue/csv?${ret}`} className={aBtnQuiet}><Icon name="download" size={16} strokeWidth={2.2} />CSV</a><a href={`/admin/revenue?${ret}&add=1#record`} className={aBtn}><Icon name="plus" size={16} strokeWidth={2.6} />Record payment</a></>}>Revenue</H1>
+      <H1 sub="Every payment, counted once: Pove minutes, health checks, plans and consults paid on the website, and payments your team records from WhatsApp. Also how many Pove minutes were used. Times are Lagos time." action={<><a href={`/admin/revenue/csv?${ret}`} className={aBtnQuiet}><Icon name="download" size={16} strokeWidth={2.2} />CSV</a><a href={`/admin/revenue?${ret}&add=1#record`} className={aBtn}><Icon name="plus" size={16} strokeWidth={2.6} />Record payment</a></>}>Revenue</H1>
 
       {needsSql && <p className="mb-4 rounded-lg bg-check-bg px-4 py-2 text-sm font-medium text-check-text">Run SQL 18 in Supabase to record WhatsApp payments and refunds. Website payments are already shown below.</p>}
       {sp.saved && <p className="mb-4 rounded-lg bg-good-bg px-4 py-2 text-sm font-medium text-good-text">Payment recorded.</p>}
@@ -127,7 +127,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
           sub={`Average ${naira(s.averageKobo)}`} />
         <Stat icon="user" tone="violet" label="Customers" value={s.customers.toLocaleString("en-NG")} change={growth(s.customers, b?.customers)} before={b ? b.customers.toLocaleString("en-NG") : null}
           sub={`${s.newCustomers.toLocaleString("en-NG")} paying for the first time`} />
-        <Stat icon="phone" tone="amber" label="Dr. Pove minutes sold" value={mins(pove.boughtSeconds)} change={growth(s.bySource.dr_pove.netKobo, b?.bySource.dr_pove.netKobo)}
+        <Stat icon="phone" tone="amber" label="Pove minutes sold" value={mins(pove.boughtSeconds)} change={growth(s.bySource.dr_pove.netKobo, b?.bySource.dr_pove.netKobo)}
           before={b ? naira(b.bySource.dr_pove.netKobo) : null} sub={`${naira(s.bySource.dr_pove.netKobo)} from ${s.bySource.dr_pove.payments.toLocaleString("en-NG")} payments`} />
       </div>
 
@@ -165,10 +165,10 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
         <p className="mt-3 text-xs text-subtle">All time{source ? ` (${SOURCE_LABEL[source]})` : ""}: <b className="text-ink">{naira(allTime.netKobo)}</b> from {allTime.payments.toLocaleString("en-NG")} payments by {allTime.customers.toLocaleString("en-NG")} customers{oldest ? `, since ${lagosWhen(oldest.toISOString()).split(",")[0]}` : ""}.</p>
       </Card>
 
-      {/* Dr. Pove: what was paid for, given free and used, in the same period. */}
+      {/* Pove: what was paid for, given free and used, in the same period. */}
       <Card className="mb-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold">Dr. Pove minutes</h2>
+          <h2 className="text-lg font-semibold">Pove minutes</h2>
           <Link href="/admin/dr-pove" className="text-sm font-semibold text-primary hover:underline">Price and gifts</Link>
         </div>
         <p className="mb-4 text-sm text-muted">Money for minutes is counted once, in the totals above. Here: how many minutes came in and how many were used.</p>
@@ -179,7 +179,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
           <Mini label="Minutes not used yet" value={mins(pove.heldSeconds)} sub="Held by patients today" change={null} />
         </div>
         <h3 className="mb-2 text-sm font-semibold">Minutes used by {STEP_WORD[step]}</h3>
-        <TrendChart name="Dr. Pove minutes used" points={usedLine} unit="minutes" color={SERIES_COLORS[0]} />
+        <TrendChart name="Pove minutes used" points={usedLine} unit="minutes" color={SERIES_COLORS[0]} />
         {!poveData.ready && <p className="mt-2 text-xs text-subtle">Minutes not used yet need SQL 38.</p>}
       </Card>
 
@@ -283,7 +283,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
                     {p.enteredBy && <><dt className="text-muted">Entered by</dt><dd>{p.enteredBy}</dd></>}
                     {p.refundedAt && <><dt className="text-muted">Refunded</dt><dd>{lagosWhen(p.refundedAt)}{p.refundNote ? ` · ${p.refundNote}` : ""}</dd></>}
                   </dl>
-                  {!REFUNDABLE.includes(p.table) && <p className="mt-3 text-xs text-subtle">Bought Dr. Pove minutes are not refundable (see the terms). To make up for a problem, give free minutes on the Dr. Pove page.</p>}
+                  {!REFUNDABLE.includes(p.table) && <p className="mt-3 text-xs text-subtle">Bought Pove minutes are not refundable (see the terms). To make up for a problem, give free minutes on the Pove page.</p>}
                   {REFUNDABLE.includes(p.table) && <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                     <form action={setRefund} className="flex flex-1 flex-col gap-2 sm:flex-row">
                       <input type="hidden" name="return" value={ret} />

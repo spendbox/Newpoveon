@@ -11,10 +11,10 @@ import { EditItem, type EditTarget } from "./edit-item";
 /**
  * The one checklist on Home, for the whole week: things to do once. Tap a date to see that day.
  * Everyday advice isn't here: it lives in the Everyday cards, which are read, not ticked.
- * Dr. Pove's items (and things they asked for) can be edited or deleted with the pencil.
+ * Pove's items (and things they asked for) can be edited or deleted with the pencil.
  */
 const LOOK: Record<Exclude<ItemKind, "card">, { icon: IconName; label: string }> = {
-  pove: { icon: "stethoscope", label: "From Dr. Pove" },
+  pove: { icon: "stethoscope", label: "From Pove" },
   start: { icon: "phone", label: "Start here" },
   checkin: { icon: "calendar", label: "Check-in" },
   test: { icon: "flask", label: "Test" },
@@ -85,7 +85,7 @@ export function WeekChecklist({ week }: { week: Week }) {
     if (it.act === "link") {
       return <Link href={it.href ?? "/account"} className={box}>{circle}{text}<Icon name="arrowRight" size={18} strokeWidth={2.2} className="shrink-0 text-white/50" /></Link>;
     }
-    // Dr. Pove's items and tests: the circle ticks; the words open the page if there is one.
+    // Pove's items and tests: the circle ticks; the words open the page if there is one.
     return (
       <div className={box}>
         <button type="button" onClick={() => tick(it, day)} disabled={!canTick} aria-label={on ? `Mark "${it.title}" as not done` : `Mark "${it.title}" as done`} className="-m-2 p-2 disabled:opacity-50">{circle}</button>

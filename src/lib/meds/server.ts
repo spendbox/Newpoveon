@@ -179,7 +179,7 @@ export async function onFileForMember(userId: string, name: string): Promise<OnF
   };
 }
 
-/** Short lines on a health profile, for Dr. Pove. */
+/** Short lines on a health profile, for Pove. */
 function profileLines(p: HealthProfile, conditions: Condition[], woman: boolean, pregnant: "yes" | "no" | "maybe" | null): string {
   return [
     `allergies: ${p.allergies.length ? p.allergies.join(", ") : p.no_allergies ? "none known" : "not recorded"}`,
@@ -189,7 +189,7 @@ function profileLines(p: HealthProfile, conditions: Condition[], woman: boolean,
   ].filter(Boolean).join("; ");
 }
 
-/** Health details of everyone in My family who has some, for Dr. Pove. */
+/** Health details of everyone in My family who has some, for Pove. */
 async function familyHealthLines(userId: string): Promise<string> {
   const members = await listMembers(userId).catch(() => []);
   if (!members.length) return "";
@@ -205,7 +205,7 @@ async function familyHealthLines(userId: string): Promise<string> {
   return `\nHEALTH DETAILS OF THE FAMILY THEY LOOK AFTER (from each person's page in My family)\n- ${lines.join("\n- ")}`;
 }
 
-/** Their health details as lines for Dr. Pove. */
+/** Their health details as lines for Pove. */
 export async function healthLines(userId: string): Promise<string> {
   const [p, periods, plans, onFile] = await Promise.all([loadHealthProfile(userId), listPeriods(userId), listPlans(userId, 3).catch(() => []), onFileForPatient(userId).catch(() => null)]);
   const out: string[] = [];

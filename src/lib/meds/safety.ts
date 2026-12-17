@@ -148,7 +148,7 @@ export interface LeftOut { slug: string; name: string; why: string[] }
 export interface MedPlan { items: PlanItem[]; left_out: LeftOut[]; review: string[]; checked: string[] }
 
 /**
- * Turn Dr. Pove's picks into a plan: each pick is checked in order against the person and against
+ * Turn Pove's picks into a plan: each pick is checked in order against the person and against
  * the picks already in the plan. Unknown or switched-off medicines are dropped.
  */
 export function buildPlan(picks: { slug: string; reason: string }[], p: MedPatient, opts: { off?: string[]; notes?: Record<string, string> } = {}): MedPlan {
@@ -214,9 +214,9 @@ export function reviewMedicines(p: Pick<MedPatient, "medicines" | "conditions" |
   return out;
 }
 
-/* ---------------------------------------------------------------- From what Dr. Pove heard */
+/* ---------------------------------------------------------------- From what Pove heard */
 
-/** What Dr. Pove heard on the call about the person the medicines are for. */
+/** What Pove heard on the call about the person the medicines are for. */
 export interface HeardFacts {
   for_person: string;
   age_years: number; // -1 not said

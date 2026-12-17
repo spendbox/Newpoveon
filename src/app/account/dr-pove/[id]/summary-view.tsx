@@ -50,7 +50,7 @@ const field = "mt-1 block min-h-[46px] w-full rounded-[var(--radius-md)] border 
 
 /**
  * Loved ones the call was about who aren't in My family yet. Nothing is saved until the patient checks
- * the details, ticks the consent box and taps Save. Dr. Pove suggests a family to put them in.
+ * the details, ticks the consent box and taps Save. Pove suggests a family to put them in.
  */
 function People({ callId, people, ctx }: { callId: string; people: NewPerson[]; ctx: PeopleCtx }) {
   const names = new Set(ctx === "guest" ? [] : ctx.memberNames.map((n) => n.split(" ")[0].toLowerCase()));
@@ -60,7 +60,7 @@ function People({ callId, people, ctx }: { callId: string; people: NewPerson[]; 
   return (
     <section id="people" className="scroll-mt-20 rounded-[var(--radius-lg)] border border-line bg-surface p-4">
       <h2 className="flex items-center gap-2 text-[16px] font-bold"><Icon name="family" size={18} strokeWidth={2} className="text-[#136F58]" /> Save them to your family</h2>
-      <p className="mt-1 text-[14.5px] text-muted">Dr. Pove heard about {shown.length === 1 ? "someone" : "people"} you look after. Save {shown.length === 1 ? "them" : "each one"} to My family to keep their health in one place, run their checks and call about them again.</p>
+      <p className="mt-1 text-[14.5px] text-muted">Pove heard about {shown.length === 1 ? "someone" : "people"} you look after. Save {shown.length === 1 ? "them" : "each one"} to My family to keep their health in one place, run their checks and call about them again.</p>
       <ul className="mt-3 flex flex-col gap-2.5">
         {shown.map(({ p, i }) => {
           const who = [relWord(p), p.age_years > 0 ? `about ${p.age_years}` : p.age_years === 0 ? "a baby" : ""].filter(Boolean).join(", ");
@@ -118,7 +118,7 @@ function MedPlanCard({ mp, guest }: { mp: NonNullable<ReturnType<typeof callSumm
         <ul className="mt-2 flex flex-col gap-2">{mp.items.map((i) => <li key={i.name} className="text-[15px]"><b className="font-semibold">{i.name}</b><span className="block text-[14px] text-muted">{i.dose}</span></li>)}</ul>
       ) : <p className="mt-1 text-[15px] text-muted">The medicines discussed didn&apos;t pass the safety checks. Please ask a pharmacist.</p>}
       {mp.left_out > 0 && mp.items.length > 0 && <p className="mt-2 text-[13.5px] text-muted">{mp.left_out} left out for safety (see the plan).</p>}
-      <p className="mt-3 rounded-[var(--radius-md)] bg-sun-soft px-3 py-2 text-[14px] text-[#5a3d00]">Show it to a pharmacist before you buy. Dr. Pove is an AI, not a pharmacist.</p>
+      <p className="mt-3 rounded-[var(--radius-md)] bg-sun-soft px-3 py-2 text-[14px] text-[#5a3d00]">Show it to a pharmacist before you buy. Pove is an AI, not a pharmacist.</p>
       {!guest && mp.id && <Link href={`/account/medicines/${mp.id}`} className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#136F58] px-5 text-[14.5px] font-bold text-white">Open the full plan <Icon name="arrowRight" size={16} strokeWidth={2.2} /></Link>}
     </section>
   );
@@ -142,7 +142,7 @@ function DoctorReview({ r }: { r: PatientReview }) {
         <span className="min-w-0"><b className="block text-[16px]">Reviewed by {r.doctor}</b><span className="block text-[13px] text-white/80">{r.mdcn ? `${r.mdcn} · ` : ""}{day}{r.edited ? " · updated" : ""}</span></span>
       </div>
       <div className="flex flex-col gap-3 p-4">
-        <p className={`flex items-center gap-2 text-[15px] font-semibold ${r.agree ? "text-good-text" : "text-[#8a3a1f]"}`}><Icon name={r.agree ? "check" : "edit"} size={17} strokeWidth={2.4} />{r.agree ? "Agrees with Dr. Pove's plan" : "Changed part of the plan: please read the note"}</p>
+        <p className={`flex items-center gap-2 text-[15px] font-semibold ${r.agree ? "text-good-text" : "text-[#8a3a1f]"}`}><Icon name={r.agree ? "check" : "edit"} size={17} strokeWidth={2.4} />{r.agree ? "Agrees with Pove's plan" : "Changed part of the plan: please read the note"}</p>
         {r.notes && <p className="rounded-[var(--radius-md)] bg-surface-2 px-3.5 py-3 text-[15px] leading-6 whitespace-pre-line">{r.notes}</p>}
         {r.rx.length > 0 && (
           <div className="rounded-[var(--radius-md)] border border-line p-3.5">
@@ -165,13 +165,13 @@ export function CallSummary({ call, base = "/account/dr-pove", save, people, sum
     const sd = call.see_doctor ? SEE_DOCTOR[call.see_doctor] : null;
     return (
       <div className="max-w-3xl">
-        <Link href={base} className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> Dr. Pove</Link>
-        <h1 className="text-[28px] leading-tight font-bold">{s?.headline || "Your call with Dr. Pove"}</h1>
+        <Link href={base} className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> Pove</Link>
+        <h1 className="text-[28px] leading-tight font-bold">{s?.headline || "Your call with Pove"}</h1>
         {sd && <p className={`mt-3 rounded-[var(--radius-md)] px-4 py-3 text-[16px] font-bold ${tone[sd.tone]}`}>{sd.label}{s?.see_doctor_reason ? <span className="mt-1 block text-[14.5px] font-medium">{s.see_doctor_reason}</span> : null}</p>}
         {save}
         {review && <div className="mt-4"><DoctorReview r={review} /></div>}
         {call.see_doctor !== "emergency" && (call.see_doctor === "soon" || call.see_doctor === "routine" || (s?.tests?.length ?? 0) > 0) && <TeamHelp urgent={call.see_doctor === "soon"} tests={(s?.tests?.length ?? 0) > 0} />}
-        {!s ? (summaryMissing(call) ? <RetrySummary id={call.id} base={base} failed={summaryFailed} /> : <p className="mt-4 rounded-[var(--radius-lg)] bg-surface p-5 text-[15px] text-muted">Dr. Pove didn&apos;t hear anything from you on this call, so there&apos;s nothing to summarise. If your microphone wasn&apos;t working, call again: you can also tap the pencil to type.</p>) : (
+        {!s ? (summaryMissing(call) ? <RetrySummary id={call.id} base={base} failed={summaryFailed} /> : <p className="mt-4 rounded-[var(--radius-lg)] bg-surface p-5 text-[15px] text-muted">Pove didn&apos;t hear anything from you on this call, so there&apos;s nothing to summarise. If your microphone wasn&apos;t working, call again: you can also tap the pencil to type.</p>) : (
           <div className="mt-4 flex flex-col gap-3">
             {(() => {
               const plan = planItems(s, call.see_doctor);
@@ -198,7 +198,7 @@ export function CallSummary({ call, base = "/account/dr-pove", save, people, sum
             <List title="Good things to ask a doctor" items={s.questions_for_doctor} />
           </div>
         )}
-        <p className="mt-4 text-[12.5px] text-subtle">Dr. Pove is an AI. This is guidance, not a diagnosis, and it does not replace seeing a doctor. It never advises starting, stopping or changing a medicine. In an emergency call 112.</p>
+        <p className="mt-4 text-[12.5px] text-subtle">Pove is an AI. This is guidance, not a diagnosis, and it does not replace seeing a doctor. It never advises starting, stopping or changing a medicine. In an emergency call 112.</p>
         <Link href={base} className="mt-4 inline-flex min-h-[48px] items-center rounded-full border border-line-strong px-6 font-semibold">Call again</Link>
       </div>
     );

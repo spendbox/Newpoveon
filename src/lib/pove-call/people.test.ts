@@ -30,7 +30,7 @@ describe("people from a call", () => {
     expect(guessDob(-1)).toBe("");
   });
 
-  it("tells Dr. Pove he offers, never saves", () => {
+  it("tells Pove he offers, never saves", () => {
     expect(SYSTEM_PROMPT).toContain("you never save anyone yourself");
     expect(SUMMARY_PROMPT).toContain("new_people");
   });

@@ -30,7 +30,7 @@ export function CycleScreen({ periods, today, err }: { periods: Period[]; today:
   return (
     <>
       <PageHead eyebrow="My health" title="Cycle tracker" />
-      <p className="-mt-2 mb-5 max-w-2xl text-[15.5px] text-muted">Log the first day of each period. We work out your cycle, your next period and your most fertile days. Dr. Pove uses this before suggesting any medicine.</p>
+      <p className="-mt-2 mb-5 max-w-2xl text-[15.5px] text-muted">Log the first day of each period. We work out your cycle, your next period and your most fertile days. Pove uses this before suggesting any medicine.</p>
       {err && <p role="alert" className="mb-4 max-w-2xl rounded-[var(--radius-md)] bg-act-bg px-4 py-3 text-[15px] font-semibold text-act-text">{err}</p>}
 
       {v && (
@@ -56,7 +56,7 @@ export function CycleScreen({ periods, today, err }: { periods: Period[]; today:
       {v?.missed && (
         <div className="mb-4 flex max-w-2xl gap-3 rounded-[var(--radius-lg)] border border-[#F3C9D6] bg-[#FCE8EF] p-4 text-[15px] text-[#7A1E43]">
           <Icon name="info" size={20} strokeWidth={2.2} className="mt-0.5 shrink-0" />
-          <span>Your period is more than a week late. If there&apos;s any chance you could be pregnant, do a pregnancy test, and avoid medicines that aren&apos;t safe in pregnancy until you know. Late periods also happen with stress, illness or weight change. <Link href="/account/dr-pove" className="font-semibold underline">Talk to Dr. Pove</Link></span>
+          <span>Your period is more than a week late. If there&apos;s any chance you could be pregnant, do a pregnancy test, and avoid medicines that aren&apos;t safe in pregnancy until you know. Late periods also happen with stress, illness or weight change. <Link href="/account/dr-pove" className="font-semibold underline">Talk to Pove</Link></span>
         </div>
       )}
 

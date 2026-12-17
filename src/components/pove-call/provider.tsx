@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import type { Turn } from "@/lib/pove-call/util";
 
 /**
- * Keeps a call with Dr. Pove going while the patient moves around the app. The call lives here, in the
+ * Keeps a call with Pove going while the patient moves around the app. The call lives here, in the
  * outer frame of every page, instead of inside the call page, so going to another page doesn't hang
  * up. Minimised, it shows as a small bar at the top of the screen.
  */

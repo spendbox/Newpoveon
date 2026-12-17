@@ -1,7 +1,7 @@
 """Records the landing page explainer's voice lines with ElevenLabs and writes vo.json (length + when each word is spoken).
 
 Needs the ElevenLabs key in ELEVENLABS_API_KEY (or the environment's `Value` variable) and api.elevenlabs.io allowed.
-Two voices: Ifeoma (young Nigerian woman) is the patient and narrator; Dr Pove speaks in his own app voice.
+Two voices: Ifeoma (young Nigerian woman) is the patient and narrator; Pove speaks in his own app voice.
 
 Usage: python3 voice.py            records every line
        python3 voice.py c2 e1      re-records only those lines
@@ -12,29 +12,29 @@ import numpy as np, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEY = os.environ.get("ELEVENLABS_API_KEY") or os.environ.get("Value")
 NARRATOR = "C0KiHtVXjYRdjHRQE461"  # Ifeoma
-POVE = os.environ.get("POVE_VOICE", "bIHbv24MWmeRgasZH58o")  # Dr Pove: Will, the same voice as in the app
+POVE = os.environ.get("POVE_VOICE", "bIHbv24MWmeRgasZH58o")  # Pove: Will, the same voice as in the app
 MODEL = "eleven_multilingual_v2"
 FUN = {"stability": 0.32, "similarity_boost": 0.8, "style": 0.55, "use_speaker_boost": True, "speed": 1.0}
 UPBEAT = {"stability": 0.4, "similarity_boost": 0.8, "style": 0.45, "use_speaker_boost": True, "speed": 1.0}
-# Dr Pove: calm, warm and natural (more style made him sound odd next to the narrator).
+# Pove: calm, warm and natural (more style made him sound odd next to the narrator).
 DOC = {"stability": 0.55, "similarity_boost": 0.85, "style": 0.2, "use_speaker_boost": True, "speed": 0.97}
 DOC_SLOW = {**DOC, "stability": 0.6, "speed": 0.88}  # the sign-off: unhurried
 
-# Dr. Pove: exactly the voice and settings the app uses on calls (src/app/api/dr-pove/speak/route.ts).
+# Pove: exactly the voice and settings the app uses on calls (src/app/api/dr-pove/speak/route.ts).
 APP = {"stability": 0.35, "similarity_boost": 0.8, "style": 0.6, "use_speaker_boost": True, "speed": 1.0}
 BENNY = "ddDFRErfhdc2asyySOG5"  # relaxed Nigerian male, the patient
 MAN = {"stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True, "speed": 1.0}
 CALM = {"stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True, "speed": 0.98}
 
-# key: (voice, settings, text). Ifeoma narrates and is Ada on the call; Dr Pove speaks in his app voice.
+# key: (voice, settings, text). Ifeoma narrates and is Ada on the call; Pove speaks in his app voice.
 LINES = {
     # 1. the night
     "n1": (NARRATOR, CALM, "It's late at night. Your little one is burning up... and the clinic is closed."),
     "n2": (NARRATOR, CALM, "Google gives you a hundred scary answers."),
     "n3": (NARRATOR, UPBEAT, "What you really need is someone to ask you the right questions. Right now."),
-    # 2. meet Dr. Pove
-    "d1": (POVE, APP, "Hello, I'm Doctor Pove."),
-    "n4": (NARRATOR, UPBEAT, "Meet Doctor Pove, an AI doctor model on Pov-eon. Talk to him in minutes, by voice or by text, for yourself, or for someone you love."),
+    # 2. meet Pove
+    "d1": (POVE, APP, "Hello, I'm Pove."),
+    "n4": (NARRATOR, UPBEAT, "Meet Pove, an AI health assistant on Pov-eon. Talk to him in minutes, by voice or by text, for yourself, or for someone you love."),
     # 3. pay, no account, minutes saved
     "n5": (NARRATOR, UPBEAT, "No sign-up needed. Choose your minutes, pay securely with Paystack, and start talking. Any minutes you don't use are saved for your next call."),
     # 4. the call
@@ -44,15 +44,15 @@ LINES = {
     "p2": (BENNY, MAN, "She's four. She's drinking, just less than usual."),
     "d4": (POVE, APP, "Thank you, Benny. Let's go through this together."),
     # 5. notes and details
-    "n6": (NARRATOR, UPBEAT, "As you talk, Doctor Pove takes notes and saves your details, so you're never asked twice."),
+    "n6": (NARRATOR, UPBEAT, "As you talk, Pove takes notes and saves your details, so you're never asked twice."),
     # 6. after the call
     "n7": (NARRATOR, UPBEAT, "When the call ends, you get a clear summary, a checklist for the next few days, and an honest answer on whether to see a doctor, and how soon."),
     # 6b. a real doctor reviews every call
     "n15": (NARRATOR, UPBEAT, "And behind every call is a real doctor. A licensed doctor on the Pov-eon team reviews each case, adds a note or a prescription if you need one, and can reach out to you when your case needs it."),
     # 7. the Poveon team
-    "n12": (NARRATOR, UPBEAT, "Need to see a doctor quickly? The Pov-eon team can help. Doctor Pove can also suggest tests, and we'll collect your sample at home, or connect you with a licensed physician for a prescription, or anything you want explained."),
+    "n12": (NARRATOR, UPBEAT, "Need to see a doctor quickly? The Pov-eon team can help. Pove can also suggest tests, and we'll collect your sample at home, or connect you with a licensed physician for a prescription, or anything you want explained."),
     # 8. keep your care
-    "n8": (NARRATOR, UPBEAT, "Add your email to keep it all, and Doctor Pove will remember you next time."),
+    "n8": (NARRATOR, UPBEAT, "Add your email to keep it all, and Pove will remember you next time."),
     # 9. the health check and the science
     "n9": (NARRATOR, UPBEAT, "Then take the free ten-minute health check. It's built on proven tools, like the World Health Organization's wellbeing index and heart risk charts, and the questionnaires doctors use for mood, anxiety and diabetes risk."),
     # 10. tools and checklist
@@ -61,13 +61,17 @@ LINES = {
     # 11. family
     "n10": (NARRATOR, CALM, "For you, your children, and your parents."),
     # 12. end
-    "n11": (NARRATOR, UPBEAT, "Feeling unwell? Talk to Doctor Pove."),
+    "n11": (NARRATOR, UPBEAT, "Feeling unwell? Talk to Pove."),
     "d5": (POVE, APP, "I'm here whenever you need me."),
 }
 
 ctx = ssl.create_default_context(cafile=os.environ.get("SSL_CERT_FILE") or os.environ.get("REQUESTS_CA_BUNDLE"))
 
+# Pove's name is left as written, so it sounds the same as in the app's own voice.
+SAY = lambda t: t
+
 def tts(voice, settings, text, prev, nxt):
+    text, prev, nxt = SAY(text), prev and SAY(prev), nxt and SAY(nxt)
     body = {"text": text, "model_id": MODEL, "voice_settings": settings}
     if prev: body["previous_text"] = prev
     if nxt: body["next_text"] = nxt

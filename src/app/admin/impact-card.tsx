@@ -3,7 +3,7 @@ import { StatTile } from "./ui";
 
 const n = (v: number) => v.toLocaleString("en-NG");
 
-/** What Dr. Pove has done: real counts, all time, last 30 days and last 7 days. */
+/** What Pove has done: real counts, all time, last 30 days and last 7 days. */
 export async function ImpactTiles() {
   // Server component, rendered per request: reading the clock is fine.
   // eslint-disable-next-line react-hooks/purity
@@ -19,7 +19,7 @@ export async function ImpactTiles() {
   return (
     <section>
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
-        <h2 className="text-sm font-bold text-ink">What Dr. Pove has done</h2>
+        <h2 className="text-sm font-bold text-ink">What Pove has done</h2>
         <p className="text-xs text-muted">{onLanding}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

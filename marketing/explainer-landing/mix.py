@@ -11,7 +11,7 @@ run = lambda *c, **kw: subprocess.run(c, check=True, cwd=HERE, **kw)
 def word(line, w, n=1):
     return VO[line] + [t for x, t in words[line]["words"] if x.lower() == w.lower()][n - 1]
 
-# Music: soft chords only through the night and "the right questions", then the groove comes in with Dr. Pove.
+# Music: soft chords only through the night and "the right questions", then the groove comes in with Pove.
 # No whooshes, pops or dings: nothing but the voices and a steady, quiet bed of music.
 env = dict(os.environ, QUIET=f"0:{S[3][0]}", WHOOSH="", DING="", TICK="")
 run("python3", "beat.py", str(TOTAL), env=env)
@@ -47,7 +47,7 @@ out = os.path.join(HERE, "../../public/video/dr-pove-explainer.mp4")
 run("ffmpeg", "-y", "-v", "error", "-framerate", "30", "-i", "frames/%05d.jpg", "-i", "mix.wav",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "23", "-preset", "slow", "-movflags", "+faststart",
     "-c:a", "aac", "-b:a", "128k", "-shortest", out)
-# Poster: Dr Pove saying hello.
+# Poster: Pove saying hello.
 poster = round((VO["n4"] + 1.0) * 30)
 run("ffmpeg", "-y", "-v", "error", "-i", f"frames/{poster:05d}.jpg", "-vf", "scale=1280:-2", "-q:v", "4",
     os.path.join(HERE, "../../public/video/dr-pove-explainer-poster.jpg"))
