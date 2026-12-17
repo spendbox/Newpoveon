@@ -47,6 +47,8 @@ LINES = {
     "n6": (NARRATOR, UPBEAT, "As you talk, Doctor Pove takes notes and saves your details, so you're never asked twice."),
     # 6. after the call
     "n7": (NARRATOR, UPBEAT, "When the call ends, you get a clear summary, a checklist for the next few days, and an honest answer on whether to see a doctor, and how soon."),
+    # 6b. a real doctor reviews every call
+    "n15": (NARRATOR, UPBEAT, "And behind every call is a real doctor. A licensed doctor on the Pov-eon team reviews each case, adds a note or a prescription if you need one, and can reach out to you when your case needs it."),
     # 7. the Poveon team
     "n12": (NARRATOR, UPBEAT, "Need to see a doctor quickly? The Pov-eon team can help. Doctor Pove can also suggest tests, and we'll collect your sample at home, or connect you with a licensed physician for a prescription, or anything you want explained."),
     # 8. keep your care
