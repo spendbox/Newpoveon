@@ -11,6 +11,7 @@ import { cleanMember, consentText, isChild } from "@/lib/family/members";
 import { assignDependant } from "@/lib/families/server";
 import { applyCallActions, familyNames, summaryExtras } from "./agent";
 import { clearMemory, updateMemory } from "./memory";
+import { openReview } from "@/lib/doctors/reviews";
 import { saveIntake } from "./intake";
 import { parseSummaryText, SUMMARY_SHAPE } from "./summary-schema";
 import { SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
@@ -361,6 +362,8 @@ export async function endCall(call: Call): Promise<Call> {
   await db().from("dr_pove_calls").update({ summary, see_doctor: seeDoctor }).eq("id", call.id);
   // Then Dr. Pove updates his notes on the patient with what was said.
   if (call.transcript.some((t) => t.role === "user")) after(() => updateMemory(call.user_id, { transcript: call.transcript }).then(() => undefined, () => undefined));
+  // A doctor on the panel reviews it.
+  if (summary) after(() => openReview(call.id).catch((e) => console.error("[reviews]", (e as Error).message)));
   return { ...call, status: "ended", ended_at: ended, summary, see_doctor: seeDoctor };
 }
 
@@ -375,6 +378,7 @@ export async function retrySummary(call: Call): Promise<boolean> {
   if (!now || !summaryMissing(now)) return true;
   const { summary, seeDoctor } = await keepSummary(call, raw, call.ended_at ?? new Date().toISOString());
   await db().from("dr_pove_calls").update({ summary, see_doctor: seeDoctor }).eq("id", call.id);
+  if (summary) after(() => openReview(call.id).catch(() => undefined));
   return true;
 }
 

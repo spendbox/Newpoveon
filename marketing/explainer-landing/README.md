@@ -1,6 +1,6 @@
 # Landing page explainer: "How a call with Dr Pove works"
 
-2 min 40 s, 16:9 (1920x1080). Shown on the home page under the hero (`public/video/dr-pove-explainer.mp4`).
+2 min 56 s, 16:9 (1920x1080). Shown on the home page under the hero (`public/video/dr-pove-explainer.mp4`).
 
 1. Late at night: a little one with a fever, the clinic is closed, Google gives 100 scary answers.
 2. What you really need: someone to ask the right questions. Right now.
@@ -9,6 +9,7 @@
 5. The call: Dr. Pove knows you're not logged in and takes the history (Benny and his daughter).
 6. He takes notes and saves your details, so you're never asked twice.
 7. After the call: summary, checklist, an honest answer on seeing a doctor. No medicines.
+7b. Behind every call, a real doctor: a licensed Poveon doctor reviews each case, adds a note or prescription, and reaches out when needed.
 8. The Poveon team: see a doctor quickly, tests with home sample collection, a licensed physician.
 9. Add your email to keep your care; Dr. Pove remembers you.
 10. The free health check and what it's built on (WHO-5, WHO heart risk charts, PHQ-9, GAD-7, FINDRISC).

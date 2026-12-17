@@ -31,7 +31,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     ["drop", "Sugar levels"], ["moon", "Sleep, stress and mood"], ["female", "Women's health"], ["pill", "Questions about a medicine"],
   ];
   const faq: [string, string][] = [
-    ["Is Dr. Pove a real doctor?", "Dr. Pove is an AI doctor model, not a human doctor. He takes your history and gives health guidance, but he can't examine you, his guidance isn't a diagnosis, and he never tells you to start, stop or change a medicine."],
+    ["Is Dr. Pove a real doctor?", "Dr. Pove is an AI doctor model, not a human doctor. He takes your history and gives health guidance, but he can't examine you, his guidance isn't a diagnosis, and he never tells you to start, stop or change a medicine. That's why a licensed doctor on the Poveon team reviews every call."],
+    ["Does a real doctor see my call?", "Yes. After every call, a licensed doctor on the Poveon team reviews your case and checks Dr. Pove's advice. They can add a note or a prescription, and reach out to you when your case needs it. You'll see who reviewed it on your call page, and we email you when they have. Your name isn't shown to them."],
     ["Do I need an account?", "Not to start. Pay and talk straight away. To keep your summary, checklist and Dr. Pove's memory of you, add your email after the call."],
     ["What if I don't use all my minutes?", "They're saved in your account. A call only uses the time you actually talk, so you can use the rest for another consultation whenever you need it."],
     ["Can I call for someone else?", "Yes. Talk to Dr. Pove for yourself or for someone you love, like your child or your parents. Just tell him who the call is about."],
@@ -58,7 +59,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 </Link>
               )}
               <h1 className="cs-rise font-display text-[44px] leading-[0.98] font-bold tracking-[-0.035em] md:text-[80px]">Feeling unwell? <span className="text-[#FFD166]">Talk to Dr.&nbsp;Pove</span> now.</h1>
-              <p className="cs-rise mt-6 max-w-md text-[18px] leading-relaxed text-white/75 [--d:.1s] md:text-[20px]">Tell him what&apos;s wrong. He listens, asks the right questions and tells you what to do next, by voice or by text. No sign-up to start.</p>
+              <p className="cs-rise mt-6 max-w-md text-[18px] leading-relaxed text-white/75 [--d:.1s] md:text-[20px]">Tell him what&apos;s wrong. He listens, asks the right questions and tells you what to do next, by voice or by text. Then a real doctor reviews your call. No sign-up to start.</p>
               <div className="cs-rise mt-8 flex flex-wrap gap-3 [--d:.2s]">
                 <a href="#start" className="mx-mag inline-flex min-h-[60px] items-center justify-center gap-2.5 rounded-full bg-[#FFC23D] px-7 text-[18px] font-bold text-[#161B22] shadow-[0_16px_34px_-14px_rgb(255_194_61/0.8)] transition-transform active:scale-95">
                   <span data-mx-label className="inline-flex items-center gap-2.5"><Icon name="mic" size={21} strokeWidth={2.4} />Talk to Dr. Pove</span>
@@ -98,7 +99,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               {([
                 ["/photos/man-glasses.jpg", "object-[50%_25%]", "1", "Pay and talk", "Pick 5 to 60 minutes and pay with Paystack. The call starts straight away, by voice or by typing."],
                 ["/photos/mama-blue.jpg", "object-[50%_20%]", "2", "Dr. Pove takes your history", "Like a good doctor, he asks what happened, for how long, what makes it better or worse, and what you've tried."],
-                ["/photos/open-arms.jpg", "object-[50%_20%]", "3", "Get your care", "A clear summary, whether to see a doctor, and a checklist of next steps. Add your email to keep it."],
+                ["/photos/open-arms.jpg", "object-[50%_20%]", "3", "Get your care", "A clear summary, a checklist of next steps, and a real doctor who reviews your call. Add your email to keep it."],
               ] as const).map(([src, pos, n, t, d], i) => (
                 <div key={t} className="cs-rise grid grid-cols-[112px_minmax(0,1fr)] overflow-hidden rounded-[26px] bg-surface md:block" style={{ ["--d" as string]: `${0.12 + i * 0.08}s` }}>
                   <div data-zoom className="cs-zoom relative h-full min-h-[120px] md:aspect-[16/10] md:h-auto">
@@ -194,6 +195,51 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </ul>
             </div>
             <div className="cs-rise [--d:.16s]"><AfterCallExample /></div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- 6b A real doctor behind every call ---------- */}
+      <section id="doctors" data-card className="cs-card">
+        <div className="cs-in bg-[#0E3B31] text-white">
+          <div className="cs-shade" />
+          <div className="cs-wrap grid items-center gap-9 md:grid-cols-2 md:gap-14">
+            <div>
+              <div className="flex items-center gap-5">
+                <span className="cs-badge bg-white/10 text-[#8FD3BF]"><Icon name="stethoscope" size={34} strokeWidth={2} /></span>
+                <div>
+                  <p className="cs-rise text-[14px] font-bold text-[#8FD3BF]">Real doctors, every time</p>
+                  <h2 className={`cs-rise mt-1 ${h2} [--d:.06s]`}>Behind every call, a&nbsp;real&nbsp;doctor.</h2>
+                </div>
+              </div>
+              <p className="cs-rise mt-5 max-w-md text-[17px] leading-relaxed text-white/75 [--d:.12s]">Dr. Pove is an AI. So after every call, a licensed doctor on the Poveon team reads your case and checks his advice. You&apos;ll see their name on your call.</p>
+              <ul className="cs-rise mt-6 flex flex-col gap-3 text-[16px] [--d:.18s]">
+                {([["check", "Reviews each case and checks Dr. Pove's plan"], ["pill", "Adds a note, or a prescription if you need one"], ["chat", "Reaches out to you when your case needs it"]] as [IconName, string][]).map(([ic, t]) => (
+                  <li key={t} className="flex items-start gap-3"><span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#8FD3BF]/15 text-[#8FD3BF]"><Icon name={ic} size={15} strokeWidth={2.6} /></span>{t}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="cs-rise mx-auto w-full max-w-[440px] [--d:.16s]" aria-hidden="true">
+              <div className="overflow-hidden rounded-[26px] bg-surface text-ink shadow-[0_30px_70px_-20px_rgb(0_0_0/0.55)]">
+                <div className="flex items-center gap-3 bg-[#136F58] px-5 py-4 text-white">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/15"><Icon name="stethoscope" size={21} strokeWidth={2} /></span>
+                  <span><b className="block text-[16.5px]">Reviewed by your Poveon doctor</b><span className="block text-[13px] text-white/80">Licensed by the MDCN</span></span>
+                </div>
+                <div className="flex flex-col gap-3 p-5">
+                  <p className="flex items-center gap-2 text-[15px] font-semibold text-good-text"><Icon name="check" size={17} strokeWidth={2.6} />Agrees with Dr. Pove&apos;s plan</p>
+                  <p className="rounded-2xl bg-surface-2 px-4 py-3 text-[14.5px] leading-relaxed">Keep up the fluids and rest. If the fever isn&apos;t down by tomorrow, see a doctor.</p>
+                  <div className="rounded-2xl border border-line px-4 py-3">
+                    <p className="text-[11.5px] font-bold tracking-wider text-[#136F58] uppercase">Prescription</p>
+                    <p className="mt-1 text-[15px] font-semibold">Paracetamol syrup</p>
+                    <p className="text-[13.5px] text-muted">Every 6 hours if needed, for 3 days</p>
+                  </div>
+                </div>
+              </div>
+              <div className="relative z-10 -mt-3 ml-auto flex w-fit max-w-[92%] items-center gap-3 rounded-[22px] rounded-bl-md bg-[#161B22] px-4 py-3 text-white shadow-[0_18px_40px_-12px_rgb(0_0_0/0.6)] ring-1 ring-white/10">
+                <Icon name="chat" size={20} strokeWidth={2.2} className="shrink-0 text-[#8FD3BF]" />
+                <span><span className="block text-[12px] font-semibold text-[#8FD3BF]">Your doctor</span><span className="block text-[14.5px] font-semibold">How are you feeling this morning?</span></span>
+              </div>
+            </div>
           </div>
         </div>
       </section>

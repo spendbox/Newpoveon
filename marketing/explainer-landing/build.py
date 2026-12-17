@@ -23,6 +23,7 @@ SEQ = [
     [("d2", 0.8), ("p1", 0.45), ("d3", 0.4), ("p2", 0.4), ("d4", 0.4)],  # 5. the call
     [("n6", 0.8)],                                                      # 6. notes and details
     [("n7", 0.8)],                                                      # 7. summary, checklist, verdict
+    [("n15", 0.8)],                                                     # 8. a real doctor reviews every call
     [("n12", 0.8)],                                                     # 8. the Poveon team: doctor, tests, physician
     [("n8", 0.8)],                                                      # 9. keep your care
     [("n9", 0.8)],                                                      # 10. the health check and its science
@@ -223,7 +224,24 @@ after = f'''{wm()}
  <p class="watch" {anim(a("in", word("n7", "soon") + 0.4, 0.4, "linear"))}>Go to hospital now if she is very drowsy, can&rsquo;t drink, or has a fit.</p>
 </div>'''
 
-# 8. The Poveon team: see a doctor fast, tests with home sample collection, a licensed physician.
+# 8. Behind every call, a real doctor: reviews each case, adds a note or prescription, reaches out when needed.
+dsteps = [("1", "Reviews each case", word("n15", "reviews")), ("2", "Adds a note or prescription", word("n15", "note")), ("3", "Reaches out when needed", word("n15", "reach"))]
+dsteps_html = "".join(f'<div class="step" style="animation:{a("slideL", t0 - 0.1, 0.45, EASE_OUT)}"><i>{n}</i>{txt}</div>' for n, txt, t0 in dsteps)
+rv_t = word("n15", "real") + 0.3
+doctor = f'''{wm()}
+<div class="big2" style="top:170px"><h1 {anim(a("rise", VO["n15"] - 0.1, 0.5, EASE_OUT))}>Behind every call, <em>a&nbsp;real doctor.</em></h1></div>
+<div class="steps" style="top:560px">{dsteps_html}</div>
+<div class="card rvw" {anim(a("slideR", rv_t, 0.6, EASE_OUT))}>
+ <div class="rvhead"><span class="rvic">{icon("stethoscope")}</span><div><b>Reviewed by your Poveon doctor</b><small>Licensed by the MDCN</small></div></div>
+ <div class="rvbody">
+  <p class="rvok" {anim(a("pop", word("n15", "case") - 0.05, 0.4))}>{CHECK}Agrees with Dr.&nbsp;Pove&rsquo;s plan</p>
+  <p class="rvnote" {anim(a("rise", word("n15", "note") - 0.1, 0.45, EASE_OUT))}>Keep up the fluids and rest. If the fever isn&rsquo;t down by tomorrow, bring her in.</p>
+  <div class="rvrx" {anim(a("rise", word("n15", "prescription") - 0.1, 0.45, EASE_OUT))}><small>Prescription</small><b>Paracetamol syrup</b><span>Every 6 hours if needed, for 3 days</span></div>
+ </div>
+</div>
+<div class="rvping" {anim(a("pop", word("n15", "reach") - 0.05, 0.45), loop("bob", word("n15", "reach") + 0.5, e[8] + WIPE, 1.1))}>{icon("chat")}<div><small>Your doctor</small>How is she feeling this morning?</div></div>'''
+
+# 9. The Poveon team: see a doctor fast, tests with home sample collection, a licensed physician.
 helps = [("stethoscope", "#FDE9E4", "#9A2E14", "See a doctor quickly", "If you need a doctor soon, our team helps you see one fast.", word("n12", "Need")),
          ("flask", "#FFF4DC", "#7A4A00", "Tests, collected at home", "Dr.&nbsp;Pove can suggest tests. We collect your sample at home or at a partner lab.", word("n12", "tests")),
          ("chat", "#E8F0EC", "#136F58", "A licensed physician", "For a prescription, or anything you want explained.", word("n12", "physician"))]
@@ -234,22 +252,22 @@ team = f'''{wm()}
 {helps_html}
 <div class="teambtn" {anim(a("pop", word("n12", "explained") - 0.2, 0.45))}>{icon("chat")}Chat with our team</div>'''
 
-# 9. Keep your care, and Dr. Pove remembers you.
+# 10. Keep your care, and Dr. Pove remembers you.
 keep_t = word("n8", "keep") - 0.1
 rem_t = word("n8", "remember") - 0.2
 keep = f'''{wm()}
-<div class="card keep" {anim(a("rise", s[9] + 0.35, 0.55, EASE_OUT))}>
+<div class="card keep" {anim(a("rise", s[10] + 0.35, 0.55, EASE_OUT))}>
  <h3>Keep your care</h3>
  <p>Your summary, checklist and call, saved for later.</p>
  <div class="field"><span class="type" style="animation:typing .9s steps(15) {word("n8", "email") - 0.2:.2f}s both">benny@email.com</span><span class="caret"></span></div>
  <div class="keepbtn" {anim(a("press", keep_t + 0.3, 0.35, "ease-in-out"))}>Keep my care</div>
  <div class="saved" {anim(a("pop", keep_t + 0.7, 0.4))}>{CHECK}Saved to your account</div>
 </div>
-<div class="endpove rem" {anim(a("popbig", word("n8", "Doctor") - 0.2, 0.6), loop("bob", word("n8", "Doctor") + 0.4, e[9] + WIPE, 1.1))}>{POVE["c"]}</div>
+<div class="endpove rem" {anim(a("popbig", word("n8", "Doctor") - 0.2, 0.6), loop("bob", word("n8", "Doctor") + 0.4, e[10] + WIPE, 1.1))}>{POVE["c"]}</div>
 <div class="wb" {anim(a("pop", rem_t, 0.45))}>Welcome back, Benny.<br>How is your daughter today?</div>
 <div class="memo" {anim(a("rise", word("n8", "next") - 0.1, 0.45, EASE_OUT))}><b>Dr.&nbsp;Pove remembers:</b> your name, your daughter, and what you talked about last time.</div>'''
 
-# 10. The free health check, and the proven tools it is built on.
+# 11. The free health check, and the proven tools it is built on.
 ring_t = word("n9", "health") - 0.1
 basis = [("WHO", "WHO-5 Wellbeing Index", "World Health Organization", word("n9", "wellbeing")),
          ("WHO", "Heart risk charts", "World Health Organization, 2019", word("n9", "heart")),
@@ -270,7 +288,7 @@ health = f'''{wm()}
 </div>
 <div class="basisgrid">{basis_html}</div>'''
 
-# 11. Results become a daily checklist and 15+ tools.
+# 12. Results become a daily checklist and 15+ tools.
 todo = [("Morning check-in", "3 taps, then your plan for today"), ("Walk for 30 minutes", "Why: it lowers your blood pressure"), ("Measure your blood pressure", "BP Week, day 3 of 7")]
 ck1 = word("n13", "checklist") + 0.2
 todo_html = "".join(f'<div class="ci"><span class="pbox" style="animation:{a("tickbox", ck1 + 0.5 + i * 0.5, 0.3)}">{CHECK}</span><div><b>{t1}</b><small>{t2}</small></div></div>' for i, (t1, t2) in enumerate(todo))
@@ -285,28 +303,28 @@ toolsc = f'''{wm()}
 <div class="toolgrid">{tools_html}</div>
 <div class="more" {anim(a("pop", word("n13", "fifteen") - 0.1, 0.4))}>+ Tinnitus Relief, Genotype Match, The Bench and more</div>'''
 
-# 12. Every tool and checklist card is built from guidelines, and names its source.
+# 13. Every tool and checklist card is built from guidelines, and names its source.
 src_t = [("WHO", word("n14", "World"), 1250, 130), ("NICE", word("n14", "NICE"), 1560, 260), ("ESH", word("n14", "more") - 0.1, 1290, 760),
          ("ADA", word("n14", "more") + 0.15, 1600, 640), ("Research trials", word("n14", "research") - 0.1, 1180, 470)]
-src_html = "".join(f'<span class="srcb" style="left:{x}px;top:{y}px;animation:{a("popbig", t0 - 0.1, 0.55)}, {loop("bob", t0 + 0.5, e[12] + WIPE, 1.3 + k * 0.15)}">{t}</span>' for k, (t, t0, x, y) in enumerate(src_t))
+src_html = "".join(f'<span class="srcb" style="left:{x}px;top:{y}px;animation:{a("popbig", t0 - 0.1, 0.55)}, {loop("bob", t0 + 0.5, e[13] + WIPE, 1.3 + k * 0.15)}">{t}</span>' for k, (t, t0, x, y) in enumerate(src_t))
 sources = f'''{wm()}
 <div class="big2" style="top:200px"><h1 {anim(a("rise", VO["n14"] - 0.1, 0.5, EASE_OUT))}>Built from <em>medical guidelines</em> and research.</h1></div>
 <div class="card cardx" {anim(a("rise", word("n14", "card") - 0.2, 0.55, EASE_OUT))}>
  <span class="lab" style="background:#E8F0EC;color:#136F58">Checklist card</span>
  <h3>Walk for 30 minutes, 5 days a week</h3>
  <p><b>Why:</b> regular walking lowers blood pressure and protects your heart.</p>
- <div class="srcline" {anim(a("in", word("n14", "names") - 0.1, 0.4, "linear"), loop("pulse", word("n14", "names") + 0.3, e[12] + WIPE, 0.6))}>{icon("shield")}Source: WHO guidelines on physical activity, 2020</div>
+ <div class="srcline" {anim(a("in", word("n14", "names") - 0.1, 0.4, "linear"), loop("pulse", word("n14", "names") + 0.3, e[13] + WIPE, 0.6))}>{icon("shield")}Source: WHO guidelines on physical activity, 2020</div>
 </div>
 {src_html}'''
 
-# 13. For you, your children and your parents.
+# 14. For you, your children and your parents.
 fam = [("phone-woman.jpg", "50% 30%", "You", word("n10", "you")), ("baby-hat.jpg", "50% 35%", "Your children", word("n10", "children")),
        ("papa-hat.jpg", "50% 25%", "Your parents", word("n10", "parents"))]
 fam_html = "".join(f'''<div class="fam" style="left:{120 + i * 580}px;animation:{a("rise", t0 - 0.35, 0.6, EASE_OUT)}"><img src="{PH}{img}" style="object-position:{pos};animation:kb 5s linear {t0 - 0.35:.2f}s both">
  <b style="animation:{a("pop", t0 - 0.05, 0.4)}">{lab}</b></div>''' for i, (img, pos, lab, t0) in enumerate(fam))
 family = fam_html
 
-# 14. End card.
+# 15. End card.
 tk = word("n11", "Talk")
 endc = f'''<h1 class="f1" {anim(a("rise", VO["n11"] - 0.1, 0.45, EASE_OUT))}>Feeling unwell?</h1>
 <h1 class="f2" {anim(a("slam", tk - 0.08, 0.5))}>Talk to <em>Dr.&nbsp;Pove.</em></h1>
@@ -327,13 +345,14 @@ html = f'''<!doctype html><html><head><meta charset="utf-8">
 {scene(5, "#E6F4EE", call)}
 {scene(6, "#F4EFE6", details)}
 {scene(7, "#ECEFF4", after)}
-{scene(8, "#F4EFE6", team)}
-{scene(9, "#E6F4EE", keep)}
-{scene(10, "#F4EFE6", health)}
-{scene(11, "#ECEFF4", toolsc)}
-{scene(12, "#E6F4EE", sources)}
-{scene(13, "#161B22", family)}
-{scene(14, "radial-gradient(circle at 75% 40%,#1F9A78 0%,#136F58 45%,#0C4F3F 100%)", endc, reveal="iris")}
+{scene(8, "#E6F4EE", doctor)}
+{scene(9, "#F4EFE6", team)}
+{scene(10, "#E6F4EE", keep)}
+{scene(11, "#F4EFE6", health)}
+{scene(12, "#ECEFF4", toolsc)}
+{scene(13, "#E6F4EE", sources)}
+{scene(14, "#161B22", family)}
+{scene(15, "radial-gradient(circle at 75% 40%,#1F9A78 0%,#136F58 45%,#0C4F3F 100%)", endc, reveal="iris")}
 </body></html>'''
 open(os.path.join(HERE, "explainer.html"), "w").write(html)
 json.dump({"total": TOTAL, "scenes": S, "vo": VO}, open(os.path.join(HERE, "timeline.json"), "w"))

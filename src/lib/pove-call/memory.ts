@@ -38,6 +38,7 @@ RULES
 - Keep what is still true from the old notes; update what changed; drop what is clearly out of date. Dates matter: say when (for example "Dec 2026").
 - Be specific and short: one fact per line, plain words. These are notes for you, not the patient.
 - Medicines: record only what they said they take, as they said it. Never record advice to start, stop or change one.
+- Doctor reviews: a licensed doctor may have reviewed a call (DOCTOR REVIEWS). Their word is final and overrides your own earlier advice: replace what you advised with what they said, record anything they prescribed under medicines_reported (as "prescribed by Dr. X, date"), and add a follow_up to ask how it's going.
 
 FIELDS
 - overview: 3 to 5 sentences: who they are, their main health picture, what matters most right now.

@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import { deleteUserAndData } from "@/lib/delete-user";
 import { requireAdmin } from "./guard";
 import { addDoctor, setDoctorFee, setDoctorStatus } from "@/lib/doctors/server";
+import { addReviewDoctor, reassignReview, setReviewDoctorActive } from "@/lib/doctors/reviews";
 
 const str = (f: FormData, k: string, max = 500) => String(f.get(k) ?? "").trim().slice(0, max);
 const uuid = (f: FormData, k: string) => {
@@ -495,4 +496,23 @@ export async function saveMedSettingsAction(f: FormData) {
   try { await saveMedSettings({ off, notes, rules: String(f.get("rules") ?? "").slice(0, 6000) }); } catch (e) { err = (e as Error).message; }
   revalidatePath("/admin/medicines");
   redirect(`/admin/medicines?${err ? `err=${encodeURIComponent(err)}` : "saved=1"}`);
+}
+
+/* ---------------- Doctor reviews (SQL 43) ---------------- */
+export async function addReviewDoctorAction(f: FormData) {
+  await requireAdmin();
+  let err = "";
+  try { await addReviewDoctor({ name: str(f, "name", 80), email: str(f, "email", 120), mdcn: str(f, "mdcn", 40) }); } catch (e) { err = (e as Error).message; }
+  revalidatePath("/admin/reviews");
+  redirect(`/admin/reviews${err ? `?err=${encodeURIComponent(err)}` : "?added=1"}`);
+}
+export async function reviewDoctorActiveAction(f: FormData) {
+  await requireAdmin();
+  await setReviewDoctorActive(uuid(f, "id"), str(f, "active", 5) === "yes");
+  revalidatePath("/admin/reviews");
+}
+export async function reassignReviewAction(f: FormData) {
+  await requireAdmin();
+  await reassignReview(uuid(f, "id"));
+  revalidatePath("/admin/reviews");
 }

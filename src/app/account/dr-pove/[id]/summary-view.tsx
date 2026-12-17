@@ -6,6 +6,7 @@ import { RetrySummary } from "./retry-summary";
 import { guessDob, planItems, SEE_DOCTOR, type NewPerson } from "@/lib/pove-call/util";
 import { RELATION_LABEL, RELATIONS } from "@/lib/family/members";
 import { savePersonAction } from "./actions";
+import type { PatientReview } from "@/lib/doctors/reviews";
 
 /** What the "people from this call" card needs: the patient's families and who's already saved, or "guest" before they have an account. */
 export type PeopleCtx = { families: { id: string; name: string }[]; memberNames: string[]; error?: { index: number; message: string } } | "guest";
@@ -123,11 +124,43 @@ function MedPlanCard({ mp, guest }: { mp: NonNullable<ReturnType<typeof callSumm
   );
 }
 
+/** A doctor on Poveon's panel checked this call: who, whether they agree, their note and any prescription. */
+function DoctorReview({ r }: { r: PatientReview }) {
+  if (r.status === "pending") {
+    return (
+      <section className="flex items-start gap-3 rounded-[var(--radius-lg)] border border-dashed border-line-strong bg-surface p-4">
+        <Icon name="stethoscope" size={20} strokeWidth={2} className="mt-0.5 shrink-0 text-[#136F58]" />
+        <p className="text-[15px]"><b className="font-semibold">A licensed doctor will review this call.</b><span className="block text-[14px] text-muted">You&apos;ll get an email when they have. They may add a note or a prescription.</span></p>
+      </section>
+    );
+  }
+  const day = r.reviewed_at ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Lagos" }).format(new Date(r.reviewed_at)) : "";
+  return (
+    <section className="overflow-hidden rounded-[var(--radius-lg)] border border-[#136F58]/30 bg-surface">
+      <div className="flex items-center gap-3 bg-[#136F58] px-4 py-3 text-white">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15"><Icon name="stethoscope" size={20} strokeWidth={2} /></span>
+        <span className="min-w-0"><b className="block text-[16px]">Reviewed by {r.doctor}</b><span className="block text-[13px] text-white/80">{r.mdcn ? `${r.mdcn} · ` : ""}{day}{r.edited ? " · updated" : ""}</span></span>
+      </div>
+      <div className="flex flex-col gap-3 p-4">
+        <p className={`flex items-center gap-2 text-[15px] font-semibold ${r.agree ? "text-good-text" : "text-[#8a3a1f]"}`}><Icon name={r.agree ? "check" : "edit"} size={17} strokeWidth={2.4} />{r.agree ? "Agrees with Dr. Pove's plan" : "Changed part of the plan: please read the note"}</p>
+        {r.notes && <p className="rounded-[var(--radius-md)] bg-surface-2 px-3.5 py-3 text-[15px] leading-6 whitespace-pre-line">{r.notes}</p>}
+        {r.rx.length > 0 && (
+          <div className="rounded-[var(--radius-md)] border border-line p-3.5">
+            <h3 className="flex items-center gap-2 text-[15px] font-bold"><Icon name="pill" size={17} strokeWidth={2} className="text-[#136F58]" /> Prescription</h3>
+            <ol className="mt-2 flex flex-col gap-2">{r.rx.map((l, i) => <li key={i} className="text-[15px] leading-snug"><b className="font-semibold">{l.drug}{l.strength ? ` ${l.strength}` : ""}</b><span className="block text-[14px] text-muted">{l.plain.slice(l.plain.indexOf(":") + 1).trim() || l.raw}</span></li>)}</ol>
+            <p className="mt-3 text-[13px] text-muted">Show this to a pharmacist. Take it exactly as written and finish the course unless your doctor says otherwise.</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /**
  * The written summary after a call: the plan, what was said and what to do. `base` is where the call
  * pages live (/talk for a guest); `save` is shown under the headline (a guest's "keep your care" card).
  */
-export function CallSummary({ call, base = "/account/dr-pove", save, people, summaryFailed = false }: { call: Call; base?: string; save?: ReactNode; people?: PeopleCtx; summaryFailed?: boolean }) {
+export function CallSummary({ call, base = "/account/dr-pove", save, people, summaryFailed = false, review }: { call: Call; base?: string; save?: ReactNode; people?: PeopleCtx; summaryFailed?: boolean; review?: PatientReview | null }) {
     const s = callSummary(call);
     const sd = call.see_doctor ? SEE_DOCTOR[call.see_doctor] : null;
     return (
@@ -136,6 +169,7 @@ export function CallSummary({ call, base = "/account/dr-pove", save, people, sum
         <h1 className="text-[28px] leading-tight font-bold">{s?.headline || "Your call with Dr. Pove"}</h1>
         {sd && <p className={`mt-3 rounded-[var(--radius-md)] px-4 py-3 text-[16px] font-bold ${tone[sd.tone]}`}>{sd.label}{s?.see_doctor_reason ? <span className="mt-1 block text-[14.5px] font-medium">{s.see_doctor_reason}</span> : null}</p>}
         {save}
+        {review && <div className="mt-4"><DoctorReview r={review} /></div>}
         {call.see_doctor !== "emergency" && (call.see_doctor === "soon" || call.see_doctor === "routine" || (s?.tests?.length ?? 0) > 0) && <TeamHelp urgent={call.see_doctor === "soon"} tests={(s?.tests?.length ?? 0) > 0} />}
         {!s ? (summaryMissing(call) ? <RetrySummary id={call.id} base={base} failed={summaryFailed} /> : <p className="mt-4 rounded-[var(--radius-lg)] bg-surface p-5 text-[15px] text-muted">Dr. Pove didn&apos;t hear anything from you on this call, so there&apos;s nothing to summarise. If your microphone wasn&apos;t working, call again: you can also tap the pencil to type.</p>) : (
           <div className="mt-4 flex flex-col gap-3">

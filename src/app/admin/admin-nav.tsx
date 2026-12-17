@@ -16,7 +16,7 @@ export const ADMIN_MAIN: AdminLink[] = [
  */
 export const ADMIN_GROUPS: AdminGroup[] = [
   { title: "", items: [L("/admin", "Overview", "home"), L("/admin/revenue", "Revenue", "chart"), L("/admin/visitors", "Visitors and drop-off", "eye")] },
-  { title: "People", items: [L("/admin/users", "Users", "user"), L("/admin/requests", "Requests", "clipboard"), L("/admin/bio-age", "Biological age", "dna"), L("/admin/dr-pove", "Dr. Pove calls", "phone"), L("/admin/medicines", "Dr. Pove medicines", "pill")] },
+  { title: "People", items: [L("/admin/users", "Users", "user"), L("/admin/requests", "Requests", "clipboard"), L("/admin/bio-age", "Biological age", "dna"), L("/admin/dr-pove", "Dr. Pove calls", "phone"), L("/admin/medicines", "Dr. Pove medicines", "pill"), L("/admin/reviews", "Doctor reviews", "stethoscope")] },
   { title: "Content", items: [L("/admin/cards", "Daily cards", "box"), L("/admin/challenges", "Health challenges", "target"), L("/admin/contacts", "Emergency contacts", "alert")] },
   ...(consultsOn || features.doctors || !features.free
     ? [{ title: "Money and doctors", items: [

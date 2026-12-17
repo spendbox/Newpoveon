@@ -1,4 +1,5 @@
 import { sendEmail } from "@/lib/email";
+import { sweepReviews } from "@/lib/doctors/reviews";
 import { addDays, lagosDay, weekdayOf } from "@/lib/plan/engine";
 import { expirePlans, loadPlan, nextWeekDay, nudgeEmail, renewalEmail, weeklyEmail, type PlanRow } from "@/lib/plan/server";
 import { supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
@@ -31,6 +32,8 @@ export async function GET(req: Request) {
   const today = lagosDay();
   const wd = weekdayOf(today);
   await expirePlans(today);
+  // Doctor reviews nobody opened in time move to the next doctor.
+  await sweepReviews().catch(() => 0);
   const sb = supabaseAdmin();
   // Family checks started without paying: forget the answers after 7 days.
   await sb.from("plan_purchases").update({ pending: null }).eq("kind", "family").eq("status", "pending").not("pending", "is", null)
