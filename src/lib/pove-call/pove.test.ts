@@ -38,7 +38,7 @@ describe("dr pove helpers", () => {
 import clips from "../voice/dr-pove-voice.json";
 import { POVE_GREETING } from "./util";
 describe("dr pove greeting recording", () => {
-  it("matches the words Dr. Pove says (re-record public/voice/dr-pove/greeting.mp3 if this fails)", () => {
+  it("matches the words Pove says (re-record public/voice/dr-pove/greeting.mp3 if this fails)", () => {
     expect(clips.greeting).toBe(POVE_GREETING);
   });
 });
@@ -51,7 +51,7 @@ describe("fast replies", () => {
   it("speaks whole sentences as soon as they arrive", () => {
     expect(takeSentences("I see. How long has")).toEqual({ out: ["I see."], rest: "How long has" });
     expect(takeSentences("How long has it hurt?")).toEqual({ out: [], rest: "How long has it hurt?" });
-    expect(takeSentences("Hello, I'm Dr. Pove. What is wrong")).toEqual({ out: ["Hello, I'm Dr. Pove."], rest: "What is wrong" });
+    expect(takeSentences("Hello, I'm Pove. What is wrong")).toEqual({ out: ["Hello, I'm Pove."], rest: "What is wrong" });
     expect(takeSentences("How long has it hurt?", true)).toEqual({ out: ["How long has it hurt?"], rest: "" });
     expect(takeSentences("Okay. Thank you for that. Next")).toEqual({ out: ["Okay. Thank you for that."], rest: "Next" });
   });
@@ -66,14 +66,14 @@ describe("fast replies", () => {
   });
 });
 
-describe("what Dr. Pove knows", () => {
+describe("what Pove knows", () => {
   it("reads health check results as plain lines", () => {
     const lines = resultsLines({ version: 1, age: 45, sex: "male", heart: null, heartNote: null, reminders: [], selfHarmFlag: false,
       cards: [{ id: "bp", topic: "Blood pressure", status: "act", value: "152/96", summary: "High.", basis: "", next: {} as never, sensitive: false }] } as never);
     expect(lines[0]).toBe("Age 45, male.");
     expect(lines[1]).toContain("Blood pressure: 152/96, needs action");
   });
-  it("passes on their own answers so Dr. Pove can confirm instead of asking again", () => {
+  it("passes on their own answers so Pove can confirm instead of asking again", () => {
     const lines = answersLines({ dob: "1980-05-01", sex: "male", sleep_hours: "lt6", snore: "yes", tired: "yes", phq2: "1" });
     const sleep = lines.find((l) => l.startsWith("Sleep:"))!;
     expect(sleep).toContain('How many hours do you usually sleep at night? "Under 6"');
@@ -82,7 +82,7 @@ describe("what Dr. Pove knows", () => {
   });
 });
 
-describe("Dr. Pove plan", () => {
+describe("Pove plan", () => {
   const base = { headline: "Headache", told_me: ["x"], may_be: [], can_do: ["Rest", "Drink water"], warning_signs: [], see_doctor: "routine" as const, see_doctor_reason: "", questions_for_doctor: [] };
   const ended = "2026-12-14T10:00:00Z";
   it("uses the call's plan and splits today from this week", () => {

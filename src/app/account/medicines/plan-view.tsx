@@ -12,11 +12,11 @@ export function PlanView({ plan, person, created, callId }: { plan: MedPlan; per
       <Link href="/account/medicines" className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> Medicines</Link>
       <p className="text-[13px] font-bold tracking-wide text-[#136F58] uppercase">Medicine plan{person ? ` · for ${person}` : ""}</p>
       <h1 className="mt-1 text-[28px] leading-tight font-bold">{plan.items.length ? plan.items.map((i) => i.name.split(" (")[0]).join(", ") : "No medicines this time"}</h1>
-      <p className="mt-1.5 text-[14px] text-muted">Sent by Dr. Pove {sentAt(created)}{callId ? <> · <Link href={`/account/dr-pove/${callId}`} className="font-semibold text-ink underline">see the call</Link></> : null}</p>
+      <p className="mt-1.5 text-[14px] text-muted">Sent by Pove {sentAt(created)}{callId ? <> · <Link href={`/account/dr-pove/${callId}`} className="font-semibold text-ink underline">see the call</Link></> : null}</p>
 
       <div className="mt-4 flex gap-3 rounded-[var(--radius-lg)] border border-[#F2D58A] bg-sun-soft p-4 text-[15px] text-[#5a3d00]">
         <Icon name="shield" size={20} strokeWidth={2.2} className="mt-0.5 shrink-0" />
-        <span><b>Show this to a pharmacist before you buy.</b> Dr. Pove is an AI, not a pharmacist or doctor. These are over-the-counter medicines only, checked against the details below.</span>
+        <span><b>Show this to a pharmacist before you buy.</b> Pove is an AI, not a pharmacist or doctor. These are over-the-counter medicines only, checked against the details below.</span>
       </div>
 
       <div className="mt-4 flex flex-col gap-3">

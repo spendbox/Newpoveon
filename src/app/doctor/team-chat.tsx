@@ -8,10 +8,10 @@ import { withMemberId } from "@/lib/bioage/member";
 const OPENERS: Record<string, string> = {
   support: "Hello, I'd like to talk to someone about how I've been feeling.",
   "results-review": "Hello, I have a question about my health check results.",
-  "see-doctor": "Hello, Dr. Pove said I should see a doctor soon. Can you help me see one?",
-  physician: "Hello, I'd like to speak with a licensed physician about my call with Dr. Pove.",
-  tests: "Hello, Dr. Pove suggested some tests. Can you collect my sample?",
-  pharmacist: "Hello, Dr. Pove sent me a medicine plan. Can a pharmacist check it with me?",
+  "see-doctor": "Hello, Pove said I should see a doctor soon. Can you help me see one?",
+  physician: "Hello, I'd like to speak with a licensed physician about my call with Pove.",
+  tests: "Hello, Pove suggested some tests. Can you collect my sample?",
+  pharmacist: "Hello, Pove sent me a medicine plan. Can a pharmacist check it with me?",
 };
 
 /**

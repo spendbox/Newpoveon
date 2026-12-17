@@ -6,10 +6,10 @@ import { MinutesSlider } from "@/components/minutes-slider";
 import { ProgressButton } from "@/components/motion";
 
 /**
- * Pick minutes and pay to talk to Dr. Pove, with no account. Someone not logged in gives an email for
+ * Pick minutes and pay to talk to Pove, with no account. Someone not logged in gives an email for
  * the Paystack receipt (remembered on this device, so creating an account later is one tap).
  */
-export function MinutesPicker({ price, signedIn, dark = false, id, cta = "Pay and talk to Dr. Pove" }: { price: number; signedIn: boolean; dark?: boolean; id?: string; cta?: string }) {
+export function MinutesPicker({ price, signedIn, dark = false, id, cta = "Pay and talk to Pove" }: { price: number; signedIn: boolean; dark?: boolean; id?: string; cta?: string }) {
   const [m, setM] = useState(10);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);

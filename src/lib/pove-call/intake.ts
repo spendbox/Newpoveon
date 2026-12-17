@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 
 const db = () => supabaseAdmin();
 
-/** Who the patient is (name, sex, age), as they told Dr. Pove on a call. */
+/** Who the patient is (name, sex, age), as they told Pove on a call. */
 
 export interface Intake { full_name: string | null; sex: "male" | "female" | null; age: number | null }
 export const NO_INTAKE: Intake = { full_name: null, sex: null, age: null };
@@ -33,7 +33,7 @@ export function cleanIntake(d: { full_name?: unknown; sex?: unknown; age?: unkno
 }
 
 /**
- * Save who the patient is, from what they said in a call. Only fills in what they told Dr. Pove, and
+ * Save who the patient is, from what they said in a call. Only fills in what they told Pove, and
  * never wipes what's known. A logged-in person with no name on their account gets it there too.
  */
 export async function saveIntake(userId: string, raw: Parameters<typeof cleanIntake>[0]) {

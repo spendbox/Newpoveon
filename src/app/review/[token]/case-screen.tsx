@@ -54,7 +54,7 @@ export function CaseScreen({ view, token, sp }: { view: CaseView; token: string;
         {reviewed ? <span className="rounded-full bg-good-bg px-3 py-1 text-[13px] font-bold text-good-text">Reviewed {r.reviewed_at ? when.format(new Date(r.reviewed_at)) : ""}</span>
           : due && <span className="rounded-full bg-surface-2 px-3 py-1 text-[13px] font-semibold text-muted">Please finish by {when.format(due)}</span>}
       </div>
-      <h1 className="mt-3 text-[26px] leading-tight font-bold md:text-[30px]">{s.headline || "Dr. Pove call"}</h1>
+      <h1 className="mt-3 text-[26px] leading-tight font-bold md:text-[30px]">{s.headline || "Pove call"}</h1>
       <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[15px] text-muted">
         <span className="font-semibold text-ink">{view.age} · {view.sex}</span>
         {view.forFamily && <span>Call made for {view.forFamily}</span>}
@@ -64,10 +64,10 @@ export function CaseScreen({ view, token, sp }: { view: CaseView; token: string;
       <a href="#your-review" className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#136F58] px-6 text-[15.5px] font-bold text-white lg:hidden">{reviewed ? "See or change your review" : "Write your review"} <Icon name="arrowRight" size={17} strokeWidth={2.2} className="rotate-90" /></a>
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
         <div className="flex flex-col gap-3">
-          {sd && <p className={`rounded-[18px] px-4 py-3 text-[15px] font-bold ${tone[sd.tone]}`}>Dr. Pove advised: {sd.label}{s.see_doctor_reason ? <span className="mt-1 block text-[14px] font-medium">{s.see_doctor_reason}</span> : null}</p>}
+          {sd && <p className={`rounded-[18px] px-4 py-3 text-[15px] font-bold ${tone[sd.tone]}`}>Pove advised: {sd.label}{s.see_doctor_reason ? <span className="mt-1 block text-[14px] font-medium">{s.see_doctor_reason}</span> : null}</p>}
           <Block title="What the patient said" icon="chat"><Items items={s.told_me} /></Block>
-          {s.may_be.length > 0 && <Block title="What Dr. Pove thought it may fit" icon="stethoscope"><Items items={s.may_be} /></Block>}
-          {s.can_do.length > 0 && <Block title="Dr. Pove's advice" icon="clipboard"><Items items={s.can_do} /></Block>}
+          {s.may_be.length > 0 && <Block title="What Pove thought it may fit" icon="stethoscope"><Items items={s.may_be} /></Block>}
+          {s.can_do.length > 0 && <Block title="Pove's advice" icon="clipboard"><Items items={s.can_do} /></Block>}
           {(s.plan?.length ?? 0) > 0 && <Block title="Their checklist" icon="check"><Items items={s.plan!.map((p) => `${p.task} (${p.when === "daily" ? "every day" : p.when === "today" ? "today" : "this week"})`)} /></Block>}
           {s.med_plan && (
             <Block title="Over-the-counter medicine plan sent" icon="pill">
@@ -84,7 +84,7 @@ export function CaseScreen({ view, token, sp }: { view: CaseView; token: string;
               <dt className="text-muted">Medicines they take</dt><dd className="font-medium">{view.health.medicines}</dd>
               {view.health.pregnant && <><dt className="text-muted">Pregnant</dt><dd className="font-medium capitalize">{view.health.pregnant}</dd></>}
             </dl>
-            {(s.med_review?.length ?? 0) > 0 && <div className="mt-3 border-t border-line pt-3"><p className="mb-1 text-[13px] font-semibold text-muted">Dr. Pove&apos;s notes on their medicines</p><Items items={s.med_review!} /></div>}
+            {(s.med_review?.length ?? 0) > 0 && <div className="mt-3 border-t border-line pt-3"><p className="mb-1 text-[13px] font-semibold text-muted">Pove&apos;s notes on their medicines</p><Items items={s.med_review!} /></div>}
           </Block>
           {view.earlier.length > 0 && (
             <Block title="Earlier calls" icon="clock">
@@ -96,7 +96,7 @@ export function CaseScreen({ view, token, sp }: { view: CaseView; token: string;
             <ol className="mt-3 flex flex-col gap-2">
               {call.transcript.map((t, i) => (
                 <li key={i} className={`max-w-[88%] rounded-2xl px-3.5 py-2 text-[14.5px] leading-snug ${t.role === "user" ? "self-end bg-[#136F58]/10" : "self-start bg-surface-2"}`}>
-                  <span className="block text-[11.5px] font-bold text-muted">{t.role === "user" ? "Patient" : "Dr. Pove"}</span>{t.text}
+                  <span className="block text-[11.5px] font-bold text-muted">{t.role === "user" ? "Patient" : "Pove"}</span>{t.text}
                 </li>
               ))}
             </ol>
@@ -106,10 +106,10 @@ export function CaseScreen({ view, token, sp }: { view: CaseView; token: string;
         <aside id="your-review" className="scroll-mt-4 lg:sticky lg:top-6">
           <div className="rounded-[26px] border border-line bg-surface p-4 shadow-[0_12px_40px_-24px_rgb(16_34_29/.35)] md:p-5">
             <h2 className="text-[18px] font-bold">Your review</h2>
-            <p className="mb-4 text-[14px] text-muted">{reviewed ? "Sent. You can still make changes until the link expires." : "Check Dr. Pove's advice, then confirm."}</p>
+            <p className="mb-4 text-[14px] text-muted">{reviewed ? "Sent. You can still make changes until the link expires." : "Check Pove's advice, then confirm."}</p>
             <ReviewForm token={token} reviewed={reviewed} doctor={drName(doctor.name)} initial={{ agree: r.agree, notes: r.notes, prescription: r.prescription }} />
           </div>
-          <p className="mt-3 px-2 text-[12.5px] text-subtle">This case is for you only. Dr. Pove is an AI; you are the licensed doctor. If it looks like an emergency, start your note with URGENT: the patient and the Poveon team both see it.</p>
+          <p className="mt-3 px-2 text-[12.5px] text-subtle">This case is for you only. Pove is an AI; you are the licensed doctor. If it looks like an emergency, start your note with URGENT: the patient and the Poveon team both see it.</p>
         </aside>
       </div>
     </Shell>

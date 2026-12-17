@@ -15,7 +15,7 @@ function status(c: AdminCase): { label: string; tone: "neutral" | "good" | "warn
   return { label: "No doctor yet", tone: "bad" };
 }
 
-/** Doctors who review Dr. Pove's calls (no login: they get a private link by email), and every case. */
+/** Doctors who review Pove's calls (no login: they get a private link by email), and every case. */
 export default async function ReviewsAdmin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   await sweepReviews().catch(() => 0); // move any case nobody opened in time
@@ -25,7 +25,7 @@ export default async function ReviewsAdmin({ searchParams }: { searchParams: Pro
   const open = cases.filter((c) => c.status !== "reviewed").length;
   return (
     <>
-      <H1 sub="Every finished Dr. Pove call goes to the next doctor in turn. They get a private link by email (no login, no patient name). A case not opened within 3 hours (1 hour if urgent) moves to the next doctor.">Doctor reviews</H1>
+      <H1 sub="Every finished Pove call goes to the next doctor in turn. They get a private link by email (no login, no patient name). A case not opened within 3 hours (1 hour if urgent) moves to the next doctor.">Doctor reviews</H1>
       {typeof sp.err === "string" && <p role="alert" className="mb-3 rounded-lg bg-act-bg px-3 py-2 text-sm font-semibold text-act-text">{sp.err}</p>}
       {sp.added === "1" && <p className="mb-3 rounded-lg bg-good-bg px-3 py-2 text-sm font-semibold text-good-text">Doctor added. We emailed them to say what to expect.</p>}
 
@@ -78,7 +78,7 @@ export default async function ReviewsAdmin({ searchParams }: { searchParams: Pro
                   {c.rx.length > 0 && <Badge tone="good">Prescription · {c.rx.length}</Badge>}
                   <span className="ml-auto text-sm text-muted">{when.format(new Date(c.created_at))}</span>
                 </div>
-                <p className="text-[15px] font-semibold">{c.headline || "Dr. Pove call"}</p>
+                <p className="text-[15px] font-semibold">{c.headline || "Pove call"}</p>
                 <p className="text-sm text-muted">
                   {c.email ?? "Guest"} · {c.doctor ? drName(c.doctor) : "no doctor"}{c.minutes != null ? ` · reviewed in ${took(c.minutes)}` : ""}{c.tried.length > 1 ? ` · moved ${c.tried.length - 1}×` : ""}
                 </p>
@@ -91,7 +91,7 @@ export default async function ReviewsAdmin({ searchParams }: { searchParams: Pro
               </li>
             );
           })}
-          {!list.length && <li className="py-3 text-sm text-muted">{cases.length ? "Nothing here." : "No cases yet. Each finished Dr. Pove call shows up here (run SQL 43 first)."}</li>}
+          {!list.length && <li className="py-3 text-sm text-muted">{cases.length ? "Nothing here." : "No cases yet. Each finished Pove call shows up here (run SQL 43 first)."}</li>}
         </ul>
       </Card>
     </>

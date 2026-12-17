@@ -12,7 +12,7 @@ const ageRange = (from: number, to?: number) => {
 };
 
 /**
- * Dr. Pove's medicines: the over-the-counter list he may suggest, the safety rules each one carries,
+ * Pove's medicines: the over-the-counter list he may suggest, the safety rules each one carries,
  * and the plans he sent (with what the checks left out), so a pharmacist can keep improving it.
  */
 export default async function MedicinesAdmin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -21,21 +21,21 @@ export default async function MedicinesAdmin({ searchParams }: { searchParams: P
   for (const p of plans) for (const l of p.plan.left_out ?? []) blocked.set(l.name, (blocked.get(l.name) ?? 0) + 1);
   return (
     <>
-      <H1 sub="The over-the-counter medicines Dr. Pove may suggest, and the plans he sent. Every plan is checked by the app's safety rules before a patient sees it.">Dr. Pove medicines</H1>
+      <H1 sub="The over-the-counter medicines Pove may suggest, and the plans he sent. Every plan is checked by the app's safety rules before a patient sees it.">Pove medicines</H1>
       {typeof sp.err === "string" && <p role="alert" className="mb-3 rounded-lg bg-act-bg px-3 py-2 text-sm font-semibold text-act-text">{sp.err}</p>}
-      {sp.saved === "1" && <p className="mb-3 rounded-lg bg-good-bg px-3 py-2 text-sm font-semibold text-good-text">Saved. Dr. Pove uses this from his next call.</p>}
+      {sp.saved === "1" && <p className="mb-3 rounded-lg bg-good-bg px-3 py-2 text-sm font-semibold text-good-text">Saved. Pove uses this from his next call.</p>}
       <p className="mb-4 rounded-lg bg-check-bg px-3 py-2 text-sm text-check-text"><b>Before patients use this:</b> have a licensed Nigerian pharmacist check every medicine, dose and rule below, and a lawyer check that suggesting over-the-counter medicines this way is allowed (PCN and NAFDAC rules).</p>
 
       <form action={saveMedSettingsAction} className="flex flex-col gap-5">
         <Card>
-          <h2 className="mb-1 text-base font-semibold">Extra rules for Dr. Pove</h2>
-          <p className="mb-3 text-sm text-muted">Plain sentences from your pharmacist or doctors. Dr. Pove follows these over the list below, from his next call. For example: &quot;Always suggest the syrup for children under 12.&quot; The app&apos;s own safety checks still run after.</p>
+          <h2 className="mb-1 text-base font-semibold">Extra rules for Pove</h2>
+          <p className="mb-3 text-sm text-muted">Plain sentences from your pharmacist or doctors. Pove follows these over the list below, from his next call. For example: &quot;Always suggest the syrup for children under 12.&quot; The app&apos;s own safety checks still run after.</p>
           <textarea name="rules" rows={5} maxLength={6000} defaultValue={settings.rules} placeholder="For example: Don't suggest loperamide to anyone who has been to a farm or eaten street food in the last 3 days." className={`${aInput} !w-full`} />
         </Card>
 
         <Card>
           <h2 className="mb-1 text-base font-semibold">The medicine list ({FORMULARY.length})</h2>
-          <p className="mb-3 text-sm text-muted">Untick a medicine to stop Dr. Pove suggesting it. A note is shown to patients on the plan, and Dr. Pove reads it. Doses and rules are written in the app; ask the developer to change those.</p>
+          <p className="mb-3 text-sm text-muted">Untick a medicine to stop Pove suggesting it. A note is shown to patients on the plan, and Pove reads it. Doses and rules are written in the app; ask the developer to change those.</p>
           <ul className="divide-y divide-line">
             {FORMULARY.map((m) => (
               <li key={m.slug} className="py-4">
@@ -66,7 +66,7 @@ export default async function MedicinesAdmin({ searchParams }: { searchParams: P
       </form>
 
       <Card className="mt-5">
-        <h2 className="mb-1 text-base font-semibold">Plans Dr. Pove sent ({plans.length})</h2>
+        <h2 className="mb-1 text-base font-semibold">Plans Pove sent ({plans.length})</h2>
         <p className="mb-3 text-sm text-muted">Read these to see if he picks well. &quot;Left out&quot; means the safety checks stopped a medicine he suggested: often a sign to add a rule above.</p>
         {blocked.size > 0 && <p className="mb-3 text-sm"><b>Most often left out:</b> {[...blocked].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, c]) => `${n} (${c})`).join(", ")}</p>}
         {plans.length ? (

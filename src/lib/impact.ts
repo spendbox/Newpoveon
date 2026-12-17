@@ -2,7 +2,7 @@ import "server-only";
 import { supabaseAdmin, supabaseConfigured } from "@/lib/supabase/server";
 
 /**
- * What Dr. Pove has actually done, counted from the database: minutes of calls, checklists sent
+ * What Pove has actually done, counted from the database: minutes of calls, checklists sent
  * (one per call with a written plan), tests he recommended and medicine plans he sent. Used on the
  * landing page (rounded down, so it never overstates) and in Admin. Nothing here is typed in by hand.
  */

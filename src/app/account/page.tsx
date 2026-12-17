@@ -51,7 +51,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     loadPlanSettings().catch(() => null), listMembers(user.id).catch(() => []),
   ]);
   // What tools know about each person, for the family member view.
-  // A Dr. Pove call left open (the screen went off) is finished in the background, so its plan gets written.
+  // A Pove call left open (the screen went off) is finished in the background, so its plan gets written.
   after(() => closeStaleCalls(user.id).then(() => undefined, () => undefined));
   const toolPeople = await loadPeople(user.id).catch(() => []);
   const toolPerson = (id: string) => toolPeople.find((x) => x.id === id);
@@ -121,7 +121,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   const now = new Date(`${today}T12:00:00Z`).getTime();
   const latestResults = latest?.results as Results | undefined;
 
-  // Home: talk to Dr. Pove, your health at a glance, your everyday cards, and one checklist for the
+  // Home: talk to Pove, your health at a glance, your everyday cards, and one checklist for the
   // week. On a phone it's one column; on a wide screen the checklist sits on the right.
   return (
     <>

@@ -1,8 +1,8 @@
 /**
- * The medicines Dr. Pove may suggest: a short list of common over-the-counter (non-prescription)
+ * The medicines Pove may suggest: a short list of common over-the-counter (non-prescription)
  * medicines sold in Nigerian pharmacies. Pure data, shared by the browser and the server.
  *
- * Dr. Pove only ever picks from this list. The dose, how long to use it and who must not take it come
+ * Pove only ever picks from this list. The dose, how long to use it and who must not take it come
  * from here, never from the AI, and the safety checks in safety.ts run before anything is shown.
  * Doses follow standard references (BNF and BNF for Children, WHO guidance for diarrhoea). The admin
  * can switch any medicine off and add a pharmacist's note (Admin → Medicines). A licensed pharmacist
@@ -92,7 +92,7 @@ export interface Med {
   warnWith?: Partial<Record<MedClass, string>>;
   /** Words that, in someone's allergy list, mean they must not take it. */
   allergyWords: string[];
-  /** Don't use it if any of these are true (Dr. Pove checks them on the call; shown on the plan). */
+  /** Don't use it if any of these are true (Pove checks them on the call; shown on the plan). */
   notIf: string[];
   sideEffects: string[];
   /** When to stop and see a doctor. */
@@ -321,7 +321,7 @@ export const FORMULARY: Med[] = [
 export const MED_BY_SLUG = new Map(FORMULARY.map((m) => [m.slug, m]));
 export const MED_SLUGS = FORMULARY.map((m) => m.slug) as [string, ...string[]];
 
-/** The admin's changes to the list (Admin → Medicines): switched-off medicines, a pharmacist's note per medicine, extra rules for Dr. Pove. */
+/** The admin's changes to the list (Admin → Medicines): switched-off medicines, a pharmacist's note per medicine, extra rules for Pove. */
 export interface MedSettings { off: string[]; notes: Record<string, string>; rules: string }
 export const NO_MED_SETTINGS: MedSettings = { off: [], notes: {}, rules: "" };
 
@@ -334,7 +334,7 @@ export function cleanMedSettings(x: unknown): MedSettings {
   return { off, notes, rules: typeof r.rules === "string" ? r.rules.trim().slice(0, 6000) : "" };
 }
 
-/** The list as Dr. Pove reads it on a call: what each is for, who it's for, who must not take it. Doses are in the written plan. */
+/** The list as Pove reads it on a call: what each is for, who it's for, who must not take it. Doses are in the written plan. */
 export function formularyText(s: MedSettings = NO_MED_SETTINGS): string {
   const ages = (m: Med) => {
     const from = Math.min(...m.doses.map((d) => d.from)), to = Math.max(...m.doses.map((d) => d.to ?? Infinity));

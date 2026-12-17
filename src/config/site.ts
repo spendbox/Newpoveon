@@ -49,7 +49,7 @@ export const site = {
  */
 export const features = {
   /**
-   * Everything is free: health checks, the plan (daily cards, check-ins, tools) and My family. Dr. Pove calls stay paid.
+   * Everything is free: health checks, the plan (daily cards, check-ins, tools) and My family. Pove calls stay paid.
    * Prices are hidden and nobody is sent to Paystack. To charge again, set NEXT_PUBLIC_FEATURE_PAID to
    * "true"; the prices then come back from the database as they were.
    */

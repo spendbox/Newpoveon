@@ -24,7 +24,7 @@ function Row({ p }: { p: PlanRow }) {
   );
 }
 
-/** Medicine plans from Dr. Pove on Home: recent ones open, older ones folded away. Tap one to open it. */
+/** Medicine plans from Pove on Home: recent ones open, older ones folded away. Tap one to open it. */
 export function MedPlansCard({ plans, now }: { plans: PlanRow[]; now: number }) {
   if (!plans.length) return null;
   const cutoff = now - RECENT_DAYS * 86_400_000;

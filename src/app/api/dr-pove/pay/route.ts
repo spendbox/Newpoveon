@@ -8,11 +8,11 @@ import { supabaseConfigured } from "@/lib/supabase/server";
 export const runtime = "nodejs";
 
 /**
- * "Pay and talk to Dr. Pove" from the home page: no account needed. Someone not logged in becomes a
+ * "Pay and talk to Pove" from the home page: no account needed. Someone not logged in becomes a
  * guest (their email is only for the Paystack receipt), then goes to Paystack. Returns the page to open.
  */
 export async function POST(req: Request) {
-  if (!supabaseConfigured()) return NextResponse.json({ error: "Dr. Pove isn't switched on yet." }, { status: 503 });
+  if (!supabaseConfigured()) return NextResponse.json({ error: "Pove isn't switched on yet." }, { status: 503 });
   if (tooMany(`pove-pay:${clientIp(req)}`, 12, 15 * 60_000)) return NextResponse.json({ error: "Too many tries. Please wait a few minutes." }, { status: 429 });
   const b = (await req.json().catch(() => null)) as { minutes?: unknown; email?: unknown } | null;
   const user = await guestOrUser();

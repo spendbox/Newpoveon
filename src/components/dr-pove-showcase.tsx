@@ -5,7 +5,7 @@ import { Pove } from "@/app/check/pove";
 import { Icon } from "@/components/icons";
 
 /**
- * The landing page's Dr. Pove section: a phone that plays a short pretend call on a loop while it is
+ * The landing page's Pove section: a phone that plays a short pretend call on a loop while it is
  * on screen (calling, a few lines back and forth, the health check result, the summary). People who
  * ask their phone for less motion see the finished call, still.
  */
@@ -95,7 +95,7 @@ function CallPhone({ t }: { t: number }) {
               <Pove size={96} doctor />
             </span>
           </div>
-          <p className="mt-3 font-display text-[21px] font-bold text-ink">Dr. Pove</p>
+          <p className="mt-3 font-display text-[21px] font-bold text-ink">Pove</p>
           <p className="mt-0.5 text-[13px] font-semibold text-[#16705C]">Calling…</p>
         </div>
 
@@ -106,7 +106,7 @@ function CallPhone({ t }: { t: number }) {
               <Pove size={34} doctor talking={talking} />
             </span>
             <span className="min-w-0 flex-1">
-              <b className="block font-display text-[15px] leading-tight">Dr. Pove</b>
+              <b className="block font-display text-[15px] leading-tight">Pove</b>
               <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[#16705C]">
                 {talking ? <Wave t={t} on /> : <span className="h-1.5 w-1.5 rounded-full bg-[#16705C]" />}
                 {talking ? "Speaking" : "Listening…"}
@@ -176,10 +176,10 @@ export function DrPoveShowcase() {
         <div>
           <p className="flex items-center gap-2 text-[12px] font-semibold tracking-[0.18em] text-[#FFB4A2] uppercase">
             <span className="relative flex h-2 w-2"><span className="absolute inset-0 animate-ping rounded-full bg-[#FFB4A2] opacity-70 motion-reduce:hidden" /><span className="relative h-2 w-2 rounded-full bg-[#FFB4A2]" /></span>
-            New · Your AI doctor model
+            New · Your AI health assistant
           </p>
-          <h2 id="dr-pove" className="mt-4 text-[34px] leading-[1.04] font-bold tracking-[-0.02em] md:text-[52px]">Talk it through with Dr. Pove.</h2>
-          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-white/75">When something doesn&apos;t feel right, call Dr. Pove any time. A real voice conversation, not a form.</p>
+          <h2 id="dr-pove" className="mt-4 text-[34px] leading-[1.04] font-bold tracking-[-0.02em] md:text-[52px]">Talk it through with Pove.</h2>
+          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-white/75">When something doesn&apos;t feel right, call Pove any time. A real voice conversation, not a form.</p>
           <ul className="mt-7 grid gap-4">
             {POINTS.map((p) => (
               <li key={p.title} className="flex gap-3.5">
@@ -193,12 +193,12 @@ export function DrPoveShowcase() {
           </ul>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link href="/account/dr-pove" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-white px-6 text-[16px] font-semibold whitespace-nowrap text-ink transition hover:bg-white/90">
-              <Icon name="phone" size={19} strokeWidth={2} /> Talk to Dr. Pove
+              <Icon name="phone" size={19} strokeWidth={2} /> Talk to Pove
             </Link>
           </div>
           <p className="mt-5 flex max-w-md items-start gap-2 text-[13px] leading-snug text-white/55">
             <Icon name="shield" size={16} strokeWidth={2} className="mt-px shrink-0" />
-            An AI doctor model, not a human doctor. It can&apos;t examine you. In an emergency, call 112.
+            An AI health assistant, not a human doctor. It can&apos;t examine you. In an emergency, call 112.
           </p>
         </div>
         <div ref={ref} className="relative">

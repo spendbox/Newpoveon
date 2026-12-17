@@ -13,7 +13,7 @@ import { SEE_DOCTOR } from "@/lib/pove-call/util";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getUser } from "../data";
 
-export const metadata: Metadata = { title: "Talk to Dr. Pove", robots: { index: false } };
+export const metadata: Metadata = { title: "Talk to Pove", robots: { index: false } };
 const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 export default async function DrPovePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -44,7 +44,7 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
             <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(160deg,#eef3fb,#cfe3dc)] sm:h-20 sm:w-20"><Pove size={52} doctor /></span>
             <div className="min-w-0">
               <p className="text-[12px] font-bold tracking-[.08em] text-white/70 uppercase">Talk to</p>
-              <h1 id="dp" className="font-display text-[30px] leading-[1.05] font-extrabold">Dr. Pove</h1>
+              <h1 id="dp" className="font-display text-[30px] leading-[1.05] font-extrabold">Pove</h1>
               <p className="mt-0.5 text-[13.5px] text-white/75">Knows your health check. Remembers your calls.</p>
             </div>
           </div>
@@ -66,7 +66,7 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
             {ready
               ? <StartCall disabled={!on} />
               : <a href="#add" className="flex min-h-[56px] items-center justify-center gap-2.5 rounded-full bg-[#FFD166] px-6 text-[17px] font-bold text-ink"><Icon name="plus" size={20} strokeWidth={2.4} />Add minutes to start</a>}
-            {!on && <p className="text-[13px] text-white/75">Dr. Pove isn&apos;t switched on yet. Please check back soon.</p>}
+            {!on && <p className="text-[13px] text-white/75">Pove isn&apos;t switched on yet. Please check back soon.</p>}
           </div>
         </section>
 
@@ -90,7 +90,7 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[13px] text-muted">Deleting a call wipes everything tied to it: what was said, the summary, the checklist items and everyday cards it added, and what Dr. Pove learned from it. Changes you agreed to your health check answers stay; you can change those in the check.</p>
+          <p className="mt-2 text-[13px] text-muted">Deleting a call wipes everything tied to it: what was said, the summary, the checklist items and everyday cards it added, and what Pove learned from it. Changes you agreed to your health check answers stay; you can change those in the check.</p>
           {calls.some((c) => c.status === "ended") && <div className="mt-2"><DeleteCall id="all" label="all past calls" /></div>}
         </section>
       )}

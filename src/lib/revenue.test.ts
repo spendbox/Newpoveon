@@ -126,7 +126,7 @@ describe("CSV", () => {
   });
 });
 
-describe("Dr. Pove minutes", () => {
+describe("Pove minutes", () => {
   const r = { from: new Date("2026-11-20T00:00:00Z"), to: new Date("2026-11-27T00:00:00Z") };
   const call = (startedAt: string, o: Partial<{ endedAt: string | null; minutes: number; credit: boolean; chargedSeconds: number }> = {}) =>
     ({ startedAt, endedAt: null, minutes: 15, credit: true, chargedSeconds: 0, ...o });

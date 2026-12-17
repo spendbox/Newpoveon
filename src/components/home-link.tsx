@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 /**
  * Signed in: the Poveon login cookie is there (the server still checks it properly). A guest who paid
- * for Dr. Pove without an account has a session too, but isn't signed in.
+ * for Pove without an account has a session too, but isn't signed in.
  */
 export function looksSignedIn(): boolean {
   if (typeof document === "undefined") return false;

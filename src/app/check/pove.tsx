@@ -9,7 +9,7 @@ const BLUSH = "#FFA9A3";
  * Pove, Poveon's guide: a round green friend with a leaf sprout (growing healthier), shiny eyes that
  * blink, and rosy cheeks. "happy" shows smiling eyes and an open grin (when Pove replies); "wave"
  * adds a waving hand (on the hello screen). "doctor" gives Pove a doctor's head mirror on a band
- * (Dr. Pove); "talking" moves the mouth. Holds still for reduced motion.
+ * (Pove); "talking" moves the mouth. Holds still for reduced motion.
  */
 export function Pove({ size = 40, happy = false, wave = false, doctor = false, talking = false }: { size?: number; happy?: boolean; wave?: boolean; doctor?: boolean; talking?: boolean }) {
   const reduce = useReducedMotion();

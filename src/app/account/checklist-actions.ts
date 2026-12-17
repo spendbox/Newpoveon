@@ -3,7 +3,7 @@ import { currentUser } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { deleteTasks, editTasks, markTestDone, toggleTask } from "@/lib/pove-call/tasks";
 
-/** Tick or untick one of Dr. Pove's items (for one day, if it repeats daily). */
+/** Tick or untick one of Pove's items (for one day, if it repeats daily). */
 export async function toggleTaskAction(id: string, day: string, on: boolean): Promise<boolean> {
   const u = await currentUser();
   if (!u) return false;
@@ -17,7 +17,7 @@ export async function markTestAction(ref: string, title: string, on: boolean): P
   return markTestDone(u.id, String(ref), String(title), !!on);
 }
 
-/** Change the words of one of their items (or an everyday card from Dr. Pove). */
+/** Change the words of one of their items (or an everyday card from Pove). */
 export async function editTaskAction(ids: string[], title: string, note: string): Promise<boolean> {
   const u = await currentUser();
   if (!u) return false;
@@ -26,7 +26,7 @@ export async function editTaskAction(ids: string[], title: string, note: string)
   return ok;
 }
 
-/** Delete one of their items (or an everyday card from Dr. Pove). */
+/** Delete one of their items (or an everyday card from Pove). */
 export async function deleteTaskAction(ids: string[]): Promise<boolean> {
   const u = await currentUser();
   if (!u) return false;

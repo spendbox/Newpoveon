@@ -1,4 +1,4 @@
-"""Writes ad.html: the Dr Pove ad as one timeline of CSS animations, filmed frame by frame by film.js.
+"""Writes ad.html: the Pove ad as one timeline of CSS animations, filmed frame by frame by film.js.
 Everything is timed from the voice lines in vo.json (run voice.py first)."""
 import json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -6,14 +6,14 @@ LOGO = '<svg viewBox="0 0 400 400"><path fill="#8FD3BF" d="M160 136 L160 12 Q160
 CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>'
 WORDS = json.load(open(os.path.join(HERE, "vo.json")))
-_P = json.load(open(os.path.join(HERE, "pove.json")))  # Dr Pove as drawn in the app (doctor / happy / waving)
+_P = json.load(open(os.path.join(HERE, "pove.json")))  # Pove as drawn in the app (doctor / happy / waving)
 POVE = {k: re.sub(r' (width|height|class|aria-hidden)="[^"]*"', "", v) for k, v in _P.items()}
 
 # The voice lines in order, grouped by scene, with the pause before each line (seconds).
 SEQ = [
     [("h1", 0.5)],                                  # 1. 2 a.m.
     [("g1", 0.8), ("g2", 0.45), ("g3", 0.7)],       # 2. Google and Aunty
-    [("d1", 0.9)],                                  # 3. Dr Pove arrives
+    [("d1", 0.9)],                                  # 3. Pove arrives
     [("c1", 0.7), ("c2", 0.35), ("c3", 0.35), ("c4", 0.35)],  # 4. the call
     [("w1", 0.9)],                                  # 5. what he does
     [("p1", 0.8)],                                  # 6. the plan
@@ -96,12 +96,12 @@ spiral = f'''<div class="search" {anim(a("rise", s[2] + 0.4, 0.45, EASE_OUT), a(
 <h2 class="me" {anim(a("slam", fly, 0.45))}>Me?</h2>
 <h2 class="want" {anim(a("rise", word("g3", "I") - 0.05, 0.45, EASE_OUT))}>I just want somebody to ask me <em>the right questions.</em></h2>'''
 
-# 3. Dr Pove arrives
+# 3. Pove arrives
 spark = "".join(f'<i class="spark" style="left:{x}px;top:{y}px;animation:{a("sparkle", VO["d1"] + 0.05 + k * 0.06, 0.8, "ease-out")}"></i>' for k, (x, y) in enumerate([(250, 520), (820, 560), (180, 900), (880, 980), (300, 1180), (780, 1200)]))
 arrive = f'''<div class="glow" {anim(a("in", s[3] + 0.2, 0.8, "ease-out"))}></div>{spark}
 <div class="bigpove" {anim(a("popbig", VO["d1"] - 0.25, 0.7), loop("bob", VO["d1"] + 0.6, e[3], 1.2))}>{POVE["b"]}</div>
-<h1 class="dpT" {anim(a("slam", word("d1", "Dr") - 0.08, 0.45))}>Dr Pove</h1>
-<p class="dpS" {anim(a("rise", word("d1", "Dr") + 0.35, 0.45, EASE_OUT))}>Your AI doctor model</p>
+<h1 class="dpT" {anim(a("slam", word("d1", "Dr") - 0.08, 0.45))}>Pove</h1>
+<p class="dpS" {anim(a("rise", word("d1", "Dr") + 0.35, 0.45, EASE_OUT))}>Your AI health assistant</p>
 <div class="bub" {anim(a("pop", word("d1", "Tell") - 0.1, 0.45))}>Tell me what&rsquo;s going on.</div>'''
 
 # 4. The call
@@ -112,7 +112,7 @@ talk = "".join(f'<i class="ring" style="animation:{loop("ringout", VO[k], end_of
 wave_bars = "".join(f'<i style="animation-delay:{k * 0.07:.2f}s"></i>' for k in range(9))
 mics = "".join(f'<div class="mic" style="animation:{a("in", VO[k] - 0.1, 0.2, "linear")}, {a("out", end_of(k), 0.2, "linear", "forwards")}">{wave_bars}</div>' for k in ("c1", "c3"))
 secs = [(round(e[4] - s[4]))]
-call = f'''<div class="callTop" {anim(a("rise", s[4] + 0.2, 0.4, EASE_OUT))}><span class="live"></span>On a call with Dr Pove</div>
+call = f'''<div class="callTop" {anim(a("rise", s[4] + 0.2, 0.4, EASE_OUT))}><span class="live"></span>On a call with Pove</div>
 <div class="callAv" {anim(a("pop", s[4] + 0.3, 0.5))}>{talk}<div class="callFace">{POVE["b"]}</div></div>
 {bubble("c1", "you", "Headache since evening, and my stomach is not settling.", 640)}
 {bubble("c2", "pv", "Sorry about that. Any fever? And how much water have you had today?", 925)}
@@ -127,7 +127,7 @@ cards = [("asks", "Asks the right questions", "Like an experienced medic would."
          ("tells", "Tells you if you need a real doctor", "And how soon.", "#E2582F", "!")]
 cards_html = "".join(f'<div class="wcard" style="top:{430 + i * 330}px;animation:{a("slideIn", word("w1", w) - 0.1, 0.5, EASE_OUT)}"><span class="wi" style="background:{c}">{ic}</span><div><b>{t1}</b><p>{t2}</p></div></div>'
                      for i, (w, t1, t2, c, ic) in enumerate(cards))
-does = f'''<div class="minihead" {anim(a("rise", s[5] + 0.3, 0.45, EASE_OUT))}><span class="miniAv">{POVE["a"]}</span>What Dr Pove does</div>
+does = f'''<div class="minihead" {anim(a("rise", s[5] + 0.3, 0.45, EASE_OUT))}><span class="miniAv">{POVE["a"]}</span>What Pove does</div>
 {cards_html}
 <div class="soon" {anim(a("stamp", word("w1", "soon") - 0.05, 0.45))}>See a doctor within 24 hours</div>'''
 
@@ -138,19 +138,19 @@ plan_items = "".join(f'''<div class="pi" style="animation:{a("rise", s[6] + 0.9 
                      for i, (t1, t2) in enumerate(items))
 plan = f'''<h1 class="planT" {anim(a("pop", VO["p1"] - 0.05, 0.45))}>A plan, right<br>on <em>your phone.</em></h1>
 <div class="phone2" {anim(a("rise", s[6] + 0.5, 0.6, EASE_OUT))}><div class="scr2">
- <p class="ph2">YOUR PLAN FROM DR POVE</p>
+ <p class="ph2">YOUR PLAN FROM POVE</p>
  {plan_items}
  <div class="sum"><b>Your call summary</b>What you told me &middot; What you can do &middot; Go to hospital if&hellip;</div>
 </div></div>'''
 
 # 7. End card
 endc = f'''<h1 class="f1" {anim(a("pop", VO["e1"] - 0.05, 0.45))}>Feeling funny?</h1>
-<h1 class="f2" {anim(a("slam", word("e1", "Talk") - 0.08, 0.45))}>Talk to <em>Dr Pove.</em></h1>
+<h1 class="f2" {anim(a("slam", word("e1", "Talk") - 0.08, 0.45))}>Talk to <em>Pove.</em></h1>
 <div class="endpove" {anim(a("popbig", word("e1", "Talk") + 0.2, 0.6), loop("bob", word("e1", "Talk") + 0.8, e[7], 1.1))}>{POVE["c"]}</div>
 <div class="bub2" {anim(a("pop", VO["e2"] - 0.1, 0.4))}>I&rsquo;m here whenever you need&nbsp;me.</div>
 <div class="free" {anim(a("stamp", word("e1", "first") - 0.08, 0.45), loop("pulse", word("e1", "first") + 0.5, e[7], 0.6))}>First 5 minutes <b>free</b></div>
 <div class="endlogo" {anim(a("rise", end_of("e2") + 0.2, 0.5, EASE_OUT))}>{LOGO}<span>poveon.com</span></div>
-<p class="disc" {anim(a("in", end_of("e2") + 0.5, 0.4, "linear"))}>Dr Pove is an AI. Guidance, not a diagnosis. In an emergency, call 112.</p>'''
+<p class="disc" {anim(a("in", end_of("e2") + 0.5, 0.4, "linear"))}>Pove is an AI. Guidance, not a diagnosis. In an emergency, call 112.</p>'''
 
 css = open(os.path.join(HERE, "ad.css")).read()
 html = f'''<!doctype html><html><head><meta charset="utf-8">

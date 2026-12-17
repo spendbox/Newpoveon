@@ -30,7 +30,7 @@ export function AfterCallExample() {
           ))}
         </div>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <span className="text-[14px] text-muted">{gone ? "Example only. Dr. Pove forgets a deleted call." : "Delete a call any time. Dr. Pove forgets it."}</span>
+          <span className="text-[14px] text-muted">{gone ? "Example only. Pove forgets a deleted call." : "Delete a call any time. Pove forgets it."}</span>
           <HoldButton onConfirm={() => { setGone(true); setTimeout(() => { setGone(false); setRound((r) => r + 1); }, 2600); }} doneLabel={<><Icon name="check" size={15} strokeWidth={2.6} />Deleted</>} key={round}>
             <Icon name="trash" size={15} strokeWidth={2.4} />Hold to delete
           </HoldButton>
@@ -58,7 +58,7 @@ export function FaqSearch({ items, icon }: { items: [string, string][]; icon: Re
             <p className="pb-5 text-[15.5px] leading-relaxed text-muted">{a}</p>
           </details>
         ))}
-        {!list.length && <p className="px-1 py-2 text-muted">No question matches &ldquo;{q}&rdquo;. Ask Dr. Pove instead.</p>}
+        {!list.length && <p className="px-1 py-2 text-muted">No question matches &ldquo;{q}&rdquo;. Ask Pove instead.</p>}
       </div>
     </>
   );
