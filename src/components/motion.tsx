@@ -160,16 +160,15 @@ export function SkeletonReveal({ ready = true, lines = 3, children, className = 
 }
 
 /* ---------- 6 ProgressButton ---------- */
-/** A submit/normal button that collapses into a progress bar while `busy` (indeterminate until done). */
-export function ProgressButton({ busy, children, busyLabel = "Working…", className = "", ...rest }: { busy: boolean; busyLabel?: string } & React.ComponentProps<"button">) {
+/** A button that fills like a progress bar while `busy`, its label switching to `busyLabel`; it turns back if the work fails. */
+export function ProgressButton({ busy, children, busyLabel = "Working…", className = "", ...rest }: { busy: boolean; busyLabel?: ReactNode } & React.ComponentProps<"button">) {
   return (
-    <div className={`mx-prog ${busy ? "is-busy" : ""}`}>
-      <button {...rest} aria-busy={busy || undefined} disabled={rest.disabled || busy} className={`mx-prog-btn ${className}`}>
-        <span className="mx-prog-label">{children}</span>
-        <span className="mx-prog-bar" aria-hidden="true"><i /></span>
-      </button>
-      <span className="sr-only" aria-live="polite">{busy ? busyLabel : ""}</span>
-    </div>
+    <button {...rest} aria-busy={busy || undefined} disabled={rest.disabled || busy} className={`mx-prog ${busy ? "is-busy" : ""} ${className}`}>
+      <span className="mx-prog-bar" aria-hidden="true"><i /></span>
+      <span className="mx-prog-label" aria-live="polite">
+        {busy ? <><span className="mx-prog-spin" aria-hidden="true" />{busyLabel}</> : children}
+      </span>
+    </button>
   );
 }
 
