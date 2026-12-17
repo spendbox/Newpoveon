@@ -87,20 +87,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
       </section>
 
-      {/* ---------- 2 The explainer video ---------- */}
-      <section data-card className="cs-card">
-        <div className="cs-in bg-surface">
-          <div className="cs-shade" />
-          <div className="cs-wrap">
-            <div className="mx-auto max-w-4xl">
-              <p className={`cs-rise text-center ${kick}`}>See it in action</p>
-              <h2 className={`cs-rise mt-2 mb-7 text-center ${h2} [--d:.06s]`}>How a call with Dr. Pove works</h2>
-              <div className="cs-rise [--d:.14s]"><ExplainerVideo src="/video/dr-pove-explainer.mp4" poster="/video/dr-pove-explainer-poster.jpg" minutes="3 min" /></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ---------- 3 How it works ---------- */}
       <section id="how" data-card className="cs-card">
         <div className="cs-in bg-[#F3F5F8]">
@@ -126,6 +112,19 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 </div>
               ))}
             </div>
+            <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:mt-5 md:grid-cols-4 md:gap-3">
+              {([
+                ["user", "No account, no forms", "Just pay and talk."],
+                ["family", "For anyone you love", "Your child, your parents, anyone."],
+                ["clock", "Unused minutes are saved", "A call only uses the time you talk."],
+                ["clipboard", "Keep your plan", "Add your email after the call."],
+              ] as [IconName, string, string][]).map(([icon, t, d], i) => (
+                <li key={t} className="cs-rise flex items-center gap-3 rounded-[20px] bg-surface px-4 py-3 md:items-start md:py-4" style={{ ["--d" as string]: `${0.3 + i * 0.05}s` }}>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF4EF] text-[#136F58]"><Icon name={icon} size={18} strokeWidth={2.3} /></span>
+                  <span className="min-w-0"><b className="block text-[15px] leading-tight">{t}</b><span className="mt-0.5 block text-[13.5px] leading-snug text-muted">{d}</span></span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -167,22 +166,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <section id="start" data-card className="cs-card scroll-mt-0">
         <div className="cs-in bg-[#161B22] text-white">
           <div className="cs-shade" />
-          <div className="cs-wrap grid items-center gap-9 md:grid-cols-[1fr_440px] md:gap-14">
-            <div>
+          <div className="cs-wrap grid items-center gap-9 md:grid-cols-[minmax(0,1fr)_420px] md:gap-12">
+            <div className="min-w-0">
               <p className="cs-rise text-[14px] font-bold text-[#8FD3BF]">Start in under a minute</p>
               <h2 className={`cs-rise mt-2 ${h2} [--d:.06s]`}>Choose your minutes, pay, and start talking.</h2>
-              <ul className="cs-rise mt-6 flex flex-col gap-3 text-[16px] [--d:.12s]">
-                {["No account, no forms. Just pay and talk.", "For you, or for someone you love: your child, your parents, anyone.", "After the call, add your email to keep your summary and care plan."].map((t) => (
-                  <li key={t} className="flex items-start gap-3"><span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1F9A78] text-white"><Icon name="check" size={14} strokeWidth={3} /></span>{t}</li>
-                ))}
-              </ul>
-              <div className="cs-rise mt-6 flex items-start gap-3.5 rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/10 [--d:.18s] md:p-5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1F9A78]"><Icon name="clock" size={20} strokeWidth={2.4} /></span>
-                <div>
-                  <p className="text-[17px] font-bold">Unused minutes are saved</p>
-                  <p className="mt-1 text-[15px] leading-relaxed text-white/70">A call only uses the time you actually talk. Whatever is left stays in your account for your next consultation.</p>
-                </div>
-              </div>
+              <div className="cs-rise mt-6 [--d:.12s]"><ExplainerVideo src="/video/dr-pove-explainer.mp4" poster="/video/dr-pove-explainer-poster.jpg" minutes="3 min" /></div>
+              <p className="cs-rise mt-3 text-[14px] text-white/60 [--d:.16s]">Watch how a call with Dr. Pove works, then start yours.</p>
             </div>
             <div className="cs-rise text-ink [--d:.14s]"><MinutesPicker price={price} signedIn={signedIn} id="start" /></div>
           </div>

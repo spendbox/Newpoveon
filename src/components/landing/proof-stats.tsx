@@ -29,6 +29,20 @@ export function ProofStats({ stats, dark = false }: { stats: { value: number; la
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, []);
   if (!stats.length) return null;
+  if (dark) {
+    // On the dark hero: small glass tiles with the numbers in the brand yellow.
+    return (
+      <dl ref={ref} className={`grid max-w-xl grid-cols-2 gap-2.5 ${stats.length > 2 ? "sm:grid-cols-4" : ""}`}>
+        {stats.map((s) => (
+          <div key={s.label} className="min-w-0 rounded-[18px] bg-white/[0.07] px-3.5 py-3 ring-1 ring-white/12 backdrop-blur">
+            <dt className="sr-only">{s.label}</dt>
+            <dd className="font-display text-[24px] leading-none font-bold tracking-[-0.02em] text-[#FFD166] tabular-nums md:text-[26px]">{Math.round(s.value * t).toLocaleString("en-NG")}+</dd>
+            <dd className="mt-1.5 text-[12.5px] leading-snug text-white/70">{s.label}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
   return (
     <dl ref={ref} className={`grid max-w-md grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 ${dark ? "border-white/15" : "border-line"} ${stats.length > 2 ? "sm:max-w-xl sm:grid-cols-4" : ""}`}>
       {stats.map((s) => (
