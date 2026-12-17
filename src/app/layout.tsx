@@ -9,6 +9,7 @@ import { NavProgress } from "@/components/nav-progress";
 import { NavTrail } from "@/components/back-button";
 import { PageView } from "@/components/page-view";
 import { PoveCallProvider } from "@/components/pove-call/provider";
+import { MotionRoot } from "@/components/motion";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.siteUrl),
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <NavProgress />
         <NavTrail />
         <PageView />
+        <MotionRoot />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
           Skip to content
         </a>

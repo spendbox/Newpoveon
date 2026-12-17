@@ -36,7 +36,7 @@ export function DropMenu({ label, items, active, className = "" }: { label: stri
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`}><path d="M6 9l6 6 6-6" /></svg>
       </button>
       {open && (
-        <ul id={id} className="absolute left-0 z-40 mt-1 max-h-[60vh] w-full min-w-[220px] overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-lg)]">
+        <ul id={id} style={{ ["--mx-origin" as string]: "50% -20px" }} className="mx-pop absolute left-0 z-40 mt-1 max-h-[60vh] w-full min-w-[220px] overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-lg)]">
           {items.map((i) => (
             <li key={i.key}>
               <Link href={i.href} onClick={() => setOpen(false)} aria-current={i.key === active ? "page" : undefined}

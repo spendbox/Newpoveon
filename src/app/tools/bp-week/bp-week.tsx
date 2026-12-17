@@ -1,4 +1,5 @@
 "use client";
+import { TabPills } from "@/components/motion";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/buttons";
@@ -78,9 +79,7 @@ export function BpWeek() {
 
       {day < 7 && (
         <Card>
-          <div className="mb-4 flex rounded-full bg-surface-2 p-1" role="tablist" aria-label="Time of day">
-            {(["am", "pm"] as const).map((s) => <button key={s} role="tab" aria-selected={slot === s} type="button" onClick={() => setSlot(s)} className={`flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full text-[15px] font-semibold ${slot === s ? "bg-surface shadow-[var(--shadow-sm)]" : "text-muted"}`}><Icon name={s === "am" ? "sun" : "moon"} size={16} strokeWidth={2} />{s === "am" ? "Morning" : "Evening"}</button>)}
-          </div>
+          <TabPills className="mb-4" label="Time of day" value={slot} onChange={setSlot} options={[{ value: "am", label: <><Icon name="sun" size={16} strokeWidth={2} />Morning</> }, { value: "pm", label: <><Icon name="moon" size={16} strokeWidth={2} />Evening</> }]} />
           {thisSlot.length >= 2 ? (
             <Hint icon="check" title={`${slot === "am" ? "Morning" : "Evening"} done`}>{thisSlot.map((r) => `${r.sys}/${r.dia}`).join(" and ")}. {slot === "am" ? "See you this evening." : "See you tomorrow morning."}</Hint>
           ) : (
