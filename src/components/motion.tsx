@@ -4,7 +4,7 @@
  *
  *  1 Toggle         – the knob stretches as it slides, then lands round
  *  2 HoldButton     – hold to confirm; let go early and it drains back
- *  3 magnetic       – any `.mx-mag` or `[data-magnetic]` element leans toward the pointer, its label further
+ *  3 magnetic       – every solid button (and any `.mx-mag`) leans toward the pointer, its label further
  *  4 TabPills       – the pill's leading edge moves first, the trailing edge catches up
  *  5 SkeletonReveal – the shimmer itself sweeps the real content in
  *  6 ProgressButton – the button becomes a progress bar while it works, then turns back
@@ -13,7 +13,8 @@
  *  9 tilt           – any `[data-tilt]` element swings with drag speed and springs upright
  * 10 LiquidHeart    – fills like a glass, sloshes, settles
  *
- * MotionRoot (mounted once in the root layout) wires the magnetic and tilt behaviours for the whole site.
+ * MotionRoot (mounted once in the root layout) applies press spring, magnetic, loading fill, tab glide and
+ * tilt to every page automatically.
  * Everything calms down under prefers-reduced-motion.
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -21,29 +22,88 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 const calm = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-/* ---------- 3 + 9: site-wide magnetic and tilt ---------- */
+/* ---------- Site-wide behaviours (MotionRoot) ---------- */
+/** A real, solid button-looking control (has a background, button-sized). Cached per element. */
+const solidCache = new WeakMap<Element, boolean>();
+function isSolid(el: HTMLElement) {
+  let v = solidCache.get(el);
+  if (v === undefined) {
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    const bg = cs.backgroundImage !== "none" || !/(?:,|\/)\s*0\)$|^transparent$/.test(cs.backgroundColor);
+    v = bg && r.height >= 36 && r.height <= 90 && r.width >= 72 && r.width <= 460 && !el.closest("[data-no-motion]");
+    solidCache.set(el, v);
+  }
+  return v;
+}
+const CONTROL = "button, a[href], [role=button], [role=tab], summary";
+
+/**
+ * Mounted once in the root layout. Gives every button on the site the shared behaviours, with no
+ * per-page work:
+ *  - press spring: solid buttons and button-links dip and spring back on tap (touch and mouse)
+ *  - magnetic: with a mouse, solid buttons lean toward the pointer and their label leans further
+ *  - loading: any button that is busy (aria-busy, or disabled while its label ends in "…") fills like
+ *    a progress bar until it is done (see [data-mx-busy] in globals.css)
+ *  - tab pill glide: in any [role=tablist], the selected background glides to the new tab, leading edge first
+ *  - tilt: drag a [data-tilt] element and it swings with how fast you move it
+ */
 export function MotionRoot() {
   useEffect(() => {
-    if (calm()) return;
+    const reduce = calm();
     const offs: (() => void)[] = [];
-    // Magnetic: only with a real hovering pointer (a mouse or trackpad).
+
+    // Loading: mark busy buttons so CSS can turn them into a progress bar.
+    let raf = 0;
+    const scan = () => {
+      raf = 0;
+      document.querySelectorAll<HTMLElement>("button, a[aria-busy]").forEach((b) => {
+        const busy = b.getAttribute("aria-busy") === "true" || ((b as HTMLButtonElement).disabled && /…\s*$/.test(b.textContent ?? ""));
+        if (busy && !b.hasAttribute("data-mx-busy") && !b.closest(".mx-prog, .mx-hold, [data-no-motion]")) { b.style.setProperty("--mx-bw", `${b.offsetWidth}px`); b.setAttribute("data-mx-busy", ""); }
+        else if (!busy && b.hasAttribute("data-mx-busy")) b.removeAttribute("data-mx-busy");
+      });
+    };
+    const mo = new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(scan); });
+    mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["disabled", "aria-busy"] });
+    scan();
+    offs.push(() => { mo.disconnect(); cancelAnimationFrame(raf); });
+    if (reduce) return () => offs.forEach((f) => f());
+
+    // Press spring (Web Animations, so it never fights a button's own CSS transitions).
+    const press = (e: PointerEvent) => {
+      const el = (e.target as Element | null)?.closest<HTMLElement>(CONTROL);
+      if (!el || (el as HTMLButtonElement).disabled || !isSolid(el) || el.closest("[data-tilt], .mx-hold")) return;
+      const down = el.animate([{ scale: "1" }, { scale: "0.96" }], { duration: 110, easing: "ease-out", fill: "forwards" });
+      const up = () => {
+        down.cancel();
+        el.animate([{ scale: "0.96" }, { scale: "1.015", offset: 0.55 }, { scale: "1" }], { duration: 460, easing: "cubic-bezier(.34,1.56,.64,1)" });
+        removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+      };
+      addEventListener("pointerup", up); addEventListener("pointercancel", up);
+    };
+    document.addEventListener("pointerdown", press, { passive: true });
+    offs.push(() => document.removeEventListener("pointerdown", press));
+
+    // Magnetic: only with a real hovering pointer.
     if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
       let cur: HTMLElement | null = null;
+      const label = (el: HTMLElement) => el.querySelector<HTMLElement>("[data-mx-label]");
       const reset = (el: HTMLElement) => {
-        el.style.transition = ""; el.style.translate = "";
-        const lab = el.querySelector<HTMLElement>("[data-mx-label]"); if (lab) lab.style.translate = "";
+        el.style.translate = ""; const lab = label(el); if (lab) lab.style.translate = "";
+        setTimeout(() => { if (cur !== el) { el.style.transition = ""; } }, 600);
+        el.style.transition = "translate .6s cubic-bezier(.34,1.56,.64,1)";
       };
       const move = (e: PointerEvent) => {
-        const el = (e.target as Element | null)?.closest<HTMLElement>(".mx-mag, [data-magnetic]");
+        const hit = (e.target as Element | null)?.closest<HTMLElement>(CONTROL);
+        const el = hit && !(hit as HTMLButtonElement).disabled && (hit.matches(".mx-mag, [data-magnetic]") || isSolid(hit)) ? hit : null;
         if (cur && cur !== el) { reset(cur); cur = null; }
-        if (!el || (el as HTMLButtonElement).disabled) return;
+        if (!el) return;
         cur = el;
         const r = el.getBoundingClientRect();
         const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
         const k = Math.min(1, 160 / Math.max(r.width, 1)); // wide buttons move less
         el.style.transition = "translate .25s cubic-bezier(.22,1,.36,1)";
-        el.style.translate = `${(dx * 0.22 * k).toFixed(1)}px ${(dy * 0.3).toFixed(1)}px`;
-        const lab = el.querySelector<HTMLElement>("[data-mx-label]");
+        el.style.translate = `${(dx * 0.2 * k).toFixed(1)}px ${(dy * 0.28).toFixed(1)}px`;
+        const lab = label(el);
         if (lab) { lab.style.transition = el.style.transition; lab.style.translate = `${(dx * 0.1 * k).toFixed(1)}px ${(dy * 0.14).toFixed(1)}px`; }
       };
       const leave = (e: PointerEvent) => { if (cur && !cur.contains(e.relatedTarget as Node)) { reset(cur); cur = null; } };
@@ -51,6 +111,47 @@ export function MotionRoot() {
       document.addEventListener("pointerout", leave, { passive: true });
       offs.push(() => { document.removeEventListener("pointermove", move); document.removeEventListener("pointerout", leave); });
     }
+
+    // Tab pill glide for every tablist: animate a copy of the selected tab's background to the new tab.
+    const tabClick = (e: MouseEvent) => {
+      const tab = (e.target as Element | null)?.closest<HTMLElement>("[role=tab]");
+      const list = tab?.closest<HTMLElement>("[role=tablist]");
+      if (!tab || !list || list.classList.contains("mx-tabs") || tab.getAttribute("aria-selected") === "true") return;
+      const old = list.querySelector<HTMLElement>('[role=tab][aria-selected="true"]');
+      if (!old) return;
+      const lr = list.getBoundingClientRect(), from = old.getBoundingClientRect();
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const now = list.querySelector<HTMLElement>('[role=tab][aria-selected="true"]');
+        if (!now || now === old) return;
+        const to = now.getBoundingClientRect(), cs = getComputedStyle(now);
+        if (cs.backgroundColor === getComputedStyle(old).backgroundColor && cs.backgroundImage === "none") {
+          if (/(?:,|\/)\s*0\)$|^transparent$/.test(cs.backgroundColor)) return; // selected tab has no background to glide
+        }
+        const ghost = document.createElement("span");
+        const right = to.left > from.left;
+        Object.assign(ghost.style, {
+          position: "absolute", pointerEvents: "none", zIndex: "0", borderRadius: cs.borderRadius, background: cs.background, boxShadow: cs.boxShadow,
+          top: `${from.top - lr.top + list.clientTop}px`, height: `${from.height}px`,
+          left: `${from.left - lr.left - list.clientLeft + list.scrollLeft}px`, width: `${from.width}px`,
+        });
+        if (getComputedStyle(list).position === "static") list.style.position = "relative";
+        const kids = Array.from(list.querySelectorAll<HTMLElement>("[role=tab]"));
+        const saved = kids.map((k) => [k.style.position, k.style.zIndex]);
+        kids.forEach((k) => { if (getComputedStyle(k).position === "static") k.style.position = "relative"; k.style.zIndex = "1"; });
+        const nowBg = [now.style.background, now.style.boxShadow];
+        now.style.background = "transparent"; now.style.boxShadow = "none";
+        list.prepend(ghost);
+        const L0 = from.left - lr.left, R0 = L0 + from.width, L1 = to.left - lr.left, R1 = L1 + to.width;
+        // Leading edge first, trailing edge catches up.
+        const mid = right ? { left: `${L0 + (L1 - L0) * 0.25}px`, width: `${R1 - (L0 + (L1 - L0) * 0.25)}px` } : { left: `${L1}px`, width: `${(R0 + (R1 - R0) * 0.25) - L1}px` };
+        const a = ghost.animate([{ left: `${L0}px`, width: `${from.width}px` }, { ...mid, offset: 0.55 }, { left: `${L1}px`, width: `${to.width}px` }], { duration: 420, easing: "cubic-bezier(.3,.7,.2,1)" });
+        const done = () => { ghost.remove(); now.style.background = nowBg[0]; now.style.boxShadow = nowBg[1]; kids.forEach((k, i) => { k.style.position = saved[i][0]; k.style.zIndex = saved[i][1]; }); };
+        a.onfinish = done; a.oncancel = done;
+      }));
+    };
+    document.addEventListener("click", tabClick, true);
+    offs.push(() => document.removeEventListener("click", tabClick, true));
+
     // Tilt: drag a [data-tilt] element and it swings with how fast you move it.
     const down = (e: PointerEvent) => {
       const el = (e.target as Element | null)?.closest<HTMLElement>("[data-tilt]");

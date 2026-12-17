@@ -412,8 +412,6 @@ html[data-admin-theme="dark"] [data-admin] {
 @property --mx-p { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
 :root { --mx-spring: cubic-bezier(.34,1.56,.64,1); --mx-out: cubic-bezier(.22,1,.36,1); }
 
-/* Every button and link-button gets a springy press. */
-button:not(:disabled):active, [role="button"]:active, .mx-press:active { transition-timing-function: var(--mx-spring); }
 .mx-mag { will-change: translate; }
 
 /* 1 Toggle squash */
@@ -518,3 +516,26 @@ button:not(:disabled):active, [role="button"]:active, .mx-press:active { transit
 @keyframes cs-bob { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(2deg) translateY(-8px); } }
 @media (max-width: 640px) { .cs-badge { width: 60px; height: 60px; border-radius: 18px; } .cs-in { border-radius: 26px; padding: 84px 0 100px; } }
 @media (prefers-reduced-motion: reduce) { .cs-sticker, .cs-js .cs-on .cs-badge { animation: none; } .cs-js .cs-rise { opacity: 1; transform: none; } }
+
+/* ---------- Site-wide: loading fill, menus and accordions (MotionRoot marks busy buttons) ---------- */
+/* A busy button keeps its colour and fills from left to right like a progress bar until it is done. */
+[data-mx-busy], a:has(> [data-mx-linkbusy]) {
+  cursor: wait; opacity: 1 !important;
+  animation: mx-busyfill 9s cubic-bezier(.3,.55,.35,1) forwards;
+}
+a:has(> [data-mx-linkbusy]) { --mx-bw: 320px; }
+@keyframes mx-busyfill {
+  from { box-shadow: inset 0 0 0 0 color-mix(in srgb, currentColor 16%, transparent); }
+  to { box-shadow: inset calc(var(--mx-bw, 300px) * .94) 0 0 0 color-mix(in srgb, currentColor 16%, transparent); }
+}
+@layer base {
+  /* Menus and lists that pop open grow out of where they were opened from. */
+  :where([role="menu"], [role="listbox"]) { animation: mx-pop .4s var(--mx-spring) both; transform-origin: var(--mx-origin, 50% 0); }
+  /* Opening an accordion slides its content in. */
+  :where(details[open]) > :where(:not(summary)) { animation: mx-reveal .45s var(--mx-out) both; }
+}
+@keyframes mx-reveal { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-mx-busy], a:has(> [data-mx-linkbusy]) { animation: none; box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor 12%, transparent); }
+  :where([role="menu"], [role="listbox"]), :where(details[open]) > :where(:not(summary)) { animation: none; }
+}

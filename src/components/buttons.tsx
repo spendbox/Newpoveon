@@ -59,7 +59,8 @@ export function LinkIcon({ name, size = 18, strokeWidth = 2, className = "" }: {
 
 function LinkInner(props: { icon?: IconName; iconRight?: IconName; children: ReactNode }) {
   const { pending } = useLinkStatus();
-  return <Inner busy={pending} {...props} />;
+  // The marker lets the shared loading fill run on the link itself (see [data-mx-linkbusy] in globals.css).
+  return <>{pending && <span data-mx-linkbusy hidden />}<Inner busy={pending} {...props} /></>;
 }
 
 /** A link that looks like a button, with a spinner while the next page loads. */
