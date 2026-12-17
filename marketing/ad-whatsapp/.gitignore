@@ -1,0 +1,11 @@
+frames/
+still-*.png
+vo/*.wav
+kok/
+beat.wav
+mix.wav
+ad.html
+timeline.json
+beat-norm.wav
+mix-raw.wav
+render.log
