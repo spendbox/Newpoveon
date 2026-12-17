@@ -12,7 +12,7 @@ POVE = {k: re.sub(r' (width|height|class|aria-hidden)="[^"]*"', "", v) for k, v 
 # The voice lines in order, grouped by scene, with the pause before each line (seconds).
 SEQ = [
     [("n1", 0.4), ("a1", 0.5)],   # 1. the family group and Aunty's broadcast
-    [("n2", 2.8)],                # 2. Wait o!
+    [("n2", 2.8)],                # 2. Wait!
     [("p1", 0.7)],                # 3. Pove arrives
     [("n3", 0.8)],                # 4. what Pove does
     [("n4", 0.8), ("p2", 0.4)],   # 5. end card
@@ -82,12 +82,12 @@ group = f'''<div class="chatTop" {anim(a("in", 0.0, 0.3, "linear"))}><span class
  {chat("You", "#136F58", "&#129300;", amen + 1.1, "me")}
 </div>'''
 
-# 2. Wait o!
+# 2. Wait!
 wait_t = word("n2", "Wait") - 0.08
 waito = f'''<div class="mini" {anim(a("rise", s[2] + 0.2, 0.45, EASE_OUT))}><p class="fwdTag">{FWD}{FWD}Forwarded many times</p><p>Boil bitter leaf, garlic and lime&hellip; CURES malaria, typhoid AND high BP in 2 days!!!</p>
  <span class="nope" {anim(a("stamp", wait_t + 0.15, 0.45))}>Not checked</span></div>
-<h1 class="wait" {anim(a("slam", wait_t, 0.5))}>WAIT O! <span>&#9995;</span></h1>
-<h2 class="before" {anim(a("rise", word("n2", "Before") - 0.05, 0.45, EASE_OUT))}>Before you drink anything wey dem forward&hellip;</h2>
+<h1 class="wait" {anim(a("slam", wait_t, 0.5))}>WAIT! <span>&#9995;</span></h1>
+<h2 class="before" {anim(a("rise", word("n2", "Before") - 0.05, 0.45, EASE_OUT))}>Before you drink anything someone forwarded&hellip;</h2>
 <h2 class="talk" {anim(a("pop", word("n2", "talk") - 0.08, 0.45))}>talk to <em>Pove.</em></h2>'''
 
 # 3. Pove arrives

@@ -27,9 +27,9 @@ AUNTY = {"stability": 0.25, "similarity_boost": 0.8, "style": 0.75, "use_speaker
 LINES = {
     # 1. the family group
     "n1": (NARRATOR, FUN, "Every family group has that one message..."),
-    "a1": (NARRATOR, AUNTY, "Boil bitter leaf, garlic and lime. E go cure malaria, typhoid and BP in two days! Send to ten people!"),
+    "a1": (NARRATOR, AUNTY, "Boil bitter leaf, garlic and lime. It will cure malaria, typhoid and BP in two days! Send to ten people!"),
     # 2. wait o
-    "n2": (NARRATOR, FUN, "Wait o! Before you drink anything wey dem forward... talk to Pove."),
+    "n2": (NARRATOR, FUN, "Wait! Before you drink anything someone forwarded... talk to Pove first."),
     # 3. Pove arrives
     "p1": (POVE, APP, "Hi, I'm Pove. Tell me what's going on."),
     # 4. what Pove does

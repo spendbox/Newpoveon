@@ -34,8 +34,8 @@
   ]
  },
  "a1": {
-  "text": "Boil bitter leaf, garlic and lime. E go cure malaria, typhoid and BP in two days! Send to ten people!",
-  "len": 8.813,
+  "text": "Boil bitter leaf, garlic and lime. It will cure malaria, typhoid and BP in two days! Send to ten people!",
+  "len": 7.919,
   "words": [
    [
     "Boil",
@@ -43,133 +43,129 @@
    ],
    [
     "bitter",
-    0.394
+    0.324
    ],
    [
     "leaf",
-    0.742
+    0.66
    ],
    [
     "garlic",
-    1.276
+    1.125
    ],
    [
     "and",
-    1.752
+    1.612
    ],
    [
     "lime",
-    1.903
+    1.833
    ],
    [
-    "E",
-    2.692
+    "It",
+    2.634
    ],
    [
-    "go",
-    2.878
+    "will",
+    2.82
    ],
    [
     "cure",
-    3.11
+    3.005
    ],
    [
     "malaria",
-    3.493
+    3.261
    ],
    [
     "typhoid",
-    4.62
+    3.946
    ],
    [
     "and",
-    5.316
+    4.619
    ],
    [
     "BP",
-    5.502
+    4.851
    ],
    [
     "in",
-    6.106
+    5.409
    ],
    [
     "two",
-    6.361
+    5.664
    ],
    [
     "days",
-    6.709
+    5.978
    ],
    [
     "Send",
-    7.592
+    6.709
    ],
    [
     "to",
-    7.917
+    7.057
    ],
    [
     "ten",
-    8.068
+    7.185
    ],
    [
     "people",
-    8.37
+    7.44
    ]
   ]
  },
  "n2": {
-  "text": "Wait o! Before you drink anything wey dem forward... talk to Pove.",
-  "len": 6.13,
+  "text": "Wait! Before you drink anything someone forwarded... talk to Pove first.",
+  "len": 6.641,
   "words": [
    [
     "Wait",
     0
    ],
    [
-    "o",
-    0.372
-   ],
-   [
     "Before",
-    1.126
+    0.917
    ],
    [
     "you",
-    1.521
+    1.358
    ],
    [
     "drink",
-    1.683
+    1.567
    ],
    [
     "anything",
-    2.02
+    1.974
    ],
    [
-    "wey",
-    2.519
+    "someone",
+    2.74
    ],
    [
-    "dem",
-    2.694
-   ],
-   [
-    "forward",
-    2.926
+    "forwarded",
+    3.332
    ],
    [
     "talk",
-    4.249
+    4.772
    ],
    [
     "to",
-    4.516
+    5.097
    ],
    [
     "Pove",
-    4.667
+    5.283
+   ],
+   [
+    "first",
+    5.793
    ]
   ]
  },
