@@ -1,4 +1,5 @@
 import "server-only";
+import { reviewLines } from "@/lib/doctors/review-lines";
 import { createHash } from "node:crypto";
 import { ageOf, num, type Answers, type BpValue } from "@/lib/questions";
 import type { Results } from "@/lib/scoring/results";
@@ -58,7 +59,7 @@ export interface Facts { text: string; fingerprint: string; name: string | null;
 export async function gatherFacts(userId: string, excludeCallId?: string): Promise<Facts> {
   const sb = supabaseAdmin();
   const today = lagosDay();
-  const [profile, hist, calls, members, tasks, intake, guest] = await Promise.all([
+  const [profile, hist, calls, members, tasks, intake, guest, reviews] = await Promise.all([
     sb.from("profiles").select("full_name").eq("id", userId).maybeSingle().then((r) => r.data, () => null),
     sb.from("screenings").select("id, created_at, answers, results, consent_text").eq("user_id", userId).eq("paid", true).order("created_at", { ascending: false }).limit(12).then((r) => (r.data ?? []) as Row[], () => [] as Row[]),
     sb.from("dr_pove_calls").select("id, created_at, summary, see_doctor").eq("user_id", userId).eq("status", "ended").order("created_at", { ascending: false }).limit(12).then((r) => r.data ?? [], () => []),
@@ -66,6 +67,7 @@ export async function gatherFacts(userId: string, excludeCallId?: string): Promi
     loadTasks(userId, today).catch(() => []),
     loadIntake(userId).catch(() => NO_INTAKE),
     sb.auth.admin.getUserById(userId).then((r) => Boolean(r.data.user?.is_anonymous), () => false),
+    reviewLines(userId).catch(() => ({ text: "", key: "" })),
   ]);
   const out: string[] = [];
   const name = String(profile?.full_name ?? "").trim() || intake.full_name || null;
@@ -128,8 +130,11 @@ export async function gatherFacts(userId: string, excludeCallId?: string): Promi
     }).join("\n- ")}`);
   }
 
+  // What a doctor said about earlier calls: it overrides Dr. Pove's own advice.
+  if (reviews.text) out.push(reviews.text);
+
   const fingerprint = createHash("sha256").update(JSON.stringify([
-    hist.map((h) => h.id), past.map((c) => c.id), members.map((m) => [m.id, m.dob, m.genotype]),
+    hist.map((h) => h.id), past.map((c) => c.id), members.map((m) => [m.id, m.dob, m.genotype]), reviews.key,
   ])).digest("hex").slice(0, 24);
   void lagosDate;
   return { text: out.join("\n"), fingerprint, name, hasCheck: !!r?.cards?.length };

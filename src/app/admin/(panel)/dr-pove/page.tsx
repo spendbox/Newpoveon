@@ -61,8 +61,8 @@ export default async function DrPoveAdmin({ searchParams }: { searchParams: Prom
         <h2 className="mb-3 text-base font-semibold">Recent calls ({calls.length})</h2>
         <ul className="divide-y divide-line">
           {calls.map((c) => (
-            <li key={c.id} className="py-3">
-              <details>
+            <li key={c.id} id={`call-${c.id}`} className="scroll-mt-24 py-3">
+              <details open={sp.call === c.id}>
                 <summary className="flex cursor-pointer flex-wrap items-center gap-2">
                   <b className="min-w-0 flex-1 truncate">{c.summary?.headline || "No summary"}</b>
                   {c.urgent && <Badge tone="warn">Emergency flagged</Badge>}

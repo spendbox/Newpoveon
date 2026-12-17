@@ -7,6 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { callOf, callSummary, closeStaleCalls, confirmCallPayment, isCallReference, voiceConfigured } from "@/lib/pove-call/server";
 import { secondsLeft } from "@/lib/pove-call/util";
 import { CallSummary } from "./summary-view";
+import { reviewForCall } from "@/lib/doctors/reviews";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getUser } from "../../data";
 import { CallLauncher } from "./call-launcher";
@@ -40,7 +41,8 @@ export default async function CallPage({ params, searchParams }: { params: Promi
     const asked = callSummary(call)?.new_people?.length ? await Promise.all([myFamilies(user.id).catch(() => []), listMembers(user.id).catch(() => [])]) : null;
     const pi = Number(sp.person), perr = typeof sp.perr === "string" ? sp.perr.slice(0, 160) : "";
     const people = asked ? { families: asked[0].map((f) => ({ id: f.id, name: f.name })), memberNames: asked[1].map((m) => m.name), ...(perr && Number.isInteger(pi) ? { error: { index: pi, message: perr } } : {}) } : undefined;
-    return <CallSummary call={call} people={people} summaryFailed={sp.sumerr === "1"} />;
+    const review = await reviewForCall(user.id, call.id).catch(() => null);
+    return <CallSummary call={call} people={people} summaryFailed={sp.sumerr === "1"} review={review} />;
   }
 
   return <CallLauncher id={call.id} initial={call.transcript} secondsLeft={secondsLeft(call.started_at, call.minutes)} voice={voiceConfigured()} />;

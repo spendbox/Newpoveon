@@ -10,6 +10,7 @@ import { callOf, closeStaleCalls, voiceConfigured } from "@/lib/pove-call/server
 import { secondsLeft } from "@/lib/pove-call/util";
 import { currentCaller, supabaseConfigured } from "@/lib/supabase/server";
 import { SaveCare } from "../save-care";
+import { reviewForCall } from "@/lib/doctors/reviews";
 
 export const metadata: Metadata = { title: "Dr. Pove", robots: { index: false } };
 
@@ -24,11 +25,12 @@ export default async function GuestCallPage({ params, searchParams }: { params: 
   if (!call) notFound();
   if (call.status === "active" && (await closeStaleCalls(u.id))) call = (await callOf(u.id, id)) ?? call;
   const failed = (await searchParams).sumerr === "1";
+  const review = call.status === "ended" ? await reviewForCall(u.id, call.id).catch(() => null) : null;
   return (
     <main className="w-full bg-ground pb-16">
       <SiteHeader light />
       <div className="mx-auto w-full max-w-3xl px-5 md:px-8">
-        {call.status === "ended" ? <CallSummary call={call} base="/talk" people="guest" summaryFailed={failed} save={<div className="mt-4"><SaveCare next={`/account/dr-pove/${call.id}`} compact /></div>} />
+        {call.status === "ended" ? <CallSummary call={call} base="/talk" people="guest" summaryFailed={failed} review={review} save={<div className="mt-4"><SaveCare next={`/account/dr-pove/${call.id}`} compact /></div>} />
           : call.status === "pending" || call.status === "failed" ? (
             <div className="rounded-[28px] bg-surface-2 p-6">
               <h1 className="text-xl font-bold">This call hasn&apos;t started</h1>
