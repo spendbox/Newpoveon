@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 import { loadMe, rememberMe } from "@/lib/storage";
 import { MinutesSlider } from "@/components/minutes-slider";
+import { ProgressButton } from "@/components/motion";
 
 /**
  * Pick minutes and pay to talk to Dr. Pove, with no account. Someone not logged in gives an email for
@@ -45,9 +46,9 @@ export function MinutesPicker({ price, signedIn, dark = false, id, cta = "Pay an
         </label>
       )}
       {error && <p role="alert" className="mt-3 rounded-xl bg-act-bg px-3 py-2 text-[14px] font-semibold text-act-text">{error}</p>}
-      <button type="submit" disabled={!okEmail || busy} className="mt-4 flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[linear-gradient(160deg,#2FB08C,#136F58)] text-[18px] font-bold text-white shadow-[0_14px_30px_-12px_rgb(19_111_88/0.8)] transition active:scale-[0.98] disabled:opacity-60">
-        <Icon name="phone" size={21} strokeWidth={2.4} /> {busy ? "Opening payment…" : cta}
-      </button>
+      <div className="mt-4"><ProgressButton type="submit" busy={busy} busyLabel="Opening payment…" disabled={!okEmail} className="mx-mag rounded-2xl bg-[linear-gradient(160deg,#2FB08C,#136F58)] text-[18px] font-bold text-white shadow-[0_14px_30px_-12px_rgb(19_111_88/0.8)] active:scale-[0.98] disabled:opacity-60">
+        <Icon name="phone" size={21} strokeWidth={2.4} /> {cta}
+      </ProgressButton></div>
       <p className={`mt-3 flex items-center justify-center gap-1.5 text-center text-[12.5px] ${dark ? "text-white/60" : "text-subtle"}`}>
         <Icon name="lock" size={14} strokeWidth={2.2} /> {signedIn ? "Minutes go to your account" : "No account needed to start"} · Paid securely with Paystack
       </p>

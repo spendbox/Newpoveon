@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
  * Real numbers from Poveon, counting up when they come into view. Each is already rounded down on
  * the server, and shown with a "+" so it never claims more than has happened.
  */
-export function ProofStats({ stats }: { stats: { value: number; label: string }[] }) {
+export function ProofStats({ stats, dark = false }: { stats: { value: number; label: string }[]; dark?: boolean }) {
   const ref = useRef<HTMLDListElement>(null);
   // 0 to 1: how far the count has got. Starts full, so the page (and anyone without JavaScript) shows the real numbers.
   const [t, setT] = useState(1);
@@ -30,12 +30,12 @@ export function ProofStats({ stats }: { stats: { value: number; label: string }[
   }, []);
   if (!stats.length) return null;
   return (
-    <dl ref={ref} className={`grid max-w-md grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5 ${stats.length > 2 ? "sm:max-w-xl sm:grid-cols-4" : ""}`}>
+    <dl ref={ref} className={`grid max-w-md grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 ${dark ? "border-white/15" : "border-line"} ${stats.length > 2 ? "sm:max-w-xl sm:grid-cols-4" : ""}`}>
       {stats.map((s) => (
         <div key={s.label} className="min-w-0">
           <dt className="sr-only">{s.label}</dt>
-          <dd className="text-[26px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums md:text-[30px]">{Math.round(s.value * t).toLocaleString("en-NG")}+</dd>
-          <dd className="mt-1.5 text-[13px] leading-snug text-muted">{s.label}</dd>
+          <dd className={`text-[26px] leading-none font-bold tracking-[-0.02em] tabular-nums md:text-[30px] ${dark ? "text-white" : "text-ink"}`}>{Math.round(s.value * t).toLocaleString("en-NG")}+</dd>
+          <dd className={`mt-1.5 text-[13px] leading-snug ${dark ? "text-white/65" : "text-muted"}`}>{s.label}</dd>
         </div>
       ))}
     </dl>

@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Icon } from "@/components/icons";
+import { HoldButton } from "@/components/motion";
 import { deleteCallsAction } from "./actions";
 
 /** A bin button on a past call. Asks once, then deletes. */
@@ -37,7 +38,7 @@ export function DeleteCall({ id, label }: { id: string | "all"; label: string })
         <b className="block font-bold">{all ? "Delete every past call?" : "Delete this call?"}</b>
         Everything tied to {all ? "them" : "it"} is wiped for good: what was said, the summary, the checklist items and everyday cards {all ? "they" : "it"} added, and everything Dr. Pove learned from {all ? "them" : "it"}. He won&apos;t remember {all ? "them" : "it"}. This can&apos;t be undone.
       </span>
-      <button type="button" onClick={go} disabled={busy} className="min-h-[40px] rounded-full bg-act-text px-4 text-[14px] font-bold text-white disabled:opacity-60">{busy ? "Deleting…" : "Delete"}</button>
+      <HoldButton onConfirm={go} disabled={busy} className="!min-h-[40px] !bg-white/70" doneLabel="Deleting…"><Icon name="trash" size={15} strokeWidth={2.4} />{busy ? "Deleting…" : "Hold to delete"}</HoldButton>
       <button type="button" onClick={() => setAsk(false)} className="min-h-[40px] rounded-full px-3 text-[14px] font-semibold">Keep</button>
       {err && <span className="w-full text-[13px]">{err}</span>}
     </div>
