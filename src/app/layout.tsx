@@ -46,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </p>
           <p className="mt-1">© {new Date().getFullYear()} {site.legal.name} · {site.legal.rc} · {site.legal.address}</p>
           <nav className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1" aria-label="Footer">
+            <Link href="/symptoms" className="underline">Symptom guides</Link>
             <Link href="/privacy" className="underline">Privacy</Link>
             <Link href="/terms" className="underline">Terms</Link>
             <Link href="/home-tests" className="underline">Lab tests</Link>
