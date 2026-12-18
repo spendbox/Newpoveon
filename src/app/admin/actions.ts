@@ -10,6 +10,7 @@ import { deleteUserAndData } from "@/lib/delete-user";
 import { requireAdmin } from "./guard";
 import { addDoctor, setDoctorFee, setDoctorStatus } from "@/lib/doctors/server";
 import { addReviewDoctor, reassignReview, setReviewDoctorActive } from "@/lib/doctors/reviews";
+import { addPartner, setPartnerActive } from "@/lib/partners";
 
 const str = (f: FormData, k: string, max = 500) => String(f.get(k) ?? "").trim().slice(0, max);
 const uuid = (f: FormData, k: string) => {
@@ -515,4 +516,18 @@ export async function reassignReviewAction(f: FormData) {
   await requireAdmin();
   await reassignReview(uuid(f, "id"));
   revalidatePath("/admin/reviews");
+}
+
+/* Pharmacy partners (QR cards) */
+export async function addPartnerAction(f: FormData) {
+  await requireAdmin();
+  let err = "", id = "";
+  try { id = (await addPartner({ name: str(f, "name", 80), area: str(f, "area", 80), contact_name: str(f, "contact", 80), phone: str(f, "phone", 30) })).id; } catch (e) { err = (e as Error).message; }
+  revalidatePath("/admin/pharmacies");
+  redirect(`/admin/pharmacies${err ? `?err=${encodeURIComponent(err)}` : `?added=${id}`}`);
+}
+export async function partnerActiveAction(f: FormData) {
+  await requireAdmin();
+  await setPartnerActive(uuid(f, "id"), str(f, "active", 5) === "yes");
+  revalidatePath("/admin/pharmacies");
 }

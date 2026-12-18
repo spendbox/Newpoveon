@@ -12,6 +12,7 @@ import { assignDependant } from "@/lib/families/server";
 import { applyCallActions, familyNames, summaryExtras } from "./agent";
 import { clearMemory, updateMemory } from "./memory";
 import { openReview } from "@/lib/doctors/reviews";
+import { partnerFromCookie } from "@/lib/partners";
 import { saveIntake } from "./intake";
 import { parseSummaryText, SUMMARY_SHAPE } from "./summary-schema";
 import { SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
@@ -97,7 +98,10 @@ export async function startTopup(user: { id: string; email: string }, minutesRaw
   const amountKobo = price * minutes * 100;
   const row = { user_id: user.id, reference, seconds: minutes * 60, amount_kobo: amountKobo };
   // The receipt email is kept too (after SQL 40), so the admin can see who paid before they have an account.
-  let { error } = await db().from("pove_topups").insert({ ...row, email: user.email.toLowerCase() });
+  // Came from a pharmacy's QR code (SQL 44): credit that pharmacy with the payment.
+  const partner = await partnerFromCookie().catch(() => null);
+  let { error } = await db().from("pove_topups").insert({ ...row, email: user.email.toLowerCase(), ...(partner ? { partner_id: partner } : {}) });
+  if (error && partner) ({ error } = await db().from("pove_topups").insert({ ...row, email: user.email.toLowerCase() }));
   if (error) ({ error } = await db().from("pove_topups").insert(row));
   if (error) throw new Error("Couldn't start the payment. Please try again.");
   const tx = await initializeTransaction({
@@ -177,9 +181,11 @@ export async function startCall(user: { id: string; email: string; guest?: boole
     }
     row = { minutes: Math.max(1, Math.floor(left / 60)), amount_kobo: 0, credit: true };
   }
-  const { data, error } = await db().from("dr_pove_calls").insert({
-    ...row, user_id: user.id, reference: `PC-${randomToken(9)}`, status: "paid", paid_at: new Date().toISOString(), transcript: opening(user.guest),
-  }).select("id").single();
+  const call = { ...row, user_id: user.id, reference: `PC-${randomToken(9)}`, status: "paid", paid_at: new Date().toISOString(), transcript: opening(user.guest) };
+  // Came from a pharmacy's QR code (SQL 44): credit that pharmacy with the call.
+  const partner = await partnerFromCookie().catch(() => null);
+  let { data, error } = await db().from("dr_pove_calls").insert({ ...call, ...(partner ? { partner_id: partner } : {}) }).select("id").single();
+  if (error && partner) ({ data, error } = await db().from("dr_pove_calls").insert(call).select("id").single());
   if (error || !data) throw new Error("Couldn't start the call. Please try again.");
   // Pove reads up on the patient while the call connects (the first time, or when something changed).
   after(() => updateMemory(user.id).then(() => undefined, () => undefined));
