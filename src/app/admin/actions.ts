@@ -9,7 +9,7 @@ import { redirect } from "next/navigation";
 import { deleteUserAndData } from "@/lib/delete-user";
 import { requireAdmin } from "./guard";
 import { addDoctor, setDoctorFee, setDoctorStatus } from "@/lib/doctors/server";
-import { addReviewDoctor, reassignReview, setReviewDoctorActive } from "@/lib/doctors/reviews";
+import { addReviewDoctor, cleanSignature, reassignReview, setReviewDoctorActive, setReviewDoctorSignature } from "@/lib/doctors/reviews";
 import { addPartner, setPartnerActive } from "@/lib/partners";
 import { createAdminRx } from "@/lib/doctors/admin-rx";
 
@@ -512,6 +512,18 @@ export async function reviewDoctorActiveAction(f: FormData) {
   await requireAdmin();
   await setReviewDoctorActive(uuid(f, "id"), str(f, "active", 5) === "yes");
   revalidatePath("/admin/reviews");
+}
+export async function doctorSignatureAction(f: FormData) {
+  await requireAdmin();
+  let err = "";
+  try {
+    const raw = f.get("signature");
+    const sig = f.get("remove") === "1" ? null : cleanSignature(typeof raw === "string" ? raw : "");
+    if (sig === null && f.get("remove") !== "1") throw new Error("Draw or upload a signature first.");
+    await setReviewDoctorSignature(uuid(f, "id"), sig);
+  } catch (e) { err = (e as Error).message; }
+  revalidatePath("/admin/reviews");
+  redirect(err ? `/admin/reviews?err=${encodeURIComponent(err)}` : "/admin/reviews?signed=1");
 }
 export async function reassignReviewAction(f: FormData) {
   await requireAdmin();

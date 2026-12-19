@@ -27,6 +27,16 @@ describe("prescription PDF", () => {
     const doc = await PDFDocument.load(await buildRxPdf({ ...sample, rx, advice: "Rest. ".repeat(200) }));
     expect(doc.getPageCount()).toBeGreaterThan(1);
   });
+  it("draws the doctor's signature, and skips a broken one", async () => {
+    // A 2x1 dark-blue PNG stands in for a signature (RX_SIG can point at a real one for a visual check).
+    const fs = await import("node:fs");
+    const png = process.env.RX_SIG ? new Uint8Array(fs.readFileSync(process.env.RX_SIG)) : new Uint8Array(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVR4nGPglrf6D8IACY0CxyeQ6T0AAAAASUVORK5CYII=", "base64"));
+    const signed = await buildRxPdf({ ...sample, doctor: { ...sample.doctor, signature: png } });
+    if (process.env.RX_PDF_OUT) fs.writeFileSync(process.env.RX_PDF_OUT.replace(/\.pdf$/, "-signed.pdf"), signed);
+    expect(signed.length).toBeGreaterThan((await buildRxPdf(sample)).length);
+    const broken = await buildRxPdf({ ...sample, doctor: { ...sample.doctor, signature: new Uint8Array([1, 2, 3]) } });
+    expect((await PDFDocument.load(broken)).getPageCount()).toBe(1);
+  });
   it("swaps characters the PDF fonts can't draw", () => {
     expect(pdfSafe("Take ½ tab – 5µg “daily”")).toBe('Take 1/2 tab - 5mcg "daily"');
   });

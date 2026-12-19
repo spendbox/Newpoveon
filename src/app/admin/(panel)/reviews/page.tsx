@@ -4,6 +4,7 @@ import { SubmitButton } from "@/components/buttons";
 import { adminCases, caseRef, doctorCounts, drName, listReviewDoctors, mdcnText, sweepReviews, type AdminCase } from "@/lib/doctors/reviews";
 import { addReviewDoctorAction, reassignReviewAction, reviewDoctorActiveAction } from "../../actions";
 import { aBtn, aBtnQuiet, aInput, Badge, Card, H1, Tabs } from "../../ui";
+import { SignaturePad } from "./signature-pad";
 
 const when = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" });
 const took = (m: number | null) => (m == null ? "" : m < 60 ? `${m} min` : m < 60 * 48 ? `${Math.round(m / 6) / 10} h` : `${Math.round(m / 1440)} days`);
@@ -27,6 +28,7 @@ export default async function ReviewsAdmin({ searchParams }: { searchParams: Pro
     <>
       <H1 sub="Every finished Pove call goes to the next doctor in turn. They get a private link by email (no login, no patient name). A case not opened within 3 hours (1 hour if urgent) moves to the next doctor.">Doctor reviews</H1>
       {typeof sp.err === "string" && <p role="alert" className="mb-3 rounded-lg bg-act-bg px-3 py-2 text-sm font-semibold text-act-text">{sp.err}</p>}
+      {sp.signed === "1" && <p className="mb-3 rounded-lg bg-good-bg px-3 py-2 text-sm font-semibold text-good-text">Signature saved. It now shows here and on that doctor&rsquo;s prescriptions.</p>}
       {sp.added === "1" && <p className="mb-3 rounded-lg bg-good-bg px-3 py-2 text-sm font-semibold text-good-text">Doctor added. We emailed them to say what to expect.</p>}
 
       <div className="mb-5 grid gap-5 lg:grid-cols-[1fr_1.4fr]">
@@ -51,6 +53,16 @@ export default async function ReviewsAdmin({ searchParams }: { searchParams: Pro
                   <span className="text-right text-sm"><b className="block">{n?.month ?? 0} this month</b><span className="text-muted">{n?.all ?? 0} in all{n?.avgMin != null ? ` · ${took(n.avgMin)} avg` : ""}</span></span>
                   <Badge tone={d.active ? "good" : "warn"}>{d.active ? "Active" : "Paused"}</Badge>
                   <form action={reviewDoctorActiveAction}><input type="hidden" name="id" value={d.id} /><input type="hidden" name="active" value={d.active ? "no" : "yes"} /><SubmitButton className={aBtnQuiet}>{d.active ? "Pause" : "Activate"}</SubmitButton></form>
+                  <div className="flex w-full flex-wrap items-center gap-3">
+                    {d.signature
+                      // eslint-disable-next-line @next/next/no-img-element -- a small stored data URL
+                      ? <span className="flex h-16 w-48 items-center justify-center rounded-lg border border-line bg-white px-2"><img src={d.signature} alt={`${drName(d.name)}'s signature`} className="max-h-14 max-w-full object-contain" /></span>
+                      : <span className="rounded-lg border border-dashed border-line px-3 py-2 text-sm text-muted">No signature yet</span>}
+                    <details className="w-full sm:w-auto sm:flex-1">
+                      <summary className="cursor-pointer text-sm font-semibold text-accent">{d.signature ? "Change signature" : "Add signature"}</summary>
+                      <div className="mt-2"><SignaturePad id={d.id} name={drName(d.name)} has={Boolean(d.signature)} /></div>
+                    </details>
+                  </div>
                 </li>
               );
             })}
