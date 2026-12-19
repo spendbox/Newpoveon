@@ -51,6 +51,28 @@ const UNITS: Record<string, [string, string]> = {
   tsp: ["teaspoon (5ml)", "teaspoons (5ml each)"], spoon: ["teaspoon (5ml)", "teaspoons (5ml each)"],
 };
 const NUM_WORD: Record<string, string> = { "½": "half a", "1/2": "half a" };
+/** "Tab Paracetamol", "Cap Omeprazole", "Syr Amoxicillin": the form written before the name. */
+const FORM: Record<string, string> = {
+  tab: "tablet", tabs: "tablet", tablet: "tablet", tablets: "tablet", cap: "capsule", caps: "capsule", capsule: "capsule", capsules: "capsule",
+  syr: "syrup", syrup: "syrup", susp: "suspension", suspension: "suspension", inj: "injection", injection: "injection", supp: "suppository", cream: "cream", oint: "ointment", gel: "gel",
+};
+/** Forms that are swallowed: when no route is written, these are taken by mouth. */
+const SWALLOWED = /^(tablets?|capsules?|syrup|suspension|sachets?|teaspoons?)/;
+/** Plain-English ways of saying how often, turned into the usual shorthand before reading. */
+const WORDS: [RegExp, string][] = [
+  [/\b(once|one time|1 time|1x)\s+(daily|a day|per day|each day)\b/gi, " od "],
+  [/\b(twice|two times|2 times|2x)\s+(daily|a day|per day|each day)\b/gi, " bd "],
+  [/\b(three times|thrice|3 times|3x)\s+(daily|a day|per day|each day)\b/gi, " tds "],
+  [/\b(four times|4 times|4x)\s+(daily|a day|per day|each day)\b/gi, " qds "],
+  [/\bevery\s+(\d{1,2})\s*(hours?|hrs?|h)\b/gi, " q$1h "],
+  [/\b(at night|at bedtime|before bed)\b/gi, " nocte "],
+  [/\b(in the morning|every morning)\b/gi, " mane "],
+  [/\b(when needed|as needed|when required|as required|if needed)\b/gi, " prn "],
+  [/\b(before (meals|food|eating))\b/gi, " ac "],
+  [/\b(after (meals|food|eating))\b/gi, " pc "],
+  [/\b(with (meals|food))\b/gi, " cc "],
+  [/\bby mouth\b/gi, " po "],
+];
 
 const STRENGTH = /^\d+(\.\d+)?(mg|g|mcg|µg|ug|ml|mls|iu|units?|%)?(\/\d+(\.\d+)?)?(mg|g|mcg|ml|mls|iu|%)(\/\d+(\.\d+)?(mg|g|ml|mls))?$/i;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -74,8 +96,14 @@ function wordDuration(n: number, unit: string): string | null {
 export function parseRxLine(rawLine: string): RxLine | null {
   const raw = rawLine.replace(/\s+/g, " ").trim();
   // Numbering or bullets at the start ("1.", "2)", "-", "•").
-  const line = raw.replace(/^(\d{1,2}[.)]|[-*•])\s*/, "").replace(/^rx[:\s]+/i, "").trim();
+  let line = raw.replace(/^(\d{1,2}[.)]|[-*•])\s*/, "").replace(/^rx[:\s]+/i, "").trim();
   if (!line) return null;
+  for (const [re, short] of WORDS) line = line.replace(re, short);
+  line = line.replace(/\s+/g, " ").trim();
+  // The form written first ("Tab Paracetamol ..."): kept aside, so the name is just the medicine.
+  let form = "";
+  const fm = /^([A-Za-z]+)\.?\s+(?=[A-Za-z])/.exec(line);
+  if (fm && FORM[fm[1].toLowerCase()] && line.slice(fm[0].length).trim()) { form = FORM[fm[1].toLowerCase()]; line = line.slice(fm[0].length); }
   // Split numbers stuck to words the way doctors write them: "x5/7" stays, "1tab" → "1 tab", "q6h" stays.
   const toks = line.replace(/,/g, " ").replace(/(\d)(tabs?|caps?|puffs?|drops?|sachets?)\b/gi, "$1 $2").split(" ").filter(Boolean);
 
@@ -87,7 +115,7 @@ export function parseRxLine(rawLine: string): RxLine | null {
   let i = 0;
   const known = (t: string) => {
     const k = t.toLowerCase().replace(/[.:;]+$/, "");
-    return STRENGTH.test(k) || k in FREQ || k in ROUTE || k in TIMING || /^q\d{1,2}h(rs?)?$/.test(k) || /^\d{1,2}hrly$/.test(k) || !!slashDuration(k) || /^x\d/.test(k) || k === "x" || k === "for";
+    return STRENGTH.test(k) || k in UNITS || k in FREQ || k in ROUTE || k in TIMING || /^q\d{1,2}h(rs?)?$/.test(k) || /^\d{1,2}hrly$/.test(k) || !!slashDuration(k) || /^x\d/.test(k) || k === "x" || k === "for";
   };
   // The drug name: the words before the first thing we recognise (at least one word).
   while (i < toks.length && (i === 0 || !known(toks[i])) && !(/^\d/.test(toks[i]) && i > 0)) i++;
@@ -108,6 +136,13 @@ export function parseRxLine(rawLine: string): RxLine | null {
     if (/^(\d+(\.\d+)?|½|1\/2)$/.test(k) && UNITS[next]) {
       const n = Number(k);
       dose = NUM_WORD[k] ? `${NUM_WORD[k]} ${UNITS[next][0]}` : n === 1 ? `1 ${UNITS[next][0]}` : `${k} ${UNITS[next][1]}`;
+      i++;
+      continue;
+    }
+    if (UNITS[k] && /^(\d+(\.\d+)?|½|1\/2)$/.test(next)) {
+      // "tab 1", "caps 2": the form before the number.
+      const n = Number(next);
+      dose = NUM_WORD[next] ? `${NUM_WORD[next]} ${UNITS[k][0]}` : n === 1 ? `1 ${UNITS[k][0]}` : `${next} ${UNITS[k][1]}`;
       i++;
       continue;
     }
@@ -138,6 +173,9 @@ export function parseRxLine(rawLine: string): RxLine | null {
   }
 
   if (!drug) return null;
+  // Tablets, capsules and syrups are swallowed: say so when the route isn't written.
+  if (!route && (SWALLOWED.test(form) || SWALLOWED.test(dose.replace(/^[\d.]+\s|^half an?\s/, "")) || (form === "" && /ml$/i.test(dose) && /\/\d*(ml)$/i.test(strength)))) route = "by mouth";
+  if (!route && /puffs?$/.test(dose)) route = ROUTE.inh;
   if (!often.length) check.push("How often isn't clear (for example od, bd, tds, nocte, prn).");
   if (!duration && !often.includes("one dose straight away")) check.push("No length of course (for example 5/7 for five days).");
   if (/^\d/.test(drug)) check.push("The line should start with the medicine's name.");

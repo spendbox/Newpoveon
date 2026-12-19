@@ -54,22 +54,28 @@ export async function createAdminRx(input: AdminRxInput, by: string): Promise<Ad
 export async function listAdminRx(limit = 50): Promise<AdminRx[]> {
   const { data, error } = await db().from("admin_prescriptions").select("*").order("created_at", { ascending: false }).limit(limit);
   if (error) throw new Error("Prescriptions aren't set up yet. Has SQL 45 been run?");
-  return (data ?? []) as AdminRx[];
+  return ((data ?? []) as AdminRx[]).map(freshRx);
 }
 
 export async function getAdminRx(id: string): Promise<AdminRx | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { data } = await db().from("admin_prescriptions").select("*").eq("id", id).maybeSingle();
-  return (data as AdminRx | null) ?? null;
+  return data ? freshRx(data as AdminRx) : null;
 }
 
 export async function getAdminRxByRef(ref: string): Promise<AdminRx | null> {
   const r = ref.trim().toUpperCase();
   if (!/^RX-[A-Z0-9]{6}$/.test(r)) return null;
   const { data } = await db().from("admin_prescriptions").select("*").eq("ref", r).maybeSingle();
-  return (data as AdminRx | null) ?? null;
+  return data ? freshRx(data as AdminRx) : null;
 }
 
 export async function markAdminRxEmailed(id: string, to: string) {
   await db().from("admin_prescriptions").update({ emailed_at: new Date().toISOString(), emailed_to: to, patient_email: to }).eq("id", id);
+}
+
+/** Read the medicines again with the current reader, so improvements reach prescriptions saved earlier. */
+export function freshRx<T extends Pick<AdminRx, "medicines" | "rx">>(r: T): T {
+  const rx = r.medicines?.trim() ? parseRx(r.medicines) : [];
+  return rx.length ? { ...r, rx } : r;
 }

@@ -67,7 +67,7 @@ export function RxPaper({ refCode = "RX-······", date = new Date(), patien
                   <span className="min-w-0"><b className="block">{l.drug ? `${l.drug}${l.strength ? ` ${l.strength}` : ""}` : l.raw}</b><span className="block truncate font-mono text-[10px] text-[#8b9994]">{l.raw}</span></span>
                   {parsed ? (
                     <div className="col-start-2 mt-1 grid grid-cols-2 gap-x-3 gap-y-1.5 sm:contents">
-                      {([["Dose", dash(l.dose)], ["Route", dash(cap(l.route))], ["How often", dash([cap(l.often), l.timing].filter(Boolean).join(", "))], ["Duration", dash(l.duration?.replace(/^for /, ""))]] as const).map(([k, val]) => (
+                      {([["Dose", dash(l.dose || l.strength)], ["Route", dash(cap(l.route))], ["How often", dash([cap(l.often), l.timing].filter(Boolean).join(", "))], ["Duration", dash(l.duration?.replace(/^for /, ""))]] as const).map(([k, val]) => (
                         <span key={k} className="min-w-0 sm:mt-0"><i className="block text-[10px] text-[#8b9994] not-italic sm:hidden">{k}</i>{val}</span>
                       ))}
                     </div>
