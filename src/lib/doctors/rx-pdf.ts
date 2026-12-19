@@ -10,7 +10,7 @@ export type RxPdfData = {
   ref: string; date: Date;
   patient: { name: string; age?: string | null; sex?: string | null; weight?: string | null; phone?: string | null; address?: string | null };
   diagnosis?: string; rx: Pick<RxLine, "raw" | "plain">[]; advice?: string; followUp?: string;
-  doctor: { name: string; mdcn?: string | null };
+  doctor: { name: string; mdcn?: string | null; /** PNG bytes of the doctor's signature, drawn above the line. */ signature?: Uint8Array | null };
   company: { name: string; rc: string; address: string; phone: string; email: string; site: string };
 };
 
@@ -135,6 +135,13 @@ export async function buildRxPdf(d: RxPdfData): Promise<Uint8Array> {
   text(d.doctor.name, M, sy + 33, 13, bold);
   if (d.doctor.mdcn) text(d.doctor.mdcn, M, sy + 18, 10, reg, MUTED);
   const sx = W - M - 200;
+  if (d.doctor.signature?.length) {
+    try {
+      const img = await pdf.embedPng(d.doctor.signature);
+      const k = Math.min(200 / img.width, 44 / img.height);
+      page.drawImage(img, { x: sx + 4, y: sy + 24, width: img.width * k, height: img.height * k });
+    } catch { /* a broken picture leaves the line blank to sign by hand */ }
+  }
   page.drawLine({ start: { x: sx, y: sy + 22 }, end: { x: W - M, y: sy + 22 }, thickness: 0.8, color: INK });
   text("Signature and stamp", sx, sy + 9, 8.5, reg, MUTED);
 

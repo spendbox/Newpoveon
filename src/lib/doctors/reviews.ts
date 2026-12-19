@@ -29,7 +29,7 @@ export const FINISH_WITHIN_H = 12;
 /** Days a link keeps working (to review, then to make changes). */
 export const LINK_DAYS = 7;
 
-export interface ReviewDoctor { id: string; name: string; email: string; mdcn: string; active: boolean; last_assigned_at: string | null; created_at: string }
+export interface ReviewDoctor { id: string; name: string; email: string; mdcn: string; active: boolean; last_assigned_at: string | null; created_at: string; signature?: string | null; signature_updated_at?: string | null }
 export type ReviewStatus = "waiting" | "sent" | "opened" | "reviewed";
 export interface Review {
   id: string; call_id: string; user_id: string; doctor_id: string | null; tried: string[]; status: ReviewStatus; urgent: boolean;
@@ -66,6 +66,29 @@ export async function addReviewDoctor(input: { name: string; email: string; mdcn
 
 export async function setReviewDoctorActive(id: string, active: boolean) {
   await db().from("review_doctors").update({ active }).eq("id", id);
+}
+
+/** A signature is a small PNG picture (data URL). Empty removes it. */
+export const SIGNATURE_MAX = 300_000;
+export function cleanSignature(v: string): string | null {
+  const s = v.trim();
+  if (!s) return null;
+  if (!/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(s)) throw new Error("That signature could not be read. Try drawing it again.");
+  if (s.length > SIGNATURE_MAX) throw new Error("That signature picture is too big. Try a smaller photo.");
+  return s;
+}
+export async function setReviewDoctorSignature(id: string, signature: string | null) {
+  const { error } = await db().from("review_doctors").update({ signature, signature_updated_at: signature ? new Date().toISOString() : null }).eq("id", id);
+  if (error) throw new Error(/column|does not exist/i.test(error.message) ? "Run SQL 46 first, then try again." : "Could not save the signature.");
+}
+
+/** Signature as PNG bytes, for the prescription PDF. Null when none (or SQL 46 not run). */
+export async function doctorSignaturePng(id: string | null): Promise<Uint8Array | null> {
+  if (!id) return null;
+  const { data, error } = await db().from("review_doctors").select("signature").eq("id", id).maybeSingle();
+  const sig = !error && typeof data?.signature === "string" ? data.signature : "";
+  const b64 = sig.startsWith("data:image/png;base64,") ? sig.slice(22) : "";
+  return b64 ? new Uint8Array(Buffer.from(b64, "base64")) : null;
 }
 
 /* ---------------------------------------------------------------- Cases */
