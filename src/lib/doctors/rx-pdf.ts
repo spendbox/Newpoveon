@@ -152,7 +152,7 @@ export async function buildRxPdf(d: RxPdfData): Promise<Uint8Array> {
     const parsed = Boolean(r.drug && (r.dose || r.route || r.often || r.duration));
     const name = wrap(r.drug ? `${r.drug}${r.strength ? ` ${r.strength}` : ""}` : r.raw, bold, 10.5, cols[1].w - 12);
     const asWritten = wrap(r.raw, mono, 7.5, cols[1].w - 12);
-    const cellsTxt = parsed ? [r.dose || "-", cap(r.route ?? "") || "-", [cap(r.often ?? ""), r.timing].filter(Boolean).join(", ") || "-", (r.duration ?? "").replace(/^for /, "") || "-"] : [];
+    const cellsTxt = parsed ? [r.dose || r.strength || "-", cap(r.route ?? "") || "-", [cap(r.often ?? ""), r.timing].filter(Boolean).join(", ") || "-", (r.duration ?? "").replace(/^for /, "") || "-"] : [];
     const cellLines = cellsTxt.map((t, j) => wrap(t, reg, 9.5, cols[j + 2].w - 12));
     const plain = parsed ? [] : wrap(r.plain && r.plain !== r.raw ? r.plain : "See as written", reg, 9.5, cols.slice(2).reduce((a, c) => a + c.w, 0) - 12);
     const rows = Math.max(name.length + asWritten.length, ...cellLines.map((l) => l.length), plain.length);
