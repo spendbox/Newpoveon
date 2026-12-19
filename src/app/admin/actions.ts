@@ -11,6 +11,7 @@ import { requireAdmin } from "./guard";
 import { addDoctor, setDoctorFee, setDoctorStatus } from "@/lib/doctors/server";
 import { addReviewDoctor, reassignReview, setReviewDoctorActive } from "@/lib/doctors/reviews";
 import { addPartner, setPartnerActive } from "@/lib/partners";
+import { createAdminRx } from "@/lib/doctors/admin-rx";
 
 const str = (f: FormData, k: string, max = 500) => String(f.get(k) ?? "").trim().slice(0, max);
 const uuid = (f: FormData, k: string) => {
@@ -530,4 +531,19 @@ export async function partnerActiveAction(f: FormData) {
   await requireAdmin();
   await setPartnerActive(uuid(f, "id"), str(f, "active", 5) === "yes");
   revalidatePath("/admin/pharmacies");
+}
+
+/* Prescriptions written in the admin, for any patient */
+export async function createAdminRxAction(f: FormData) {
+  const admin = await requireAdmin();
+  let err = "", id = "";
+  try {
+    id = (await createAdminRx({
+      patient_name: str(f, "patient_name", 120), patient_age: str(f, "patient_age", 30), patient_sex: str(f, "patient_sex", 10), patient_weight: str(f, "patient_weight", 20),
+      patient_phone: str(f, "patient_phone", 30), patient_email: str(f, "patient_email", 120), patient_address: str(f, "patient_address", 200),
+      diagnosis: str(f, "diagnosis", 1000), medicines: str(f, "medicines", 3000), advice: str(f, "advice", 2000), follow_up: str(f, "follow_up", 300), doctor_id: str(f, "doctor_id", 40),
+    }, admin.email)).id;
+  } catch (e) { err = (e as Error).message; }
+  revalidatePath("/admin/prescriptions");
+  redirect(`/admin/prescriptions${err ? `?err=${encodeURIComponent(err)}` : `?made=${id}`}`);
 }
