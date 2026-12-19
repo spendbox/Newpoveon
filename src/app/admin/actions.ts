@@ -8,6 +8,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { deleteUserAndData } from "@/lib/delete-user";
 import { requireAdmin } from "./guard";
+import { emailAdminRx } from "@/lib/doctors/admin-rx-send";
 import { addDoctor, setDoctorFee, setDoctorStatus } from "@/lib/doctors/server";
 import { addReviewDoctor, cleanSignature, reassignReview, setReviewDoctorActive, setReviewDoctorSignature } from "@/lib/doctors/reviews";
 import { addPartner, setPartnerActive } from "@/lib/partners";
@@ -556,6 +557,19 @@ export async function createAdminRxAction(f: FormData) {
       diagnosis: str(f, "diagnosis", 1000), medicines: str(f, "medicines", 3000), advice: str(f, "advice", 2000), follow_up: str(f, "follow_up", 300), doctor_id: str(f, "doctor_id", 40),
     }, admin.email)).id;
   } catch (e) { err = (e as Error).message; }
+  let mailed = "";
+  const to = str(f, "patient_email", 120);
+  if (!err && f.get("email_now") === "1" && to) {
+    try { await emailAdminRx(id, to); mailed = "1"; } catch (e) { mailed = (e as Error).message; }
+  }
   revalidatePath("/admin/prescriptions");
-  redirect(`/admin/prescriptions${err ? `?err=${encodeURIComponent(err)}` : `?made=${id}`}`);
+  redirect(`/admin/prescriptions${err ? `?err=${encodeURIComponent(err)}` : `?made=${id}${mailed ? `&mailed=${encodeURIComponent(mailed)}` : ""}`}`);
+}
+export async function emailAdminRxAction(f: FormData) {
+  await requireAdmin();
+  const id = uuid(f, "id");
+  let res = "1";
+  try { await emailAdminRx(id, str(f, "email", 120)); } catch (e) { res = (e as Error).message; }
+  revalidatePath("/admin/prescriptions");
+  redirect(`/admin/prescriptions?sent=${id}&mailed=${encodeURIComponent(res)}`);
 }

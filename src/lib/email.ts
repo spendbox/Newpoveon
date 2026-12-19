@@ -11,14 +11,14 @@ export const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** Sends an email. Never throws: a failed email must not break saving results or a booking. */
-export async function sendEmail(to: string | string[], subject: string, html: string, text: string): Promise<boolean> {
+export async function sendEmail(to: string | string[], subject: string, html: string, text: string, attachments?: { filename: string; content: Buffer }[]): Promise<boolean> {
   if (!emailConfigured()) {
     console.warn(`[email] RESEND_API_KEY not set; skipped "${subject}"`);
     return false;
   }
   try {
     const resend = new Resend(process.env.RESEND_API_KEY);
-    const { error } = await resend.emails.send({ from: site.emailFrom, to, subject, html, text });
+    const { error } = await resend.emails.send({ from: site.emailFrom, to, subject, html, text, ...(attachments?.length ? { attachments } : {}) });
     if (error) {
       console.error("[email] Resend error", error.name);
       return false;

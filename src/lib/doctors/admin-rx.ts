@@ -16,6 +16,7 @@ export interface AdminRx {
   patient_phone: string | null; patient_email: string | null; patient_address: string | null;
   diagnosis: string; medicines: string; rx: RxLine[]; advice: string; follow_up: string;
   doctor_id: string | null; doctor_name: string; doctor_mdcn: string | null;
+  emailed_at?: string | null; emailed_to?: string | null;
 }
 
 export type AdminRxInput = {
@@ -60,4 +61,15 @@ export async function getAdminRx(id: string): Promise<AdminRx | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { data } = await db().from("admin_prescriptions").select("*").eq("id", id).maybeSingle();
   return (data as AdminRx | null) ?? null;
+}
+
+export async function getAdminRxByRef(ref: string): Promise<AdminRx | null> {
+  const r = ref.trim().toUpperCase();
+  if (!/^RX-[A-Z0-9]{6}$/.test(r)) return null;
+  const { data } = await db().from("admin_prescriptions").select("*").eq("ref", r).maybeSingle();
+  return (data as AdminRx | null) ?? null;
+}
+
+export async function markAdminRxEmailed(id: string, to: string) {
+  await db().from("admin_prescriptions").update({ emailed_at: new Date().toISOString(), emailed_to: to, patient_email: to }).eq("id", id);
 }
