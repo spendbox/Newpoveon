@@ -4,6 +4,7 @@ import { SiteHeader, WRAP, EYEBROW } from "@/components/page-hero";
 import { Icon } from "@/components/icons";
 import { AccessPill, ToolIcon } from "@/components/tools/shell";
 import { NEEDS, TOOLS, toolBySlug, type Tool } from "@/lib/tools/registry";
+import { GAMES } from "@/lib/brain/games";
 
 export const metadata: Metadata = {
   title: "Health tools that work",
@@ -64,6 +65,7 @@ export default function ToolsPage() {
           {NEEDS.map((n) => (
             <a key={n.id} href={`#${n.id}`} className="shrink-0 rounded-full border border-line-strong bg-surface px-4 py-2 text-[14px] font-semibold hover:border-ink/40">{n.title}</a>
           ))}
+          <a href="#brain" className="shrink-0 rounded-full border border-line-strong bg-surface px-4 py-2 text-[14px] font-semibold hover:border-ink/40">Brain games</a>
         </nav>
 
         {NEEDS.map((n) => {
@@ -78,6 +80,25 @@ export default function ToolsPage() {
             </section>
           );
         })}
+
+        <section id="brain" className="mb-12 scroll-mt-6">
+          <h2 className="text-[28px] leading-tight font-bold md:text-[34px]">Brain games</h2>
+          <p className="mt-1 text-[16px] text-muted">Test your memory, speed and reasoning with Pove. Free to play, new questions every time.</p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {GAMES.map((g) => {
+              const inner = (
+                <>
+                  <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-primary-soft text-[#136f58]"><Icon name={g.icon} size={24} strokeWidth={2.2} /></span>
+                  <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold">{g.name}</span><span className="block text-[14px] leading-snug text-muted">{g.tagline}</span>
+                    <span className="mt-1 block text-[13px] font-semibold text-subtle">{g.built ? g.time : "Coming soon"}</span></span>
+                </>
+              );
+              return g.built
+                ? <Link key={g.slug} href={g.path} className="pv-lift flex items-center gap-4 rounded-[var(--radius-xl)] border border-line bg-surface p-4">{inner}<Icon name="arrowRight" size={18} strokeWidth={2.4} className="shrink-0 text-subtle" /></Link>
+                : <div key={g.slug} className="flex items-center gap-4 rounded-[var(--radius-xl)] border border-dashed border-line bg-surface/60 p-4 opacity-75">{inner}</div>;
+            })}
+          </div>
+        </section>
 
         <section className="mt-4 grid gap-6 rounded-[var(--radius-xl)] border border-white bg-sun-soft p-6 md:grid-cols-[1.2fr_1fr] md:p-10">
           <div>

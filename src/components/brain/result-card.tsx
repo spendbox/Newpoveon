@@ -1,0 +1,103 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { Icon } from "@/components/icons";
+import type { PlayResult } from "@/lib/brain/types";
+import { ProgressChart } from "./progress-chart";
+
+const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
+
+/**
+ * A finished play. The score is always free. The full result (percentile, the breakdown and the
+ * progress chart) shows once unlocked; until then it's blurred behind one clear "See it for ₦…" button.
+ */
+export function ResultCard({ gameName, game, result, history, price, guest, saved, onPlayAgain }: {
+  gameName: string; game: string; result: PlayResult; history: { score: number; at: string }[];
+  price: number; guest: boolean; saved: boolean; onPlayAgain: () => void;
+}) {
+  const full = result.full;
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [shared, setShared] = useState(false);
+
+  const unlock = async () => {
+    setBusy(true); setErr("");
+    try {
+      const r = await fetch("/api/brain/unlock", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ game, email }) });
+      const j = (await r.json()) as { url?: string; error?: string };
+      if (j.url) { window.location.href = j.url; return; }
+      setErr(j.error ?? "Something went wrong. Please try again.");
+    } catch { setErr("No connection. Please try again."); }
+    setBusy(false);
+  };
+  const share = async () => {
+    const url = `${window.location.origin}/${game}`;
+    const text = `I scored ${result.score} on Poveon's ${gameName}. Can you beat me?`;
+    try {
+      if (navigator.share) await navigator.share({ text, url });
+      else { await navigator.clipboard.writeText(`${text} ${url}`); setShared(true); }
+    } catch { /* closed the share sheet */ }
+  };
+
+  return (
+    <div className="overflow-hidden rounded-[var(--radius-xl)] border border-line bg-surface shadow-[var(--shadow-md)]">
+      <div className="relative overflow-hidden bg-[#136f58] px-5 pt-5 pb-6 text-white">
+        <span aria-hidden className="absolute -top-14 -right-12 size-44 rounded-full bg-white/8" />
+        <p className="relative text-[12px] font-bold tracking-[0.14em] text-[#8fd3bf] uppercase">{gameName} score</p>
+        <div className="relative mt-1 flex items-end gap-3">
+          <span className="text-[64px] leading-none font-bold tabular-nums">{result.score}</span>
+          <span className="mb-2 rounded-full bg-white/15 px-3 py-1 text-[14px] font-semibold">{result.band}</span>
+        </div>
+        <p className="relative mt-2 text-[13px] text-white/75">On the usual scale: 100 is average, and most people score between 85 and 115.</p>
+      </div>
+
+      <div className="relative">
+        <div className={full ? "" : "pointer-events-none select-none blur-[6px]"} aria-hidden={!full}>
+          <div className="grid gap-4 p-5">
+            <div className="flex items-center gap-4">
+              <span className="grid size-16 shrink-0 place-items-center rounded-full bg-primary-soft text-[22px] font-bold text-[#136f58] tabular-nums">{full ? `${full.percentile}%` : "72%"}</span>
+              <p className="text-[15px] leading-snug"><b>Better than {full ? full.percentile : 72}% of adults</b><span className="mt-0.5 block text-[13px] text-muted">{full ? full.basisText : "Estimate from published research."}</span></p>
+            </div>
+            <ul className="grid gap-2">
+              {(full ? full.parts : [{ title: "Numbers forward", value: "7 numbers", percentile: 66, typical: "Most adults: 5 to 8" }, { title: "Numbers backward", value: "5 numbers", percentile: 58, typical: "Most adults: 4 to 6" }, { title: "Tiles", value: "6 tiles", percentile: 70, typical: "Most adults: 5 to 7" }]).map((p) => (
+                <li key={p.title} className="rounded-[var(--radius-md)] bg-surface-2 px-3.5 py-3">
+                  <div className="flex items-baseline justify-between gap-2"><b className="text-[15px]">{p.title}</b><span className="text-[15px] font-semibold tabular-nums">{p.value}</span></div>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-[#136f58]" style={{ width: `${p.percentile}%` }} /></div>
+                  <p className="mt-1.5 text-[12.5px] text-muted">{p.typical} · better than {p.percentile}%</p>
+                </li>
+              ))}
+            </ul>
+            <div>
+              <p className="mb-1 text-[13px] font-semibold text-muted">Your progress</p>
+              <ProgressChart points={full ? history : [{ score: 96, at: "2026-01-01" }, { score: 104, at: "2026-01-08" }, { score: 111, at: "2026-01-15" }]} />
+            </div>
+          </div>
+        </div>
+        {!full && (
+          <div className="absolute inset-0 flex items-center justify-center bg-surface/40 p-5">
+            <div className="w-full max-w-sm rounded-[var(--radius-lg)] border border-line bg-surface p-5 text-center shadow-[var(--shadow-md)]">
+              <span className="mx-auto grid size-11 place-items-center rounded-full bg-primary-soft text-[#136f58]"><Icon name="lock" size={22} strokeWidth={2.2} /></span>
+              <p className="mt-2 text-[17px] font-bold">See your full result</p>
+              <p className="mt-1 text-[14px] text-muted">Your percentile, how you did in each round, and your progress over time. Every future {gameName} result included.</p>
+              {guest && <input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email for your receipt" className="mt-3 min-h-[48px] w-full rounded-[var(--radius-md)] border border-line bg-surface px-3.5 text-[16px]" />}
+              <button type="button" onClick={unlock} disabled={busy || (guest && !email.includes("@"))} className="mt-3 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-[16px] font-bold text-white disabled:opacity-50">
+                {busy ? "Opening payment…" : `Unlock for ${naira(price)}`}
+              </button>
+              {err && <p role="alert" className="mt-2 text-[13px] font-semibold text-act-text">{err}</p>}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="grid gap-2 border-t border-line p-5">
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" onClick={onPlayAgain} className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-ink px-4 text-[15px] font-bold text-white"><Icon name="refresh" size={18} strokeWidth={2.4} />Play again</button>
+          <button type="button" onClick={share} className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border border-line px-4 text-[15px] font-bold"><Icon name="share" size={18} strokeWidth={2.4} />{shared ? "Link copied" : "Challenge"}</button>
+        </div>
+        {guest && saved && <p className="text-center text-[13.5px] text-muted"><Link href={`/login?next=/${game}`} className="font-semibold text-ink underline">Create a free account</Link> to keep your scores on any phone.</p>}
+        {!saved && <p className="text-center text-[13px] text-muted">This score wasn&rsquo;t saved. <Link href={`/login?next=/${game}`} className="font-semibold text-ink underline">Log in</Link> to keep your progress.</p>}
+      </div>
+    </div>
+  );
+}
