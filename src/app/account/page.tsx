@@ -28,6 +28,8 @@ import type { FamilyIn } from "@/lib/checklist";
 import { WeekChecklist } from "./week-checklist";
 import { EverydayCards } from "./everyday-cards";
 import { MedPlansCard } from "./med-plans-card";
+import { BrainCard } from "./brain-card";
+import { latestScores } from "@/lib/brain/server";
 import { listPlans, loadMemberHealth } from "@/lib/meds/server";
 import { HealthDetailsLink } from "./family/health-link";
 import { after } from "next/server";
@@ -114,9 +116,10 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     const top = plan.find((x) => x.tone === "act") ?? plan.find((x) => x.tone === "check");
     return top ? [{ key: `${m.id}:${top.id}`, title: top.title, note: top.detail, href: top.href ?? href, person: m.name }] : [];
   });
-  const [{ week, everyday }, medPlans] = await Promise.all([
+  const [{ week, everyday }, medPlans, brain] = await Promise.all([
     loadWeek(user.id, { history: history as unknown as Parameters<typeof loadWeek>[1]["history"], family: familyItems }),
     listPlans(user.id, 12).catch(() => []),
+    latestScores(user.id).catch(() => []),
   ]);
   const now = new Date(`${today}T12:00:00Z`).getTime();
   const latestResults = latest?.results as Results | undefined;
@@ -133,6 +136,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
           {medPlans.length > 0 && <div className="mt-4"><MedPlansCard plans={medPlans} now={now} /></div>}
           {latestResults?.cards?.length ? <HealthRing cards={latestResults.cards} /> : <NoChecksYet />}
           <EverydayCards cards={everyday} />
+          <BrainCard scores={brain} />
         </div>
         <div className="mt-4 min-w-0 lg:sticky lg:top-6 lg:mt-0"><WeekChecklist week={week} /></div>
       </div>

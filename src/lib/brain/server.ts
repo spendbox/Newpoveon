@@ -215,3 +215,21 @@ export async function brainStats(): Promise<GameStats[]> {
     };
   });
 }
+
+/* ---------------------------------------------------------------- Latest scores (hub and dashboard) */
+
+export interface LatestScore { game: GameSlug; score: number; headline: PlayResult["headline"]; at: string; plays: number; best: number }
+
+/** Someone's latest score in each game they've played, with how many times and their best. */
+export async function latestScores(userId: string): Promise<LatestScore[]> {
+  const { data, error } = await db().from("brain_plays").select("game, score, details, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(500);
+  if (error || !data) return [];
+  const out: LatestScore[] = [];
+  for (const g of GAMES) {
+    const mine = data.filter((r) => r.game === g.slug);
+    if (!mine.length) continue;
+    const d = mine[0].details as { headline?: PlayResult["headline"] } | null;
+    out.push({ game: g.slug, score: mine[0].score, headline: d?.headline, at: mine[0].created_at, plays: mine.length, best: Math.max(...mine.map((r) => r.score)) });
+  }
+  return out;
+}

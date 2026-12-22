@@ -41,7 +41,7 @@ export function ResultCard({ gameName, game, result, history, price, guest, save
     setBusy(false);
   };
   const share = async () => {
-    const url = `${window.location.origin}/${game}`;
+    const url = `${window.location.origin}/b/${game}/${result.headline ? result.headline.value : result.score}`;
     const text = result.headline ? `My brain age is ${result.headline.value} on Poveon. What's yours?` : `I scored ${result.score} on Poveon's ${gameName}. Can you beat me?`;
     try {
       if (navigator.share) await navigator.share({ text, url });
