@@ -5,7 +5,7 @@ import { initializeTransaction, paystackConfigured, verifyTransaction } from "@/
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken } from "@/lib/tokens";
 import { GAMES, gameBySlug, type GameSlug } from "./games";
-import { checkMemory, NORMS_SOURCE, scoreMemory } from "./memory";
+import { ENGINES, SOURCES } from "./engines";
 import { band, percentileAmong } from "./norms";
 import type { FullResult, PlayResult, ResultPart } from "./types";
 
@@ -88,7 +88,7 @@ async function comparePlayers(game: GameSlug, score: number, estimate: number): 
   if (n >= PLAYERS_NEEDED && data?.length) {
     return { percentile: percentileAmong(score, data.map((r) => r.score)), basis: "players", players: n, basisText: `Compared with ${n.toLocaleString("en-NG")} plays on Poveon in the last year.` };
   }
-  return { percentile: estimate, basis: "estimate", players: n, basisText: NORMS_SOURCE };
+  return { percentile: estimate, basis: "estimate", players: n, basisText: SOURCES[game] };
 }
 
 /** Check and score a finished play, then save it for the person (an account or a guest). */
@@ -97,31 +97,31 @@ export async function finishPlay(token: unknown, answers: unknown, userId: strin
   if (!p) throw new Error("This play couldn't be checked. Please start again.");
   const elapsed = Date.now() - p.t;
   if (elapsed > 3 * 3600_000) throw new Error("This play took too long to finish. Please start again.");
-  if (p.g !== "memory") throw new Error("This game isn't ready yet.");
-  const checked = checkMemory(p.s, answers);
-  if (!checked) throw new Error("Those answers don't match this test. Please start again.");
-  if (elapsed < checked.minMs * 0.8) throw new Error("That was quicker than the test can be played. Please start again.");
-  const sc = scoreMemory(checked.parts);
-  const cmp = await comparePlayers(p.g, sc.score, sc.percentile).catch(() => ({ percentile: sc.percentile, basis: "estimate" as const, players: 0, basisText: NORMS_SOURCE }));
+  const engine = ENGINES[p.g];
+  if (!engine) throw new Error("This game isn't ready yet.");
+  const sc = engine(p.s, answers);
+  if (!sc) throw new Error("Those answers don't match this test. Please start again.");
+  if (elapsed < sc.minMs * 0.8) throw new Error("That was quicker than the test can be played. Please start again.");
+  const cmp = await comparePlayers(p.g, sc.score, sc.percentile).catch(() => ({ percentile: sc.percentile, basis: "estimate" as const, players: 0, basisText: SOURCES[p.g] }));
   const full: FullResult = { ...cmp, parts: sc.parts };
   let id: string | null = null;
   let createdAt = new Date().toISOString();
   if (userId) {
     const { data, error } = await db().from("brain_plays").insert({
       user_id: userId, game: p.g, score: sc.score, percentile: full.percentile, seed: p.s, seconds: Math.round(elapsed / 1000),
-      details: { parts: sc.parts, basis: full.basis, players: full.players, basisText: full.basisText, trials: checked.parts.map((x) => ({ part: x.part, trials: x.trials })) },
+      details: { parts: sc.parts, note: sc.note, basis: full.basis, players: full.players, basisText: full.basisText, ...sc.details },
     }).select("id, created_at").single();
     if (error?.code === "23505") throw new Error("This play was already saved.");
     if (!error && data) { id = data.id; createdAt = data.created_at; }
     else if (error) console.error("[brain save]", error.message);
   }
-  return { result: { id, game: p.g, score: sc.score, band: band(sc.score), createdAt, full: null }, full };
+  return { result: { id, game: p.g, score: sc.score, band: band(sc.score), note: sc.note, createdAt, full: null }, full };
 }
 
-type PlayRow = { id: string; game: GameSlug; score: number; percentile: number | null; details: { parts?: FullResult["parts"]; basis?: FullResult["basis"]; players?: number; basisText?: string }; created_at: string };
+type PlayRow = { id: string; game: GameSlug; score: number; percentile: number | null; details: { parts?: FullResult["parts"]; note?: string; basis?: FullResult["basis"]; players?: number; basisText?: string }; created_at: string };
 const toResult = (r: PlayRow, open: boolean): PlayResult => ({
-  id: r.id, game: r.game, score: r.score, band: band(r.score), createdAt: r.created_at,
-  full: open ? { percentile: r.percentile ?? 50, basis: r.details?.basis ?? "estimate", players: r.details?.players ?? 0, basisText: r.details?.basisText ?? NORMS_SOURCE, parts: r.details?.parts ?? [] } : null,
+  id: r.id, game: r.game, score: r.score, band: band(r.score), note: r.details?.note, createdAt: r.created_at,
+  full: open ? { percentile: r.percentile ?? 50, basis: r.details?.basis ?? "estimate", players: r.details?.players ?? 0, basisText: r.details?.basisText ?? SOURCES[r.game], parts: r.details?.parts ?? [] } : null,
 });
 
 /** Someone's plays of a game, newest first. Full details only when unlocked. */

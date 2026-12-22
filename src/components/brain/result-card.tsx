@@ -2,10 +2,17 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
-import type { PlayResult } from "@/lib/brain/types";
+import type { PlayResult, ResultPart } from "@/lib/brain/types";
 import { ProgressChart } from "./progress-chart";
 
 const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
+
+/** Made-up rows shown blurred behind the unlock button, so people see what they'd get. */
+const SAMPLE: Record<string, ResultPart[]> = {
+  memory: [{ title: "Numbers forward", value: "7 numbers", percentile: 66, typical: "Most adults: 5 to 8" }, { title: "Numbers backward", value: "5 numbers", percentile: 58, typical: "Most adults: 4 to 6" }, { title: "Tiles", value: "6 tiles", percentile: 70, typical: "Most adults: 5 to 7" }],
+  reaction: [{ title: "Average speed", value: "281 ms", percentile: 66, typical: "Most adults: 250 to 350 ms" }, { title: "Fastest tap", value: "240 ms", percentile: 64, typical: "Most adults' best: 215 to 295 ms" }, { title: "Steadiness", value: "varies by 22 ms", typical: "Smaller means steadier" }],
+  focus: [{ title: "Accuracy", value: "23 of 24 right", percentile: 50, typical: "Most adults: 22 to 24 right" }, { title: "Speed", value: "840 ms a word", percentile: 64, typical: "Most adults: 750 to 1,050 ms" }, { title: "Focus when they clash", value: "90 ms slower", percentile: 66, typical: "Most adults slow down by 50 to 200 ms" }],
+};
 
 /**
  * A finished play. The score is always free. The full result (percentile, the breakdown and the
@@ -49,6 +56,7 @@ export function ResultCard({ gameName, game, result, history, price, guest, save
           <span className="text-[64px] leading-none font-bold tabular-nums">{result.score}</span>
           <span className="mb-2 rounded-full bg-white/15 px-3 py-1 text-[14px] font-semibold">{result.band}</span>
         </div>
+        {result.note && <p className="relative mt-3 text-[16px] font-semibold">{result.note}</p>}
         <p className="relative mt-2 text-[13px] text-white/75">On the usual scale: 100 is average, and most people score between 85 and 115.</p>
       </div>
 
@@ -60,11 +68,11 @@ export function ResultCard({ gameName, game, result, history, price, guest, save
               <p className="text-[15px] leading-snug"><b>Better than {full ? full.percentile : 72}% of adults</b><span className="mt-0.5 block text-[13px] text-muted">{full ? full.basisText : "Estimate from published research."}</span></p>
             </div>
             <ul className="grid gap-2">
-              {(full ? full.parts : [{ title: "Numbers forward", value: "7 numbers", percentile: 66, typical: "Most adults: 5 to 8" }, { title: "Numbers backward", value: "5 numbers", percentile: 58, typical: "Most adults: 4 to 6" }, { title: "Tiles", value: "6 tiles", percentile: 70, typical: "Most adults: 5 to 7" }]).map((p) => (
+              {(full ? full.parts : SAMPLE[game] ?? SAMPLE.memory).map((p) => (
                 <li key={p.title} className="rounded-[var(--radius-md)] bg-surface-2 px-3.5 py-3">
                   <div className="flex items-baseline justify-between gap-2"><b className="text-[15px]">{p.title}</b><span className="text-[15px] font-semibold tabular-nums">{p.value}</span></div>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-[#136f58]" style={{ width: `${p.percentile}%` }} /></div>
-                  <p className="mt-1.5 text-[12.5px] text-muted">{p.typical} · better than {p.percentile}%</p>
+                  {p.percentile !== undefined && <div className="mt-2 h-2 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-[#136f58]" style={{ width: `${p.percentile}%` }} /></div>}
+                  <p className="mt-1.5 text-[12.5px] text-muted">{p.typical}{p.percentile !== undefined && ` · better than ${p.percentile}%`}</p>
                 </li>
               ))}
             </ul>

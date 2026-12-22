@@ -1,13 +1,9 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Pove } from "@/app/check/pove";
+import { useRef, useState } from "react";
 import { Icon } from "@/components/icons";
-import { ResultCard } from "@/components/brain/result-card";
+import { BigButton, ErrorBox, GameResult, GameShell, StartButton, useBrainGame, wait, type GameStart } from "@/components/brain/kit";
 import { expected, GRID, MEMORY_PARTS, nextStep, PART, sequence, type MemoryPart, type Trial } from "@/lib/brain/memory";
-import type { PlayResult } from "@/lib/brain/types";
 
-type Msg = { id: number; from: "pove" | "me"; text: string; tone?: "good" | "miss" };
 type Phase = "intro" | "ready" | "show" | "answer" | "checking" | "result" | "error";
 
 const INTRO: Record<MemoryPart, string[]> = {
@@ -15,50 +11,29 @@ const INTRO: Record<MemoryPart, string[]> = {
   backward: ["Round 2 of 3: numbers backward.", "Same again, but this time type them in reverse order. If you see 1 2 3, type 3 2 1."],
   tiles: ["Round 3 of 3: tiles.", "Squares will light up one at a time. Tap them in the same order."],
 };
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** The Memory Test as a chat with Pove: three short rounds, then the score. */
-export function MemoryGame({ initial, price, guest: guestStart, history: historyStart }: {
-  initial: PlayResult | null; price: number; guest: boolean; history: { score: number; at: string }[];
-}) {
-  const reduce = useReducedMotion();
-  const [msgs, setMsgs] = useState<Msg[]>(() => {
-    if (initial) return [];
-    const last = historyStart[historyStart.length - 1];
-    return [
-      { id: -2, from: "pove", text: last ? `Welcome back! Your last memory score was ${last.score}. Let's see if you can beat it.` : "Hi, I'm Pove! Let's see how good your memory is." },
-      { id: -1, from: "pove", text: "3 short rounds, about 5 minutes. Find a quiet spot. Your score is free." },
-    ];
-  });
-  const [phase, setPhase] = useState<Phase>(initial ? "result" : "intro");
+export function MemoryGame(start: GameStart) {
+  const g = useBrainGame("memory", start, (last) => [
+    last ? `Welcome back! Your last memory score was ${last}. Let's see if you can beat it.` : "Hi, I'm Pove! Let's see how good your memory is.",
+    "3 short rounds, about 5 minutes. Find a quiet spot. Your score is free.",
+  ]);
+  const { say } = g;
+  const [phase, setPhase] = useState<Phase>(start.initial ? "result" : "intro");
   const [part, setPart] = useState<MemoryPart>("forward");
   const [step, setStep] = useState<{ length: number; attempt: number } | null>(null);
   const [showing, setShowing] = useState<number | null>(null); // the digit or tile lit now
   const [typed, setTyped] = useState<number[]>([]);
-  const [result, setResult] = useState<PlayResult | null>(initial);
-  const [history, setHistory] = useState(historyStart);
-  const [meta, setMeta] = useState({ guest: guestStart, saved: true, price });
-  const [error, setError] = useState("");
-  const play = useRef<{ token: string; seed: string } | null>(null);
+  const seed = useRef("");
   const answers = useRef<Record<MemoryPart, number[][]>>({ forward: [], backward: [], tiles: [] });
   const trials = useRef<Record<MemoryPart, Trial[]>>({ forward: [], backward: [], tiles: [] });
-  const nid = useRef(0);
-  const end = useRef<HTMLDivElement>(null);
-
-  const say = useCallback((from: Msg["from"], text: string, tone?: Msg["tone"]) => setMsgs((m) => [...m.slice(-24), { id: nid.current++, from, text, tone }]), []);
-  useEffect(() => { end.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "end" }); }, [msgs, phase, reduce]);
-
 
   const begin = async () => {
-    setError(""); setResult(null);
     answers.current = { forward: [], backward: [], tiles: [] };
     trials.current = { forward: [], backward: [], tiles: [] };
-    try {
-      const r = await fetch("/api/brain/start", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ game: "memory" }) });
-      const j = (await r.json()) as { token?: string; seed?: string; error?: string };
-      if (!j.token || !j.seed) throw new Error(j.error ?? "Couldn't start. Please try again.");
-      play.current = { token: j.token, seed: j.seed };
-    } catch (e) { setError((e as Error).message); setPhase("error"); return; }
+    const s = await g.begin();
+    if (!s) { setPhase("error"); return; }
+    seed.current = s;
     say("me", "Let's go!");
     startPart("forward");
   };
@@ -71,8 +46,8 @@ export function MemoryGame({ initial, price, guest: guestStart, history: history
   };
 
   const showSequence = async () => {
-    if (!play.current || !step) return;
-    const seq = sequence(play.current.seed, part, step.length, step.attempt);
+    if (!step) return;
+    const seq = sequence(seed.current, part, step.length, step.attempt);
     setPhase("show"); setTyped([]);
     await wait(500);
     for (const v of seq) {
@@ -83,8 +58,8 @@ export function MemoryGame({ initial, price, guest: guestStart, history: history
   };
 
   const submit = async (ans: number[]) => {
-    if (!play.current || !step) return;
-    const want = expected(part, sequence(play.current.seed, part, step.length, step.attempt));
+    if (!step) return;
+    const want = expected(part, sequence(seed.current, part, step.length, step.attempt));
     const correct = want.length === ans.length && want.every((v, i) => v === ans[i]);
     answers.current[part].push(ans);
     trials.current[part].push({ ...step, correct });
@@ -104,71 +79,27 @@ export function MemoryGame({ initial, price, guest: guestStart, history: history
   const finish = async () => {
     say("pove", "All done! Working out your score…");
     setPhase("checking");
-    try {
-      const r = await fetch("/api/brain/finish", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: play.current?.token, answers: answers.current }) });
-      const j = (await r.json()) as { result?: PlayResult; price?: number; saved?: boolean; guest?: boolean; error?: string };
-      if (!j.result) throw new Error(j.error ?? "Couldn't work out your score. Please try again.");
-      setResult(j.result);
-      setMeta({ guest: j.guest ?? true, saved: j.saved ?? false, price: j.price ?? price });
-      setHistory((h) => [...h, { score: j.result!.score, at: j.result!.createdAt }]);
-      say("pove", `Your memory score is ${j.result.score}: ${j.result.band.toLowerCase()}.`);
-      setPhase("result");
-    } catch (e) { setError((e as Error).message); setPhase("error"); }
+    const res = await g.finish(answers.current);
+    if (!res) { setPhase("error"); return; }
+    say("pove", `Your memory score is ${res.score}: ${res.band.toLowerCase()}.`);
+    setPhase("result");
   };
 
-  const again = () => { setMsgs([]); say("pove", "Let's go again! New numbers and tiles every time."); begin(); };
+  const again = () => { g.clear(); say("pove", "Let's go again! New numbers and tiles every time."); begin(); };
 
   return (
-    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-3 px-4 pt-4 pb-10">
-      <header className="flex items-center gap-3 pb-1">
-        <span className="grid size-11 place-items-center rounded-full bg-primary-soft text-[#136f58]"><Icon name="mind" size={22} strokeWidth={2.2} /></span>
-        <div><h1 className="text-[20px] leading-tight font-bold">Memory Test</h1><p className="text-[13px] text-muted">With Pove · about 5 minutes · free to play</p></div>
-      </header>
-
-      <div className="flex flex-col gap-2" aria-live="polite">
-        <AnimatePresence initial={false}>
-          {msgs.map((m, i) => {
-            const firstOfGroup = i === 0 || msgs[i - 1].from !== m.from;
-            return m.from === "pove" ? (
-              <motion.div key={m.id} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex items-end gap-2">
-                <span className="w-9 shrink-0">{firstOfGroup && <Pove size={36} happy={m.tone === "good"} />}</span>
-                <p className={`max-w-[85%] rounded-[18px] rounded-bl-[6px] px-4 py-2.5 text-[15px] leading-snug ${m.tone === "good" ? "bg-primary-soft" : m.tone === "miss" ? "bg-[#fff4e5]" : "bg-surface-2"}`}>{m.text}</p>
-              </motion.div>
-            ) : (
-              <motion.p key={m.id} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="ml-auto max-w-[80%] rounded-[18px] rounded-br-[6px] bg-ink px-4 py-2.5 font-mono text-[15px] tracking-wider text-white">{m.text}</motion.p>
-            );
-          })}
-        </AnimatePresence>
-      </div>
-
-      {phase === "intro" && (
-        <button type="button" onClick={begin} className="mt-2 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full bg-ink text-[17px] font-bold text-white">Start the test <Icon name="arrowRight" size={20} strokeWidth={2.4} /></button>
-      )}
-
+    <GameShell icon="mind" title="Memory Test" sub="With Pove · about 5 minutes · free to play" msgs={g.msgs} follow={phase}
+      foot="A brain game for fun and tracking your own progress, not a medical test. Worried about your memory? Talk to a doctor.">
+      {phase === "intro" && <StartButton onClick={begin} />}
       {phase === "ready" && step && (
-        <button type="button" onClick={showSequence} className="mt-2 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full bg-ink text-[17px] font-bold text-white">
-          {step.length === PART[part].start && step.attempt === 0 ? "I'm ready" : "Next"} · {step.length} {part === "tiles" ? "tiles" : "numbers"}
-        </button>
+        <BigButton onClick={showSequence}>{step.length === PART[part].start && step.attempt === 0 ? "I'm ready" : "Next"} · {step.length} {part === "tiles" ? "tiles" : "numbers"}</BigButton>
       )}
-
       {(phase === "show" || phase === "answer") && step && (part === "tiles"
         ? <TileBoard key={`${step.length}-${step.attempt}`} lit={showing} canTap={phase === "answer"} need={step.length} onDone={submit} />
         : <NumberPad shown={showing} showing={phase === "show"} need={step.length} backward={part === "backward"} typed={typed} setTyped={setTyped} onDone={submit} />)}
-
-      {phase === "error" && (
-        <div className="rounded-[var(--radius-lg)] bg-act-bg p-4 text-[15px] text-act-text">
-          <p className="font-semibold">{error}</p>
-          <button type="button" onClick={() => { setMsgs([]); begin(); }} className="mt-3 inline-flex min-h-[46px] items-center rounded-full bg-ink px-5 font-bold text-white">Start again</button>
-        </div>
-      )}
-
-      {phase === "result" && result && (
-        <ResultCard gameName="Memory Test" game="memory" result={result} history={history} price={meta.price} guest={meta.guest} saved={meta.saved} onPlayAgain={again} />
-      )}
-
-      <p className="mt-4 text-center text-[12.5px] leading-snug text-subtle">A brain game for fun and tracking your own progress, not a medical test. Worried about your memory? Talk to a doctor.</p>
-      <div ref={end} />
-    </div>
+      {phase === "error" && <ErrorBox error={g.error} onRetry={() => { g.clear(); begin(); }} />}
+      {phase === "result" && <GameResult game="memory" name="Memory Test" g={g} onPlayAgain={again} />}
+    </GameShell>
   );
 }
 
