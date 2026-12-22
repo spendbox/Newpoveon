@@ -13,6 +13,8 @@ import { MinutesPicker } from "@/components/landing/minutes-picker";
 import { currentCaller } from "@/lib/supabase/server";
 import { impactCached, proofStats } from "@/lib/impact";
 import { ProofStats } from "@/components/landing/proof-stats";
+import { Pove } from "@/app/check/pove";
+import { GAMES } from "@/lib/brain/games";
 
 
 export const dynamic = "force-dynamic";
@@ -289,6 +291,39 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 <span data-mx-label className="inline-flex items-center gap-2">{signedIn ? "Start my health check" : "Log in to take the check"} <Icon name="arrowRight" size={18} strokeWidth={2.4} /></span>
               </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- 8b Brain games ---------- */}
+      <section id="brain" data-card className="cs-card">
+        <div className="cs-in bg-[#FFD166]">
+          <div className="cs-shade" />
+          <div className="cs-wrap grid items-center gap-9 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-14">
+            <div>
+              <div className="flex items-center gap-4">
+                <span className="cs-rise shrink-0"><Pove size={76} happy /></span>
+                <p className={`cs-rise text-[14px] font-bold text-[#7a5200] [--d:.04s]`}>Brain games with Pove</p>
+              </div>
+              <h2 className={`cs-rise mt-4 max-w-[13em] ${h2} text-[#161B22] [--d:.06s]`}>How sharp is your brain?</h2>
+              <p className="cs-rise mt-4 max-w-md text-[17px] leading-relaxed text-[#3d3420] [--d:.12s]">Five quick games for memory, speed, focus and reasoning. Play in a chat with Pove, see your score straight away, and track how you improve. No account needed to play.</p>
+              <div className="cs-rise mt-7 flex flex-wrap gap-3 [--d:.18s]">
+                <Link href="/brain" className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full bg-[#161B22] px-7 text-[17px] font-bold text-white transition-transform active:scale-95">Play brain games<Icon name="arrowRight" size={19} strokeWidth={2.4} /></Link>
+                <Link href="/brain-age" className="inline-flex min-h-[56px] items-center justify-center rounded-full bg-white/60 px-6 text-[16px] font-semibold text-[#161B22] ring-1 ring-black/10 transition-transform active:scale-95">Find your brain age</Link>
+              </div>
+              <p className="cs-rise mt-5 text-[13px] text-[#5c4d2b] [--d:.22s]">For fun and tracking your own progress. Not a medical test.</p>
+            </div>
+            <ul className="grid gap-2.5">
+              {GAMES.filter((g) => g.built).map((g, i) => (
+                <li key={g.slug} className="cs-rise" style={{ ["--d" as string]: `${0.14 + i * 0.05}s` }}>
+                  <Link href={g.path} className="flex min-h-[72px] items-center gap-3.5 rounded-[22px] bg-white px-4 py-3 shadow-[0_10px_24px_-16px_rgb(0_0_0/0.45)] transition-transform active:scale-[0.98]">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#EAF4EF] text-[#136F58]"><Icon name={g.icon} size={21} strokeWidth={2.3} /></span>
+                    <span className="min-w-0 flex-1"><b className="block text-[16px] leading-tight">{g.name}</b><span className="mt-0.5 block text-[13.5px] leading-snug text-muted">{g.tagline}</span></span>
+                    <span className="shrink-0 rounded-full bg-[#FFF4D6] px-2.5 py-1 text-[12px] font-bold whitespace-nowrap text-[#7a5200]">{g.time}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

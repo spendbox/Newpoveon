@@ -51,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/terms" className="underline">Terms</Link>
             <Link href="/home-tests" className="underline">Lab tests</Link>
             <Link href="/medication" className="underline">Medication delivery</Link>
+            <Link href="/brain" className="underline">Brain games</Link>
             <Link href="/account" className="underline">My account</Link>
           </nav>
         </footer>
