@@ -123,18 +123,18 @@ export async function finishPlay(token: unknown, answers: unknown, userId: strin
   if (userId) {
     const { data, error } = await db().from("brain_plays").insert({
       user_id: userId, game: p.g, score: sc.score, percentile: full.percentile, seed: p.s, seconds: Math.round(elapsed / 1000),
-      details: { parts: sc.parts, note: sc.note, basis: full.basis, players: full.players, basisText: full.basisText, ...sc.details },
+      details: { parts: sc.parts, note: sc.note, headline: sc.headline, basis: full.basis, players: full.players, basisText: full.basisText, ...sc.details },
     }).select("id, created_at").single();
     if (error?.code === "23505") throw new Error("This play was already saved.");
     if (!error && data) { id = data.id; createdAt = data.created_at; }
     else if (error) console.error("[brain save]", error.message);
   }
-  return { result: { id, game: p.g, score: sc.score, band: band(sc.score), note: sc.note, createdAt, full: null }, full };
+  return { result: { id, game: p.g, score: sc.score, band: band(sc.score), note: sc.note, headline: sc.headline, createdAt, full: null }, full };
 }
 
-type PlayRow = { id: string; game: GameSlug; score: number; percentile: number | null; details: { parts?: FullResult["parts"]; note?: string; basis?: FullResult["basis"]; players?: number; basisText?: string }; created_at: string };
+type PlayRow = { id: string; game: GameSlug; score: number; percentile: number | null; details: { parts?: FullResult["parts"]; note?: string; headline?: PlayResult["headline"]; basis?: FullResult["basis"]; players?: number; basisText?: string }; created_at: string };
 const toResult = (r: PlayRow, open: boolean): PlayResult => ({
-  id: r.id, game: r.game, score: r.score, band: band(r.score), note: r.details?.note, createdAt: r.created_at,
+  id: r.id, game: r.game, score: r.score, band: band(r.score), note: r.details?.note, headline: r.details?.headline, createdAt: r.created_at,
   full: open ? { percentile: r.percentile ?? 50, basis: r.details?.basis ?? "estimate", players: r.details?.players ?? 0, basisText: r.details?.basisText ?? SOURCES[r.game], parts: r.details?.parts ?? [] } : null,
 });
 

@@ -1,0 +1,180 @@
+"use client";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Icon } from "@/components/icons";
+import { COLOURS, GAP_MS, LIMIT_MS, type FocusAnswer, type Word } from "@/lib/brain/focus";
+import { delay, MAX_MS, MIN_MS } from "@/lib/brain/reaction";
+import { wait } from "./kit";
+
+/** The play areas the brain games share: the reaction box, the colour-word board and the number pad. */
+
+type Box = { k: "ready" } | { k: "wait" } | { k: "go" } | { k: "early" } | { k: "slow" } | { k: "time"; ms: number };
+
+/** Tap the moment the box turns green. Calls onDone with the times and the number of too-soon taps. */
+export function ReactionPad({ seed, taps, onDone }: { seed: string; taps: number; onDone: (times: number[], early: number) => void }) {
+  const [box, setBox] = useState<Box>({ k: "ready" });
+  const [times, setTimes] = useState<number[]>([]);
+  const attempt = useRef(0);
+  const early = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const t0 = useRef(0);
+
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  // Start the clock on the frame the green box is drawn, not when it was asked for.
+  useLayoutEffect(() => {
+    if (box.k !== "go") return;
+    t0.current = 0;
+    const id = requestAnimationFrame(() => { t0.current = performance.now(); });
+    return () => cancelAnimationFrame(id);
+  }, [box.k]);
+
+  const arm = () => {
+    setBox({ k: "wait" });
+    timer.current = setTimeout(() => setBox({ k: "go" }), delay(seed, attempt.current++));
+  };
+
+  const tap = (e: React.PointerEvent) => {
+    e.preventDefault();
+    const now = e.timeStamp; // when the finger touched, on the same clock as performance.now()
+    if (box.k === "wait" || (box.k === "go" && !t0.current)) {
+      if (timer.current) clearTimeout(timer.current);
+      early.current++;
+      setBox({ k: "early" });
+      return;
+    }
+    if (box.k === "go") {
+      const ms = Math.round(now - t0.current);
+      if (ms < MIN_MS) { early.current++; setBox({ k: "early" }); return; }
+      if (ms > MAX_MS) { setBox({ k: "slow" }); return; }
+      const t = [...times, ms];
+      setTimes(t);
+      setBox({ k: "time", ms });
+      if (t.length === taps) setTimeout(() => onDone(t, Math.min(30, early.current)), 700);
+      return;
+    }
+    if (times.length < taps) arm(); // ready, early, slow or a shown time: tap to go (again)
+  };
+
+  const look = {
+    ready: { bg: "bg-[#0f2b24]", big: "Tap to start", small: `Tap ${taps} times, each time it turns green` },
+    wait: { bg: "bg-[#b3261e]", big: "Wait for green…", small: "Don't tap yet" },
+    go: { bg: "bg-[#1e9e5a]", big: "TAP!", small: "" },
+    early: { bg: "bg-[#e0a100]", big: "Too soon!", small: "Wait for green. Tap to try that one again." },
+    slow: { bg: "bg-[#0f2b24]", big: "Missed it", small: "That one took too long. Tap to redo it." },
+    time: { bg: "bg-[#0f2b24]", big: box.k === "time" ? `${box.ms} ms` : "", small: times.length < taps ? `${taps - times.length} to go · tap to continue` : "All done!" },
+  }[box.k];
+
+  return (
+    <div className="grid gap-3">
+      <button type="button" onPointerDown={tap} onContextMenu={(e) => e.preventDefault()} aria-live="assertive"
+        className={`grid h-[min(52vh,380px)] w-full touch-none select-none place-items-center rounded-[var(--radius-xl)] text-white shadow-[var(--shadow-md)] [-webkit-tap-highlight-color:transparent] ${look.bg}`}>
+        <span className="grid gap-2 px-6 text-center">
+          <span className={`font-bold tabular-nums ${box.k === "go" ? "text-[72px]" : "text-[40px]"} leading-none`}>{look.big}</span>
+          {look.small && <span className="text-[15px] text-white/85">{look.small}</span>}
+        </span>
+      </button>
+      <div className="flex justify-center gap-2" aria-label="Your taps">
+        {Array.from({ length: taps }, (_, i) => (
+          <span key={i} className={`min-w-[58px] rounded-full px-2 py-1.5 text-center text-[13px] font-semibold tabular-nums ${times[i] ? "bg-primary-soft text-[#136f58]" : "bg-surface-2 text-subtle"}`}>{times[i] ? `${times[i]}` : i + 1}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Colour words in coloured ink: tap the colour of the ink. Calls onDone with every answer and its time. */
+export function StroopBoard({ list, onDone }: { list: Word[]; onDone: (answers: FocusAnswer[]) => void }) {
+  const [i, setI] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const [flash, setFlash] = useState<"right" | "wrong" | null>(null);
+  const answers = useRef<FocusAnswer[]>([]);
+  const t0 = useRef(0);
+  const limit = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const locked = useRef(true);
+
+  const answer = async (c: number, at = 0) => {
+    if (locked.current) return;
+    const ms = c === -1 ? LIMIT_MS : Math.round(at - t0.current);
+    if (c !== -1 && ms < 100) return; // a stray tap from the last word
+    locked.current = true;
+    if (limit.current) clearTimeout(limit.current);
+    answers.current.push({ c, ms: Math.min(ms, LIMIT_MS) });
+    setFlash(c === list[i].ink ? "right" : "wrong");
+    await wait(160);
+    setVisible(false); setFlash(null);
+    if (answers.current.length === list.length) { onDone(answers.current); return; }
+    await wait(GAP_MS);
+    setI((n) => n + 1);
+    setVisible(true);
+  };
+
+  useEffect(() => {
+    const go = setTimeout(() => setVisible(true), 900);
+    return () => { clearTimeout(go); if (limit.current) clearTimeout(limit.current); };
+  }, []);
+  // The clock starts on the frame the word is drawn. No answer within the time limit counts as a miss.
+  useLayoutEffect(() => {
+    if (!visible) return;
+    const id = requestAnimationFrame(() => {
+      t0.current = performance.now();
+      locked.current = false;
+      limit.current = setTimeout(() => answer(-1), LIMIT_MS);
+    });
+    return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per word
+  }, [visible, i]);
+
+  const w = list[i];
+  return (
+    <div className="grid gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-4 shadow-[var(--shadow-md)]">
+      <div className="flex items-center justify-between text-[13px] font-semibold text-muted">
+        <span>Word {Math.min(i + 1, list.length)} of {list.length}</span>
+        <span className="h-1.5 w-32 overflow-hidden rounded-full bg-line"><span className="block h-full bg-[#136f58] transition-[width]" style={{ width: `${(i / list.length) * 100}%` }} /></span>
+      </div>
+      <div className={`grid h-40 place-items-center rounded-[var(--radius-lg)] border-2 bg-white transition-colors ${flash === "right" ? "border-[#1e9e5a]" : flash === "wrong" ? "border-[#b3261e]" : "border-transparent"}`}>
+        {visible && w && <span className="text-[52px] font-black tracking-wide select-none" style={{ color: COLOURS[w.ink].hex }}>{COLOURS[w.word].name.toUpperCase()}</span>}
+        {!visible && <span className="text-[28px] text-subtle">+</span>}
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {COLOURS.map((c, n) => (
+          <button key={c.name} type="button" onPointerDown={(e) => { e.preventDefault(); void answer(n, e.timeStamp); }}
+            className={`min-h-[64px] touch-none rounded-[var(--radius-md)] text-[19px] font-bold select-none active:scale-95 [-webkit-tap-highlight-color:transparent] ${n === 3 ? "text-ink" : "text-white"}`} style={{ background: c.hex }}>
+            {c.name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Numbers appear in a big box, then an on-screen keypad (no phone keyboard popping up). Sends when all are typed. */
+export function NumberPad({ shown, showing, need, backward, typed, setTyped, onDone }: {
+  shown: number | null; showing: boolean; need: number; backward: boolean; typed: number[]; setTyped: (t: number[]) => void; onDone: (a: number[]) => void;
+}) {
+  const press = (d: number) => {
+    if (showing || typed.length >= need) return;
+    const t = [...typed, d];
+    setTyped(t);
+    if (t.length === need) setTimeout(() => onDone(t), 180);
+  };
+  return (
+    <div className="grid gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-4 shadow-[var(--shadow-md)]">
+      <div className="grid h-28 place-items-center rounded-[var(--radius-lg)] bg-[#0f2b24] text-white">
+        {showing
+          ? <span key={String(shown)} className="text-[64px] leading-none font-bold tabular-nums">{shown ?? ""}</span>
+          : <div className="text-center"><p className="text-[13px] text-white/70">{backward ? "Type them in reverse order" : "Type them in the same order"}</p>
+              <p className="mt-1 font-mono text-[30px] tracking-[0.3em]">{Array.from({ length: need }, (_, i) => (i < typed.length ? typed[i] : "·")).join("")}</p></div>}
+      </div>
+      <div className={`grid grid-cols-3 gap-2 ${showing ? "opacity-40" : ""}`}>
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => <Key key={d} onClick={() => press(d)} disabled={showing}>{d}</Key>)}
+        <Key onClick={() => setTyped(typed.slice(0, -1))} disabled={showing || !typed.length} aria-label="Delete"><Icon name="arrowLeft" size={22} strokeWidth={2.4} /></Key>
+        <Key onClick={() => press(0)} disabled={showing}>0</Key>
+        <span />
+      </div>
+    </div>
+  );
+}
+
+export function Key({ children, ...rest }: React.ComponentProps<"button">) {
+  return <button type="button" {...rest} className="grid min-h-[58px] place-items-center rounded-[var(--radius-md)] bg-surface-2 text-[24px] font-semibold active:scale-95 active:bg-primary-soft disabled:active:scale-100">{children}</button>;
+}
+

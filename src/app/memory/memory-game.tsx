@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
-import { Icon } from "@/components/icons";
 import { BigButton, ErrorBox, GameResult, GameShell, StartButton, useBrainGame, wait, type GameStart } from "@/components/brain/kit";
+import { NumberPad } from "@/components/brain/boards";
 import { expected, GRID, MEMORY_PARTS, nextStep, PART, sequence, type MemoryPart, type Trial } from "@/lib/brain/memory";
 
 type Phase = "intro" | "ready" | "show" | "answer" | "checking" | "result" | "error";
@@ -101,38 +101,6 @@ export function MemoryGame(start: GameStart) {
       {phase === "result" && <GameResult game="memory" name="Memory Test" g={g} onPlayAgain={again} />}
     </GameShell>
   );
-}
-
-/** Numbers appear in a big box, then an on-screen keypad (no phone keyboard popping up). Sends when all are typed. */
-function NumberPad({ shown, showing, need, backward, typed, setTyped, onDone }: {
-  shown: number | null; showing: boolean; need: number; backward: boolean; typed: number[]; setTyped: (t: number[]) => void; onDone: (a: number[]) => void;
-}) {
-  const press = (d: number) => {
-    if (showing || typed.length >= need) return;
-    const t = [...typed, d];
-    setTyped(t);
-    if (t.length === need) setTimeout(() => onDone(t), 180);
-  };
-  return (
-    <div className="grid gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-4 shadow-[var(--shadow-md)]">
-      <div className="grid h-28 place-items-center rounded-[var(--radius-lg)] bg-[#0f2b24] text-white">
-        {showing
-          ? <span key={String(shown)} className="text-[64px] leading-none font-bold tabular-nums">{shown ?? ""}</span>
-          : <div className="text-center"><p className="text-[13px] text-white/70">{backward ? "Type them in reverse order" : "Type them in the same order"}</p>
-              <p className="mt-1 font-mono text-[30px] tracking-[0.3em]">{Array.from({ length: need }, (_, i) => (i < typed.length ? typed[i] : "·")).join("")}</p></div>}
-      </div>
-      <div className={`grid grid-cols-3 gap-2 ${showing ? "opacity-40" : ""}`}>
-        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => <Key key={d} onClick={() => press(d)} disabled={showing}>{d}</Key>)}
-        <Key onClick={() => setTyped(typed.slice(0, -1))} disabled={showing || !typed.length} aria-label="Delete"><Icon name="arrowLeft" size={22} strokeWidth={2.4} /></Key>
-        <Key onClick={() => press(0)} disabled={showing}>0</Key>
-        <span />
-      </div>
-    </div>
-  );
-}
-
-function Key({ children, ...rest }: React.ComponentProps<"button">) {
-  return <button type="button" {...rest} className="grid min-h-[58px] place-items-center rounded-[var(--radius-md)] bg-surface-2 text-[24px] font-semibold active:scale-95 active:bg-primary-soft disabled:active:scale-100">{children}</button>;
 }
 
 /** A 4 × 4 board: tiles light up in turn, then you tap them in the same order. */
