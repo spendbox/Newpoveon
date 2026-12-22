@@ -2,8 +2,8 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { SubmitButton } from "@/components/buttons";
 import { GAMES } from "@/lib/brain/games";
-import { allGameSettings, brainStats, PLAYERS_NEEDED, type GameSettings, type GameStats } from "@/lib/brain/server";
-import { saveBrainGameAction } from "../../actions";
+import { allGameSettings, brainStats, bundleSettings, bundleStats, PLAYERS_NEEDED, type GameSettings, type GameStats } from "@/lib/brain/server";
+import { saveBrainBundleAction, saveBrainGameAction } from "../../actions";
 import { aBtn, aInput, Badge, Card, H1 } from "../../ui";
 
 const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
@@ -14,8 +14,12 @@ export default async function BrainAdmin({ searchParams }: { searchParams: Promi
   let settings: GameSettings[] = [];
   let setupErr = "";
   try { settings = await allGameSettings(); } catch (e) { setupErr = (e as Error).message; }
-  const stats = setupErr ? [] : await brainStats().catch(() => [] as GameStats[]);
-  const total = stats.reduce((t, s) => ({ plays: t.plays + s.plays, revenue: t.revenue + s.revenueNaira, unlocks: t.unlocks + s.unlocks }), { plays: 0, revenue: 0, unlocks: 0 });
+  const [stats, bundle, bSales] = setupErr
+    ? [[] as GameStats[], null, { unlocks: 0, revenueNaira: 0 }]
+    : await Promise.all([brainStats().catch(() => [] as GameStats[]), bundleSettings().catch(() => null), bundleStats().catch(() => ({ unlocks: 0, revenueNaira: 0 }))]);
+  const games = stats.reduce((t, s) => ({ plays: t.plays + s.plays, revenue: t.revenue + s.revenueNaira, unlocks: t.unlocks + s.unlocks }), { plays: 0, revenue: 0, unlocks: 0 });
+  const total = { plays: games.plays, revenue: games.revenue + bSales.revenueNaira, unlocks: games.unlocks + bSales.unlocks };
+  const sumPrices = settings.filter((s) => GAMES.find((g) => g.slug === s.slug)?.built).reduce((a, s) => a + s.price, 0);
   return (
     <>
       <H1 sub="Free to play, no account needed. Everyone sees their score; the full result (percentile, each round, progress chart) unlocks for the price you set here, and covers every future result of that game. ₦0 makes full results free.">Brain games</H1>
@@ -31,7 +35,24 @@ export default async function BrainAdmin({ searchParams }: { searchParams: Promi
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      {bundle && (
+        <Card>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <h2 className="text-base font-semibold">Bundle: unlock all 5 games</h2>
+            {bundle.ready ? <Badge tone={bundle.active ? "good" : "warn"}>{bundle.active ? "On" : "Off"}</Badge> : <Badge tone="warn">Run SQL 49</Badge>}
+          </div>
+          <p className="mb-3 text-sm text-muted">One payment unlocks full results in every game, for good. It&rsquo;s offered next to each game&rsquo;s own unlock button and on the Brain games page.{sumPrices > 0 && ` The five games cost ${naira(sumPrices)} on their own.`}</p>
+          <p className="mb-3 text-sm"><b className="tabular-nums">{bSales.unlocks}</b> sold · <b className="tabular-nums">{naira(bSales.revenueNaira)}</b> made</p>
+          <form action={saveBrainBundleAction} className="grid gap-2 sm:max-w-sm">
+            <label className="grid gap-1 text-sm"><span className="font-semibold">Bundle price (₦)</span>
+              <input name="price" type="number" inputMode="numeric" min={100} max={1000000} step={50} defaultValue={bundle.price} className={aInput} /></label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" value="1" defaultChecked={bundle.active} className="size-4" /> Offer the bundle</label>
+            <SubmitButton className={aBtn}>Save bundle</SubmitButton>
+          </form>
+        </Card>
+      )}
+
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
         {GAMES.map((g) => {
           const s = settings.find((x) => x.slug === g.slug) ?? { slug: g.slug, active: true, price: 0 };
           const st = stats.find((x) => x.slug === g.slug);

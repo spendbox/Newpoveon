@@ -9,7 +9,7 @@ import { ResultCard } from "./result-card";
 
 /** The pieces every brain game shares: the chat with Pove, starting and finishing a play, the result. */
 export type Msg = { id: number; from: "pove" | "me"; text: string; tone?: "good" | "miss" };
-export interface GameStart { initial: PlayResult | null; price: number; guest: boolean; history: { score: number; at: string }[] }
+export interface GameStart { initial: PlayResult | null; price: number; bundle?: { price: number } | null; guest: boolean; history: { score: number; at: string }[] }
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function useBrainGame(game: GameSlug, start: GameStart, greeting: (lastScore: number | null) => string[]) {
@@ -21,7 +21,7 @@ export function useBrainGame(game: GameSlug, start: GameStart, greeting: (lastSc
   });
   const [result, setResult] = useState<PlayResult | null>(start.initial);
   const [history, setHistory] = useState(start.history);
-  const [meta, setMeta] = useState({ guest: start.guest, saved: true, price: start.price });
+  const [meta, setMeta] = useState({ guest: start.guest, saved: true, price: start.price, bundle: start.bundle ?? null });
   const [error, setError] = useState("");
   const [marking, setMarking] = useState(false);
   const play = useRef<{ token: string; seed: string } | null>(null);
@@ -46,11 +46,11 @@ export function useBrainGame(game: GameSlug, start: GameStart, greeting: (lastSc
     setMarking(true);
     try {
       const r = await fetch("/api/brain/finish", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: play.current?.token, answers }) });
-      const j = (await r.json()) as { result?: PlayResult; price?: number; saved?: boolean; guest?: boolean; error?: string };
+      const j = (await r.json()) as { result?: PlayResult; price?: number; bundle?: { price: number } | null; saved?: boolean; guest?: boolean; error?: string };
       if (!j.result) throw new Error(j.error ?? "Couldn't work out your score. Please try again.");
       const res = j.result;
       setResult(res);
-      setMeta({ guest: j.guest ?? true, saved: j.saved ?? false, price: j.price ?? start.price });
+      setMeta({ guest: j.guest ?? true, saved: j.saved ?? false, price: j.price ?? start.price, bundle: j.bundle ?? null });
       setHistory((h) => [...h, { score: res.score, at: res.createdAt }]);
       return res;
     } catch (e) { setError((e as Error).message); return null; }
@@ -162,5 +162,5 @@ export function ErrorBox({ error, onRetry }: { error: string; onRetry: () => voi
 /** The result card, wired to the game's state. */
 export function GameResult({ game, name, g, onPlayAgain }: { game: GameSlug; name: string; g: ReturnType<typeof useBrainGame>; onPlayAgain: () => void }) {
   if (!g.result) return null;
-  return <div data-result className="scroll-mt-3"><ResultCard gameName={name} game={game} result={g.result} history={g.history} price={g.meta.price} guest={g.meta.guest} saved={g.meta.saved} onPlayAgain={onPlayAgain} /></div>;
+  return <div data-result className="scroll-mt-3"><ResultCard gameName={name} game={game} result={g.result} history={g.history} price={g.meta.price} bundle={g.meta.bundle} guest={g.meta.guest} saved={g.meta.saved} onPlayAgain={onPlayAgain} /></div>;
 }
