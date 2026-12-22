@@ -88,7 +88,7 @@ export function MemoryGame(start: GameStart) {
   const again = () => { g.clear(); say("pove", "Let's go again! New numbers and tiles every time."); begin(); };
 
   return (
-    <GameShell icon="mind" title="Memory Test" sub="With Pove · about 5 minutes · free to play" msgs={g.msgs} follow={phase}
+    <GameShell icon="mind" title="Memory Test" sub="With Pove · about 5 minutes · free to play" msgs={g.msgs} thinking={g.marking} atResult={phase === "result"} playing={!["intro", "result", "error"].includes(phase)} follow={phase}
       foot="A brain game for fun and tracking your own progress, not a medical test. Worried about your memory? Talk to a doctor.">
       {phase === "intro" && <StartButton onClick={begin} />}
       {phase === "ready" && step && (

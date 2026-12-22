@@ -37,7 +37,7 @@ export function ReactionGame(start: GameStart) {
   const again = () => { g.clear(); say("pove", "Again! The waits are different every time, so no guessing."); void begin(); };
 
   return (
-    <GameShell icon="clock" title="Reaction Time" sub="With Pove · about 1 minute · free to play" msgs={g.msgs} follow={phase}
+    <GameShell icon="clock" title="Reaction Time" sub="With Pove · about 1 minute · free to play" msgs={g.msgs} thinking={g.marking} atResult={phase === "result"} playing={!["intro", "result", "error"].includes(phase)} follow={phase}
       foot="A brain game for fun and tracking your own progress, not a medical test. Phones differ a little in speed, so compare scores on the same phone.">
       {phase === "intro" && <StartButton onClick={begin} />}
       {phase === "play" && <ReactionPad key={seed} seed={seed} taps={TAPS} onDone={finish} />}

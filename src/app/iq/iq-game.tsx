@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
-import { BigButton, ErrorBox, GameResult, GameShell, StartButton, useBrainGame, type GameStart } from "@/components/brain/kit";
+import { BigButton, ErrorBox, GameResult, GameShell, StartButton, useBrainGame, useKeys, type GameStart } from "@/components/brain/kit";
 import { PuzzleCell, PuzzleGrid } from "@/components/brain/puzzle";
 import { makePuzzle, PUZZLES, type PuzzleView } from "@/lib/brain/iq";
 
@@ -90,11 +90,18 @@ export function IQGame(start: GameStart) {
     setI(i + 1);
   };
 
+  // On a computer: keys 1 to 8 pick a choice, Enter goes on.
+  useKeys((e) => {
+    const n = "12345678".indexOf(e.key);
+    if (phase === "practice") { if (n >= 0) pickPractice(n); else if (e.key === "Enter" && practicePick !== null) void begin(); }
+    if (phase === "test") { if (n >= 0) setPickNow(n); else if (e.key === "Enter" && pickNow !== null) next(pickNow); }
+  }, phase === "practice" || phase === "test");
+
   const again = () => { g.clear(); say("pove", "Here we go again, with brand new puzzles."); void begin(); };
   const p = list[i];
 
   return (
-    <GameShell icon="grid" title="IQ Test" sub="With Pove · about 15 to 20 minutes · free to play" msgs={g.msgs} follow={`${phase}-${i}-${practicePick}`}
+    <GameShell icon="grid" title="IQ Test" sub="With Pove · about 15 to 20 minutes · free to play" msgs={g.msgs} thinking={g.marking} atResult={phase === "result"} playing={!["intro", "result", "error"].includes(phase)} follow={`${phase}-${i}-${practicePick}`}
       foot="A puzzle test for fun and tracking your own progress. It is not an official IQ assessment: a real IQ test is given in person by a qualified psychologist.">
       {phase === "intro" && <StartButton onClick={toPractice} />}
 
@@ -117,7 +124,7 @@ export function IQGame(start: GameStart) {
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full bg-[#136f58] transition-[width]" style={{ width: `${(i / list.length) * 100}%` }} /></div>
           <PuzzleGrid grid={p.grid} picked={pickNow !== null ? p.options[pickNow] : null} />
-          <p className="text-center text-[13.5px] text-muted">Which piece fits the empty square?</p>
+          <p className="text-center text-[13.5px] text-muted">Which piece fits the empty square?<span className="hidden md:inline"> Keys 1 to 8, then Enter.</span></p>
           <Choices options={p.options} picked={pickNow} onPick={setPickNow} />
           <div className="grid grid-cols-[auto_1fr] gap-2">
             <button type="button" onClick={() => next(-1)} className="min-h-[52px] rounded-full border border-line px-5 text-[15px] font-semibold text-muted">Skip</button>
