@@ -1,7 +1,7 @@
 /** What the browser gets back for a play (shared by the server and the game screens). */
 import type { GameSlug } from "./games";
 
-export interface ResultPart { title: string; value: string; percentile: number; typical: string }
+export interface ResultPart { title: string; value: string; percentile?: number; typical: string }
 export interface FullResult {
   percentile: number;
   basis: "estimate" | "players";
@@ -14,6 +14,8 @@ export interface PlayResult {
   game: GameSlug;
   score: number;
   band: string;
+  /** A plain line shown free with the score, like "Your average reaction: 284 ms". */
+  note?: string;
   createdAt: string;
   full: FullResult | null;
 }
