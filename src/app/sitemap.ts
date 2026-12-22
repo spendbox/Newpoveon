@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     u("/memory", 0.7),
     u("/reaction", 0.7),
     u("/focus", 0.7),
+    u("/iq", 0.7),
     u("/doctor", 0.6),
     u("/home-tests", 0.6),
     u("/medication", 0.5),

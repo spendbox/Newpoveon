@@ -1,5 +1,6 @@
 import type { GameSlug } from "./games";
 import { checkFocus, FOCUS_SOURCE } from "./focus";
+import { checkIQ, IQ_SOURCE } from "./iq";
 import { checkMemory, NORMS_SOURCE, scoreMemory } from "./memory";
 import { checkReaction, REACTION_SOURCE } from "./reaction";
 import type { ResultPart } from "./types";
@@ -19,7 +20,7 @@ export const SOURCES: Record<GameSlug, string> = {
   memory: NORMS_SOURCE,
   reaction: REACTION_SOURCE,
   focus: FOCUS_SOURCE,
-  iq: "",
+  iq: IQ_SOURCE,
   "brain-age": "",
 };
 
@@ -39,4 +40,5 @@ export const ENGINES: Partial<Record<GameSlug, (seed: string, answers: unknown) 
   memory,
   reaction: checkReaction,
   focus: checkFocus,
+  iq: checkIQ,
 };

@@ -11,6 +11,7 @@ const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
 const SAMPLE: Record<string, ResultPart[]> = {
   memory: [{ title: "Numbers forward", value: "7 numbers", percentile: 66, typical: "Most adults: 5 to 8" }, { title: "Numbers backward", value: "5 numbers", percentile: 58, typical: "Most adults: 4 to 6" }, { title: "Tiles", value: "6 tiles", percentile: 70, typical: "Most adults: 5 to 7" }],
   reaction: [{ title: "Average speed", value: "281 ms", percentile: 66, typical: "Most adults: 250 to 350 ms" }, { title: "Fastest tap", value: "240 ms", percentile: 64, typical: "Most adults' best: 215 to 295 ms" }, { title: "Steadiness", value: "varies by 22 ms", typical: "Smaller means steadier" }],
+  iq: [{ title: "Easier puzzles (1 to 8)", value: "8 of 8", typical: "Most adults get nearly all of these" }, { title: "Medium puzzles (9 to 14)", value: "4 of 6", typical: "Most adults get about half or more" }, { title: "Hardest puzzles (15 to 20)", value: "2 of 6", typical: "Few people get most of these" }],
   focus: [{ title: "Accuracy", value: "23 of 24 right", percentile: 50, typical: "Most adults: 22 to 24 right" }, { title: "Speed", value: "840 ms a word", percentile: 64, typical: "Most adults: 750 to 1,050 ms" }, { title: "Focus when they clash", value: "90 ms slower", percentile: 66, typical: "Most adults slow down by 50 to 200 ms" }],
 };
 

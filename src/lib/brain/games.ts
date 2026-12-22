@@ -21,7 +21,7 @@ export const GAMES: BrainGame[] = [
   { slug: "memory", name: "Memory Test", path: "/memory", tagline: "How many numbers and tiles can you hold in mind?", time: "5 min", icon: "mind", built: true },
   { slug: "reaction", name: "Reaction Time", path: "/reaction", tagline: "How fast do you react? Tap the moment the box turns green.", time: "1 min", icon: "clock", built: true },
   { slug: "focus", name: "Focus Test", path: "/focus", tagline: "Can you ignore what the word says?", time: "3 min", icon: "target", built: true },
-  { slug: "iq", name: "IQ Test", path: "/iq", tagline: "Pattern puzzles that get harder as you go.", time: "15-20 min", icon: "grid", built: false },
+  { slug: "iq", name: "IQ Test", path: "/iq", tagline: "Pattern puzzles that get harder as you go.", time: "15-20 min", icon: "grid", built: true },
   { slug: "brain-age", name: "Brain Age", path: "/brain-age", tagline: "Memory, speed and focus in one score.", time: "6 min", icon: "chart", built: false },
 ];
 
