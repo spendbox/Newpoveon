@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Pove } from "@/app/check/pove";
 import { Icon, type IconName } from "@/components/icons";
@@ -23,6 +23,7 @@ export function useBrainGame(game: GameSlug, start: GameStart, greeting: (lastSc
   const [history, setHistory] = useState(start.history);
   const [meta, setMeta] = useState({ guest: start.guest, saved: true, price: start.price });
   const [error, setError] = useState("");
+  const [marking, setMarking] = useState(false);
   const play = useRef<{ token: string; seed: string } | null>(null);
 
   const say = useCallback((from: Msg["from"], text: string, tone?: Msg["tone"]) => setMsgs((m) => [...m.slice(-30), { id: nid.current++, from, text, tone }]), []);
@@ -42,6 +43,7 @@ export function useBrainGame(game: GameSlug, start: GameStart, greeting: (lastSc
 
   /** Sends the answers to be checked and scored. Returns the result, or null (and sets the error). */
   const finish = useCallback(async (answers: unknown): Promise<PlayResult | null> => {
+    setMarking(true);
     try {
       const r = await fetch("/api/brain/finish", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: play.current?.token, answers }) });
       const j = (await r.json()) as { result?: PlayResult; price?: number; saved?: boolean; guest?: boolean; error?: string };
@@ -52,30 +54,71 @@ export function useBrainGame(game: GameSlug, start: GameStart, greeting: (lastSc
       setHistory((h) => [...h, { score: res.score, at: res.createdAt }]);
       return res;
     } catch (e) { setError((e as Error).message); return null; }
+    finally { setMarking(false); }
   }, [start.price]);
 
   const token = useCallback(() => play.current?.token ?? "", []);
 
-  return { msgs, say, clear, begin, finish, token, result, history, meta, error, setError };
+  return { msgs, say, clear, begin, finish, token, marking, result, history, meta, error, setError };
 }
 
 /** The page around a game: title, the chat, the game itself, and the honest note at the bottom. */
-export function GameShell({ icon, title, sub, msgs, children, foot, follow }: {
-  icon: IconName; title: string; sub: string; msgs: Msg[]; children: ReactNode; foot: string; follow?: unknown;
+/** Keys for playing on a computer. Ignored while typing in a box. */
+export function useKeys(on: (e: KeyboardEvent) => void, active = true) {
+  const fire = useEffectEvent(on);
+  useEffect(() => {
+    if (!active) return;
+    const h = (e: KeyboardEvent) => { if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return; fire(e); };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [active]);
+}
+
+/**
+ * The page around a game: title, the chat, the game itself, and the honest note at the bottom.
+ * It keeps the latest message in view, opens a result at the top of its card, shows Pove "typing"
+ * while the answers are marked, and asks before leaving in the middle of a game.
+ */
+export function GameShell({ icon, title, sub, msgs, children, foot, follow, thinking = false, atResult = false, playing = false }: {
+  icon: IconName; title: string; sub: string; msgs: Msg[]; children: ReactNode; foot: string; follow?: unknown; thinking?: boolean; atResult?: boolean; playing?: boolean;
 }) {
   const reduce = useReducedMotion();
+  const box = useRef<HTMLDivElement>(null);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => { end.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "end" }); }, [msgs, follow, reduce]);
+  useEffect(() => {
+    const result = atResult ? box.current?.querySelector<HTMLElement>("[data-result]") : null;
+    if (result) result.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    else end.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "end" });
+  }, [msgs, follow, reduce, atResult, thinking]);
+  useEffect(() => {
+    if (!playing) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [playing]);
   return (
-    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-3 px-4 pt-4 pb-10">
+    <div ref={box} className="mx-auto flex w-full max-w-[560px] flex-col gap-3 px-4 pt-4 pb-10">
       <header className="flex items-center gap-3 pb-1">
         <span className="grid size-11 place-items-center rounded-full bg-primary-soft text-[#136f58]"><Icon name={icon} size={22} strokeWidth={2.2} /></span>
         <div><h1 className="text-[20px] leading-tight font-bold">{title}</h1><p className="text-[13px] text-muted">{sub}</p></div>
       </header>
       <ChatLog msgs={msgs} />
+      {thinking && <Thinking />}
       {children}
       <p className="mt-4 text-center text-[12.5px] leading-snug text-subtle">{foot}</p>
       <div ref={end} />
+    </div>
+  );
+}
+
+/** Pove "typing": three dots while the answers are being marked. */
+function Thinking() {
+  return (
+    <div className="flex items-end gap-2" role="status" aria-label="Pove is marking your answers">
+      <span className="w-9 shrink-0" />
+      <span className="flex gap-1.5 rounded-[18px] rounded-bl-[6px] bg-surface-2 px-4 py-3.5">
+        {[0, 1, 2].map((i) => <span key={i} className="size-2 animate-bounce rounded-full bg-muted motion-reduce:animate-none" style={{ animationDelay: `${i * 140}ms` }} />)}
+      </span>
     </div>
   );
 }
@@ -119,5 +162,5 @@ export function ErrorBox({ error, onRetry }: { error: string; onRetry: () => voi
 /** The result card, wired to the game's state. */
 export function GameResult({ game, name, g, onPlayAgain }: { game: GameSlug; name: string; g: ReturnType<typeof useBrainGame>; onPlayAgain: () => void }) {
   if (!g.result) return null;
-  return <ResultCard gameName={name} game={game} result={g.result} history={g.history} price={g.meta.price} guest={g.meta.guest} saved={g.meta.saved} onPlayAgain={onPlayAgain} />;
+  return <div data-result className="scroll-mt-3"><ResultCard gameName={name} game={game} result={g.result} history={g.history} price={g.meta.price} guest={g.meta.guest} saved={g.meta.saved} onPlayAgain={onPlayAgain} /></div>;
 }

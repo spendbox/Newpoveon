@@ -37,7 +37,7 @@ export function FocusGame(start: GameStart) {
   const again = () => { g.clear(); say("pove", "Again! New words every time."); void begin(); };
 
   return (
-    <GameShell icon="target" title="Focus Test" sub="With Pove · about 2 minutes · free to play" msgs={g.msgs} follow={phase}
+    <GameShell icon="target" title="Focus Test" sub="With Pove · about 2 minutes · free to play" msgs={g.msgs} thinking={g.marking} atResult={phase === "result"} playing={!["intro", "result", "error"].includes(phase)} follow={phase}
       foot="A brain game for fun and tracking your own progress, not a medical test. If you're colour-blind, this test may not suit you.">
       {phase === "intro" && (
         <>

@@ -100,7 +100,7 @@ export function BrainAgeGame(start: GameStart) {
   const ageOk = Number.isInteger(Number(ageText)) && Number(ageText) >= AGE_MIN && Number(ageText) <= AGE_MAX;
 
   return (
-    <GameShell icon="chart" title="Brain Age" sub="With Pove · about 5 minutes · free to play" msgs={g.msgs} follow={`${phase}-${step?.length}-${step?.attempt}`}
+    <GameShell icon="chart" title="Brain Age" sub="With Pove · about 5 minutes · free to play" msgs={g.msgs} thinking={g.marking} atResult={phase === "result"} playing={!["intro", "result", "error"].includes(phase)} follow={`${phase}-${step?.length}-${step?.attempt}`}
       foot="A brain game for fun and tracking your own progress, not a medical test. It can't tell you anything about brain health. Worried about your memory or thinking? Talk to a doctor.">
       {phase === "intro" && <StartButton onClick={begin} />}
 

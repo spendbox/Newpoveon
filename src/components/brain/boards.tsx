@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { COLOURS, GAP_MS, LIMIT_MS, type FocusAnswer, type Word } from "@/lib/brain/focus";
 import { delay, MAX_MS, MIN_MS } from "@/lib/brain/reaction";
-import { wait } from "./kit";
+import { useKeys, wait } from "./kit";
 
 /** The play areas the brain games share: the reaction box, the colour-word board and the number pad. */
 
@@ -32,9 +32,8 @@ export function ReactionPad({ seed, taps, onDone }: { seed: string; taps: number
     timer.current = setTimeout(() => setBox({ k: "go" }), delay(seed, attempt.current++));
   };
 
-  const tap = (e: React.PointerEvent) => {
-    e.preventDefault();
-    const now = e.timeStamp; // when the finger touched, on the same clock as performance.now()
+  /** `now`: when the finger touched (or the key went down), on the same clock as performance.now(). */
+  const hit = (now: number) => {
     if (box.k === "wait" || (box.k === "go" && !t0.current)) {
       if (timer.current) clearTimeout(timer.current);
       early.current++;
@@ -54,6 +53,10 @@ export function ReactionPad({ seed, taps, onDone }: { seed: string; taps: number
     if (times.length < taps) arm(); // ready, early, slow or a shown time: tap to go (again)
   };
 
+  // Space or Enter works like a tap on a computer.
+  useKeys((e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); hit(e.timeStamp); } });
+  const tap = (e: React.PointerEvent) => { e.preventDefault(); hit(e.timeStamp); };
+
   const look = {
     ready: { bg: "bg-[#0f2b24]", big: "Tap to start", small: `Tap ${taps} times, each time it turns green` },
     wait: { bg: "bg-[#b3261e]", big: "Wait for green…", small: "Don't tap yet" },
@@ -72,6 +75,7 @@ export function ReactionPad({ seed, taps, onDone }: { seed: string; taps: number
           {look.small && <span className="text-[15px] text-white/85">{look.small}</span>}
         </span>
       </button>
+      <p className="hidden text-center text-[12.5px] text-subtle md:block">On a computer, you can press Space instead of tapping.</p>
       <div className="flex justify-center gap-2" aria-label="Your taps">
         {Array.from({ length: taps }, (_, i) => (
           <span key={i} className={`min-w-[58px] rounded-full px-2 py-1.5 text-center text-[13px] font-semibold tabular-nums ${times[i] ? "bg-primary-soft text-[#136f58]" : "bg-surface-2 text-subtle"}`}>{times[i] ? `${times[i]}` : i + 1}</span>
@@ -123,6 +127,12 @@ export function StroopBoard({ list, onDone }: { list: Word[]; onDone: (answers: 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per word
   }, [visible, i]);
 
+  // On a computer: 1 to 4, or the first letter of the colour.
+  useKeys((e) => {
+    const n = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : COLOURS.findIndex((c) => c.name[0].toLowerCase() === e.key.toLowerCase());
+    if (n >= 0 && !e.repeat) void answer(n, e.timeStamp);
+  });
+
   const w = list[i];
   return (
     <div className="grid gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-4 shadow-[var(--shadow-md)]">
@@ -137,11 +147,12 @@ export function StroopBoard({ list, onDone }: { list: Word[]; onDone: (answers: 
       <div className="grid grid-cols-2 gap-2">
         {COLOURS.map((c, n) => (
           <button key={c.name} type="button" onPointerDown={(e) => { e.preventDefault(); void answer(n, e.timeStamp); }}
-            className={`min-h-[64px] touch-none rounded-[var(--radius-md)] text-[19px] font-bold select-none active:scale-95 [-webkit-tap-highlight-color:transparent] ${n === 3 ? "text-ink" : "text-white"}`} style={{ background: c.hex }}>
-            {c.name}
+            className={`grid min-h-[64px] touch-none place-items-center rounded-[var(--radius-md)] text-[19px] font-bold select-none active:scale-95 [-webkit-tap-highlight-color:transparent] ${n === 3 ? "text-ink" : "text-white"}`} style={{ background: c.hex }}>
+            {c.name}<span className="sr-only"> (key {n + 1})</span>
           </button>
         ))}
       </div>
+      <p className="hidden text-center text-[12.5px] text-subtle md:block">On a computer: press R, B, G or Y.</p>
     </div>
   );
 }
@@ -156,6 +167,11 @@ export function NumberPad({ shown, showing, need, backward, typed, setTyped, onD
     setTyped(t);
     if (t.length === need) setTimeout(() => onDone(t), 180);
   };
+  // Number keys and Backspace on a computer.
+  useKeys((e) => {
+    if (/^[0-9]$/.test(e.key)) press(Number(e.key));
+    else if (e.key === "Backspace" && !showing) setTyped(typed.slice(0, -1));
+  });
   return (
     <div className="grid gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-4 shadow-[var(--shadow-md)]">
       <div className="grid h-28 place-items-center rounded-[var(--radius-lg)] bg-[#0f2b24] text-white">
@@ -170,6 +186,7 @@ export function NumberPad({ shown, showing, need, backward, typed, setTyped, onD
         <Key onClick={() => press(0)} disabled={showing}>0</Key>
         <span />
       </div>
+      <p className="hidden text-center text-[12.5px] text-subtle md:block">On a computer, you can type the numbers on your keyboard.</p>
     </div>
   );
 }
