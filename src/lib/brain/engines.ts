@@ -1,4 +1,5 @@
 import type { GameSlug } from "./games";
+import { BRAIN_AGE_SOURCE, checkBrainAge } from "./brain-age";
 import { checkFocus, FOCUS_SOURCE } from "./focus";
 import { checkIQ, IQ_SOURCE } from "./iq";
 import { checkMemory, NORMS_SOURCE, scoreMemory } from "./memory";
@@ -12,6 +13,8 @@ export interface Checked {
   parts: ResultPart[];
   minMs: number;
   note?: string;
+  /** A different big number for the result card, like a brain age. */
+  headline?: { value: number; label: string };
   details: Record<string, unknown>;
 }
 
@@ -21,7 +24,7 @@ export const SOURCES: Record<GameSlug, string> = {
   reaction: REACTION_SOURCE,
   focus: FOCUS_SOURCE,
   iq: IQ_SOURCE,
-  "brain-age": "",
+  "brain-age": BRAIN_AGE_SOURCE,
 };
 
 function memory(seed: string, answers: unknown): Checked | null {
@@ -39,6 +42,7 @@ function memory(seed: string, answers: unknown): Checked | null {
 export const ENGINES: Partial<Record<GameSlug, (seed: string, answers: unknown) => Checked | null>> = {
   memory,
   reaction: checkReaction,
-  focus: checkFocus,
+  focus: (seed, answers) => checkFocus(seed, answers),
   iq: checkIQ,
+  "brain-age": checkBrainAge,
 };

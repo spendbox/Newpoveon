@@ -12,6 +12,7 @@ const SAMPLE: Record<string, ResultPart[]> = {
   memory: [{ title: "Numbers forward", value: "7 numbers", percentile: 66, typical: "Most adults: 5 to 8" }, { title: "Numbers backward", value: "5 numbers", percentile: 58, typical: "Most adults: 4 to 6" }, { title: "Tiles", value: "6 tiles", percentile: 70, typical: "Most adults: 5 to 7" }],
   reaction: [{ title: "Average speed", value: "281 ms", percentile: 66, typical: "Most adults: 250 to 350 ms" }, { title: "Fastest tap", value: "240 ms", percentile: 64, typical: "Most adults' best: 215 to 295 ms" }, { title: "Steadiness", value: "varies by 22 ms", typical: "Smaller means steadier" }],
   iq: [{ title: "Easier puzzles (1 to 8)", value: "8 of 8", typical: "Most adults get nearly all of these" }, { title: "Medium puzzles (9 to 14)", value: "4 of 6", typical: "Most adults get about half or more" }, { title: "Hardest puzzles (15 to 20)", value: "2 of 6", typical: "Few people get most of these" }],
+  "brain-age": [{ title: "Speed", value: "281 ms", percentile: 66, typical: "Most adults: 250 to 350 ms on a phone" }, { title: "Memory", value: "7 numbers", percentile: 62, typical: "Most adults: 5 to 8 numbers" }, { title: "Focus", value: "15 of 16 right · 850 ms a word", percentile: 58, typical: "Colour words: right answers and speed together" }],
   focus: [{ title: "Accuracy", value: "23 of 24 right", percentile: 50, typical: "Most adults: 22 to 24 right" }, { title: "Speed", value: "840 ms a word", percentile: 64, typical: "Most adults: 750 to 1,050 ms" }, { title: "Focus when they clash", value: "90 ms slower", percentile: 66, typical: "Most adults slow down by 50 to 200 ms" }],
 };
 
@@ -41,7 +42,7 @@ export function ResultCard({ gameName, game, result, history, price, guest, save
   };
   const share = async () => {
     const url = `${window.location.origin}/${game}`;
-    const text = `I scored ${result.score} on Poveon's ${gameName}. Can you beat me?`;
+    const text = result.headline ? `My brain age is ${result.headline.value} on Poveon. What's yours?` : `I scored ${result.score} on Poveon's ${gameName}. Can you beat me?`;
     try {
       if (navigator.share) await navigator.share({ text, url });
       else { await navigator.clipboard.writeText(`${text} ${url}`); setShared(true); }
@@ -52,12 +53,13 @@ export function ResultCard({ gameName, game, result, history, price, guest, save
     <div className="overflow-hidden rounded-[var(--radius-xl)] border border-line bg-surface shadow-[var(--shadow-md)]">
       <div className="relative overflow-hidden bg-[#136f58] px-5 pt-5 pb-6 text-white">
         <span aria-hidden className="absolute -top-14 -right-12 size-44 rounded-full bg-white/8" />
-        <p className="relative text-[12px] font-bold tracking-[0.14em] text-[#8fd3bf] uppercase">{gameName} score</p>
+        <p className="relative text-[12px] font-bold tracking-[0.14em] text-[#8fd3bf] uppercase">{result.headline ? result.headline.label : `${gameName} score`}</p>
         <div className="relative mt-1 flex items-end gap-3">
-          <span className="text-[64px] leading-none font-bold tabular-nums">{result.score}</span>
-          <span className="mb-2 rounded-full bg-white/15 px-3 py-1 text-[14px] font-semibold">{result.band}</span>
+          <span className="text-[64px] leading-none font-bold tabular-nums">{result.headline ? result.headline.value : result.score}</span>
+          {result.headline ? <span className="mb-2 text-[18px] font-semibold text-white/85">years</span> : <span className="mb-2 rounded-full bg-white/15 px-3 py-1 text-[14px] font-semibold">{result.band}</span>}
         </div>
         {result.note && <p className="relative mt-3 text-[16px] font-semibold">{result.note}</p>}
+        {result.headline && <p className="relative mt-1 text-[14px] text-white/85">Score {result.score}: {result.band.toLowerCase()}</p>}
         <p className="relative mt-2 text-[13px] text-white/75">On the usual scale: 100 is average, and most people score between 85 and 115.</p>
       </div>
 
