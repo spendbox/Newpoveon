@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { randomToken } from "@/lib/tokens";
 import { GAMES, gameBySlug, type GameSlug } from "./games";
 import { ENGINES, SOURCES } from "./engines";
+import { LIMIT_MIN, puzzles, viewOf, type PuzzleView } from "./iq";
 import { band, percentileAmong } from "./norms";
 import type { FullResult, PlayResult, ResultPart } from "./types";
 
@@ -76,6 +77,19 @@ export async function startPlay(slug: GameSlug): Promise<{ token: string; seed: 
   return { token: signPlay({ g: slug, s: seed, t: Date.now() }), seed };
 }
 
+/**
+ * The IQ Test's puzzles come from a seed the browser never sees (made from the play's seed with the
+ * server's key), so the answers can't be worked out from the page.
+ */
+const engineSeed = (p: PlayToken) => (p.g === "iq" ? createHmac("sha256", key()).update(`iq|${p.s}`).digest("base64url") : p.s);
+
+export function iqPuzzles(token: unknown): { puzzles: PuzzleView[]; limitMin: number } {
+  const p = readPlay(token);
+  if (!p || p.g !== "iq") throw new Error("This test couldn't be checked. Please start again.");
+  if (Date.now() - p.t > 3 * 3600_000) throw new Error("This test has expired. Please start again.");
+  return { puzzles: puzzles(engineSeed(p)).map(viewOf), limitMin: LIMIT_MIN };
+}
+
 /* ---------------------------------------------------------------- Results */
 
 export type { FullResult, PlayResult, ResultPart };
@@ -99,7 +113,7 @@ export async function finishPlay(token: unknown, answers: unknown, userId: strin
   if (elapsed > 3 * 3600_000) throw new Error("This play took too long to finish. Please start again.");
   const engine = ENGINES[p.g];
   if (!engine) throw new Error("This game isn't ready yet.");
-  const sc = engine(p.s, answers);
+  const sc = engine(engineSeed(p), answers);
   if (!sc) throw new Error("Those answers don't match this test. Please start again.");
   if (elapsed < sc.minMs * 0.8) throw new Error("That was quicker than the test can be played. Please start again.");
   const cmp = await comparePlayers(p.g, sc.score, sc.percentile).catch(() => ({ percentile: sc.percentile, basis: "estimate" as const, players: 0, basisText: SOURCES[p.g] }));

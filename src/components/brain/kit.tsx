@@ -54,7 +54,9 @@ export function useBrainGame(game: GameSlug, start: GameStart, greeting: (lastSc
     } catch (e) { setError((e as Error).message); return null; }
   }, [start.price]);
 
-  return { msgs, say, clear, begin, finish, result, history, meta, error, setError };
+  const token = useCallback(() => play.current?.token ?? "", []);
+
+  return { msgs, say, clear, begin, finish, token, result, history, meta, error, setError };
 }
 
 /** The page around a game: title, the chat, the game itself, and the honest note at the bottom. */
