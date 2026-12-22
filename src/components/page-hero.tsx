@@ -22,6 +22,7 @@ export function SiteHeader({ back = false, light = false }: { /** Show a back bu
         <Link href="/doctor" className={`hidden rounded-full px-3 py-2 text-[15px] font-medium md:inline-block ${dim}`}>Get help</Link>
         <Link href="/home-tests" className={`hidden rounded-full px-3 py-2 text-[15px] font-medium md:inline-block ${dim}`}>Lab tests</Link>
         <Link href="/medication" className={`hidden rounded-full px-3 py-2 text-[15px] font-medium lg:inline-block ${dim}`}>Medicines</Link>
+        <Link href="/brain" className={`hidden rounded-full px-3 py-2 text-[15px] font-medium lg:inline-block ${dim}`}>Brain games</Link>
         <AccountLink className={light ? "text-[#161B22]" : "border-transparent! text-[#161B22]"} />
       </nav>
     </header>
