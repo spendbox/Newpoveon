@@ -82,7 +82,7 @@ export default function ToolsPage() {
         })}
 
         <section id="brain" className="mb-12 scroll-mt-6">
-          <h2 className="text-[28px] leading-tight font-bold md:text-[34px]">Brain games</h2>
+          <h2 className="text-[28px] leading-tight font-bold md:text-[34px]"><Link href="/brain" className="hover:underline">Brain games</Link></h2>
           <p className="mt-1 text-[16px] text-muted">Test your memory, speed and reasoning with Pove. Free to play, new questions every time.</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {GAMES.map((g) => {

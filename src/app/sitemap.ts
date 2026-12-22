@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     u("/", 1),
     u("/symptoms", 0.9),
     ...SYMPTOMS.map((s) => u(`/symptoms/${s.slug}`, 0.8)),
+    u("/brain", 0.8),
     u("/memory", 0.7),
     u("/reaction", 0.7),
     u("/focus", 0.7),
