@@ -9,6 +9,8 @@ import { redirect } from "next/navigation";
 import { deleteUserAndData } from "@/lib/delete-user";
 import { requireAdmin } from "./guard";
 import { emailAdminRx } from "@/lib/doctors/admin-rx-send";
+import { isGameSlug } from "@/lib/brain/games";
+import { saveGameSettings } from "@/lib/brain/server";
 import { addDoctor, setDoctorFee, setDoctorStatus } from "@/lib/doctors/server";
 import { addReviewDoctor, cleanSignature, reassignReview, setReviewDoctorActive, setReviewDoctorSignature } from "@/lib/doctors/reviews";
 import { addPartner, setPartnerActive } from "@/lib/partners";
@@ -572,4 +574,17 @@ export async function emailAdminRxAction(f: FormData) {
   try { await emailAdminRx(id, str(f, "email", 120)); } catch (e) { res = (e as Error).message; }
   revalidatePath("/admin/prescriptions");
   redirect(`/admin/prescriptions?sent=${id}&mailed=${encodeURIComponent(res)}`);
+}
+
+/* Brain games */
+export async function saveBrainGameAction(f: FormData) {
+  await requireAdmin();
+  const slug = str(f, "slug", 20);
+  let err = "";
+  try {
+    if (!isGameSlug(slug)) throw new Error("Unknown game.");
+    await saveGameSettings(slug, { active: f.get("active") === "1", price: Number(str(f, "price", 10) || 0) });
+  } catch (e) { err = (e as Error).message; }
+  revalidatePath("/admin/brain");
+  redirect(`/admin/brain${err ? `?err=${encodeURIComponent(err)}` : "?saved=1"}`);
 }

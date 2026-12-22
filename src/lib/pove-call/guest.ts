@@ -8,7 +8,7 @@ import { updateMemory } from "./memory";
  * Talking to Pove without an account. Someone who pays from the home page gets a private guest
  * session (Supabase's anonymous sign-in): a real, separate user with no email. Their minutes, calls,
  * checklist and Pove's notes are kept under it. When they create an account or log in, all of it
- * moves to that account (`adoptGuest`), and the guest is removed.
+ * moves to that account (`adoptGuest`), and the guest is removed. Brain game plays and unlocks move too.
  */
 const db = () => supabaseAdmin();
 
@@ -41,7 +41,7 @@ export async function adoptGuest(guestId: string | null, userId: string) {
   const { data: g } = await sb.auth.admin.getUserById(guestId);
   if (!g.user?.is_anonymous) return;
 
-  for (const table of ["dr_pove_calls", "pove_topups", "pove_tasks", "pove_med_plans", "cycle_periods"]) {
+  for (const table of ["dr_pove_calls", "pove_topups", "pove_tasks", "pove_med_plans", "cycle_periods", "brain_plays", "brain_unlocks"]) {
     const { error } = await sb.from(table).update({ user_id: userId }).eq("user_id", guestId);
     if (error) console.error(`[pove adopt ${table}]`, error.message);
   }

@@ -4,6 +4,7 @@ import { confirmCheckPayment } from "@/lib/check/payment";
 import { confirmFamilyPayment } from "@/lib/family/payment";
 import { confirmDoctorPayment } from "@/lib/doctors/card";
 import { confirmCallPayment, confirmTopup } from "@/lib/pove-call/server";
+import { confirmUnlock } from "@/lib/brain/server";
 
 export const runtime = "nodejs";
 
@@ -26,6 +27,14 @@ export async function POST(req: Request) {
       await confirmCheckPayment(event.data.reference, "webhook");
     } catch (e) {
       console.error("[paystack webhook check]", (e as Error).message);
+      return new Response("retry", { status: 500 });
+    }
+  }
+  if (event.event === "charge.success" && event.data?.reference?.startsWith("BG-")) {
+    try {
+      await confirmUnlock(event.data.reference);
+    } catch (e) {
+      console.error("[paystack webhook brain]", (e as Error).message);
       return new Response("retry", { status: 500 });
     }
   }
