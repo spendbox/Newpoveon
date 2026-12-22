@@ -45,6 +45,28 @@ export async function saveGameSettings(slug: GameSlug, s: { active: boolean; pri
   if (error) throw new Error("Couldn't save. Has SQL 48 been run?");
 }
 
+/** The "unlock all five" bundle: off, or on at a price. Off until SQL 49 has been run. */
+export interface BundleSettings { active: boolean; price: number; ready: boolean }
+
+export async function bundleSettings(): Promise<BundleSettings> {
+  const { data, error } = await db().from("brain_games").select("active, price_naira").eq("slug", "all").maybeSingle();
+  if (error || !data) return { active: false, price: 2000, ready: false };
+  return { active: data.active === true, price: data.price_naira ?? 0, ready: true };
+}
+
+/** The bundle as offered to players: only when it's on and has a price. */
+export async function bundleOffer(): Promise<{ price: number } | null> {
+  const b = await bundleSettings().catch(() => null);
+  return b && b.active && b.price > 0 ? { price: b.price } : null;
+}
+
+export async function saveBundleSettings(s: { active: boolean; price: number }) {
+  const price = Math.round(s.price);
+  if (!Number.isFinite(price) || price < 100 || price > 1_000_000) throw new Error("Enter a bundle price between ₦100 and ₦1,000,000.");
+  const { error } = await db().from("brain_games").upsert({ slug: "all", active: s.active, price_naira: price, updated_at: new Date().toISOString() }, { onConflict: "slug" });
+  if (error) throw new Error("Couldn't save the bundle. Has SQL 49 been run?");
+}
+
 /* ---------------------------------------------------------------- Signed plays */
 
 type PlayToken = { g: GameSlug; s: string; t: number };
@@ -159,26 +181,40 @@ export async function isUnlocked(userId: string | null, game: GameSlug): Promise
   const s = await gameSettings(game).catch(() => ({ price: 0 }));
   if (s.price <= 0) return true;
   if (!userId) return false;
-  const { data } = await db().from("brain_unlocks").select("id").eq("user_id", userId).eq("game", game).eq("status", "paid").limit(1);
+  const { data } = await db().from("brain_unlocks").select("id").eq("user_id", userId).in("game", [game, "all"]).eq("status", "paid").limit(1);
+  return Boolean(data?.length);
+}
+
+/** Whether someone has bought the "unlock all five" bundle. */
+export async function hasBundle(userId: string | null): Promise<boolean> {
+  if (!userId) return false;
+  const { data } = await db().from("brain_unlocks").select("id").eq("user_id", userId).eq("game", "all").eq("status", "paid").limit(1);
   return Boolean(data?.length);
 }
 
 export const isUnlockReference = (r: unknown): r is string => typeof r === "string" && /^BG-[A-Za-z0-9_-]{6,40}$/.test(r);
 
-export async function startUnlock(user: { id: string; email: string }, game: GameSlug): Promise<string> {
-  const { price } = await gameSettings(game);
+/**
+ * Starts a payment for one game's full results, or for all five (`bundle`). After paying, the person
+ * comes back to `back` (the game they were playing, or the brain games page).
+ */
+export async function startUnlock(user: { id: string; email: string }, game: GameSlug, opts: { bundle?: boolean; back?: string } = {}): Promise<string> {
+  const offer = opts.bundle ? await bundleOffer() : null;
+  if (opts.bundle && !offer) throw new Error("The all-games bundle isn't available right now.");
+  const price = offer ? offer.price : (await gameSettings(game)).price;
   if (price <= 0) throw new Error("Full results are free right now.");
   if (!paystackConfigured()) throw new Error("Payments aren't switched on yet. Please try again later.");
   if (!/\S+@\S+\.\S+/.test(user.email)) throw new Error("Please enter your email for the receipt.");
   const reference = `BG-${randomToken(9)}`;
   const amountKobo = price * 100;
-  const row = { user_id: user.id, game, reference, amount_kobo: amountKobo, email: user.email.toLowerCase() };
+  const row = { user_id: user.id, game: offer ? "all" : game, reference, amount_kobo: amountKobo, email: user.email.toLowerCase() };
   const { error } = await db().from("brain_unlocks").insert(row);
   if (error) throw new Error("Couldn't start the payment. Has SQL 48 been run?");
   const g = gameBySlug(game);
+  const back = opts.back === "/brain" ? "/brain" : g.path;
   const tx = await initializeTransaction({
-    email: user.email, amountKobo, reference, callbackUrl: `${site.siteUrl}${g.path}?unlock=${reference}`,
-    metadata: { purpose: "brain_game", custom_fields: [{ display_name: "Product", variable_name: "product", value: `${g.name}: full results` }] },
+    email: user.email, amountKobo, reference, callbackUrl: `${site.siteUrl}${back}?unlock=${reference}`,
+    metadata: { purpose: "brain_game", custom_fields: [{ display_name: "Product", variable_name: "product", value: offer ? "All brain games: full results" : `${g.name}: full results` }] },
   });
   return tx.authorization_url;
 }
@@ -198,6 +234,12 @@ export async function confirmUnlock(reference: string): Promise<"paid" | "pendin
 /* ---------------------------------------------------------------- Admin */
 
 export interface GameStats { slug: GameSlug; plays: number; plays7: number; players: number; avg: number | null; unlocks: number; revenueNaira: number }
+
+/** Bundle sales, for the admin. */
+export async function bundleStats(): Promise<{ unlocks: number; revenueNaira: number }> {
+  const { data } = await db().from("brain_unlocks").select("amount_kobo").eq("game", "all").eq("status", "paid").limit(20000);
+  return { unlocks: data?.length ?? 0, revenueNaira: Math.round((data ?? []).reduce((a, p) => a + p.amount_kobo, 0) / 100) };
+}
 
 export async function brainStats(): Promise<GameStats[]> {
   const week = new Date(Date.now() - 7 * 864e5).toISOString();

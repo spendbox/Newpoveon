@@ -20,9 +20,9 @@ const SAMPLE: Record<string, ResultPart[]> = {
  * A finished play. The score is always free. The full result (percentile, the breakdown and the
  * progress chart) shows once unlocked; until then it's blurred behind one clear "See it for ₦…" button.
  */
-export function ResultCard({ gameName, game, result, history, price, guest, saved, onPlayAgain }: {
+export function ResultCard({ gameName, game, result, history, price, bundle = null, guest, saved, onPlayAgain }: {
   gameName: string; game: string; result: PlayResult; history: { score: number; at: string }[];
-  price: number; guest: boolean; saved: boolean; onPlayAgain: () => void;
+  price: number; bundle?: { price: number } | null; guest: boolean; saved: boolean; onPlayAgain: () => void;
 }) {
   const full = result.full;
   const [email, setEmail] = useState("");
@@ -30,10 +30,10 @@ export function ResultCard({ gameName, game, result, history, price, guest, save
   const [err, setErr] = useState("");
   const [shared, setShared] = useState(false);
 
-  const unlock = async () => {
+  const unlock = async (all = false) => {
     setBusy(true); setErr("");
     try {
-      const r = await fetch("/api/brain/unlock", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ game, email }) });
+      const r = await fetch("/api/brain/unlock", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ game, email, bundle: all }) });
       const j = (await r.json()) as { url?: string; error?: string };
       if (j.url) { window.location.href = j.url; return; }
       setErr(j.error ?? "Something went wrong. Please try again.");
@@ -92,9 +92,15 @@ export function ResultCard({ gameName, game, result, history, price, guest, save
               <p className="mt-2 text-[17px] font-bold">See your full result</p>
               <p className="mt-1 text-[14px] text-muted">Your percentile, how you did in each round, and your progress over time. Every future {gameName} result included.</p>
               {guest && <input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email for your receipt" className="mt-3 min-h-[48px] w-full rounded-[var(--radius-md)] border border-line bg-surface px-3.5 text-[16px]" />}
-              <button type="button" onClick={unlock} disabled={busy || (guest && !email.includes("@"))} className="mt-3 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-[16px] font-bold text-white disabled:opacity-50">
+              <button type="button" onClick={() => unlock()} disabled={busy || (guest && !email.includes("@"))} className="mt-3 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-[16px] font-bold text-white disabled:opacity-50">
                 {busy ? "Opening payment…" : `Unlock for ${naira(price)}`}
               </button>
+              {bundle && (
+                <button type="button" onClick={() => unlock(true)} disabled={busy || (guest && !email.includes("@"))} className="mt-2 inline-flex min-h-[52px] w-full flex-col items-center justify-center rounded-[18px] border-2 border-[#136f58] px-4 py-2 text-center text-[#136f58] disabled:opacity-50">
+                  <span className="text-[15px] font-bold">Unlock all 5 games for {naira(bundle.price)}</span>
+                  <span className="text-[12px] font-semibold opacity-80">Every game, every future result</span>
+                </button>
+              )}
               {err && <p role="alert" className="mt-2 text-[13px] font-semibold text-act-text">{err}</p>}
             </div>
           </div>
