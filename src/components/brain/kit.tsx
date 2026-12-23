@@ -1,9 +1,10 @@
 "use client";
-import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Pove } from "@/app/check/pove";
 import { Icon, type IconName } from "@/components/icons";
-import type { GameSlug } from "@/lib/brain/games";
+import { gameBySlug, type GameSlug } from "@/lib/brain/games";
 import type { PlayResult } from "@/lib/brain/types";
 import { ResultCard } from "./result-card";
 
@@ -79,8 +80,9 @@ export function useKeys(on: (e: KeyboardEvent) => void, active = true) {
  * It keeps the latest message in view, opens a result at the top of its card, shows Pove "typing"
  * while the answers are marked, and asks before leaving in the middle of a game.
  */
-export function GameShell({ icon, title, sub, msgs, children, foot, follow, thinking = false, atResult = false, playing = false }: {
-  icon: IconName; title: string; sub: string; msgs: Msg[]; children: ReactNode; foot: string; follow?: unknown; thinking?: boolean; atResult?: boolean; playing?: boolean;
+export function GameShell({ game, icon, title, sub, msgs, children, foot, follow, history = [], thinking = false, atResult = false, playing = false }: {
+  game: GameSlug; icon: IconName; title: string; sub: string; msgs: Msg[]; children: ReactNode; foot: string; follow?: unknown;
+  history?: { score: number; at: string }[]; thinking?: boolean; atResult?: boolean; playing?: boolean;
 }) {
   const reduce = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
@@ -96,17 +98,44 @@ export function GameShell({ icon, title, sub, msgs, children, foot, follow, thin
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [playing]);
+  const t = gameBySlug(game).theme;
+  const vars = { "--ga": t.accent, "--gd": t.deep, "--gs": t.soft, "--go": t.on } as CSSProperties;
+  const chips = sub.split(" · ").map((c) => c.charAt(0).toUpperCase() + c.slice(1));
+  const best = history.length ? Math.max(...history.map((h) => h.score)) : null;
+  const last = history.length ? history[history.length - 1].score : null;
   return (
-    <div ref={box} className="mx-auto flex w-full max-w-[560px] flex-col gap-3 px-4 pt-4 pb-10">
-      <header className="flex items-center gap-3 pb-1">
-        <span className="grid size-11 place-items-center rounded-full bg-primary-soft text-[#136f58]"><Icon name={icon} size={22} strokeWidth={2.2} /></span>
-        <div><h1 className="text-[20px] leading-tight font-bold">{title}</h1><p className="text-[13px] text-muted">{sub}</p></div>
-      </header>
-      <ChatLog msgs={msgs} />
-      {thinking && <Thinking />}
-      {children}
-      <p className="mt-4 text-center text-[12.5px] leading-snug text-subtle">{foot}</p>
-      <div ref={end} />
+    <div style={vars} className="min-h-[80svh] w-full bg-[linear-gradient(180deg,var(--gs)_0%,var(--gs)_55%,transparent_100%)]">
+      <div ref={box} className="mx-auto flex w-full max-w-[600px] flex-col gap-3 px-4 pt-3 pb-10">
+        <Link href="/brain" className="inline-flex min-h-[40px] w-fit items-center gap-1.5 rounded-full pr-3 text-[14px] font-semibold text-[var(--go)]">
+          <Icon name="arrowLeft" size={17} strokeWidth={2.4} />All brain games
+        </Link>
+        <header className={`relative overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,var(--ga)_0%,var(--gd)_100%)] text-white shadow-[0_18px_40px_-22px_var(--gd)] transition-[padding] duration-300 ${playing ? "px-4 py-3" : "p-5"}`}>
+          <span aria-hidden className="absolute -top-14 -right-10 size-44 rounded-full bg-white/10" />
+          <span aria-hidden className="absolute -right-4 -bottom-16 size-28 rounded-full bg-white/[.07]" />
+          <div className="relative flex items-center gap-3.5">
+            <span className={`grid shrink-0 place-items-center bg-white/18 ring-1 ring-white/25 ${playing ? "size-10 rounded-[13px]" : "size-14 rounded-[18px]"}`}><Icon name={icon} size={playing ? 21 : 28} strokeWidth={2.2} /></span>
+            <div className="min-w-0">
+              <h1 className={`font-display leading-tight font-bold tracking-[-0.02em] ${playing ? "text-[19px]" : "text-[25px]"}`}>{title}</h1>
+              {!playing && <p className="mt-1.5 flex flex-wrap gap-1.5">{chips.map((c) => <span key={c} className="rounded-full bg-white/15 px-2.5 py-0.5 text-[12.5px] font-semibold">{c}</span>)}</p>}
+            </div>
+          </div>
+          {!playing && best !== null && game !== "brain-age" && (
+            <div className="relative mt-4 grid grid-cols-3 gap-2">
+              {([["Last score", last], ["Best score", best], ["Played", `${history.length}×`]] as const).map(([k, v]) => (
+                <div key={k} className="rounded-[16px] bg-white/12 px-3 py-2"><p className="text-[11.5px] font-semibold text-white/75">{k}</p><p className="text-[20px] leading-tight font-bold tabular-nums">{v}</p></div>
+              ))}
+            </div>
+          )}
+          {!playing && game === "brain-age" && history.length > 0 && <p className="relative mt-3 text-[13.5px] font-semibold text-white/85">You&rsquo;ve played {history.length === 1 ? "once" : `${history.length} times`}. Play again to see how your brain age changes.</p>}
+        </header>
+        <div className="mt-1 flex flex-col gap-3">
+          <ChatLog msgs={msgs} />
+          {thinking && <Thinking />}
+          {children}
+        </div>
+        <p className="mx-auto mt-5 flex max-w-[30em] items-start gap-2 text-[12.5px] leading-snug text-subtle"><Icon name="shield" size={15} strokeWidth={2} className="mt-px shrink-0" />{foot}</p>
+        <div ref={end} />
+      </div>
     </div>
   );
 }
@@ -116,8 +145,8 @@ function Thinking() {
   return (
     <div className="flex items-end gap-2" role="status" aria-label="Pove is marking your answers">
       <span className="w-9 shrink-0" />
-      <span className="flex gap-1.5 rounded-[18px] rounded-bl-[6px] bg-surface-2 px-4 py-3.5">
-        {[0, 1, 2].map((i) => <span key={i} className="size-2 animate-bounce rounded-full bg-muted motion-reduce:animate-none" style={{ animationDelay: `${i * 140}ms` }} />)}
+      <span className="flex gap-1.5 rounded-[20px] rounded-bl-[6px] bg-surface px-4 py-3.5 shadow-[0_1px_2px_rgb(0_0_0/.05),0_6px_16px_-10px_rgb(0_0_0/.25)]">
+        {[0, 1, 2].map((i) => <span key={i} className="size-2 animate-bounce rounded-full bg-[var(--ga,#5b6472)] motion-reduce:animate-none" style={{ animationDelay: `${i * 140}ms` }} />)}
       </span>
     </div>
   );
@@ -131,12 +160,14 @@ export function ChatLog({ msgs }: { msgs: Msg[] }) {
         {msgs.map((m, i) => {
           const firstOfGroup = i === 0 || msgs[i - 1].from !== m.from;
           return m.from === "pove" ? (
-            <motion.div key={m.id} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex items-end gap-2">
+            <motion.div key={m.id} initial={reduce ? false : { opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.25 }} className="flex items-end gap-2">
               <span className="w-9 shrink-0">{firstOfGroup && <Pove size={36} happy={m.tone === "good"} />}</span>
-              <p className={`max-w-[85%] rounded-[18px] rounded-bl-[6px] px-4 py-2.5 text-[15px] leading-snug ${m.tone === "good" ? "bg-primary-soft" : m.tone === "miss" ? "bg-[#fff4e5]" : "bg-surface-2"}`}>{m.text}</p>
+              <p className={`max-w-[85%] rounded-[20px] rounded-bl-[6px] px-4 py-2.5 text-[15.5px] leading-snug shadow-[0_1px_2px_rgb(0_0_0/.05),0_6px_16px_-10px_rgb(0_0_0/.25)] ${m.tone === "good" ? "bg-[#E3F6EC] text-[#0D4D38]" : m.tone === "miss" ? "bg-[#FFF1DF] text-[#7A4300]" : "bg-surface"}`}>
+                {m.tone === "good" && <Icon name="check" size={15} strokeWidth={3} className="mr-1.5 -mt-0.5 inline" />}{m.text}
+              </p>
             </motion.div>
           ) : (
-            <motion.p key={m.id} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="ml-auto max-w-[80%] rounded-[18px] rounded-br-[6px] bg-ink px-4 py-2.5 font-mono text-[15px] tracking-wider text-white">{m.text}</motion.p>
+            <motion.p key={m.id} initial={reduce ? false : { opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.25 }} className="ml-auto max-w-[80%] rounded-[20px] rounded-br-[6px] bg-[var(--ga,#161B22)] px-4 py-2.5 text-[15.5px] font-semibold tracking-wide text-white shadow-[0_8px_18px_-12px_var(--gd,#000)]">{m.text}</motion.p>
           );
         })}
       </AnimatePresence>
@@ -144,17 +175,22 @@ export function ChatLog({ msgs }: { msgs: Msg[] }) {
   );
 }
 
-export function BigButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
-  return <button type="button" onClick={onClick} className="mt-2 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full bg-ink text-[17px] font-bold text-white active:scale-[.99]">{children}</button>;
+export function BigButton({ children, onClick, disabled = false }: { children: ReactNode; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled}
+      className="mt-2 inline-flex min-h-[58px] w-full items-center justify-center gap-2 rounded-full bg-[var(--ga,#161B22)] px-5 text-[17px] font-bold text-white shadow-[0_14px_28px_-14px_var(--gd,#000)] transition-[transform,background-color] hover:bg-[var(--gd,#000)] active:scale-[.98] disabled:opacity-50">
+      {children}
+    </button>
+  );
 }
 
-export const StartButton = ({ onClick }: { onClick: () => void }) => <BigButton onClick={onClick}>Start the test <Icon name="arrowRight" size={20} strokeWidth={2.4} /></BigButton>;
+export const StartButton = ({ onClick }: { onClick: () => void }) => <BigButton onClick={onClick}><Icon name="play" size={19} strokeWidth={2.4} />Start the test</BigButton>;
 
 export function ErrorBox({ error, onRetry }: { error: string; onRetry: () => void }) {
   return (
-    <div className="rounded-[var(--radius-lg)] bg-act-bg p-4 text-[15px] text-act-text">
-      <p className="font-semibold">{error}</p>
-      <button type="button" onClick={onRetry} className="mt-3 inline-flex min-h-[46px] items-center rounded-full bg-ink px-5 font-bold text-white">Start again</button>
+    <div role="alert" className="rounded-[22px] bg-surface p-4 text-[15px] shadow-[0_6px_20px_-12px_rgb(0_0_0/.3)] ring-1 ring-act-bg">
+      <p className="flex items-start gap-2 font-semibold text-act-text"><Icon name="warning" size={18} strokeWidth={2.3} className="mt-0.5 shrink-0" />{error}</p>
+      <button type="button" onClick={onRetry} className="mt-3 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[var(--ga,#161B22)] px-5 font-bold text-white"><Icon name="refresh" size={16} strokeWidth={2.4} />Start again</button>
     </div>
   );
 }

@@ -88,7 +88,7 @@ export function MemoryGame(start: GameStart) {
   const again = () => { g.clear(); say("pove", "Let's go again! New numbers and tiles every time."); begin(); };
 
   return (
-    <GameShell icon="mind" title="Memory Test" sub="With Pove · about 5 minutes · free to play" msgs={g.msgs} thinking={g.marking} atResult={phase === "result"} playing={!["intro", "result", "error"].includes(phase)} follow={phase}
+    <GameShell game="memory" history={g.history} icon="mind" title="Memory Test" sub="With Pove · about 5 minutes · free to play" msgs={g.msgs} thinking={g.marking} atResult={phase === "result"} playing={!["intro", "result", "error"].includes(phase)} follow={phase}
       foot="A brain game for fun and tracking your own progress, not a medical test. Worried about your memory? Talk to a doctor.">
       {phase === "intro" && <StartButton onClick={begin} />}
       {phase === "ready" && step && (
@@ -115,7 +115,7 @@ function TileBoard({ lit, canTap, need, onDone }: { lit: number | null; canTap: 
     if (t.length === need) setTimeout(() => onDone(t), 250);
   };
   return (
-    <div className="grid gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-4 shadow-[var(--shadow-md)]">
+    <div className="grid gap-3 rounded-[28px] bg-surface p-4 shadow-[0_2px_4px_rgb(0_0_0/.04),0_18px_40px_-24px_rgb(0_0_0/.35)]">
       <p className="text-center text-[14px] font-semibold text-muted">{canTap ? `Tap them in order: ${taps.length} of ${need}` : "Watch the tiles…"}</p>
       <div className="mx-auto grid w-full max-w-[340px] gap-2" style={{ gridTemplateColumns: `repeat(${GRID}, minmax(0, 1fr))` }}>
         {Array.from({ length: GRID * GRID }, (_, i) => (

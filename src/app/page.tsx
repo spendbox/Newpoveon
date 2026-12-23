@@ -317,7 +317,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               {GAMES.filter((g) => g.built).map((g, i) => (
                 <li key={g.slug} className="cs-rise" style={{ ["--d" as string]: `${0.14 + i * 0.05}s` }}>
                   <Link href={g.path} className="flex min-h-[72px] items-center gap-3.5 rounded-[22px] bg-white px-4 py-3 shadow-[0_10px_24px_-16px_rgb(0_0_0/0.45)] transition-transform active:scale-[0.98]">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#EAF4EF] text-[#136F58]"><Icon name={g.icon} size={21} strokeWidth={2.3} /></span>
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-white" style={{ background: g.theme.accent }}><Icon name={g.icon} size={21} strokeWidth={2.3} /></span>
                     <span className="min-w-0 flex-1"><b className="block text-[16px] leading-tight">{g.name}</b><span className="mt-0.5 block text-[13.5px] leading-snug text-muted">{g.tagline}</span></span>
                     <span className="shrink-0 rounded-full bg-[#FFF4D6] px-2.5 py-1 text-[12px] font-bold whitespace-nowrap text-[#7a5200]">{g.time}</span>
                   </Link>

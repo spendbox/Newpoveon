@@ -100,17 +100,17 @@ export function BrainAgeGame(start: GameStart) {
   const ageOk = Number.isInteger(Number(ageText)) && Number(ageText) >= AGE_MIN && Number(ageText) <= AGE_MAX;
 
   return (
-    <GameShell icon="chart" title="Brain Age" sub="With Pove · about 5 minutes · free to play" msgs={g.msgs} thinking={g.marking} atResult={phase === "result"} playing={!["intro", "result", "error"].includes(phase)} follow={`${phase}-${step?.length}-${step?.attempt}`}
+    <GameShell game="brain-age" history={g.history} icon="chart" title="Brain Age" sub="With Pove · about 5 minutes · free to play" msgs={g.msgs} thinking={g.marking} atResult={phase === "result"} playing={!["intro", "result", "error"].includes(phase)} follow={`${phase}-${step?.length}-${step?.attempt}`}
       foot="A brain game for fun and tracking your own progress, not a medical test. It can't tell you anything about brain health. Worried about your memory or thinking? Talk to a doctor.">
       {phase === "intro" && <StartButton onClick={begin} />}
 
       {phase === "age" && (
-        <form onSubmit={(e) => { e.preventDefault(); setAge(false); }} className="grid gap-2 rounded-[var(--radius-xl)] border border-line bg-surface p-4">
+        <form onSubmit={(e) => { e.preventDefault(); setAge(false); }} className="grid gap-2 rounded-[28px] bg-surface p-4 shadow-[0_2px_4px_rgb(0_0_0/.04),0_18px_40px_-24px_rgb(0_0_0/.35)]">
           <label className="text-[14px] font-semibold" htmlFor="ba-age">Your age</label>
           <div className="grid grid-cols-[1fr_auto] gap-2">
             <input id="ba-age" inputMode="numeric" pattern="[0-9]*" maxLength={2} value={ageText} onChange={(e) => setAgeText(e.target.value.replace(/\D/g, ""))} placeholder="e.g. 34"
               className="min-h-[52px] w-full min-w-0 rounded-[var(--radius-md)] border border-line bg-surface px-4 text-[18px]" />
-            <button type="submit" disabled={!ageOk} className="inline-flex min-h-[52px] items-center gap-1.5 rounded-full bg-ink px-5 text-[16px] font-bold text-white disabled:opacity-40">Next <Icon name="arrowRight" size={18} strokeWidth={2.4} /></button>
+            <button type="submit" disabled={!ageOk} className="inline-flex min-h-[52px] items-center gap-1.5 rounded-full bg-[var(--ga)] shadow-[0_12px_24px_-14px_var(--gd)] px-5 text-[16px] font-bold text-white disabled:opacity-40">Next <Icon name="arrowRight" size={18} strokeWidth={2.4} /></button>
           </div>
           <button type="button" onClick={() => setAge(true)} className="justify-self-start text-[14px] font-semibold text-muted underline">Skip this</button>
         </form>
