@@ -21,11 +21,11 @@ export function ProgressChart({ points, label = "Your scores" }: { points: { sco
           </g>
         ))}
         <text x={W - R} y={y(100) - 4} textAnchor="end" fontSize="9" fill="#7b8a85">Average</text>
-        {pts.length > 1 && <path d={`${d} L${x(pts.length - 1)} ${H - B} L${x(0)} ${H - B}Z`} fill="#136f58" opacity="0.08" />}
-        {pts.length > 1 && <path d={d} fill="none" stroke="#136f58" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />}
+        {pts.length > 1 && <path d={`${d} L${x(pts.length - 1)} ${H - B} L${x(0)} ${H - B}Z`} fill="var(--ga, #136f58)" opacity="0.08" />}
+        {pts.length > 1 && <path d={d} fill="none" stroke="var(--ga, #136f58)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />}
         {pts.map((p, i) => (
           <g key={i}>
-            <circle cx={x(i)} cy={y(p.score)} r={i === pts.length - 1 ? 5 : 3.5} fill={p.score === best ? "#136f58" : "#fff"} stroke="#136f58" strokeWidth="2" />
+            <circle cx={x(i)} cy={y(p.score)} r={i === pts.length - 1 ? 5 : 3.5} fill={p.score === best ? "var(--ga, #136f58)" : "#fff"} stroke="var(--ga, #136f58)" strokeWidth="2" />
             {(i === 0 || i === pts.length - 1) && <text x={x(i)} y={H - 8} textAnchor={pts.length === 1 ? "middle" : i === 0 ? "start" : "end"} fontSize="9.5" fill="#7b8a85">{fmt.format(new Date(p.at))}</text>}
           </g>
         ))}

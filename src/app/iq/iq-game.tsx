@@ -101,12 +101,12 @@ export function IQGame(start: GameStart) {
   const p = list[i];
 
   return (
-    <GameShell icon="grid" title="IQ Test" sub="With Pove · about 15 to 20 minutes · free to play" msgs={g.msgs} thinking={g.marking} atResult={phase === "result"} playing={!["intro", "result", "error"].includes(phase)} follow={`${phase}-${i}-${practicePick}`}
+    <GameShell game="iq" history={g.history} icon="grid" title="IQ Test" sub="With Pove · about 15 to 20 minutes · free to play" msgs={g.msgs} thinking={g.marking} atResult={phase === "result"} playing={!["intro", "result", "error"].includes(phase)} follow={`${phase}-${i}-${practicePick}`}
       foot="A puzzle test for fun and tracking your own progress. It is not an official IQ assessment: a real IQ test is given in person by a qualified psychologist.">
       {phase === "intro" && <StartButton onClick={toPractice} />}
 
       {phase === "practice" && (
-        <div className="grid gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-4 shadow-[var(--shadow-md)]">
+        <div className="grid gap-3 rounded-[28px] bg-surface p-4 shadow-[0_2px_4px_rgb(0_0_0/.04),0_18px_40px_-24px_rgb(0_0_0/.35)]">
           <p className="text-center text-[13px] font-bold tracking-[0.12em] text-muted uppercase">Practice puzzle</p>
           <PuzzleGrid grid={practice.grid} picked={practicePick !== null ? practice.options[practicePick] : null} />
           <Choices options={practice.options} picked={practicePick} right={practicePick !== null ? practice.answer : null} onPick={pickPractice} />
@@ -117,18 +117,18 @@ export function IQGame(start: GameStart) {
       {phase === "loading" && <p className="py-6 text-center text-[15px] text-muted">Making your puzzles…</p>}
 
       {phase === "test" && p && (
-        <div className="grid gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-4 shadow-[var(--shadow-md)]">
+        <div className="grid gap-3 rounded-[28px] bg-surface p-4 shadow-[0_2px_4px_rgb(0_0_0/.04),0_18px_40px_-24px_rgb(0_0_0/.35)]">
           <div className="flex items-center justify-between gap-3 text-[13.5px] font-semibold">
             <span>Puzzle {i + 1} of {list.length}</span>
             <span className={`inline-flex items-center gap-1 tabular-nums ${left < 120_000 ? "text-act-text" : "text-muted"}`}><Icon name="clock" size={15} strokeWidth={2.4} />{mmss(left)}</span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full bg-[#136f58] transition-[width]" style={{ width: `${(i / list.length) * 100}%` }} /></div>
+          <div className="h-2 overflow-hidden rounded-full bg-surface-2"><div className="h-full rounded-full bg-[var(--ga)] transition-[width] duration-300" style={{ width: `${(i / list.length) * 100}%` }} /></div>
           <PuzzleGrid grid={p.grid} picked={pickNow !== null ? p.options[pickNow] : null} />
           <p className="text-center text-[13.5px] text-muted">Which piece fits the empty square?<span className="hidden md:inline"> Keys 1 to 8, then Enter.</span></p>
           <Choices options={p.options} picked={pickNow} onPick={setPickNow} />
           <div className="grid grid-cols-[auto_1fr] gap-2">
-            <button type="button" onClick={() => next(-1)} className="min-h-[52px] rounded-full border border-line px-5 text-[15px] font-semibold text-muted">Skip</button>
-            <button type="button" onClick={() => pickNow !== null && next(pickNow)} disabled={pickNow === null} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-ink text-[16px] font-bold text-white disabled:opacity-40">
+            <button type="button" onClick={() => next(-1)} className="min-h-[54px] rounded-full bg-surface-2 px-5 text-[15px] font-semibold text-muted">Skip</button>
+            <button type="button" onClick={() => pickNow !== null && next(pickNow)} disabled={pickNow === null} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-[var(--ga)] shadow-[0_12px_24px_-14px_var(--gd)] text-[16px] font-bold text-white disabled:opacity-40">
               {i + 1 >= list.length ? "Finish" : "Next"} <Icon name="arrowRight" size={18} strokeWidth={2.4} />
             </button>
           </div>
@@ -148,10 +148,10 @@ function Choices({ options, picked, right = null, onPick }: { options: PuzzleVie
       {options.map((o, n) => {
         const ring = right !== null
           ? n === right ? "ring-[3px] ring-[#1e9e5a]" : n === picked ? "ring-[3px] ring-[#b3261e]" : "opacity-60"
-          : n === picked ? "ring-[3px] ring-[#136f58] bg-primary-soft" : "";
+          : n === picked ? "ring-[3px] ring-[var(--ga)] bg-[var(--gs)]" : "";
         return (
           <button key={n} type="button" onClick={() => onPick(n)} aria-label={`Choice ${n + 1}`} aria-pressed={n === picked}
-            className={`aspect-square rounded-[12px] border border-line bg-white p-1 transition active:scale-95 ${ring}`}>
+            className={`aspect-square rounded-[14px] border border-line bg-white p-1 shadow-[0_2px_6px_-3px_rgb(0_0_0/.2)] transition active:scale-95 ${ring}`}>
             <PuzzleCell cell={o} />
           </button>
         );

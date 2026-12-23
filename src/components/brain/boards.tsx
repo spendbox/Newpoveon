@@ -58,27 +58,27 @@ export function ReactionPad({ seed, taps, onDone }: { seed: string; taps: number
   const tap = (e: React.PointerEvent) => { e.preventDefault(); hit(e.timeStamp); };
 
   const look = {
-    ready: { bg: "bg-[#0f2b24]", big: "Tap to start", small: `Tap ${taps} times, each time it turns green` },
-    wait: { bg: "bg-[#b3261e]", big: "Wait for green…", small: "Don't tap yet" },
-    go: { bg: "bg-[#1e9e5a]", big: "TAP!", small: "" },
+    ready: { bg: "bg-[linear-gradient(160deg,#26303d,#141a22)]", big: "Tap to start", small: `Tap ${taps} times, each time it turns green` },
+    wait: { bg: "bg-[#c62f24]", big: "Wait for green…", small: "Don't tap yet" },
+    go: { bg: "bg-[#16a35a]", big: "TAP!", small: "" },
     early: { bg: "bg-[#e0a100]", big: "Too soon!", small: "Wait for green. Tap to try that one again." },
-    slow: { bg: "bg-[#0f2b24]", big: "Missed it", small: "That one took too long. Tap to redo it." },
-    time: { bg: "bg-[#0f2b24]", big: box.k === "time" ? `${box.ms} ms` : "", small: times.length < taps ? `${taps - times.length} to go · tap to continue` : "All done!" },
+    slow: { bg: "bg-[linear-gradient(160deg,#26303d,#141a22)]", big: "Missed it", small: "That one took too long. Tap to redo it." },
+    time: { bg: "bg-[linear-gradient(160deg,#26303d,#141a22)]", big: box.k === "time" ? `${box.ms} ms` : "", small: times.length < taps ? `${taps - times.length} to go · tap to continue` : "All done!" },
   }[box.k];
 
   return (
     <div className="grid gap-3">
       <button type="button" onPointerDown={tap} onContextMenu={(e) => e.preventDefault()} aria-live="assertive"
-        className={`grid h-[min(52vh,380px)] w-full touch-none select-none place-items-center rounded-[var(--radius-xl)] text-white shadow-[var(--shadow-md)] [-webkit-tap-highlight-color:transparent] ${look.bg}`}>
+        className={`grid h-[min(52vh,380px)] w-full touch-none select-none place-items-center rounded-[28px] text-white shadow-[0_22px_44px_-24px_rgb(0_0_0/.55)] transition-colors duration-150 [-webkit-tap-highlight-color:transparent] ${look.bg}`}>
         <span className="grid gap-2 px-6 text-center">
-          <span className={`font-bold tabular-nums ${box.k === "go" ? "text-[72px]" : "text-[40px]"} leading-none`}>{look.big}</span>
+          <span className={`font-display font-bold tracking-[-0.02em] tabular-nums ${box.k === "go" ? "text-[84px]" : box.k === "time" ? "text-[60px]" : "text-[40px]"} leading-none`}>{look.big}</span>
           {look.small && <span className="text-[15px] text-white/85">{look.small}</span>}
         </span>
       </button>
       <p className="hidden text-center text-[12.5px] text-subtle md:block">On a computer, you can press Space instead of tapping.</p>
       <div className="flex justify-center gap-2" aria-label="Your taps">
         {Array.from({ length: taps }, (_, i) => (
-          <span key={i} className={`min-w-[58px] rounded-full px-2 py-1.5 text-center text-[13px] font-semibold tabular-nums ${times[i] ? "bg-primary-soft text-[#136f58]" : "bg-surface-2 text-subtle"}`}>{times[i] ? `${times[i]}` : i + 1}</span>
+          <span key={i} className={`min-w-[58px] rounded-full px-2 py-1.5 text-center text-[13px] font-semibold tabular-nums ${times[i] ? "bg-[var(--ga,#136f58)] text-white" : "bg-surface text-subtle ring-1 ring-line"}`}>{times[i] ? `${times[i]}` : i + 1}</span>
         ))}
       </div>
     </div>
@@ -135,19 +135,19 @@ export function StroopBoard({ list, onDone }: { list: Word[]; onDone: (answers: 
 
   const w = list[i];
   return (
-    <div className="grid gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-4 shadow-[var(--shadow-md)]">
+    <div className="grid gap-3 rounded-[28px] bg-surface p-4 shadow-[0_2px_4px_rgb(0_0_0/.04),0_18px_40px_-24px_rgb(0_0_0/.35)]">
       <div className="flex items-center justify-between text-[13px] font-semibold text-muted">
         <span>Word {Math.min(i + 1, list.length)} of {list.length}</span>
-        <span className="h-1.5 w-32 overflow-hidden rounded-full bg-line"><span className="block h-full bg-[#136f58] transition-[width]" style={{ width: `${(i / list.length) * 100}%` }} /></span>
+        <span className="h-2 w-32 overflow-hidden rounded-full bg-surface-2"><span className="block h-full rounded-full bg-[var(--ga,#136f58)] transition-[width] duration-300" style={{ width: `${(i / list.length) * 100}%` }} /></span>
       </div>
-      <div className={`grid h-40 place-items-center rounded-[var(--radius-lg)] border-2 bg-white transition-colors ${flash === "right" ? "border-[#1e9e5a]" : flash === "wrong" ? "border-[#b3261e]" : "border-transparent"}`}>
-        {visible && w && <span className="text-[52px] font-black tracking-wide select-none" style={{ color: COLOURS[w.ink].hex }}>{COLOURS[w.word].name.toUpperCase()}</span>}
+      <div className={`grid h-44 place-items-center rounded-[22px] border-[3px] bg-surface-2 transition-colors ${flash === "right" ? "border-[#1e9e5a]" : flash === "wrong" ? "border-[#b3261e]" : "border-transparent"}`}>
+        {visible && w && <span className="font-display text-[56px] font-black tracking-wide select-none" style={{ color: COLOURS[w.ink].hex }}>{COLOURS[w.word].name.toUpperCase()}</span>}
         {!visible && <span className="text-[28px] text-subtle">+</span>}
       </div>
       <div className="grid grid-cols-2 gap-2">
         {COLOURS.map((c, n) => (
           <button key={c.name} type="button" onPointerDown={(e) => { e.preventDefault(); void answer(n, e.timeStamp); }}
-            className={`grid min-h-[64px] touch-none place-items-center rounded-[var(--radius-md)] text-[19px] font-bold select-none active:scale-95 [-webkit-tap-highlight-color:transparent] ${n === 3 ? "text-ink" : "text-white"}`} style={{ background: c.hex }}>
+            className={`grid min-h-[68px] touch-none place-items-center rounded-[20px] text-[19px] shadow-[inset_0_-4px_0_rgb(0_0_0/.18)] transition-transform font-bold select-none active:scale-95 [-webkit-tap-highlight-color:transparent] ${n === 3 ? "text-ink" : "text-white"}`} style={{ background: c.hex }}>
             {c.name}<span className="sr-only"> (key {n + 1})</span>
           </button>
         ))}
@@ -173,10 +173,10 @@ export function NumberPad({ shown, showing, need, backward, typed, setTyped, onD
     else if (e.key === "Backspace" && !showing) setTyped(typed.slice(0, -1));
   });
   return (
-    <div className="grid gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-4 shadow-[var(--shadow-md)]">
-      <div className="grid h-28 place-items-center rounded-[var(--radius-lg)] bg-[#0f2b24] text-white">
+    <div className="grid gap-3 rounded-[28px] bg-surface p-4 shadow-[0_2px_4px_rgb(0_0_0/.04),0_18px_40px_-24px_rgb(0_0_0/.35)]">
+      <div className="grid h-32 place-items-center rounded-[22px] bg-[linear-gradient(160deg,var(--ga,#136f58),var(--gd,#0f2b24))] text-white">
         {showing
-          ? <span key={String(shown)} className="text-[64px] leading-none font-bold tabular-nums">{shown ?? ""}</span>
+          ? <span key={String(shown)} className="font-display text-[72px] leading-none font-bold tabular-nums">{shown ?? ""}</span>
           : <div className="text-center"><p className="text-[13px] text-white/70">{backward ? "Type them in reverse order" : "Type them in the same order"}</p>
               <p className="mt-1 font-mono text-[30px] tracking-[0.3em]">{Array.from({ length: need }, (_, i) => (i < typed.length ? typed[i] : "·")).join("")}</p></div>}
       </div>
@@ -192,6 +192,6 @@ export function NumberPad({ shown, showing, need, backward, typed, setTyped, onD
 }
 
 export function Key({ children, ...rest }: React.ComponentProps<"button">) {
-  return <button type="button" {...rest} className="grid min-h-[58px] place-items-center rounded-[var(--radius-md)] bg-surface-2 text-[24px] font-semibold active:scale-95 active:bg-primary-soft disabled:active:scale-100">{children}</button>;
+  return <button type="button" {...rest} className="grid min-h-[60px] place-items-center rounded-[18px] bg-surface-2 text-[24px] font-bold shadow-[inset_0_-3px_0_rgb(0_0_0/.07)] transition-transform active:scale-95 active:bg-[var(--gs,#eaf4ef)] disabled:active:scale-100">{children}</button>;
 }
 
