@@ -309,6 +309,9 @@ export async function* streamTurn(prep: ReturnType<typeof prepareTurn>): AsyncGe
   const chat = isChat(call);
   const note = chat ? chatNote({ messagesLeft: CHAT_MAX_MESSAGES - userMessages(transcript), urgentHint }) : turnNote({ minutesLeft: Math.max(1, Math.ceil(left / 60)), urgentHint });
 
+  // People type slowly, so a chat keeps what Pove has read for an hour, not 5 minutes: a slow reply
+  // doesn't make him read everything again at full price. A call's replies come within seconds.
+  const cache = chat ? { type: "ephemeral" as const, ttl: "1h" as const } : { type: "ephemeral" as const };
   let full = "", sent = 0;
   // Two tries if the first stalls before any words. (Fast mode isn't on for this account, so both are normal speed.)
   for (const fast of [false, false]) {
@@ -318,10 +321,10 @@ export async function* streamTurn(prep: ReturnType<typeof prepareTurn>): AsyncGe
     try {
       const stream = new Anthropic({ maxRetries: 0 }).beta.messages.stream({
         model: MODEL, max_tokens: 2500, // his silent thinking counts too: room so the reply (and its question) is never cut off
-        cache_control: { type: "ephemeral" },
+        cache_control: cache,
         output_config: { effort: "low" },
         betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-        system: [{ type: "text", text: SYSTEM_PROMPT }, ...(context ? [{ type: "text" as const, text: context, cache_control: { type: "ephemeral" as const } }] : [])],
+        system: [{ type: "text", text: SYSTEM_PROMPT }, ...(context ? [{ type: "text" as const, text: context, cache_control: cache }] : [])],
         messages: [...asMessages(transcript, chat), { role: "system" as const, content: note }],
       }, { signal: ac.signal });
       for await (const ev of stream) {

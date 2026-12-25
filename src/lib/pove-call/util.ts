@@ -147,7 +147,7 @@ export const POVE_GUEST_GREETING = voiceClips.guestGreeting;
 
 /* Text chat. A chat uses a fixed number of minutes (set in Admin), however long it lasts, until Pove
  * gives his advice. It stays open while the patient keeps typing, up to a day, with a message limit. */
-export const DEFAULT_CHAT_MINUTES = 2;
+export const DEFAULT_CHAT_MINUTES = 3;
 /** The most messages the patient can send in one chat. */
 export const CHAT_MAX_MESSAGES = 40;
 /** A chat is open for a day at most (kept in `minutes`, so the usual time checks work). */

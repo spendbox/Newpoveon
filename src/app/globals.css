@@ -550,3 +550,10 @@ a:has(> [data-mx-linkbusy]) { --mx-bw: 320px; }
   [data-mx-busy], a:has(> [data-mx-linkbusy]) { animation: none; box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor 12%, transparent); }
   :where([role="menu"], [role="listbox"]), :where(details[open]) > :where(:not(summary)) { animation: none; }
 }
+
+/* Christmas look on the landing page (src/components/landing/festive.tsx); off from 1 January. */
+@keyframes pv-snow { 0% { transform: translate3d(0, -2vh, 0); } 50% { transform: translate3d(var(--drift, 0), 50vh, 0); } 100% { transform: translate3d(0, 104vh, 0); } }
+.pv-snow { animation: pv-snow linear infinite; will-change: transform; }
+@keyframes pv-bulb { 0%, 100% { opacity: 1; box-shadow: 0 0 10px 2px currentColor; } 50% { opacity: .45; box-shadow: 0 0 2px 0 currentColor; } }
+.pv-bulb { animation: pv-bulb 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pv-bulb { animation: none; } }

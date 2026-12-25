@@ -5,6 +5,7 @@ import { Fragment, type ReactNode } from "react";
 import { ExplainerVideo } from "@/components/explainer-video";
 import { AfterCallExample, FaqSearch } from "@/components/landing/landing-bits";
 import { MinutesPicker } from "@/components/landing/minutes-picker";
+import { FestiveChip, isFestive, Lights, Snow } from "@/components/landing/festive";
 import { LoopVideo, More, PlayVideo, SwipeDeck } from "@/components/landing/swipe";
 import { SiteHeader } from "@/components/page-hero";
 import { Icon, type IconName } from "@/components/icons";
@@ -39,11 +40,12 @@ const Tick = ({ children, tone = "green" }: { children: ReactNode; tone?: "green
 
 /** The home page: one simple screen. Swipe between pages; "Talk to Pove" stays in the same spot. */
 export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [{ price, chatMinutes }, caller, sp] = await Promise.all([callSettings().catch(() => ({ price: 150, chatMinutes: 2 })), currentCaller().catch(() => null), searchParams]);
+  const [{ price, chatMinutes }, caller, sp] = await Promise.all([callSettings().catch(() => ({ price: 150, chatMinutes: 3 })), currentCaller().catch(() => null), searchParams]);
   const signedIn = !!caller && !caller.is_anonymous;
   // Logged in: home is the dashboard. The landing page is for visitors and guests; ?site=1 still opens it.
   if (signedIn && !sp.site) redirect("/account");
   const guest = !!caller?.is_anonymous; // paid for Pove without an account
+  const festive = isFestive(); // the Christmas look, until 1 January
 
   const reasons: [IconName, string][] = [
     ["warning", "Headache or fever"], ["heart", "Blood pressure readings"], ["family", "My child is unwell"], ["flask", "Explain my lab results"],
@@ -67,6 +69,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       node: (
         <Page bg="bg-[#FFF8EF]" mediaBg="bg-[#F6E9D7]" media={<>
           <Image src="/photos/phone-woman.jpg" alt="A woman smiling at her phone" fill priority sizes="(min-width: 768px) 45vw, 100vw" className="object-cover object-[50%_30%]" />
+          {festive && <Lights />}
           <span className="absolute bottom-3 left-3 flex items-center gap-2.5 rounded-full bg-white/95 py-2 pr-4 pl-2 shadow-[0_10px_24px_-12px_rgb(0_0_0/0.45)]"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#136F58] text-white"><Icon name="check" size={16} strokeWidth={3} /></span><b className="text-[13px]">A real doctor checks every call</b></span>
         </>}>
           {guest && (
@@ -74,6 +77,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <span>Welcome back. Your minutes and calls are here.</span><Icon name="arrowRight" size={18} strokeWidth={2.4} className="shrink-0" />
             </Link>
           )}
+          {festive && <FestiveChip />}
           <p className={`${KICK} text-[#136F58]`}>Pove · your AI health assistant</p>
           <h1 className="mt-2 font-display text-[38.5px] leading-[0.98] font-bold tracking-[-0.035em] md:text-[74.5px]">Feeling unwell? <span className="text-[#136F58]">Talk to Pove.</span></h1>
           <p className={`${SUB} hidden sm:block`}>Call or chat. He asks the right questions and tells you what to do next. No sign-up to start.</p>
@@ -280,6 +284,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <main className="relative w-full">
       <div className="absolute inset-x-0 top-0 z-40"><SiteHeader light /></div>
+      {festive && <Snow />}
       <SwipeDeck pages={pages.map((p) => <Fragment key={p.id}>{p.node}</Fragment>)} ids={pages.map((p) => p.id)} labels={pages.map((p) => p.label)} start={start} startTitle="Talk to Pove" />
     </main>
   );
