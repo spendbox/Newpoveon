@@ -43,7 +43,7 @@ export default async function TalkPage({ searchParams }: { searchParams: Promise
             <div id="add" className="scroll-mt-20">
               {sp.need === "chat" && <p className="mb-2 font-semibold text-act-text">A chat uses {chatMinutes} minutes. Add minutes to start one.</p>}
               {!ready && sp.need === "1" && <p className="mb-2 font-semibold text-act-text">You&apos;ve used your minutes. Add more to keep talking.</p>}
-              <MinutesPicker price={price} signedIn={false} id="add" cta={ready ? "Pay for more minutes" : "Pay and talk to Pove"} />
+              <MinutesPicker price={price} signedIn={false} id="add" cta={ready ? "Pay for more minutes" : "Pay and talk to Pove"} chatMinutes={chatMinutes} />
             </div>
           </div>
         </div>

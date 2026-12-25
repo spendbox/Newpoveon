@@ -1,18 +1,21 @@
 import Link from "next/link";
-import { ScoreList } from "@/components/brain/score-list";
+import { Icon } from "@/components/icons";
+import { GAMES } from "@/lib/brain/games";
 import type { LatestScore } from "@/lib/brain/server";
+import { TILE } from "./home-panels";
 
-/** Brain games on Home: your latest score in each, or the games to try. */
+/** Brain games on Home: a small tile with your brain age (or how many games you've played). */
 export function BrainCard({ scores }: { scores: LatestScore[] }) {
+  const total = GAMES.filter((g) => g.built).length;
+  const age = scores.find((s) => s.headline)?.headline?.value;
+  const line = age ? `Brain age ${age}` : scores.length ? `${scores.length} of ${total} played` : "Memory, focus, speed";
   return (
-    <section className="mt-4 rounded-[var(--radius-xl)] border border-line bg-surface p-3 sm:p-4">
-      <div className="flex items-center justify-between gap-3 px-2 pt-1">
-        <h2 className="text-[15.5px] font-bold">Brain games</h2>
-        <Link href="/brain" className="text-[13px] font-semibold text-[#136f58]">See all</Link>
-      </div>
-      {scores.length
-        ? <div className="mt-1"><ScoreList scores={scores} compact /></div>
-        : <p className="px-2 pt-1 pb-2 text-[13.5px] text-muted">Test your memory, reaction speed, focus and reasoning with Pove. <Link href="/brain" className="font-semibold text-ink underline">Try one</Link></p>}
-    </section>
+    <Link href="/brain" className={`${TILE} bg-[#FFF4D6] !ring-[#161B22]/8`}>
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#161B22] text-[#FFD166]"><Icon name="mind" size={22} strokeWidth={2.2} /></span>
+      <span>
+        <span className="block text-[15px] leading-tight font-bold">Brain games</span>
+        <span className="mt-0.5 block text-[12.5px] text-muted">{line}</span>
+      </span>
+    </Link>
   );
 }

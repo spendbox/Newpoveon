@@ -5,7 +5,6 @@ import { Logo, Notice } from "@/components/ui";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { getAccount } from "./data";
 import { loadPlanSettings } from "@/lib/plan/settings";
-import { NoChecksYet } from "./panels";
 import { lagosDay } from "@/lib/plan/engine";
 import type { Results } from "@/lib/scoring/results";
 import { latestByKind, listMembers } from "@/lib/family/server";
@@ -16,7 +15,7 @@ import { Icon } from "@/components/icons";
 import { Avatar } from "./people-switcher";
 import { MemberOverview } from "./family/member-overview";
 import { ToolsForYou } from "./tools-for-you";
-import { Greeting, HealthRing } from "./home-panels";
+import { Greeting, HealthRing, StartCheckTile } from "./home-panels";
 import { loadPeople } from "@/lib/tools/people-server";
 import { myFamilies, familyView } from "@/lib/families/server";
 import { myDoctorCount } from "@/lib/doctors/server";
@@ -130,15 +129,17 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     <>
       <Greeting sub={!latest && family.length ? "Tap a person to see their plan" : undefined} />
       {switcher}
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-5">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-4">
         <div className="min-w-0">
           <PoveCallCard />
-          {medPlans.length > 0 && <div className="mt-4"><MedPlansCard plans={medPlans} now={now} /></div>}
-          {latestResults?.cards?.length ? <HealthRing cards={latestResults.cards} /> : <NoChecksYet />}
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            {latestResults?.cards?.length ? <HealthRing cards={latestResults.cards} /> : <StartCheckTile />}
+            <BrainCard scores={brain} />
+          </div>
+          {medPlans.length > 0 && <div className="mt-3"><MedPlansCard plans={medPlans} now={now} /></div>}
           <EverydayCards cards={everyday} />
-          <BrainCard scores={brain} />
         </div>
-        <div className="mt-4 min-w-0 lg:sticky lg:top-6 lg:mt-0"><WeekChecklist week={week} /></div>
+        <div className="mt-3 min-w-0 lg:sticky lg:top-6 lg:mt-0"><WeekChecklist week={week} /></div>
       </div>
     </>
   );

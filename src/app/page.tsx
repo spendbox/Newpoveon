@@ -206,9 +206,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       node: (
         <Page bg="bg-[#FFF6E0]" mediaBg="bg-[#2b6b3d]" media={<>
           <Image src="/photos/food.jpg" alt="Water, fruit and greens" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
-          <div className="absolute right-3 bottom-3 left-3 grid grid-cols-2 gap-2">
-            {["Lab tests at home", "Medicines delivered"].map((t) => <span key={t} className="rounded-[16px] bg-white px-3 py-3 text-center text-[13.5px] font-bold">{t}</span>)}
-          </div>
         </>}>
           <p className={`${KICK} text-[#7A5200]`}>With the Poveon team</p>
           <h2 className={H2}>Tests at home. Medicines delivered.</h2>
@@ -275,11 +272,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const start = (
     <div className="flex flex-col gap-4">
       {guest && <Link href="/talk" className="flex items-center justify-between gap-3 rounded-2xl bg-good-bg px-4 py-3 text-[13.5px] font-semibold text-good-text">You already have minutes. Go to your Pove page<Icon name="arrowRight" size={18} strokeWidth={2.4} /></Link>}
-      <div className="grid grid-cols-2 gap-2 text-[13px]">
-        <span className="flex items-center gap-2 rounded-2xl bg-surface-2 px-3 py-2.5 font-semibold"><Icon name="phone" size={17} strokeWidth={2.3} className="text-[#136F58]" />Call: pay for the time you talk</span>
-        <span className="flex items-center gap-2 rounded-2xl bg-surface-2 px-3 py-2.5 font-semibold"><Icon name="chat" size={17} strokeWidth={2.3} className="text-[#136F58]" />Chat: as long as you like</span>
-      </div>
-      <MinutesPicker price={price} signedIn={signedIn} id="start" />
+      <MinutesPicker price={price} signedIn={signedIn} id="start" chatMinutes={chatMinutes} />
       <p className="text-center text-[12.5px] text-muted">Unused minutes are saved for next time.</p>
     </div>
   );

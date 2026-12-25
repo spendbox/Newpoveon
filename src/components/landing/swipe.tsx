@@ -4,8 +4,11 @@ import { Icon, type IconName } from "@/components/icons";
 
 /* ------------------------------------------------------------------ Pop-ups */
 
-/** A pop-up: a sheet from the bottom on a phone, a box in the middle on a computer. Stays in the page when closed. */
-export function Sheet({ open, onClose, title, children, wide = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+/**
+ * A pop-up: a sheet from the bottom on a phone, a box in the middle on a computer. Stays in the page when closed.
+ * `footer` stays pinned at the bottom (always on screen) while the rest scrolls.
+ */
+export function Sheet({ open, onClose, title, children, wide = false, footer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean; footer?: ReactNode }) {
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -28,13 +31,16 @@ export function Sheet({ open, onClose, title, children, wide = false }: { open: 
       <div className="flex h-full items-end justify-center md:items-center md:p-6">
         <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[#0B1512]/60" />
         <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id}
-          className={`relative max-h-[88dvh] w-full overflow-y-auto rounded-t-[28px] bg-surface p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-ink outline-none md:rounded-[28px] md:p-7 ${wide ? "md:max-w-[760px]" : "md:max-w-[560px]"}`}>
-          <div className="mx-auto mb-3 h-1.5 w-11 rounded-full bg-line md:hidden" />
-          <div className="flex items-start justify-between gap-3">
-            <h2 id={id} className="font-display text-[22.5px] leading-tight font-bold tracking-[-0.02em] md:text-[26.5px]">{title}</h2>
-            <button type="button" onClick={onClose} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 hover:bg-line"><Icon name="close" size={18} strokeWidth={2.4} /></button>
+          className={`relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-surface text-ink outline-none md:rounded-[28px] ${wide ? "md:max-w-[760px]" : "md:max-w-[560px]"}`}>
+          <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 md:p-7 ${footer ? "pb-4" : "pb-[max(20px,env(safe-area-inset-bottom))]"}`}>
+            <div className="mx-auto mb-3 h-1.5 w-11 rounded-full bg-line md:hidden" />
+            <div className="flex items-start justify-between gap-3">
+              <h2 id={id} className="font-display text-[22.5px] leading-tight font-bold tracking-[-0.02em] md:text-[26.5px]">{title}</h2>
+              <button type="button" onClick={onClose} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 hover:bg-line"><Icon name="close" size={18} strokeWidth={2.4} /></button>
+            </div>
+            <div className="mt-4">{children}</div>
           </div>
-          <div className="mt-4">{children}</div>
+          {footer && <div className="shrink-0 border-t border-line bg-surface px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] md:px-7 md:pb-6">{footer}</div>}
         </div>
       </div>
     </div>
