@@ -13,7 +13,7 @@ export function CardEmailToggle({ on }: { on: boolean }) {
   }
   return (
     <div>
-      <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-[15px] font-medium">
+      <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-[14px] font-medium">
         <input type="checkbox" className="h-5 w-5 accent-primary" checked={v} onChange={flip} />
         Email me one of my cards every 5 days
       </label>

@@ -73,7 +73,7 @@ export function AdminShell({ email, appName, main, groups, children }: { email: 
   const brand = (
     <Link href="/admin" className="flex shrink-0 items-center gap-2">
       <PoveonMark size={28} />
-      <span className="font-display text-[17px] font-bold">{appName}</span>
+      <span className="font-display text-[15.5px] font-bold">{appName}</span>
       <span className="rounded-md bg-accent px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">Admin</span>
     </Link>
   );
@@ -158,7 +158,7 @@ export function AdminShell({ email, appName, main, groups, children }: { email: 
                   {g.items.map((i) => (
                     <li key={i.href}>
                       <Link href={i.href} aria-current={on(i.href) ? "page" : undefined}
-                        className={`flex min-h-[46px] items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition ${on(i.href) ? "bg-accent text-white" : "text-ink/85 hover:bg-surface-2"}`}>
+                        className={`flex min-h-[46px] items-center gap-3 rounded-xl px-3 text-[14px] font-semibold transition ${on(i.href) ? "bg-accent text-white" : "text-ink/85 hover:bg-surface-2"}`}>
                         <Icon name={i.icon} size={18} strokeWidth={2.2} />{i.label}
                       </Link>
                     </li>
@@ -170,7 +170,7 @@ export function AdminShell({ email, appName, main, groups, children }: { email: 
           <div className="border-t border-line pt-3">
             <p className="truncate px-3 text-xs text-subtle">{email}</p>
             <form action="/admin/logout" method="post" className="mt-1">
-              <button className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-[15px] font-semibold text-act-text hover:bg-surface-2"><Icon name="arrowLeft" size={18} strokeWidth={2.2} />Log out</button>
+              <button className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-[14px] font-semibold text-act-text hover:bg-surface-2"><Icon name="arrowLeft" size={18} strokeWidth={2.2} />Log out</button>
             </form>
           </div>
         </aside>

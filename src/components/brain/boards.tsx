@@ -71,14 +71,14 @@ export function ReactionPad({ seed, taps, onDone }: { seed: string; taps: number
       <button type="button" onPointerDown={tap} onContextMenu={(e) => e.preventDefault()} aria-live="assertive"
         className={`grid h-[min(52vh,380px)] w-full touch-none select-none place-items-center rounded-[28px] text-white shadow-[0_22px_44px_-24px_rgb(0_0_0/.55)] transition-colors duration-150 [-webkit-tap-highlight-color:transparent] ${look.bg}`}>
         <span className="grid gap-2 px-6 text-center">
-          <span className={`font-display font-bold tracking-[-0.02em] tabular-nums ${box.k === "go" ? "text-[84px]" : box.k === "time" ? "text-[60px]" : "text-[40px]"} leading-none`}>{look.big}</span>
-          {look.small && <span className="text-[15px] text-white/85">{look.small}</span>}
+          <span className={`font-display font-bold tracking-[-0.02em] tabular-nums ${box.k === "go" ? "text-[82.5px]" : box.k === "time" ? "text-[58.5px]" : "text-[38.5px]"} leading-none`}>{look.big}</span>
+          {look.small && <span className="text-[14px] text-white/85">{look.small}</span>}
         </span>
       </button>
-      <p className="hidden text-center text-[12.5px] text-subtle md:block">On a computer, you can press Space instead of tapping.</p>
+      <p className="hidden text-center text-[12px] text-subtle md:block">On a computer, you can press Space instead of tapping.</p>
       <div className="flex justify-center gap-2" aria-label="Your taps">
         {Array.from({ length: taps }, (_, i) => (
-          <span key={i} className={`min-w-[58px] rounded-full px-2 py-1.5 text-center text-[13px] font-semibold tabular-nums ${times[i] ? "bg-[var(--ga,#136f58)] text-white" : "bg-surface text-subtle ring-1 ring-line"}`}>{times[i] ? `${times[i]}` : i + 1}</span>
+          <span key={i} className={`min-w-[58px] rounded-full px-2 py-1.5 text-center text-[12.5px] font-semibold tabular-nums ${times[i] ? "bg-[var(--ga,#136f58)] text-white" : "bg-surface text-subtle ring-1 ring-line"}`}>{times[i] ? `${times[i]}` : i + 1}</span>
         ))}
       </div>
     </div>
@@ -136,23 +136,23 @@ export function StroopBoard({ list, onDone }: { list: Word[]; onDone: (answers: 
   const w = list[i];
   return (
     <div className="grid gap-3 rounded-[28px] bg-surface p-4 shadow-[0_2px_4px_rgb(0_0_0/.04),0_18px_40px_-24px_rgb(0_0_0/.35)]">
-      <div className="flex items-center justify-between text-[13px] font-semibold text-muted">
+      <div className="flex items-center justify-between text-[12.5px] font-semibold text-muted">
         <span>Word {Math.min(i + 1, list.length)} of {list.length}</span>
         <span className="h-2 w-32 overflow-hidden rounded-full bg-surface-2"><span className="block h-full rounded-full bg-[var(--ga,#136f58)] transition-[width] duration-300" style={{ width: `${(i / list.length) * 100}%` }} /></span>
       </div>
       <div className={`grid h-44 place-items-center rounded-[22px] border-[3px] bg-surface-2 transition-colors ${flash === "right" ? "border-[#1e9e5a]" : flash === "wrong" ? "border-[#b3261e]" : "border-transparent"}`}>
-        {visible && w && <span className="font-display text-[56px] font-black tracking-wide select-none" style={{ color: COLOURS[w.ink].hex }}>{COLOURS[w.word].name.toUpperCase()}</span>}
-        {!visible && <span className="text-[28px] text-subtle">+</span>}
+        {visible && w && <span className="font-display text-[54.5px] font-black tracking-wide select-none" style={{ color: COLOURS[w.ink].hex }}>{COLOURS[w.word].name.toUpperCase()}</span>}
+        {!visible && <span className="text-[26.5px] text-subtle">+</span>}
       </div>
       <div className="grid grid-cols-2 gap-2">
         {COLOURS.map((c, n) => (
           <button key={c.name} type="button" onPointerDown={(e) => { e.preventDefault(); void answer(n, e.timeStamp); }}
-            className={`grid min-h-[68px] touch-none place-items-center rounded-[20px] text-[19px] shadow-[inset_0_-4px_0_rgb(0_0_0/.18)] transition-transform font-bold select-none active:scale-95 [-webkit-tap-highlight-color:transparent] ${n === 3 ? "text-ink" : "text-white"}`} style={{ background: c.hex }}>
+            className={`grid min-h-[68px] touch-none place-items-center rounded-[20px] text-[17.5px] shadow-[inset_0_-4px_0_rgb(0_0_0/.18)] transition-transform font-bold select-none active:scale-95 [-webkit-tap-highlight-color:transparent] ${n === 3 ? "text-ink" : "text-white"}`} style={{ background: c.hex }}>
             {c.name}<span className="sr-only"> (key {n + 1})</span>
           </button>
         ))}
       </div>
-      <p className="hidden text-center text-[12.5px] text-subtle md:block">On a computer: press R, B, G or Y.</p>
+      <p className="hidden text-center text-[12px] text-subtle md:block">On a computer: press R, B, G or Y.</p>
     </div>
   );
 }
@@ -176,9 +176,9 @@ export function NumberPad({ shown, showing, need, backward, typed, setTyped, onD
     <div className="grid gap-3 rounded-[28px] bg-surface p-4 shadow-[0_2px_4px_rgb(0_0_0/.04),0_18px_40px_-24px_rgb(0_0_0/.35)]">
       <div className="grid h-32 place-items-center rounded-[22px] bg-[linear-gradient(160deg,var(--ga,#136f58),var(--gd,#0f2b24))] text-white">
         {showing
-          ? <span key={String(shown)} className="font-display text-[72px] leading-none font-bold tabular-nums">{shown ?? ""}</span>
-          : <div className="text-center"><p className="text-[13px] text-white/70">{backward ? "Type them in reverse order" : "Type them in the same order"}</p>
-              <p className="mt-1 font-mono text-[30px] tracking-[0.3em]">{Array.from({ length: need }, (_, i) => (i < typed.length ? typed[i] : "·")).join("")}</p></div>}
+          ? <span key={String(shown)} className="font-display text-[70.5px] leading-none font-bold tabular-nums">{shown ?? ""}</span>
+          : <div className="text-center"><p className="text-[12.5px] text-white/70">{backward ? "Type them in reverse order" : "Type them in the same order"}</p>
+              <p className="mt-1 font-mono text-[28.5px] tracking-[0.3em]">{Array.from({ length: need }, (_, i) => (i < typed.length ? typed[i] : "·")).join("")}</p></div>}
       </div>
       <div className={`grid grid-cols-3 gap-2 ${showing ? "opacity-40" : ""}`}>
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => <Key key={d} onClick={() => press(d)} disabled={showing}>{d}</Key>)}
@@ -186,12 +186,12 @@ export function NumberPad({ shown, showing, need, backward, typed, setTyped, onD
         <Key onClick={() => press(0)} disabled={showing}>0</Key>
         <span />
       </div>
-      <p className="hidden text-center text-[12.5px] text-subtle md:block">On a computer, you can type the numbers on your keyboard.</p>
+      <p className="hidden text-center text-[12px] text-subtle md:block">On a computer, you can type the numbers on your keyboard.</p>
     </div>
   );
 }
 
 export function Key({ children, ...rest }: React.ComponentProps<"button">) {
-  return <button type="button" {...rest} className="grid min-h-[60px] place-items-center rounded-[18px] bg-surface-2 text-[24px] font-bold shadow-[inset_0_-3px_0_rgb(0_0_0/.07)] transition-transform active:scale-95 active:bg-[var(--gs,#eaf4ef)] disabled:active:scale-100">{children}</button>;
+  return <button type="button" {...rest} className="grid min-h-[60px] place-items-center rounded-[18px] bg-surface-2 text-[22.5px] font-bold shadow-[inset_0_-3px_0_rgb(0_0_0/.07)] transition-transform active:scale-95 active:bg-[var(--gs,#eaf4ef)] disabled:active:scale-100">{children}</button>;
 }
 

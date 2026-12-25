@@ -141,9 +141,9 @@ function Card({ t, copy, onOpen }: { t: Tool; copy?: boolean; onOpen: () => void
     <li aria-hidden={copy || undefined} className={copy ? "tt-copy" : undefined}>
       <button type="button" onClick={onOpen} tabIndex={copy ? -1 : undefined} aria-label={`About ${t.mark}: ${t.full}`}
         className="flex h-full w-[200px] flex-col rounded-[var(--radius-lg)] border border-line bg-surface px-4 py-3.5 text-left shadow-[var(--shadow-sm)] transition-transform hover:border-primary/40 active:scale-[0.97]">
-        <span className={`block font-display text-[24px] leading-none font-extrabold tracking-tight whitespace-nowrap ${t.tint}`}>{t.mark}</span>
+        <span className={`block font-display text-[22.5px] leading-none font-extrabold tracking-tight whitespace-nowrap ${t.tint}`}>{t.mark}</span>
         <span className="mt-1.5 block line-clamp-2 min-h-[2.5em] text-[12px] leading-tight text-subtle">{t.full}</span>
-        <span className="mt-2 block text-[13px] leading-snug font-medium text-ink">{t.use}</span>
+        <span className="mt-2 block text-[12.5px] leading-snug font-medium text-ink">{t.use}</span>
         <span className="mt-auto flex items-center gap-1 pt-2 text-[12px] font-semibold text-primary">How we use it <Icon name="arrowRight" size={12} strokeWidth={2.6} /></span>
       </button>
     </li>
@@ -172,8 +172,8 @@ function Explainer({ t, onClose }: { t: Tool; onClose: () => void }) {
         <span className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-line sm:hidden" aria-hidden="true" />
         <div className="flex items-start justify-between gap-3 px-6 pt-4 sm:pt-6">
           <div>
-            <p className={`font-display text-[32px] leading-none font-extrabold tracking-tight ${t.tint}`}>{t.mark}</p>
-            <h2 id="tt-title" className="mt-1.5 text-[15px] font-semibold text-muted">{t.full}</h2>
+            <p className={`font-display text-[30.5px] leading-none font-extrabold tracking-tight ${t.tint}`}>{t.mark}</p>
+            <h2 id="tt-title" className="mt-1.5 text-[14px] font-semibold text-muted">{t.full}</h2>
           </div>
           <button ref={closeRef} type="button" onClick={onClose} aria-label="Close"
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface hover:bg-surface-2">
@@ -182,11 +182,11 @@ function Explainer({ t, onClose }: { t: Tool; onClose: () => void }) {
         </div>
 
         <div className="overflow-y-auto px-6 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]">
-          <p className="text-[16px] leading-relaxed">{t.what}</p>
-          <h3 className="mt-5 text-[13px] font-semibold tracking-[0.08em] text-primary uppercase">How Poveon uses it</h3>
+          <p className="text-[15px] leading-relaxed">{t.what}</p>
+          <h3 className="mt-5 text-[12.5px] font-semibold tracking-[0.08em] text-primary uppercase">How Poveon uses it</h3>
           <div className="mt-2 space-y-2">
             {t.how.map((h) => (
-              <p key={h} className="flex gap-3 rounded-[var(--radius-md)] bg-surface-2 px-3.5 py-3 text-[15px] leading-snug">
+              <p key={h} className="flex gap-3 rounded-[var(--radius-md)] bg-surface-2 px-3.5 py-3 text-[14px] leading-snug">
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><Icon name="check" size={12} strokeWidth={3} /></span>
                 {h}
               </p>
@@ -194,7 +194,7 @@ function Explainer({ t, onClose }: { t: Tool; onClose: () => void }) {
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
             {t.links.map((l) => (
-              <Link key={l.href} href={l.href} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-2 text-[14px] font-semibold whitespace-nowrap text-primary hover:bg-primary-soft">
+              <Link key={l.href} href={l.href} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-2 text-[13px] font-semibold whitespace-nowrap text-primary hover:bg-primary-soft">
                 {l.label}{l.label.endsWith("Check") ? "" : " guide"} <Icon name="arrowRight" size={14} strokeWidth={2.4} />
               </Link>
             ))}
@@ -211,9 +211,9 @@ export function TrustedTools() {
   const [open, setOpen] = useState<Tool | null>(null);
   return (
     <section className="py-10" aria-labelledby="trusted">
-      <p className="text-[13px] font-semibold tracking-[0.08em] text-primary uppercase">The science behind it</p>
-      <h2 id="trusted" className="mt-2 text-3xl font-bold md:text-[40px]">Built on tools doctors trust</h2>
-      <p className="mt-2 max-w-xl text-[16px] text-muted">Every score comes from a published, validated screening tool or guideline. Tap one to learn more.</p>
+      <p className="text-[12.5px] font-semibold tracking-[0.08em] text-primary uppercase">The science behind it</p>
+      <h2 id="trusted" className="mt-2 text-3xl font-bold md:text-[38.5px]">Built on tools doctors trust</h2>
+      <p className="mt-2 max-w-xl text-[15px] text-muted">Every score comes from a published, validated screening tool or guideline. Tap one to learn more.</p>
 
       <div className="tt-viewport relative mt-6 -mx-5 overflow-hidden px-5 py-1 md:mx-0 md:px-0">
         <ul className={`tt-track flex w-max gap-3 ${open ? "tt-paused" : ""}`} aria-label="Screening tools and guidelines we use">

@@ -53,7 +53,7 @@ function useSave(member: Member, kind: EntryKind, submit?: Submit) {
 function Q({ title, help, children }: { title: string; help?: string; children: ReactNode }) {
   return (
     <section className="rounded-[var(--radius-lg)] border border-line bg-surface p-4">
-      <h3 className="text-[16px] leading-snug font-semibold">{title}</h3>
+      <h3 className="text-[15px] leading-snug font-semibold">{title}</h3>
       {help && <p className="mt-0.5 text-sm text-muted">{help}</p>}
       <div className="mt-3">{children}</div>
     </section>
@@ -65,7 +65,7 @@ function Seg<T extends string | number>({ options, value, onChange, label }: { o
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {options.map((o) => (
         <button key={String(o.value)} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
-          className={`min-h-[44px] rounded-full border px-4 text-[15px] font-medium whitespace-nowrap ${value === o.value ? "border-primary bg-primary-soft shadow-[0_0_0_1px_var(--color-primary)]" : "border-line-strong bg-surface hover:bg-surface-2"}`}>
+          className={`min-h-[44px] rounded-full border px-4 text-[14px] font-medium whitespace-nowrap ${value === o.value ? "border-primary bg-primary-soft shadow-[0_0_0_1px_var(--color-primary)]" : "border-line-strong bg-surface hover:bg-surface-2"}`}>
           {o.label}
         </button>
       ))}
@@ -93,7 +93,7 @@ function Footer({ error, disabled, onSave, label = "Save", wall }: { error: stri
 /** What the health check already asked, so this part doesn't ask it again. */
 export type ElderKnown = { mode?: EntryMode; weight?: number; illnesses?: string[] };
 
-const ASK = "flex min-h-[56px] items-center justify-center rounded-[var(--radius-md)] border border-line-strong px-4 py-3 text-center text-[16px] leading-snug font-semibold hover:bg-ground";
+const ASK = "flex min-h-[56px] items-center justify-center rounded-[var(--radius-md)] border border-line-strong px-4 py-3 text-center text-[15px] leading-snug font-semibold hover:bg-ground";
 
 export function ElderForm({ member, submit, saveLabel, known = {} }: { member: Member; submit?: Submit; saveLabel?: string; known?: ElderKnown }) {
   const { save, error, wall } = useSave(member, "elder", submit);
@@ -115,15 +115,15 @@ export function ElderForm({ member, submit, saveLabel, known = {} }: { member: M
     return (
       <section className="rounded-[var(--radius-xl)] border border-line bg-surface p-5">
         <h2 className="text-xl font-semibold">A few questions with Pove</h2>
-        <p className="mt-1 text-[15px] text-muted">About strength, balance, medicines, eyes and ears. It takes about 5 minutes. Who is answering?</p>
+        <p className="mt-1 text-[14px] text-muted">About strength, balance, medicines, eyes and ears. It takes about 5 minutes. Who is answering?</p>
         <div className="mt-4 flex flex-col gap-2">
           {known.mode !== "proxy" && <>
-            <button type="button" onClick={() => start("together", true)} className="flex min-h-[56px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary px-4 py-3 text-center text-[16px] leading-snug font-semibold text-white hover:bg-primary-hover"><Icon name="sound" size={18} strokeWidth={2.2} />{n} and me, together, with Pove reading aloud</button>
+            <button type="button" onClick={() => start("together", true)} className="flex min-h-[56px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary px-4 py-3 text-center text-[15px] leading-snug font-semibold text-white hover:bg-primary-hover"><Icon name="sound" size={18} strokeWidth={2.2} />{n} and me, together, with Pove reading aloud</button>
             <button type="button" onClick={() => start("together", false)} className={ASK}>{n} and me, together, no voice</button>
           </>}
           {known.mode !== "together" && <button type="button" onClick={() => start("proxy", null)} className={ASK}>Me, for {n}</button>}
         </div>
-        <p className="mt-3 text-[13px] text-subtle">With the voice, Pove speaks to {n} directly and reads each question. A screening only, not a diagnosis.</p>
+        <p className="mt-3 text-[12.5px] text-subtle">With the voice, Pove speaks to {n} directly and reads each question. A screening only, not a diagnosis.</p>
       </section>
     );
   }
@@ -181,18 +181,18 @@ export function VaccineForm({ member, given, today, submit, saveLabel }: { membe
   const fmt = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", year: "numeric" });
   return (
     <div className="flex flex-col gap-3 pb-10">
-      <p className="text-[15px] text-muted">Tick each vaccine on {member.name}&apos;s card. The card is the final word: some states add or move vaccines.</p>
+      <p className="text-[14px] text-muted">Tick each vaccine on {member.name}&apos;s card. The card is the final word: some states add or move vaccines.</p>
       {rows.map(({ visit, state, dueDate }) => (
         <section key={visit.id} className="rounded-[var(--radius-lg)] border border-line bg-surface p-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[16px] font-semibold">{visit.label} <span className="text-sm font-normal text-muted">· {fmt.format(new Date(dueDate))}</span></h3>
+            <h3 className="text-[15px] font-semibold">{visit.label} <span className="text-sm font-normal text-muted">· {fmt.format(new Date(dueDate))}</span></h3>
             <span className={`rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${STATE[state][1]}`}>{STATE[state][0]}</span>
           </div>
           <div className="mt-3 flex flex-col gap-1">
             {visit.doses.map((d) => (
               <label key={d.id} className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[var(--radius-sm)] px-1 hover:bg-surface-2">
                 <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--color-primary)]" checked={have.includes(d.id)} onChange={(e) => setHave(e.target.checked ? [...have, d.id] : have.filter((x) => x !== d.id))} />
-                <span className="text-[15px]"><span className="font-semibold">{d.name}</span> <span className="text-muted">· {d.what}</span></span>
+                <span className="text-[14px]"><span className="font-semibold">{d.name}</span> <span className="text-muted">· {d.what}</span></span>
               </label>
             ))}
           </div>
@@ -323,7 +323,7 @@ export function AdultCheck({ member, paid = true }: { member: Member; paid?: boo
     const text = `Hi ${n}, I've set up a quick health check for you on Poveon. It takes about 6 minutes and shows your heart, blood pressure, sugar and more. Your answers come back to me so I can help you look after your health. ${link ?? ""}`;
     return (
       <div className="flex flex-col gap-4">
-        <p className="text-[15px] text-muted">Send {n} a private link. {n} answers on their own phone, and the results are saved here. The link works once and lasts 14 days.</p>
+        <p className="text-[14px] text-muted">Send {n} a private link. {n} answers on their own phone, and the results are saved here. The link works once and lasts 14 days.</p>
         {!link ? <Button onClick={makeLink} icon="link">Make the link</Button> : (
           <>
             <input readOnly aria-label="Private link" className={`${inputCls} text-sm`} value={link} onFocus={(e) => e.target.select()} />
@@ -349,8 +349,8 @@ export function AdultCheck({ member, paid = true }: { member: Member; paid?: boo
     <div className="grid gap-3">
       {choices.map((o) => (
         <button key={o.m} type="button" onClick={() => setMode(o.m)} className="flex flex-col gap-1 rounded-[var(--radius-lg)] border border-line bg-surface p-4 text-left hover:border-primary hover:shadow-[var(--shadow-sm)]">
-          <span className="text-[17px] font-semibold">{o.title}</span>
-          <span className="text-[15px] text-muted">{o.text}</span>
+          <span className="text-[15.5px] font-semibold">{o.title}</span>
+          <span className="text-[14px] text-muted">{o.text}</span>
         </button>
       ))}
     </div>

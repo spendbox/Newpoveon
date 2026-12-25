@@ -157,7 +157,7 @@ export function PlanBuilder({ hints, existing, active, price, expired, perkLabel
             return (
               <li key={g.area} className="rounded-[var(--radius-lg)] border border-line bg-surface p-4">
                 <p className="flex items-center gap-2 font-semibold"><Icon name={AREA_INFO[g.area].icon as IconName} size={18} strokeWidth={2} className="text-primary" />{AREA_INFO[g.area].title}</p>
-                <p className="mt-1 text-[15px] font-medium">{t.headline}</p>
+                <p className="mt-1 text-[14px] font-medium">{t.headline}</p>
                 <ul className="mt-1 list-disc pl-5 text-sm text-muted">{t.steps.map((s) => <li key={s}>{s}</li>)}</ul>
               </li>
             );

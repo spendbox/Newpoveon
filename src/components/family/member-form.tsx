@@ -20,7 +20,7 @@ function Pills<T extends string>({ label, options, value, onChange }: { label: s
       <div className="flex flex-wrap gap-2" role="radiogroup">
         {options.map(([v, l]) => (
           <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}
-            className={`min-h-[44px] rounded-full border px-4 text-[15px] font-medium whitespace-nowrap ${value === v ? "border-primary bg-primary-soft text-ink shadow-[0_0_0_1px_var(--color-primary)]" : "border-line-strong bg-surface hover:bg-surface-2"}`}>
+            className={`min-h-[44px] rounded-full border px-4 text-[14px] font-medium whitespace-nowrap ${value === v ? "border-primary bg-primary-soft text-ink shadow-[0_0_0_1px_var(--color-primary)]" : "border-line-strong bg-surface hover:bg-surface-2"}`}>
             {l}
           </button>
         ))}
@@ -54,7 +54,7 @@ function RelationCards({ value, onChange, quiet = false }: { value: Relation | n
               <Image src={src} alt="" fill sizes="(min-width: 640px) 180px, 45vw" className={`object-cover transition duration-300 group-hover:scale-[1.04] ${on ? "scale-[1.04]" : ""}`} style={{ objectPosition: pos }} />
               <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#161B22]/90 via-[#161B22]/25 to-transparent" />
               {on && <span className="absolute top-2.5 right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-sun text-ink shadow-[var(--shadow-sm)]"><Icon name="check" size={16} strokeWidth={3} /></span>}
-              <span className="absolute inset-x-3 bottom-3 text-[17px] leading-tight font-semibold text-white">{RELATION_LABEL[r]}</span>
+              <span className="absolute inset-x-3 bottom-3 text-[15.5px] leading-tight font-semibold text-white">{RELATION_LABEL[r]}</span>
             </button>
           );
         })}
@@ -122,16 +122,16 @@ export function MemberForm({ member, onDone, onDraft, familyId }: {
         <div>
           <div className="flex items-center justify-between gap-3">
             {step > 0 ? (
-              <button type="button" onClick={() => setStep(step - 1)} className="-ml-2 flex min-h-[44px] items-center gap-1.5 rounded-full px-2 text-[15px] font-semibold whitespace-nowrap text-muted hover:text-ink active:opacity-70">
+              <button type="button" onClick={() => setStep(step - 1)} className="-ml-2 flex min-h-[44px] items-center gap-1.5 rounded-full px-2 text-[14px] font-semibold whitespace-nowrap text-muted hover:text-ink active:opacity-70">
                 <Icon name="arrowLeft" size={16} strokeWidth={2.2} /> Back
               </button>
             ) : <span />}
-            <span className="text-[13px] font-semibold whitespace-nowrap text-subtle">Step {step + 1} of {order.length}</span>
+            <span className="text-[12.5px] font-semibold whitespace-nowrap text-subtle">Step {step + 1} of {order.length}</span>
           </div>
           <div className="mt-2 flex gap-1.5" aria-hidden="true">
             {order.map((k, i) => <span key={k} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? "bg-primary" : "bg-line"}`} />)}
           </div>
-          <h3 className="mt-5 text-[22px] leading-tight font-bold" aria-live="polite">{title[at]}</h3>
+          <h3 className="mt-5 text-[20.5px] leading-tight font-bold" aria-live="polite">{title[at]}</h3>
         </div>
 
         {at === "relation" && (
@@ -174,14 +174,14 @@ export function MemberForm({ member, onDone, onDraft, familyId }: {
               {([["They are my", relation ? RELATION_LABEL[relation] : "", 0], ["Name", clean, 1], ["Born", dob ? ageText(dob) : "", 2],
                 ...(order.includes("sex") ? [["Sex", sex === "female" ? "Female" : sex === "male" ? "Male" : "", 3] as const] : []),
                 ["Genotype", !genotype || genotype === "unknown" ? "Not known" : genotype, order.indexOf("genotype")]] as const).map(([k, v, i]) => (
-                <div key={k} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[15px]">
+                <div key={k} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[14px]">
                   <dt className="text-muted">{k}</dt>
                   <dd className="flex min-w-0 items-center gap-3"><span className="truncate font-semibold">{v}</span>
-                    <button type="button" onClick={() => setStep(i)} className="min-h-[36px] shrink-0 rounded-full px-2 text-[14px] font-semibold text-primary hover:underline">Change</button></dd>
+                    <button type="button" onClick={() => setStep(i)} className="min-h-[36px] shrink-0 rounded-full px-2 text-[13px] font-semibold text-primary hover:underline">Change</button></dd>
                 </div>
               ))}
             </dl>
-            <label className="flex cursor-pointer items-start gap-3 rounded-[var(--radius-md)] border border-line bg-surface-2 p-4 text-[15px] leading-snug">
+            <label className="flex cursor-pointer items-start gap-3 rounded-[var(--radius-md)] border border-line bg-surface-2 p-4 text-[14px] leading-snug">
               <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
               <span>{consentText(clean || "This person", child)}</span>
             </label>
@@ -208,7 +208,7 @@ export function MemberForm({ member, onDone, onDraft, familyId }: {
       <Pills label="Sex" options={[["female", "Female"], ["male", "Male"]]} value={sex} onChange={setSex} />
       <Pills label="Genotype (if known)" options={GENOTYPES.map((g) => [g, g === "unknown" ? "Not known" : g])} value={genotype} onChange={setGenotype} />
       {!member && (
-        <label className="flex cursor-pointer items-start gap-3 rounded-[var(--radius-md)] border border-line bg-surface-2 p-4 text-[15px] leading-snug">
+        <label className="flex cursor-pointer items-start gap-3 rounded-[var(--radius-md)] border border-line bg-surface-2 p-4 text-[14px] leading-snug">
           <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
           <span>{consentText(clean || "This person", child)}</span>
         </label>
@@ -233,7 +233,7 @@ export function MemberSettings({ member }: { member: Member }) {
   }
   return (
     <section className="mt-10 rounded-[var(--radius-lg)] border border-line bg-surface p-4">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-[44px] w-full items-center justify-between text-left text-[15px] font-semibold">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-[44px] w-full items-center justify-between text-left text-[14px] font-semibold">
         Change {member.name}&apos;s details <span aria-hidden="true">{open ? "−" : "+"}</span>
       </button>
       {open && (
@@ -244,7 +244,7 @@ export function MemberSettings({ member }: { member: Member }) {
               <Button variant="quiet" icon="trash" onClick={() => setConfirm(true)}>Remove {member.name}</Button>
             ) : (
               <div className="flex flex-col gap-3">
-                <p className="text-[15px]">This deletes {member.name} and every check saved for them. It can&apos;t be undone.</p>
+                <p className="text-[14px]">This deletes {member.name} and every check saved for them. It can&apos;t be undone.</p>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="secondary" onClick={remove} icon="trash">Yes, remove</Button>
                   <Button variant="quiet" onClick={() => setConfirm(false)}>Keep</Button>

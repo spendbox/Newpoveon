@@ -48,7 +48,7 @@ export function HeartRewind() {
         {prefilled > 0 && !draft && <Hint title="Filled in for you">We used what we already know{self ? "" : ` about ${name}`}. Check it&apos;s still right, then add what&apos;s missing.</Hint>}
         <Choices label="Sex" cols={2} value={me.sex} onChange={(sex) => setMe({ ...me, sex })} options={[{ value: "female", label: "Woman", icon: "female" }, { value: "male", label: "Man", icon: "male" }]} />
         {fromDob
-          ? <p className="rounded-[var(--radius-lg)] bg-surface-2 px-4 py-3 text-[15px]"><span className="text-muted">Age</span> <span className="font-semibold">{me.age} years</span> <span className="text-subtle">(from date of birth)</span></p>
+          ? <p className="rounded-[var(--radius-lg)] bg-surface-2 px-4 py-3 text-[14px]"><span className="text-muted">Age</span> <span className="font-semibold">{me.age} years</span> <span className="text-subtle">(from date of birth)</span></p>
           : <Stepper id="age" label="Age" value={me.age} onChange={(age) => setMe({ ...me, age })} min={30} max={79} unit="years" />}
         <Stepper id="sbp" label="Blood pressure, top number" value={me.sbp} onChange={(sbp) => setMe({ ...me, sbp })} min={90} max={220} unit="mmHg" />
         <div className="grid grid-cols-2 gap-3">
@@ -59,7 +59,7 @@ export function HeartRewind() {
           options={self ? [{ value: "n", label: "I don't smoke" }, { value: "y", label: "I smoke" }] : [{ value: "n", label: "Doesn't smoke" }, { value: "y", label: "Smokes" }]} />
         <Button disabled={!complete(me) || (me.age ?? 0) < 30 || (me.age ?? 0) > 79} iconRight="arrowRight" onClick={done}>{self ? "See my heart age" : `See ${name}'s heart age`}</Button>
         {(me.age ?? 0) > 0 && ((me.age ?? 0) < 30 || (me.age ?? 0) > 79) && <Hint title="For ages 30 to 79">Heart age is worked out for adults 30 to 79.</Hint>}
-        {draft && complete(known) && <button type="button" onClick={() => setDraft(null)} className="min-h-[44px] text-[15px] font-semibold text-muted underline">Cancel</button>}
+        {draft && complete(known) && <button type="button" onClick={() => setDraft(null)} className="min-h-[44px] text-[14px] font-semibold text-muted underline">Cancel</button>}
       </div>
     );
   }
@@ -80,33 +80,33 @@ function Rewind({ me, self, name, onEdit, onReset }: { me: { age: number; sex: S
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-[var(--radius-xl)] bg-coral-soft p-4"><p className="text-[13px] font-semibold text-act-text">Heart age now</p><p className="tabular mt-1 font-display text-[48px] leading-none font-bold">{show(now)}</p><p className="mt-1 text-[13px] text-muted">{older > 0 ? `${older} years older than ${self ? "you" : name}` : older < 0 ? `${-older} years younger than ${self ? "you" : name}` : "Same as your age"}</p></div>
-        <div className={`rounded-[var(--radius-xl)] p-4 transition-colors ${gap > 0 ? "bg-primary text-white" : "bg-surface-2"}`}><p className={`text-[13px] font-semibold ${gap > 0 ? "text-white/80" : "text-muted"}`}>Could be</p><p className="tabular mt-1 font-display text-[48px] leading-none font-bold">{show(then)}</p><p className={`mt-1 text-[13px] ${gap > 0 ? "text-white/85" : "text-muted"}`}>{gap > 0 ? `${gap} years younger` : "Move the sliders"}</p></div>
+        <div className="rounded-[var(--radius-xl)] bg-coral-soft p-4"><p className="text-[12.5px] font-semibold text-act-text">Heart age now</p><p className="tabular mt-1 font-display text-[46.5px] leading-none font-bold">{show(now)}</p><p className="mt-1 text-[12.5px] text-muted">{older > 0 ? `${older} years older than ${self ? "you" : name}` : older < 0 ? `${-older} years younger than ${self ? "you" : name}` : "Same as your age"}</p></div>
+        <div className={`rounded-[var(--radius-xl)] p-4 transition-colors ${gap > 0 ? "bg-primary text-white" : "bg-surface-2"}`}><p className={`text-[12.5px] font-semibold ${gap > 0 ? "text-white/80" : "text-muted"}`}>Could be</p><p className="tabular mt-1 font-display text-[46.5px] leading-none font-bold">{show(then)}</p><p className={`mt-1 text-[12.5px] ${gap > 0 ? "text-white/85" : "text-muted"}`}>{gap > 0 ? `${gap} years younger` : "Move the sliders"}</p></div>
       </div>
 
       <Card>
-        <h3 className="text-[18px] font-bold">{self ? "What if you…" : `What if ${name}…`}</h3>
+        <h3 className="text-[16.5px] font-bold">{self ? "What if you…" : `What if ${name}…`}</h3>
         <div className="mt-4 flex flex-col gap-6">
           <div>
             <Slider id="s-sbp" label={self ? "Lowered your blood pressure to" : "Lowered their blood pressure to"} value={sbp} onChange={setSbp} min={Math.min(110, me.sbp)} max={me.sbp} format={(v) => `${v}`} />
-            <p className="mt-1 text-[13px] text-muted">Less salt and seasoning cubes alone can take off 5 to 6 points.</p>
+            <p className="mt-1 text-[12.5px] text-muted">Less salt and seasoning cubes alone can take off 5 to 6 points.</p>
           </div>
           <div>
             <Slider id="s-kg" label="Weighed" value={kg} onChange={setKg} min={Math.max(40, Math.round(me.weight - 20))} max={me.weight} format={(v) => `${v} kg`} />
-            <p className="mt-1 text-[13px] text-muted">{kg < me.weight ? `That's ${me.weight - kg} kg less.` : "Losing 5 kg makes a real difference."}</p>
+            <p className="mt-1 text-[12.5px] text-muted">{kg < me.weight ? `That's ${me.weight - kg} kg less.` : "Losing 5 kg makes a real difference."}</p>
           </div>
           {me.smoker && (
             <button type="button" aria-pressed={quit} onClick={() => setQuit(!quit)} className={`flex min-h-[56px] items-center gap-3 rounded-[var(--radius-lg)] border px-4 text-left ${quit ? "border-primary bg-primary-soft" : "border-line-strong"}`}>
               <span className={`flex h-6 w-6 items-center justify-center rounded-[6px] border-2 ${quit ? "border-primary bg-primary text-white" : "border-line-strong"}`}>{quit && <Icon name="check" size={14} strokeWidth={3} />}</span>
-              <span className="text-[16px] font-semibold whitespace-nowrap">Stopped smoking</span>
-              <span className="ml-auto text-[13px] text-muted">biggest change</span>
+              <span className="text-[15px] font-semibold whitespace-nowrap">Stopped smoking</span>
+              <span className="ml-auto text-[12.5px] text-muted">biggest change</span>
             </button>
           )}
         </div>
       </Card>
 
       {gap > 0 && <ButtonLink href={me.smoker && quit ? "/tools/quit-coach" : sbp < me.sbp ? "/tools/bp-week" : "/doctor"} iconRight="arrowRight">{me.smoker && quit ? "Start Quit Coach" : sbp < me.sbp ? "Know your true BP first" : "Get help with weight"}</ButtonLink>}
-      <button type="button" onClick={onEdit} className="min-h-[44px] text-[15px] font-semibold text-primary underline">{self ? "Change my numbers" : `Change ${name}'s numbers`}</button>
+      <button type="button" onClick={onEdit} className="min-h-[44px] text-[14px] font-semibold text-primary underline">{self ? "Change my numbers" : `Change ${name}'s numbers`}</button>
       <p className="text-[12px] leading-5 text-subtle">Heart age compares your 10-year risk of heart attack or stroke with someone with healthy numbers (BP 120, BMI 22, no smoking). Below 40, it is an estimate.</p>
       <SavedHere onClear={onReset} />
     </div>

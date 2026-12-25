@@ -28,9 +28,9 @@ export default async function MemberHealthPage({ params, searchParams }: { param
     <div className="max-w-3xl">
       <Link href={`/account/family/${member.id}`} className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> {member.name}</Link>
       <PageHead eyebrow={`${RELATION_LABEL[member.relation]} · ${ageText(member.dob)}`} title={`${first}'s health details`} />
-      <p className="-mt-2 mb-5 max-w-2xl text-[15.5px] text-muted">Pove checks these before he suggests any medicine for {first}, and so should a pharmacist. He also adds what you tell him about {first} on a call.</p>
-      {sp.saved === "1" && <p role="status" className="mb-4 flex max-w-2xl items-center gap-2 rounded-[var(--radius-md)] bg-good-bg px-4 py-3 text-[15px] font-semibold text-good-text"><Icon name="check" size={18} strokeWidth={2.4} /> Saved. Pove will use this when you call about {first}.</p>}
-      {typeof sp.err === "string" && <p role="alert" className="mb-4 max-w-2xl rounded-[var(--radius-md)] bg-act-bg px-4 py-3 text-[15px] font-semibold text-act-text">{sp.err}</p>}
+      <p className="-mt-2 mb-5 max-w-2xl text-[14.5px] text-muted">Pove checks these before he suggests any medicine for {first}, and so should a pharmacist. He also adds what you tell him about {first} on a call.</p>
+      {sp.saved === "1" && <p role="status" className="mb-4 flex max-w-2xl items-center gap-2 rounded-[var(--radius-md)] bg-good-bg px-4 py-3 text-[14px] font-semibold text-good-text"><Icon name="check" size={18} strokeWidth={2.4} /> Saved. Pove will use this when you call about {first}.</p>}
+      {typeof sp.err === "string" && <p role="alert" className="mb-4 max-w-2xl rounded-[var(--radius-md)] bg-act-bg px-4 py-3 text-[14px] font-semibold text-act-text">{sp.err}</p>}
       <HealthForm initial={profile} woman={woman} action={saveMemberHealthAction} hidden={{ member: member.id }} name={first} />
     </div>
   );

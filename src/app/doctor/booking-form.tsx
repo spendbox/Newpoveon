@@ -246,11 +246,11 @@ export function BookingForm({ types, preselect, defaultReason, perk = null, acco
           <VoiceNote hero value={voice} onChange={setVoice} />
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => setShowNote(!showNote)} aria-expanded={showNote}
-              className={`flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-md)] border px-3 text-[15px] font-semibold whitespace-nowrap ${showNote ? "border-primary bg-primary-soft text-primary" : "border-line bg-surface hover:bg-surface-2"}`}>
+              className={`flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-md)] border px-3 text-[14px] font-semibold whitespace-nowrap ${showNote ? "border-primary bg-primary-soft text-primary" : "border-line bg-surface hover:bg-surface-2"}`}>
               <Icon name="edit" size={18} strokeWidth={2} /> {voice ? "Add a note" : "Write instead"}
             </button>
             <button type="button" onClick={() => setShowFiles(!showFiles)} aria-expanded={showFiles || files.length > 0}
-              className={`flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-md)] border px-3 text-[15px] font-semibold whitespace-nowrap ${showFiles || files.length ? "border-primary bg-primary-soft text-primary" : "border-line bg-surface hover:bg-surface-2"}`}>
+              className={`flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-md)] border px-3 text-[14px] font-semibold whitespace-nowrap ${showFiles || files.length ? "border-primary bg-primary-soft text-primary" : "border-line bg-surface hover:bg-surface-2"}`}>
               <Icon name="link" size={18} strokeWidth={2} /> {files.length ? `${files.length} file${files.length > 1 ? "s" : ""}` : "Add a file"}
             </button>
           </div>
@@ -270,7 +270,7 @@ export function BookingForm({ types, preselect, defaultReason, perk = null, acco
       key: "safety", title: "First, a quick safety check", hint: "Do you have any of these right now?", valid: danger === "no",
       content: (
         <>
-          <ul className="grid gap-2 rounded-[var(--radius-lg)] bg-surface-2 p-4 text-[15px]">
+          <ul className="grid gap-2 rounded-[var(--radius-lg)] bg-surface-2 p-4 text-[14px]">
             {DANGER.map((d) => <li key={d} className="flex gap-2"><Icon name="alert" size={16} strokeWidth={2} className="mt-0.5 shrink-0 text-act-text" />{d}</li>)}
           </ul>
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Any of these now?">
@@ -351,7 +351,7 @@ export function BookingForm({ types, preselect, defaultReason, perk = null, acco
                       const on = startsAt === s.startsAt;
                       return (
                         <button key={s.startsAt} type="button" role="radio" aria-checked={on} onClick={() => { setStartsAt(s.startsAt); setCallMe(false); }}
-                          className={`flex min-h-[52px] flex-col items-center justify-center rounded-[var(--radius-md)] border text-[15px] font-medium tabular ${on ? "border-primary bg-primary text-white" : "border-line bg-surface hover:border-line-strong"}`}>
+                          className={`flex min-h-[52px] flex-col items-center justify-center rounded-[var(--radius-md)] border text-[14px] font-medium tabular ${on ? "border-primary bg-primary text-white" : "border-line bg-surface hover:border-line-strong"}`}>
                           {time.format(new Date(s.startsAt))}
                           {mine && <span className={`text-[11px] font-normal ${on ? "text-white/80" : "text-muted"}`}>{mine.format(new Date(s.startsAt))} yours</span>}
                         </button>
@@ -378,7 +378,7 @@ export function BookingForm({ types, preselect, defaultReason, perk = null, acco
       content: (
         !editDetails ? (
           <div className="flex items-start justify-between gap-3 rounded-[var(--radius-lg)] border border-line bg-surface p-4">
-            <dl className="grid min-w-0 gap-1 text-[15px]">
+            <dl className="grid min-w-0 gap-1 text-[14px]">
               <div><dt className="sr-only">Name</dt><dd className="font-semibold">{name}</dd></div>
               <div><dt className="sr-only">Phone</dt><dd className="text-muted">{phone}</dd></div>
               <div><dt className="sr-only">Email</dt><dd className="break-all text-muted">{email}</dd></div>
@@ -431,7 +431,7 @@ export function BookingForm({ types, preselect, defaultReason, perk = null, acco
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="leave-title" onClick={() => setLeaving(false)}>
           <div className="w-full max-w-sm rounded-[var(--radius-xl)] bg-surface p-6 shadow-[var(--shadow-lg)]" onClick={(e) => e.stopPropagation()}>
             <h2 id="leave-title" className="text-xl font-semibold">Stop booking?</h2>
-            <p className="mt-1 text-[15px] text-muted">{dirty ? "Your voice note, note and files won't be saved, and no consult will be booked." : "No consult will be booked."}</p>
+            <p className="mt-1 text-[14px] text-muted">{dirty ? "Your voice note, note and files won't be saved, and no consult will be booked." : "No consult will be booked."}</p>
             <div className="mt-5 flex flex-col gap-2">
               <Button autoFocus onClick={() => setLeaving(false)}>Keep booking</Button>
               <Button variant="secondary" onClick={() => { allowLeave.current = true; router.push(homeHref()); }}>Yes, leave</Button>

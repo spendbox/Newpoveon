@@ -121,11 +121,11 @@ function ForBar({ person, onChange }: { person: Person; onChange: () => void }) 
   return (
     <div className="mb-5 flex items-center gap-3 rounded-[var(--radius-lg)] border border-line bg-surface py-2 pr-2 pl-3">
       <Avatar id={person.id} name={person.name} size={36} me={person.id === "me"} />
-      <p className="min-w-0 flex-1 text-[15px] leading-tight">
+      <p className="min-w-0 flex-1 text-[14px] leading-tight">
         <span className="text-muted">For </span><span className="font-semibold">{person.id === "me" ? "you" : person.name}</span>
         <span className="block truncate text-[12px] text-subtle">{personLine(person)}</span>
       </p>
-      <button type="button" onClick={onChange} className="min-h-[44px] shrink-0 rounded-full px-4 text-[14px] font-semibold text-primary hover:bg-primary-soft">Change</button>
+      <button type="button" onClick={onChange} className="min-h-[44px] shrink-0 rounded-full px-4 text-[13px] font-semibold text-primary hover:bg-primary-soft">Change</button>
     </div>
   );
 }
@@ -142,21 +142,21 @@ function WhoPicker({ tool, people, signedIn, onPick, onAdd }: { tool: Tool; peop
               className={`flex min-h-[68px] w-full items-center gap-3 rounded-[var(--radius-lg)] border bg-surface px-3 py-2.5 text-left transition hover:border-primary active:scale-[.99] ${p.id === last ? "border-primary ring-1 ring-primary" : "border-line-strong"}`}>
               <Avatar id={p.id} name={p.name} size={44} me={p.id === "me"} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[17px] font-semibold">{p.id === "me" ? "Me" : p.name}</span>
-                <span className="block truncate text-[13px] text-muted">{p.id === last ? "Last time · " : ""}{personLine(p)}</span>
+                <span className="block truncate text-[15.5px] font-semibold">{p.id === "me" ? "Me" : p.name}</span>
+                <span className="block truncate text-[12.5px] text-muted">{p.id === last ? "Last time · " : ""}{personLine(p)}</span>
               </span>
               <Icon name="arrowRight" size={18} strokeWidth={2.4} className="shrink-0 text-primary" />
             </button>
           </li>
         ))}
         <li>
-          <button type="button" onClick={onAdd} className="flex min-h-[60px] w-full items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-dashed border-line-strong text-[16px] font-semibold hover:border-primary hover:text-primary">
+          <button type="button" onClick={onAdd} className="flex min-h-[60px] w-full items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-dashed border-line-strong text-[15px] font-semibold hover:border-primary hover:text-primary">
             <Icon name="plus" size={18} strokeWidth={2.4} />Someone else
           </button>
         </li>
       </ul>
       {!signedIn && (
-        <p className="mt-4 text-center text-[13px] leading-5 text-subtle">
+        <p className="mt-4 text-center text-[12.5px] leading-5 text-subtle">
           Saved on this phone. <Link href={`/login?next=/tools/${tool.slug}`} className="font-semibold text-primary underline">Log in</Link> to keep it safe and use your Poveon check.
         </p>
       )}
@@ -201,21 +201,21 @@ function AddPerson({ signedIn, onAdded, onCancel }: { signedIn: boolean; onAdded
     onAdded({ id: out.id, name: name.trim(), relation, facts, statuses: {} });
   }
 
-  const label = "mb-2 block text-[15px] font-semibold";
+  const label = "mb-2 block text-[14px] font-semibold";
   return (
     <div className="flex flex-col gap-5">
       <StepTitle title="Add someone" sub={signedIn ? "They'll be added to My family, so you can use every tool and check for them." : "Kept on this phone. Log in to keep them in your account."} />
       <div>
         <label htmlFor="p-name" className={label}>Their name</label>
         <input id="p-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="off" placeholder="For example, Mum or Ada"
-          className="h-14 w-full rounded-[var(--radius-lg)] border border-line-strong bg-surface px-4 text-[17px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          className="h-14 w-full rounded-[var(--radius-lg)] border border-line-strong bg-surface px-4 text-[15.5px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
       </div>
       <div>
         <p className={label}>Who are they to you?</p>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Who are they to you?">
           {RELATIONS.map((r) => (
             <button key={r.value} type="button" role="radio" aria-checked={relation === r.value} onClick={() => setRelation(r.value)}
-              className={`min-h-[44px] rounded-full border px-4 text-[15px] font-semibold ${relation === r.value ? "border-primary bg-primary text-white" : "border-line-strong bg-surface hover:border-ink/40"}`}>{r.label}</button>
+              className={`min-h-[44px] rounded-full border px-4 text-[14px] font-semibold ${relation === r.value ? "border-primary bg-primary text-white" : "border-line-strong bg-surface hover:border-ink/40"}`}>{r.label}</button>
           ))}
         </div>
       </div>
@@ -226,25 +226,25 @@ function AddPerson({ signedIn, onAdded, onCancel }: { signedIn: boolean; onAdded
       <div>
         <label htmlFor="p-dob" className={label}>Date of birth</label>
         <input id="p-dob" type="date" value={dob} max={max} min="1915-01-01" onChange={(e) => setDob(e.target.value)}
-          className="h-14 w-full rounded-[var(--radius-lg)] border border-line-strong bg-surface px-4 text-[17px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
-        <p className="mt-1.5 text-[13px] text-subtle">Not sure of the day? Use 1 January of the year.</p>
+          className="h-14 w-full rounded-[var(--radius-lg)] border border-line-strong bg-surface px-4 text-[15.5px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        <p className="mt-1.5 text-[12.5px] text-subtle">Not sure of the day? Use 1 January of the year.</p>
       </div>
       <div>
         <label htmlFor="p-gen" className={label}>Genotype <span className="font-normal text-subtle">(if known)</span></label>
-        <select id="p-gen" value={genotype} onChange={(e) => setGenotype(e.target.value)} className="h-14 w-full rounded-[var(--radius-lg)] border border-line-strong bg-surface px-4 text-[17px]">
+        <select id="p-gen" value={genotype} onChange={(e) => setGenotype(e.target.value)} className="h-14 w-full rounded-[var(--radius-lg)] border border-line-strong bg-surface px-4 text-[15.5px]">
           <option value="unknown">Don&apos;t know</option>
           {PERSON_GENOTYPES.map((g) => <option key={g} value={g}>{g}</option>)}
         </select>
       </div>
       {signedIn && (
-        <label className="flex cursor-pointer items-start gap-3 rounded-[var(--radius-lg)] bg-surface-2 p-4 text-[15px] leading-6">
+        <label className="flex cursor-pointer items-start gap-3 rounded-[var(--radius-lg)] bg-surface-2 p-4 text-[14px] leading-6">
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-primary" />
           <span>{relation === "child" ? "I'm their parent or guardian, and I'll use this to look after their health." : "They know I'm adding them and agree that I can keep their health information here."}</span>
         </label>
       )}
-      {error && <p role="alert" className="rounded-[var(--radius-lg)] bg-act-bg p-3 text-[15px] text-act-text">{error}</p>}
+      {error && <p role="alert" className="rounded-[var(--radius-lg)] bg-act-bg p-3 text-[14px] text-act-text">{error}</p>}
       <Button disabled={!ok} iconRight="arrowRight" onClick={save}>Add and continue</Button>
-      <button type="button" onClick={onCancel} className="min-h-[44px] text-[15px] font-semibold text-muted underline">Back</button>
+      <button type="button" onClick={onCancel} className="min-h-[44px] text-[14px] font-semibold text-muted underline">Back</button>
     </div>
   );
 }

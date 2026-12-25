@@ -16,10 +16,10 @@ export default async function SharedPage({ params }: PageProps<"/s/[token]">) {
     <main className="mx-auto w-full max-w-[430px] px-6 pt-7">
       <Logo />
       <section className="mt-6 flex flex-col items-center rounded-[var(--radius-lg)] bg-ink px-5 py-6 text-white">
-        <p className="text-[13px] font-semibold tracking-[0.08em] text-white/65 uppercase">{ha ? "Heart age" : "Health check summary"}</p>
+        <p className="text-[12.5px] font-semibold tracking-[0.08em] text-white/65 uppercase">{ha ? "Heart age" : "Health check summary"}</p>
         {ha && (
           <>
-            <p className="mt-1 font-display text-[64px] leading-none font-semibold text-coral">{ha.kind === "below" ? "<" : ha.kind === "above" ? ">" : ""}{ha.value}</p>
+            <p className="mt-1 font-display text-[62.5px] leading-none font-semibold text-coral">{ha.kind === "below" ? "<" : ha.kind === "above" ? ">" : ""}{ha.value}</p>
             <p className="mt-2 text-center font-medium">Real age {summary.age}. 10-year heart risk {summary.riskPercent}%.</p>
           </>
         )}
@@ -30,7 +30,7 @@ export default async function SharedPage({ params }: PageProps<"/s/[token]">) {
           <div key={c.topic} className={`flex flex-col gap-1 rounded-[var(--radius-md)] px-3.5 py-3 ${c.status === "good" ? "bg-good-bg" : "bg-check-bg"}`}>
             <StatusLabel status={c.status} />
             <span className="text-sm font-medium text-subtle">{c.topic}</span>
-            <span className="font-display text-[19px] leading-[22px] font-semibold">{c.value}</span>
+            <span className="font-display text-[17.5px] leading-[22px] font-semibold">{c.value}</span>
           </div>
         ))}
       </div>

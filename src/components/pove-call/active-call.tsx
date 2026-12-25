@@ -50,8 +50,8 @@ export function ActiveCall({ session, minimized, setMinimized, close }: { sessio
             <Pove size={34} doctor talking={talking} />
           </span>
           <span className="min-w-0 flex-1">
-            <b className="block text-[14px] leading-tight">Pove <span className="font-semibold text-white/70 tabular-nums">· {clockText(c)}</span></b>
-            <span className="block truncate text-[12.5px] font-semibold text-[#6EE7B7]">{c.blocked ? "Tap to hear Pove" : c.needTap ? "Tap to keep talking" : !c.sound ? "Voice off" : c.error ?? status} · Tap to open</span>
+            <b className="block text-[13px] leading-tight">Pove <span className="font-semibold text-white/70 tabular-nums">· {clockText(c)}</span></b>
+            <span className="block truncate text-[12px] font-semibold text-[#6EE7B7]">{c.blocked ? "Tap to hear Pove" : c.needTap ? "Tap to keep talking" : !c.sound ? "Voice off" : c.error ?? status} · Tap to open</span>
           </span>
         </button>
         <button type="button" onClick={() => void c.toggleMute()} aria-pressed={c.muted || !c.hasMic} aria-label="Mute" disabled={c.phase === "ending"}

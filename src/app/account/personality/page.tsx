@@ -22,7 +22,7 @@ export default async function MyPersonalityPage() {
       <>
         <PageHead title="My health personality" />
         <div className="rounded-[var(--radius-xl)] border border-line bg-surface p-6">
-          <p className="text-[16px]">Take the health check to find out your personality, and get a card to share with friends.</p>
+          <p className="text-[15px]">Take the health check to find out your personality, and get a card to share with friends.</p>
           <ButtonLink href="/check" className="mt-4" iconRight="arrowRight">Take the health check</ButtonLink>
         </div>
       </>
@@ -36,16 +36,16 @@ export default async function MyPersonalityPage() {
       <section className="grid items-start gap-6 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:grid-cols-[280px_1fr] md:p-7">
         <Image src={cardImage(id)} alt={`${p.name}: ${p.tagline}`} width={1080} height={1920} className="mx-auto w-[240px] rounded-[18px] shadow-[var(--shadow-lg)] md:w-[280px]" />
         <div>
-          <h2 className="text-[30px] leading-tight font-bold">You&apos;re {p.name}</h2>
-          <p className="mt-2 text-[17px] text-muted">{p.tagline}</p>
+          <h2 className="text-[28.5px] leading-tight font-bold">You&apos;re {p.name}</h2>
+          <p className="mt-2 text-[15.5px] text-muted">{p.tagline}</p>
           <ul className="mt-4 flex flex-wrap gap-2">
-            {p.traits.map((t) => <li key={t} className="rounded-full bg-primary-soft px-3 py-1 text-[14px] font-medium text-primary">{t}</li>)}
+            {p.traits.map((t) => <li key={t} className="rounded-full bg-primary-soft px-3 py-1 text-[13px] font-medium text-primary">{t}</li>)}
           </ul>
-          <p className="mt-4 text-[15px]">Your superpower: <b>{p.power}</b></p>
-          <p className="mt-1 text-[14px] text-muted italic">{p.weather}</p>
+          <p className="mt-4 text-[14px]">Your superpower: <b>{p.power}</b></p>
+          <p className="mt-1 text-[13px] text-muted italic">{p.weather}</p>
           <div className="mt-6"><PersonalityButtons id={id} /></div>
           <div className="mt-6"><NumbersLink dob={(history[0]?.answers as { dob?: unknown } | undefined)?.dob} /></div>
-          <p className="mt-4 text-[13px] text-subtle">Your personality comes from your latest answers. <Link href="/check" className="font-semibold text-primary hover:underline">Take the check again</Link> and it may change.</p>
+          <p className="mt-4 text-[12.5px] text-subtle">Your personality comes from your latest answers. <Link href="/check" className="font-semibold text-primary hover:underline">Take the check again</Link> and it may change.</p>
         </div>
       </section>
 

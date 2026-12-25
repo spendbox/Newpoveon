@@ -83,14 +83,14 @@ export default async function ReviewsAdmin({ searchParams }: { searchParams: Pro
             return (
               <li key={c.id} className="flex flex-col gap-1.5 py-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[13px] font-semibold text-muted">{caseRef(c.id)}</span>
+                  <span className="font-mono text-[12.5px] font-semibold text-muted">{caseRef(c.id)}</span>
                   {c.urgent && <Badge tone="bad">Urgent</Badge>}
                   {flagged && <Badge tone="bad">Doctor flagged urgent</Badge>}
                   <Badge tone={st.tone}>{st.label}</Badge>
                   {c.rx.length > 0 && <Badge tone="good">Prescription · {c.rx.length}</Badge>}
                   <span className="ml-auto text-sm text-muted">{when.format(new Date(c.created_at))}</span>
                 </div>
-                <p className="text-[15px] font-semibold">{c.headline || "Pove call"}</p>
+                <p className="text-[14px] font-semibold">{c.headline || "Pove call"}</p>
                 <p className="text-sm text-muted">
                   {c.email ?? "Guest"} · {c.doctor ? drName(c.doctor) : "no doctor"}{c.minutes != null ? ` · reviewed in ${took(c.minutes)}` : ""}{c.tried.length > 1 ? ` · moved ${c.tried.length - 1}×` : ""}
                 </p>

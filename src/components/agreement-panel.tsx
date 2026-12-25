@@ -15,9 +15,9 @@ export function AgreementPanel() {
             className="overflow-hidden rounded-[var(--radius-xl)] border border-line bg-surface">
             <div className="bg-[linear-gradient(160deg,#eef3fb,#e6f4ee)] px-4 pt-3"><Scene /></div>
             <div className="p-5">
-              <p className="text-[12.5px] font-bold tracking-wide text-brand uppercase">{i + 1} of {DOCTOR_AGREEMENT.length}</p>
-              <h3 className="text-[19px] font-bold">{p.title}</h3>
-              <ul className="mt-2 list-disc pl-5 text-[15px] text-muted">{p.points.map((x) => <li key={x} className="mt-1">{x}</li>)}</ul>
+              <p className="text-[12px] font-bold tracking-wide text-brand uppercase">{i + 1} of {DOCTOR_AGREEMENT.length}</p>
+              <h3 className="text-[17.5px] font-bold">{p.title}</h3>
+              <ul className="mt-2 list-disc pl-5 text-[14px] text-muted">{p.points.map((x) => <li key={x} className="mt-1">{x}</li>)}</ul>
             </div>
           </motion.section>
         );

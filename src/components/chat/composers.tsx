@@ -27,7 +27,7 @@ export function Composer({ q, value, theme, disabled, onSend }: { q: Question; v
 }
 
 const chip = (on: boolean, theme: ChatTheme) =>
-  `flex min-h-[46px] items-center gap-2 rounded-[18px] border px-3.5 py-2 text-left text-[15px] leading-snug font-semibold transition-[transform,background] active:scale-[0.98] disabled:opacity-50 ${
+  `flex min-h-[46px] items-center gap-2 rounded-[18px] border px-3.5 py-2 text-left text-[14px] leading-snug font-semibold transition-[transform,background] active:scale-[0.98] disabled:opacity-50 ${
     on ? "border-transparent text-white" : theme.dark ? "border-white/15 bg-white/5 text-white hover:bg-white/10" : "border-line bg-white text-ink hover:border-line-strong"}`;
 
 function ChoiceReplies({ q, value, theme, disabled, onSend }: { q: Extract<Question, { kind: "choice" }>; value: AnswerValue | undefined; theme: ChatTheme; disabled?: boolean; onSend: (v: string) => void }) {
@@ -69,7 +69,7 @@ function Face({ level }: { level: number }) {
 function SendButton({ ok, theme, disabled, onClick, label = "Send" }: { ok: boolean; theme: ChatTheme; disabled?: boolean; onClick: () => void; label?: string }) {
   return (
     <button type="button" onClick={onClick} disabled={!ok || disabled} aria-label={label}
-      className="flex h-[52px] min-w-[52px] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-bold text-white transition-[transform,opacity] active:scale-95 disabled:opacity-35"
+      className="flex h-[52px] min-w-[52px] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-bold text-white transition-[transform,opacity] active:scale-95 disabled:opacity-35"
       style={{ background: theme.me }}>
       {label === "Send" ? <Icon name="arrowRight" size={20} strokeWidth={2.4} /> : <>{label} <Icon name="arrowRight" size={16} strokeWidth={2.4} /></>}
     </button>
@@ -80,7 +80,7 @@ function MultiReplies({ q, value, theme, disabled, onSend }: { q: Extract<Questi
   const [cur, setCur] = useState<string[]>(Array.isArray(value) ? value : []);
   return (
     <div>
-      <p className={`mb-2 text-[13px] font-semibold ${theme.dark ? "text-white/70" : "text-muted"}`}>Tick all that apply</p>
+      <p className={`mb-2 text-[12.5px] font-semibold ${theme.dark ? "text-white/70" : "text-muted"}`}>Tick all that apply</p>
       <div role="group" aria-label={q.title} className="flex max-h-[38dvh] flex-col gap-2 overflow-y-auto">
         {q.options.map((o) => {
           const on = cur.includes(o.value);
@@ -114,7 +114,7 @@ function NumberReply({ q, value, theme, disabled, onSend }: { q: Extract<Questio
         <div className="flex gap-2" role="group" aria-label="Units">
           {(["cm", "ft"] as const).map((u) => (
             <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)}
-              className={`min-h-[36px] rounded-full border px-3.5 text-[13px] font-semibold ${unit === u ? "border-transparent text-white" : theme.dark ? "border-white/15 text-white" : "border-line bg-white"}`} style={unit === u ? { background: theme.me } : undefined}>
+              className={`min-h-[36px] rounded-full border px-3.5 text-[12.5px] font-semibold ${unit === u ? "border-transparent text-white" : theme.dark ? "border-white/15 text-white" : "border-line bg-white"}`} style={unit === u ? { background: theme.me } : undefined}>
               {u === "cm" ? "Centimetres" : "Feet and inches"}
             </button>
           ))}
@@ -133,12 +133,12 @@ function NumberReply({ q, value, theme, disabled, onSend }: { q: Extract<Questio
             <label className="sr-only" htmlFor={`c-${q.id}`}>{q.title} ({q.unit})</label>
             <input ref={focus} id={`c-${q.id}`} inputMode="decimal" autoComplete="off" className={`${field} pr-14`} placeholder={q.placeholder ?? "Type a number"} value={text}
               onChange={(e) => setText(e.target.value.replace(/[^\d.]/g, ""))} aria-invalid={!!checked.problem} />
-            <span className={`pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-[15px] font-bold ${theme.dark ? "text-white/60" : "text-muted"}`}>{q.unit}</span>
+            <span className={`pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-[14px] font-bold ${theme.dark ? "text-white/60" : "text-muted"}`}>{q.unit}</span>
           </div>
         )}
         <SendButton ok={ready !== undefined} theme={theme} disabled={disabled} onClick={send} />
       </div>
-      {checked.problem && unit === "cm" && <p className="text-[13px] font-semibold text-check-text" role="alert">{checked.problem}</p>}
+      {checked.problem && unit === "cm" && <p className="text-[12.5px] font-semibold text-check-text" role="alert">{checked.problem}</p>}
       {q.skipLabel && (
         <button type="button" disabled={disabled} onClick={() => onSend("unknown")} className={`${chip(false, theme)} self-start`}>
           <Icon name="question" size={16} strokeWidth={2} /> {q.skipLabel}
@@ -165,7 +165,7 @@ function BpReply({ value, theme, disabled, onSend }: { value: BpValue | undefine
         <input id="c-dbp" inputMode="numeric" className={field} placeholder="Bottom 80" value={d} onChange={(e) => setD(e.target.value.replace(/\D/g, "").slice(0, 3))} />
         <SendButton ok={!!ready} theme={theme} disabled={disabled} onClick={() => ready && onSend(ready)} />
       </div>
-      {bad && <p className="text-[13px] font-semibold text-check-text" role="alert">That reading doesn&apos;t look right. The top number is usually 90–200 and the bottom 50–120.</p>}
+      {bad && <p className="text-[12.5px] font-semibold text-check-text" role="alert">That reading doesn&apos;t look right. The top number is usually 90–200 and the bottom 50–120.</p>}
     </form>
   );
 }
@@ -191,11 +191,11 @@ export function TextReply({ theme, label, placeholder, autoComplete, onSend, onS
     <form onSubmit={(e) => { e.preventDefault(); if (v) onSend(v); }} className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
         <label className="sr-only" htmlFor="c-text">{label}</label>
-        <input ref={focus} id="c-text" autoComplete={autoComplete} autoCapitalize="words" maxLength={40} className={`${inputCls} h-[52px] text-[16px] ${theme.dark ? "border-white/15 bg-white/5 text-white placeholder:text-white/40" : ""}`}
+        <input ref={focus} id="c-text" autoComplete={autoComplete} autoCapitalize="words" maxLength={40} className={`${inputCls} h-[52px] text-[15px] ${theme.dark ? "border-white/15 bg-white/5 text-white placeholder:text-white/40" : ""}`}
           placeholder={placeholder} value={raw} onChange={(e) => setRaw(e.target.value)} />
         <SendButton ok={!!v} theme={theme} onClick={() => v && onSend(v)} />
       </div>
-      {onSkip && <button type="button" onClick={onSkip} className={`self-center px-4 py-1.5 text-[14px] font-semibold ${theme.dark ? "text-white/70" : "text-muted"} hover:underline`}>Skip</button>}
+      {onSkip && <button type="button" onClick={onSkip} className={`self-center px-4 py-1.5 text-[13px] font-semibold ${theme.dark ? "text-white/70" : "text-muted"} hover:underline`}>Skip</button>}
     </form>
   );
 }

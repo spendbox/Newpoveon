@@ -10,7 +10,7 @@ export function NumbersLink({ dob }: { dob?: unknown }) {
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#D9452B]"><Icon name="heart" size={24} strokeWidth={2.2} /></span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">Your body in numbers</span>
-        <span className="block text-[14px] text-white/70">How many times has your heart beaten? Get a card to share.</span>
+        <span className="block text-[13px] text-white/70">How many times has your heart beaten? Get a card to share.</span>
       </span>
       <Icon name="arrowRight" size={20} strokeWidth={2.4} className="shrink-0 transition-transform group-hover:translate-x-1" />
     </Link>

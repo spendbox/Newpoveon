@@ -21,7 +21,7 @@ export function LabRequest({ memberCode }: { memberCode?: string | null }) {
         <Icon name="arrowRight" size={16} strokeWidth={2} className="shrink-0 text-subtle transition-transform group-open:rotate-90" />
       </summary>
       <div className="border-t border-line p-4">
-        <pre className="max-h-80 overflow-auto rounded-lg bg-ground p-3 font-body text-[13px] leading-relaxed whitespace-pre-wrap select-all">{text}</pre>
+        <pre className="max-h-80 overflow-auto rounded-lg bg-ground p-3 font-body text-[12.5px] leading-relaxed whitespace-pre-wrap select-all">{text}</pre>
         <button type="button" onClick={copy} className={`${aBtnQuiet} mt-3 inline-flex items-center gap-1.5`} aria-live="polite">
           <Icon name={copied ? "check" : "clipboard"} size={16} strokeWidth={2.2} />{copied ? "Copied" : "Copy list"}
         </button>

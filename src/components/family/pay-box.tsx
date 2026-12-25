@@ -25,7 +25,7 @@ export function PayBox({ memberId, name, price, renew = false, ended }: { member
     <section className="rounded-[var(--radius-xl)] bg-ink p-6 text-white">
       <span className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-sun text-ink"><Icon name={renew ? "calendar" : "family"} size={22} strokeWidth={2} /></span>
       <h2 className="mt-4 text-2xl font-bold text-white">{renew ? `Renew ${name}'s month` : `Start ${name}'s checks`}</h2>
-      <p className="mt-2 text-[15px] text-white/75">
+      <p className="mt-2 text-[14px] text-white/75">
         {renew && ended ? `${name}'s month ended on ${ended}. ` : ""}
         ₦{price.toLocaleString("en-NG")} covers {name} for a month: run any check that fits their age, as often as you like, and keep everything saved. Nothing renews automatically.
       </p>
@@ -48,10 +48,10 @@ export function Paywall({ memberId, name, wall, onBack }: { memberId: string; na
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-primary/40" />
       <span className="relative flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] bg-sun text-ink"><Icon name="lock" size={22} strokeWidth={2} /></span>
       <h2 className="relative mt-4 text-2xl font-bold text-white md:text-3xl">{name}&apos;s answers are ready</h2>
-      <p className="relative mt-2 text-[15px] text-white/75">{wall.renew ? `${name}'s month has ended. ` : ""}Pay {price} to unlock the results. Your answers are kept with the payment, so there&apos;s nothing to fill in again.</p>
+      <p className="relative mt-2 text-[14px] text-white/75">{wall.renew ? `${name}'s month has ended. ` : ""}Pay {price} to unlock the results. Your answers are kept with the payment, so there&apos;s nothing to fill in again.</p>
       <ul className="relative mt-5 grid gap-2.5">
         {perks.map((p) => (
-          <li key={p} className="flex items-start gap-3 text-[15px]">
+          <li key={p} className="flex items-start gap-3 text-[14px]">
             <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-sun"><Icon name="check" size={14} strokeWidth={3} /></span>{p}
           </li>
         ))}

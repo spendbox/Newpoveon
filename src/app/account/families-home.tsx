@@ -70,7 +70,7 @@ export function FamilySwitcher({ families, loose, selected, flags, meArt, doctor
           </li>
         )}
         {families.length === 0 && loose.length === 0 && (
-          <li className="shrink-0 pt-2"><Link href="/account/families" className="flex h-[58px] items-center gap-2 rounded-full border border-dashed border-line-strong px-4 text-[14px] font-semibold text-muted"><Icon name="family" size={18} strokeWidth={2} /> Create your family</Link></li>
+          <li className="shrink-0 pt-2"><Link href="/account/families" className="flex h-[58px] items-center gap-2 rounded-full border border-dashed border-line-strong px-4 text-[13px] font-semibold text-muted"><Icon name="family" size={18} strokeWidth={2} /> Create your family</Link></li>
         )}
       </ul>
     </nav>

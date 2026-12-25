@@ -42,11 +42,11 @@ export function RxForm({ doctors }: { doctors: Doc[] }) {
         <legend className="mb-1 text-sm font-semibold">Prescription</legend>
         <input name="diagnosis" maxLength={1000} placeholder="Reason or diagnosis (optional)" className={aInput} />
         <label className="grid gap-1">
-          <span className="text-[13px] text-muted">Medicines, one per line, as you&apos;d write them (e.g. <span className="font-mono">Amoxicillin 500mg po tds x 5/7</span>)</span>
+          <span className="text-[12.5px] text-muted">Medicines, one per line, as you&apos;d write them (e.g. <span className="font-mono">Amoxicillin 500mg po tds x 5/7</span>)</span>
           <textarea name="medicines" required maxLength={3000} rows={4} className={`${area} font-mono`} />
         </label>
         {lines.some((l) => l.check.length) && (
-          <ul className="grid gap-1 rounded-xl bg-[#fff7e6] p-3 text-[12.5px] text-[#8a5a00]">
+          <ul className="grid gap-1 rounded-xl bg-[#fff7e6] p-3 text-[12px] text-[#8a5a00]">
             {lines.flatMap((l, i) => l.check.map((c) => <li key={`${i}${c}`} className="flex items-start gap-1"><Icon name="warning" size={13} strokeWidth={2} className="mt-0.5 shrink-0" /><span><b>{i + 1}.</b> {c}</span></li>))}
           </ul>
         )}
@@ -60,7 +60,7 @@ export function RxForm({ doctors }: { doctors: Doc[] }) {
           <option value="" disabled>Choose the doctor who decided on this</option>
           {doctors.map((d) => <option key={d.id} value={d.id} disabled={!d.ok}>{d.label}{d.ok ? "" : " (add MDCN number first)"}</option>)}
         </select>
-        {!usable.length && <span className="text-[13px] text-act-text">No doctor with an MDCN number yet. Add one on the Doctor reviews page.</span>}
+        {!usable.length && <span className="text-[12.5px] text-act-text">No doctor with an MDCN number yet. Add one on the Doctor reviews page.</span>}
       </label>
 
       <div className="grid gap-2">
@@ -74,9 +74,9 @@ export function RxForm({ doctors }: { doctors: Doc[] }) {
 
       <label className={`flex items-start gap-2.5 rounded-xl border border-line px-3 py-2.5 text-sm ${hasEmail ? "" : "opacity-60"}`}>
         <input type="checkbox" name="email_now" value="1" defaultChecked disabled={!hasEmail} className="mt-0.5 size-4 accent-[var(--color-brand)]" />
-        <span><b>Email the PDF to the patient</b><span className="block text-[13px] text-muted">{hasEmail ? `Sends to ${v.patient_email}` : "Add their email above to send it."}</span></span>
+        <span><b>Email the PDF to the patient</b><span className="block text-[12.5px] text-muted">{hasEmail ? `Sends to ${v.patient_email}` : "Add their email above to send it."}</span></span>
       </label>
-      <p className="text-[13px] text-muted">Only write a prescription a licensed doctor has decided on. Their name, MDCN number and signature go on the PDF.</p>
+      <p className="text-[12.5px] text-muted">Only write a prescription a licensed doctor has decided on. Their name, MDCN number and signature go on the PDF.</p>
       <SubmitButton className={aBtn}>{hasEmail ? "Save, download and email" : "Save and download PDF"}</SubmitButton>
     </form>
   );

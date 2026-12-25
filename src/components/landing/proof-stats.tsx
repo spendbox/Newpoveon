@@ -36,8 +36,8 @@ export function ProofStats({ stats, dark = false }: { stats: { value: number; la
         {stats.map((s) => (
           <div key={s.label} className="min-w-0 rounded-[18px] bg-white/[0.07] px-3.5 py-3 ring-1 ring-white/12 backdrop-blur">
             <dt className="sr-only">{s.label}</dt>
-            <dd className="font-display text-[24px] leading-none font-bold tracking-[-0.02em] text-[#FFD166] tabular-nums md:text-[26px]">{Math.round(s.value * t).toLocaleString("en-NG")}+</dd>
-            <dd className="mt-1.5 text-[12.5px] leading-snug text-white/70">{s.label}</dd>
+            <dd className="font-display text-[22.5px] leading-none font-bold tracking-[-0.02em] text-[#FFD166] tabular-nums md:text-[24.5px]">{Math.round(s.value * t).toLocaleString("en-NG")}+</dd>
+            <dd className="mt-1.5 text-[12px] leading-snug text-white/70">{s.label}</dd>
           </div>
         ))}
       </dl>
@@ -48,8 +48,8 @@ export function ProofStats({ stats, dark = false }: { stats: { value: number; la
       {stats.map((s) => (
         <div key={s.label} className="min-w-0">
           <dt className="sr-only">{s.label}</dt>
-          <dd className={`text-[26px] leading-none font-bold tracking-[-0.02em] tabular-nums md:text-[30px] ${dark ? "text-white" : "text-ink"}`}>{Math.round(s.value * t).toLocaleString("en-NG")}+</dd>
-          <dd className={`mt-1.5 text-[13px] leading-snug ${dark ? "text-white/65" : "text-muted"}`}>{s.label}</dd>
+          <dd className={`text-[24.5px] leading-none font-bold tracking-[-0.02em] tabular-nums md:text-[28.5px] ${dark ? "text-white" : "text-ink"}`}>{Math.round(s.value * t).toLocaleString("en-NG")}+</dd>
+          <dd className={`mt-1.5 text-[12.5px] leading-snug ${dark ? "text-white/65" : "text-muted"}`}>{s.label}</dd>
         </div>
       ))}
     </dl>

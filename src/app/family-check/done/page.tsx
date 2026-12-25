@@ -41,26 +41,26 @@ export default async function FamilyDonePage({ searchParams }: PageProps<"/famil
       <main className="mx-auto w-full max-w-2xl px-5 pt-6 pb-24">
         {!r?.paid ? (
           <>
-            <h1 className="text-[30px] font-bold">We&apos;re checking your payment</h1>
+            <h1 className="text-[28.5px] font-bold">We&apos;re checking your payment</h1>
             <div className="mt-4"><Notice tone="warn">We couldn&apos;t confirm it yet. If money left your account, refresh this page in a minute, or log in: it will be saved there.</Notice></div>
             <ButtonLink href="/login?next=/account/family" variant="secondary" className="mt-5">Log in</ButtonLink>
           </>
         ) : (
           <>
-            <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">Saved</p>
-            <h1 className="mt-1 text-[32px] leading-[1.1] font-bold">{view ? `${view.name}'s results` : "Your family member is saved"}</h1>
+            <p className="text-[12.5px] font-semibold tracking-[0.06em] text-primary uppercase">Saved</p>
+            <h1 className="mt-1 text-[30.5px] leading-[1.1] font-bold">{view ? `${view.name}'s results` : "Your family member is saved"}</h1>
             {view && <div className="mt-5"><EntryResult kind={view.kind} result={view.result} /></div>}
             <section className="mt-8 rounded-[var(--radius-xl)] border border-line bg-surface p-5">
               {signedIn ? (
                 <>
                   <h2 className="text-xl font-semibold">Everything is in My family</h2>
-                  <p className="mt-1 text-[15px] text-muted">Do more checks any time.</p>
+                  <p className="mt-1 text-[14px] text-muted">Do more checks any time.</p>
                   <ButtonLink href={next} className="mt-4" iconRight="arrowRight">Go to {view?.name ?? "My family"}</ButtonLink>
                 </>
               ) : (
                 <>
                   <h2 className="text-xl font-semibold">{r.accountCreated ? "Your account is ready" : "Log in to see it any time"}</h2>
-                  <p className="mt-1 text-[15px] text-muted">Everything is saved under My family{r.email ? <> for <b className="break-all">{r.email}</b></> : null}. Log in to add growth, vaccines or more checks any time.</p>
+                  <p className="mt-1 text-[14px] text-muted">Everything is saved under My family{r.email ? <> for <b className="break-all">{r.email}</b></> : null}. Log in to add growth, vaccines or more checks any time.</p>
                   <LoginForm next={next} presetEmail={r.email ?? undefined} />
                 </>
               )}

@@ -22,13 +22,13 @@ export function JoinDoctor({ token, doctor, fee }: { token: string; doctor: stri
     <div className="flex flex-col gap-4">
       <h2 className="text-xl font-semibold">Before you join, in plain words</h2>
       <AgreementPanel />
-      {fee ? <p className="text-[14px] text-muted">Dr {doctor}&apos;s consultation fee is ₦{fee.toLocaleString("en-NG")}. You are never charged without being asked first.</p> : null}
-      <label className="flex cursor-pointer items-start gap-3 text-[15px] leading-snug">
+      {fee ? <p className="text-[13px] text-muted">Dr {doctor}&apos;s consultation fee is ₦{fee.toLocaleString("en-NG")}. You are never charged without being asked first.</p> : null}
+      <label className="flex cursor-pointer items-start gap-3 text-[14px] leading-snug">
         <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]" />
         <span>{DOCTOR_AGREE_LABEL(`Dr ${doctor}`)}</span>
       </label>
-      {error && <p role="alert" className="text-[14px] font-semibold text-act-text">{error}</p>}
-      <button disabled={!agreed || pending} onClick={join} className="flex min-h-[54px] items-center justify-center rounded-full bg-ink px-6 text-[17px] font-semibold text-white disabled:opacity-50">{pending ? "Joining…" : `Join Dr ${doctor}`}</button>
+      {error && <p role="alert" className="text-[13px] font-semibold text-act-text">{error}</p>}
+      <button disabled={!agreed || pending} onClick={join} className="flex min-h-[54px] items-center justify-center rounded-full bg-ink px-6 text-[15.5px] font-semibold text-white disabled:opacity-50">{pending ? "Joining…" : `Join Dr ${doctor}`}</button>
     </div>
   );
 }

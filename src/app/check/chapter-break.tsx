@@ -38,8 +38,8 @@ function SectionReward({ chapter, done, answers }: { chapter: number; done: bool
       <div className="flex items-center gap-4">
         <BodyProgress done={doneMap} glow={key} className="h-[140px] w-[52px] shrink-0" label={`${done.filter(Boolean).length} of ${CHAPTERS.length} sections done`} />
         <div>
-          <p className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">Ready for you</p>
-          <p className="mt-1 text-[17px] leading-snug font-semibold">{left === 0 ? "Everything is ready." : left === 1 ? "One more section and it's all yours." : `Waiting at the end, after ${left} more sections.`}</p>
+          <p className="text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">Ready for you</p>
+          <p className="mt-1 text-[15.5px] leading-snug font-semibold">{left === 0 ? "Everything is ready." : left === 1 ? "One more section and it's all yours." : `Waiting at the end, after ${left} more sections.`}</p>
         </div>
       </div>
       <ul className="mt-4 flex flex-col gap-2">
@@ -47,8 +47,8 @@ function SectionReward({ chapter, done, answers }: { chapter: number; done: bool
           <motion.li key={t} className="flex items-center gap-3 rounded-[16px] bg-surface-2 px-3.5 py-3"
             initial={reduce ? false : { opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1 + i * 0.12, duration: 0.35 }}>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-white"><Icon name="lock" size={14} strokeWidth={2.4} /></span>
-            <span className="min-w-0 flex-1 text-[15px] font-semibold">{t}</span>
-            <span className="rounded-full bg-white px-2 py-0.5 font-display text-[15px] font-bold tracking-[0.2em] text-subtle blur-[3px] select-none" aria-hidden="true">88</span>
+            <span className="min-w-0 flex-1 text-[14px] font-semibold">{t}</span>
+            <span className="rounded-full bg-white px-2 py-0.5 font-display text-[14px] font-bold tracking-[0.2em] text-subtle blur-[3px] select-none" aria-hidden="true">88</span>
           </motion.li>
         ))}
       </ul>
@@ -191,7 +191,7 @@ export function ChapterBreak({ chapter, answers, onContinue, onNext, onBack, nam
     ];
     if (f.days) fact = { kind: "days", n: f.days };
   } else if (key === "heart") {
-    head = beats ? <>Your heart has beaten about <span className="block font-display text-[44px] leading-none md:text-[52px]"><HeartCount beats={beats} /></span> times</> : <>Your heart section is done</>;
+    head = beats ? <>Your heart has beaten about <span className="block font-display text-[42.5px] leading-none md:text-[50.5px]"><HeartCount beats={beats} /></span> times</> : <>Your heart section is done</>;
     lines = ["It's never taken a day off. Let's look after it."];
     if (beats) fact = { kind: "beats", n: factN("beats", beats) };
   } else if (key === "day") {
@@ -222,7 +222,7 @@ export function ChapterBreak({ chapter, answers, onContinue, onNext, onBack, nam
       {final && !reduce && <Confetti />}
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[1040px] flex-col px-6 pt-6 md:px-10 md:pt-8 md:pb-10">
         <motion.div className="flex items-center justify-between" {...rise(0, -12)}>
-          <span className={`rounded-full ${look.chip} px-3.5 py-1.5 text-[14px] font-semibold`}>{done.filter(Boolean).length} of {CHAPTERS.length} sections done</span>
+          <span className={`rounded-full ${look.chip} px-3.5 py-1.5 text-[13px] font-semibold`}>{done.filter(Boolean).length} of {CHAPTERS.length} sections done</span>
           <span className="flex items-center gap-3">
           <SoundToggle on={sound} onChange={toggleSound} chip={look.chip} />
           <span className="flex gap-2" aria-hidden="true">
@@ -262,9 +262,9 @@ export function ChapterBreak({ chapter, answers, onContinue, onNext, onBack, nam
           </motion.span>
           )}
 
-          <motion.h2 id="chapter-done" className={`mt-7 text-[34px] leading-[1.1] font-bold md:text-[48px] ${look.ink}`} {...rise(1)}>{head}</motion.h2>
+          <motion.h2 id="chapter-done" className={`mt-7 text-[32.5px] leading-[1.1] font-bold md:text-[46.5px] ${look.ink}`} {...rise(1)}>{head}</motion.h2>
           <div className="mt-4 flex flex-col gap-2">
-            {lines.filter(Boolean).map((l, i) => <motion.p key={i} className={`text-[18px] leading-snug md:text-[20px] ${look.soft}`} {...rise(2 + i)}>{l}</motion.p>)}
+            {lines.filter(Boolean).map((l, i) => <motion.p key={i} className={`text-[16.5px] leading-snug md:text-[18.5px] ${look.soft}`} {...rise(2 + i)}>{l}</motion.p>)}
           </div>
 
           {fact && !final && (
@@ -278,11 +278,11 @@ export function ChapterBreak({ chapter, answers, onContinue, onNext, onBack, nam
           <motion.div initial={reduce ? false : { opacity: 0, x: 40, scale: 0.96 }} animate={{ opacity: 1, x: 0, scale: 1 }} transition={{ duration: 0.6, delay: 0.75, ease: [0.2, 0.8, 0.2, 1] }}>
           {final ? (
             <div className={`mt-8 flex flex-col items-center rounded-[var(--radius-xl)] ${look.chip} p-5 text-center md:mt-0 md:p-7`}>
-              <p className="text-[13px] font-semibold tracking-[0.08em] uppercase opacity-80">Your body in numbers</p>
+              <p className="text-[12.5px] font-semibold tracking-[0.08em] uppercase opacity-80">Your body in numbers</p>
               <motion.div className="mt-3 w-full" initial={reduce ? false : { opacity: 0, scale: 0.6, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 140, damping: 13, delay: 1 }}>
                 <NumbersMini answers={answers} name={name} />
               </motion.div>
-              <p className={`mt-3 text-[14px] ${look.soft}`}>Post it to your Status. It never shows your age or health.</p>
+              <p className={`mt-3 text-[13px] ${look.soft}`}>Post it to your Status. It never shows your age or health.</p>
             </div>
           ) : (
           <SectionReward chapter={chapter} done={done} answers={answers} />
@@ -300,18 +300,18 @@ export function ChapterBreak({ chapter, answers, onContinue, onNext, onBack, nam
               <motion.button type="button" disabled={leaving} onClick={() => { setLeaving(true); onContinue(); }}
                 animate={reduce || leaving ? undefined : { scale: [1, 1.035, 1], boxShadow: ["0 0 0 0 rgba(255,209,102,.55)", "0 0 0 14px rgba(255,209,102,0)", "0 0 0 0 rgba(255,209,102,0)"] }}
                 transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut", delay: 1.4 }}
-                className="flex min-h-[64px] flex-1 items-center justify-center gap-2.5 rounded-full bg-[#FFD166] px-6 text-[19px] font-bold text-ink transition-colors hover:bg-[#ffc94a] disabled:opacity-70">
+                className="flex min-h-[64px] flex-1 items-center justify-center gap-2.5 rounded-full bg-[#FFD166] px-6 text-[17.5px] font-bold text-ink transition-colors hover:bg-[#ffc94a] disabled:opacity-70">
                 {leaving ? "Opening…" : "See my results"}<Icon name="arrowRight" size={22} strokeWidth={2.6} />
               </motion.button>
             ) : (
-            <Button className="min-h-[56px] flex-1 text-[17px]" disabled={leaving} iconRight="arrowRight"
+            <Button className="min-h-[56px] flex-1 text-[15.5px]" disabled={leaving} iconRight="arrowRight"
               onClick={() => { if (next && onNext) onNext(); else onContinue(); }}>
               {next && onNext ? `Next: ${next.title}` : "Back to my sections"}
             </Button>
             )}
           </div>
           {!final && next && onNext && (
-            <button type="button" onClick={onContinue} className={`mx-auto mt-1.5 flex min-h-[40px] items-center gap-1.5 px-4 text-[15px] font-semibold underline-offset-4 hover:underline ${look.soft}`}>
+            <button type="button" onClick={onContinue} className={`mx-auto mt-1.5 flex min-h-[40px] items-center gap-1.5 px-4 text-[14px] font-semibold underline-offset-4 hover:underline ${look.soft}`}>
               <Icon name="clock" size={16} strokeWidth={2} /> Later: back to my sections
             </button>
           )}

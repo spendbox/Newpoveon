@@ -41,7 +41,7 @@ export default async function FamilyPage({ searchParams }: PageProps<"/account/f
                 <Link href={`/account/family/${m.id}`} className="flex items-center gap-4 rounded-[var(--radius-lg)] border border-line bg-surface p-4 hover:border-primary hover:shadow-[var(--shadow-sm)]">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-soft font-display text-xl font-bold text-primary">{m.name.slice(0, 1).toUpperCase()}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[17px] font-semibold">{m.name}</span>
+                    <span className="block truncate text-[15.5px] font-semibold">{m.name}</span>
                     <span className="block text-sm text-muted">{RELATION_LABEL[m.relation]} · {ageText(m.dob)}</span>
                     <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${active ? "bg-good-bg text-good-text" : "bg-check-bg text-check-text"}`}>
                       {!features.free && active && m.paid_until ? `Active until ${when.format(new Date(`${m.paid_until}T12:00:00Z`))}` : "Free to use"}
@@ -63,10 +63,10 @@ export default async function FamilyPage({ searchParams }: PageProps<"/account/f
             </div>
           )}
           <h2 className="text-2xl font-semibold">Add someone</h2>
-          <p className="mt-1 mb-5 text-[15px] text-muted">Only you can see who you add and what&apos;s saved for them. Adding is free.{price ? <> Fill in a check for them, then pay ₦{price.toLocaleString("en-NG")} when you&apos;re ready to see the results.</> : " Every check and result is free too."}</p>
+          <p className="mt-1 mb-5 text-[14px] text-muted">Only you can see who you add and what&apos;s saved for them. Adding is free.{price ? <> Fill in a check for them, then pay ₦{price.toLocaleString("en-NG")} when you&apos;re ready to see the results.</> : " Every check and result is free too."}</p>
           {intoFamily ? (
             <>
-              <p className="mb-4 flex items-center gap-2 rounded-[var(--radius-md)] bg-primary-soft px-4 py-2.5 text-[15px]"><Icon name="family" size={18} strokeWidth={2} /> Adding to <b>{intoFamily.name}</b> <Link href="/account/family?add=1" className="ml-auto text-sm font-semibold text-primary underline">Change</Link></p>
+              <p className="mb-4 flex items-center gap-2 rounded-[var(--radius-md)] bg-primary-soft px-4 py-2.5 text-[14px]"><Icon name="family" size={18} strokeWidth={2} /> Adding to <b>{intoFamily.name}</b> <Link href="/account/family?add=1" className="ml-auto text-sm font-semibold text-primary underline">Change</Link></p>
               <MemberForm familyId={intoFamily.id} />
             </>
           ) : (
@@ -75,19 +75,19 @@ export default async function FamilyPage({ searchParams }: PageProps<"/account/f
               {fams.length > 0 && (
                 <ul className="mt-3 flex flex-col gap-2">
                   {fams.map((f) => (
-                    <li key={f.id}><Link href={`/account/family?add=1&family=${f.id}`} className="flex min-h-[56px] items-center gap-3 rounded-[var(--radius-md)] border border-line-strong px-4 font-semibold hover:border-primary"><Icon name="family" size={20} strokeWidth={2} /><span className="min-w-0 flex-1 truncate">{f.name}</span><span className="text-[13px] font-normal text-muted">{f.members} joined</span><Icon name="arrowRight" size={16} strokeWidth={2} /></Link></li>
+                    <li key={f.id}><Link href={`/account/family?add=1&family=${f.id}`} className="flex min-h-[56px] items-center gap-3 rounded-[var(--radius-md)] border border-line-strong px-4 font-semibold hover:border-primary"><Icon name="family" size={20} strokeWidth={2} /><span className="min-w-0 flex-1 truncate">{f.name}</span><span className="text-[12.5px] font-normal text-muted">{f.members} joined</span><Icon name="arrowRight" size={16} strokeWidth={2} /></Link></li>
                   ))}
                 </ul>
               )}
               <div className="mt-4 rounded-[var(--radius-md)] border border-dashed border-line-strong p-4">
-                <p className="mb-2 text-[15px] font-semibold">{fams.length ? "Or start a new family" : "Start by creating your family"}</p>
+                <p className="mb-2 text-[14px] font-semibold">{fams.length ? "Or start a new family" : "Start by creating your family"}</p>
                 <CreateFamilyForm then="add" />
               </div>
             </div>
           )}
         </section>
       ) : (
-        <Link href="/account/family?add=1" className="mt-4 flex min-h-[56px] items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-dashed border-line-strong text-[16px] font-semibold whitespace-nowrap hover:border-primary hover:text-primary">
+        <Link href="/account/family?add=1" className="mt-4 flex min-h-[56px] items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-dashed border-line-strong text-[15px] font-semibold whitespace-nowrap hover:border-primary hover:text-primary">
           <Icon name="user" size={18} strokeWidth={2} /> Add someone
         </Link>
       )}

@@ -18,9 +18,9 @@ export default async function DoctorCardPage({ params }: { params: Promise<{ slu
       <main className="mx-auto w-full max-w-[520px] px-5 pt-5 pb-16">
         <Logo />
         <div className="mt-8 rounded-[var(--radius-xl)] bg-surface-2 p-6 text-center">
-          <h1 className="text-[24px] font-bold">We couldn&apos;t find this doctor</h1>
-          <p className="mt-2 text-[15px] text-muted">The link may be wrong, or the doctor&apos;s card is switched off.</p>
-          <Link href="/" className="mt-4 inline-block text-[15px] font-semibold text-primary underline">Go to Poveon</Link>
+          <h1 className="text-[22.5px] font-bold">We couldn&apos;t find this doctor</h1>
+          <p className="mt-2 text-[14px] text-muted">The link may be wrong, or the doctor&apos;s card is switched off.</p>
+          <Link href="/" className="mt-4 inline-block text-[14px] font-semibold text-primary underline">Go to Poveon</Link>
         </div>
       </main>
     );

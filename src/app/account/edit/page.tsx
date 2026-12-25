@@ -20,8 +20,8 @@ export default async function EditPage() {
   }
   return (
     <div className="max-w-2xl">
-      <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">Account</p>
-      <h1 className="mt-1 text-[30px] leading-[1.05] font-bold md:text-4xl">My answers</h1>
+      <p className="text-[12.5px] font-semibold tracking-[0.06em] text-primary uppercase">Account</p>
+      <h1 className="mt-1 text-[28.5px] leading-[1.05] font-bold md:text-4xl">My answers</h1>
       <p className="mt-1 text-muted">Change anything that&apos;s different now, like your weight, smoking or a new blood pressure reading. Your scores will be recalculated and added to your history.</p>
       <EditAnswers initial={answers} />
     </div>

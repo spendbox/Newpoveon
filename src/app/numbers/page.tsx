@@ -20,11 +20,11 @@ export default async function NumbersPage({ searchParams }: PageProps<"/numbers"
       <div className="bg-[#161B22] text-white">
         <SiteHeader back />
         <section className={`${WRAP} pt-4 pb-24 md:pt-10 md:pb-28`}>
-          <p className="text-[14px] font-semibold text-[#8FD3BF]">Your body in numbers</p>
-          <h1 className="mt-2 max-w-3xl text-[40px] leading-[1] font-bold tracking-[-0.03em] md:text-[64px]">
+          <p className="text-[13px] font-semibold text-[#8FD3BF]">Your body in numbers</p>
+          <h1 className="mt-2 max-w-3xl text-[38.5px] leading-[1] font-bold tracking-[-0.03em] md:text-[62.5px]">
             How many times has your heart <span className="text-[#FFD166]">beaten?</span>
           </h1>
-          <p className="mt-4 max-w-xl text-[17px] text-white/75 md:text-[19px]">Heartbeats, breaths, sleep, how far you&apos;ve walked and more. Worked out stage by stage from your birthday and your habits. 30 seconds, no sign-up.</p>
+          <p className="mt-4 max-w-xl text-[15.5px] text-white/75 md:text-[17.5px]">Heartbeats, breaths, sleep, how far you&apos;ve walked and more. Worked out stage by stage from your birthday and your habits. 30 seconds, no sign-up.</p>
         </section>
       </div>
       <NumbersMaker today={today} initial={{

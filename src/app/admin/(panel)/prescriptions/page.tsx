@@ -52,7 +52,7 @@ export default async function PrescriptionsAdmin({ searchParams }: { searchParam
                 <span className="min-w-0 flex-1">
                   <b className="block truncate">{r.patient_name}</b>
                   <span className="block truncate text-sm text-muted">{r.ref} · {when.format(new Date(r.created_at))} · {r.doctor_name}</span>
-                  <span className="block truncate text-[13px] text-subtle">{r.rx.map((x) => x.drug || x.raw).join(", ")}</span>
+                  <span className="block truncate text-[12.5px] text-subtle">{r.rx.map((x) => x.drug || x.raw).join(", ")}</span>
                 </span>
                 <a href={`/admin/rx/${r.id}/pdf?view=1`} target="_blank" className={aBtnQuiet}>View</a>
                 <a href={`/admin/rx/${r.id}/pdf`} className={aBtnQuiet}>Download</a>

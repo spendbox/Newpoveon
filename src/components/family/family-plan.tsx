@@ -34,17 +34,17 @@ export function FamilyPlan({ memberId, name, items, week, tip }: { memberId: str
     <section aria-labelledby={`plan-${memberId}`} className="overflow-hidden rounded-[28px] border border-line bg-surface">
       <div className="flex items-start justify-between gap-3 p-5 pb-3 md:p-6 md:pb-3">
         <div className="min-w-0">
-          <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">Plan for this week</p>
-          <h2 id={`plan-${memberId}`} className="mt-1 text-[22px] leading-tight font-bold">{items.length === 1 && items[0].id === "start" ? `Start ${name}'s plan` : `${count} of ${items.length} done`}</h2>
+          <p className="text-[12.5px] font-semibold tracking-[0.06em] text-primary uppercase">Plan for this week</p>
+          <h2 id={`plan-${memberId}`} className="mt-1 text-[20.5px] leading-tight font-bold">{items.length === 1 && items[0].id === "start" ? `Start ${name}'s plan` : `${count} of ${items.length} done`}</h2>
         </div>
         <Ring value={items.length ? count / items.length : 0} />
       </div>
 
       {tip && look && (
         <div className={`mx-5 mb-3 rounded-[20px] p-4 md:mx-6 ${look.bg} ${look.ink}`}>
-          <p className="flex items-center gap-2 text-[13px] font-semibold opacity-80"><Icon name={look.icon} size={16} strokeWidth={2.2} /> Today&apos;s tip for {name}</p>
-          <p className="mt-1 text-[17px] leading-snug font-bold">{tip.title}</p>
-          <p className="mt-1 text-[14px] leading-snug opacity-85">{tip.body}</p>
+          <p className="flex items-center gap-2 text-[12.5px] font-semibold opacity-80"><Icon name={look.icon} size={16} strokeWidth={2.2} /> Today&apos;s tip for {name}</p>
+          <p className="mt-1 text-[15.5px] leading-snug font-bold">{tip.title}</p>
+          <p className="mt-1 text-[13px] leading-snug opacity-85">{tip.body}</p>
           <a href={`https://wa.me/?text=${encodeURIComponent(`${tip.title}\n\n${tip.body}`)}`} target="_blank" rel="noopener noreferrer"
             className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-full bg-black/10 px-4 text-sm font-semibold whitespace-nowrap hover:bg-black/15">
             <Icon name="whatsapp" size={16} /> Send it to {name}
@@ -65,8 +65,8 @@ export function FamilyPlan({ memberId, name, items, week, tip }: { memberId: str
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`inline-flex h-6 items-center gap-1 rounded-full px-2 text-[12px] font-semibold whitespace-nowrap ${TONE[it.tone].chip}`}><Icon name={it.icon} size={13} strokeWidth={2.4} /> {TONE[it.tone].label}</span>
                 </div>
-                <p className={`mt-1 text-[16px] leading-snug font-semibold ${on ? "text-subtle line-through" : ""}`}>{it.title}</p>
-                {it.detail && <p className="mt-0.5 text-[14px] leading-snug text-muted">{it.detail}</p>}
+                <p className={`mt-1 text-[15px] leading-snug font-semibold ${on ? "text-subtle line-through" : ""}`}>{it.title}</p>
+                {it.detail && <p className="mt-0.5 text-[13px] leading-snug text-muted">{it.detail}</p>}
               </div>
               {it.href && (
                 <Link href={it.href} aria-label={`Open: ${it.title}`} className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink hover:bg-primary-soft">

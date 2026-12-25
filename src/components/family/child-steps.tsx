@@ -84,9 +84,9 @@ export function ChildSteps({ member, kinds, months, today, given = [], finishLab
         </ol>
       </nav>
 
-      <p className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">{member.name}</p>
+      <p className="text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">{member.name}</p>
       <h2 className="mt-1 text-2xl font-bold">{TOOLS[k].title}</h2>
-      <p className="mt-1 mb-5 text-[15px] text-muted">{TOOLS[k].blurb}</p>
+      <p className="mt-1 mb-5 text-[14px] text-muted">{TOOLS[k].blurb}</p>
 
       {/* Every section stays mounted, so going back keeps what was filled in. */}
       {kinds.map((x, n) => (
@@ -154,7 +154,7 @@ function AdultStep({ member, submit, label }: { member: Member; submit: Submit; 
         {options.map(([m, t, d]) => (
           <button key={m} type="button" onClick={() => setMode(m)} className="flex items-center gap-4 rounded-[22px] border border-line bg-surface p-4 text-left transition hover:border-line-strong hover:shadow-[var(--shadow-sm)] active:scale-[.99]">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink"><Icon name={m === "together" ? "family" : "user"} size={22} strokeWidth={2} /></span>
-            <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold">{t}</span><span className="mt-0.5 block text-[15px] leading-snug text-muted">{d}</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-[15.5px] font-semibold">{t}</span><span className="mt-0.5 block text-[14px] leading-snug text-muted">{d}</span></span>
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-white"><Icon name="arrowRight" size={16} strokeWidth={2.4} /></span>
           </button>
         ))}

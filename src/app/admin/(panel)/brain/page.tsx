@@ -72,7 +72,7 @@ export default async function BrainAdmin({ searchParams }: { searchParams: Promi
                   <div className="col-span-2"><dt className="text-muted">Money made</dt><dd className="font-semibold tabular-nums">{naira(st.revenueNaira)}</dd></div>
                 </dl>
               )}
-              {st && <p className="mb-3 text-[13px] text-muted">{st.plays >= PLAYERS_NEEDED ? "Percentiles now compare with real Poveon players." : `Percentiles use published research until ${PLAYERS_NEEDED} plays (${Math.max(0, PLAYERS_NEEDED - st.plays)} to go), then compare with real Poveon players.`}</p>}
+              {st && <p className="mb-3 text-[12.5px] text-muted">{st.plays >= PLAYERS_NEEDED ? "Percentiles now compare with real Poveon players." : `Percentiles use published research until ${PLAYERS_NEEDED} plays (${Math.max(0, PLAYERS_NEEDED - st.plays)} to go), then compare with real Poveon players.`}</p>}
               <form action={saveBrainGameAction} className="grid gap-2">
                 <input type="hidden" name="slug" value={g.slug} />
                 <label className="grid gap-1 text-sm"><span className="font-semibold">Price to unlock full results (₦)</span>

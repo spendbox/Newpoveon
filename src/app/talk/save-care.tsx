@@ -8,8 +8,8 @@ export function SaveCare({ next, compact = false }: { next: string; compact?: bo
       <div className="flex items-start gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#136F58] text-white"><Icon name="shield" size={22} strokeWidth={2.3} /></span>
         <div>
-          <h2 id="save-h" className="text-[20px] leading-tight font-bold">Keep your care</h2>
-          <p className="mt-1 text-[15px] text-muted">Add your email to save your summary and checklist, so Pove remembers you next time. It also unlocks the free full health check. Any minutes left come with you.</p>
+          <h2 id="save-h" className="text-[18.5px] leading-tight font-bold">Keep your care</h2>
+          <p className="mt-1 text-[14px] text-muted">Add your email to save your summary and checklist, so Pove remembers you next time. It also unlocks the free full health check. Any minutes left come with you.</p>
         </div>
       </div>
       <LoginForm next={next} />

@@ -38,12 +38,12 @@ export function RxPaper({ refCode = "RX-······", date = new Date(), patien
         {/* Patient */}
         <div className="rounded-xl border border-[#dce6e2] border-l-4 border-l-[#136f58] bg-[#f1f8f5] px-3.5 py-3">
           <p className="text-[9px] font-bold tracking-[0.14em] text-[#136f58]">PATIENT</p>
-          <p className={`text-[17px] font-bold ${patient.name ? "" : "text-[#9aa8a3]"}`}>{patient.name || "Patient name"}</p>
+          <p className={`text-[15.5px] font-bold ${patient.name ? "" : "text-[#9aa8a3]"}`}>{patient.name || "Patient name"}</p>
           <dl className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-4">
             {([["Age", patient.age], ["Sex", patient.sex], ["Weight", patient.weight], ["Phone", patient.phone]] as const).map(([k, val]) => (
-              <div key={k} className="min-w-0"><dt className="text-[10px] text-[#8b9994]">{k}</dt><dd className="truncate text-[13px] font-semibold">{dash(val)}</dd></div>
+              <div key={k} className="min-w-0"><dt className="text-[10px] text-[#8b9994]">{k}</dt><dd className="truncate text-[12.5px] font-semibold">{dash(val)}</dd></div>
             ))}
-            {patient.address?.trim() && <div className="col-span-full"><dt className="text-[10px] text-[#8b9994]">Address</dt><dd className="text-[13px]">{patient.address}</dd></div>}
+            {patient.address?.trim() && <div className="col-span-full"><dt className="text-[10px] text-[#8b9994]">Address</dt><dd className="text-[12.5px]">{patient.address}</dd></div>}
           </dl>
         </div>
 
@@ -62,7 +62,7 @@ export function RxPaper({ refCode = "RX-······", date = new Date(), patien
             {rx.length ? rx.map((l, i) => {
               const parsed = Boolean(l.drug && (l.dose || l.route || l.often || l.duration));
               return (
-                <div key={i} className={`grid grid-cols-[28px_1fr] gap-y-1 px-2 py-2.5 text-[13px] sm:grid-cols-[28px_1.6fr_0.7fr_0.7fr_1fr_0.7fr] ${i % 2 ? "bg-white" : "bg-[#f8fbfa]"} ${i ? "border-t border-[#e3ece8]" : ""}`}>
+                <div key={i} className={`grid grid-cols-[28px_1fr] gap-y-1 px-2 py-2.5 text-[12.5px] sm:grid-cols-[28px_1.6fr_0.7fr_0.7fr_1fr_0.7fr] ${i % 2 ? "bg-white" : "bg-[#f8fbfa]"} ${i ? "border-t border-[#e3ece8]" : ""}`}>
                   <span className="grid size-5 place-items-center rounded-full bg-[#136f58] text-[10px] font-bold text-white">{i + 1}</span>
                   <span className="min-w-0"><b className="block">{l.drug ? `${l.drug}${l.strength ? ` ${l.strength}` : ""}` : l.raw}</b><span className="block truncate font-mono text-[10px] text-[#8b9994]">{l.raw}</span></span>
                   {parsed ? (
@@ -74,13 +74,13 @@ export function RxPaper({ refCode = "RX-······", date = new Date(), patien
                   ) : <span className="col-start-2 text-[#5e706a] sm:col-span-4 sm:col-start-auto">See as written</span>}
                 </div>
               );
-            }) : <p className="px-3 py-4 text-center text-[13px] text-[#9aa8a3]">Medicines you type show here.</p>}
+            }) : <p className="px-3 py-4 text-center text-[12.5px] text-[#9aa8a3]">Medicines you type show here.</p>}
           </div>
         </div>
 
         {notes.length > 0 && (
           <div className={`grid gap-3 ${notes.length === 2 ? "sm:grid-cols-[1.6fr_1fr]" : ""}`}>
-            {notes.map(([k, val]) => <div key={k} className="rounded-xl border border-[#dce6e2] px-3 py-2.5"><p className="text-[9px] font-bold tracking-[0.14em] text-[#136f58]">{k.toUpperCase()}</p><p className="text-[13px]">{val}</p></div>)}
+            {notes.map(([k, val]) => <div key={k} className="rounded-xl border border-[#dce6e2] px-3 py-2.5"><p className="text-[9px] font-bold tracking-[0.14em] text-[#136f58]">{k.toUpperCase()}</p><p className="text-[12.5px]">{val}</p></div>)}
           </div>
         )}
 
@@ -88,7 +88,7 @@ export function RxPaper({ refCode = "RX-······", date = new Date(), patien
         <div className="flex flex-wrap items-end gap-4 rounded-xl border border-[#dce6e2] bg-[#f1f8f5] px-3.5 py-3">
           <div className="min-w-[140px] flex-1">
             <p className="text-[9px] font-bold tracking-[0.14em] text-[#136f58]">PRESCRIBED BY</p>
-            <p className={`text-[15px] font-bold ${doctor ? "" : "text-[#9aa8a3]"}`}>{doctor?.name || "Choose a doctor"}</p>
+            <p className={`text-[14px] font-bold ${doctor ? "" : "text-[#9aa8a3]"}`}>{doctor?.name || "Choose a doctor"}</p>
             {doctor?.mdcn && <p className="text-xs text-[#5e706a]">{doctor.mdcn}</p>}
             <p className="text-[11px] text-[#8b9994]">Licensed medical practitioner</p>
           </div>

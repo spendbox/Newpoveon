@@ -49,11 +49,11 @@ export function QuitCoach() {
         <Stepper id="per" label="Sticks a day" value={d.perDay} onChange={(perDay) => setD({ ...d, perDay })} min={1} max={60} />
         <Stepper id="price" label="Price of a pack" value={d.packPrice} onChange={(packPrice) => setD({ ...d, packPrice })} min={100} max={20000} step={100} unit="₦" />
       </div>
-      {d.perDay && d.packPrice ? <Card tone="sun"><p className="text-[15px]">Smoking costs you about <b className="font-display text-[20px]">{naira((d.perDay / 20) * d.packPrice * 365)}</b> a year.</p></Card> : null}
-      <div><p className="mb-2 text-[16px] font-semibold">Why do you want to stop?</p><Chips label="Reasons" values={d.reasons} onToggle={(r) => setD({ ...d, reasons: d.reasons.includes(r) ? d.reasons.filter((x) => x !== r) : [...d.reasons, r] })} options={REASONS.map((r) => ({ value: r, label: r }))} /></div>
-      <label className="block text-[16px] font-semibold">Your quit day
-        <span className="mt-0.5 block text-[14px] font-normal text-muted">Pick a day in the next 2 weeks. Not a stressful one.</span>
-        <input type="date" value={pick} min={today()} max={addDays(today(), 14)} onChange={(e) => setPick(e.target.value)} className="mt-2 h-[52px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-[17px] font-semibold" />
+      {d.perDay && d.packPrice ? <Card tone="sun"><p className="text-[14px]">Smoking costs you about <b className="font-display text-[18.5px]">{naira((d.perDay / 20) * d.packPrice * 365)}</b> a year.</p></Card> : null}
+      <div><p className="mb-2 text-[15px] font-semibold">Why do you want to stop?</p><Chips label="Reasons" values={d.reasons} onToggle={(r) => setD({ ...d, reasons: d.reasons.includes(r) ? d.reasons.filter((x) => x !== r) : [...d.reasons, r] })} options={REASONS.map((r) => ({ value: r, label: r }))} /></div>
+      <label className="block text-[15px] font-semibold">Your quit day
+        <span className="mt-0.5 block text-[13px] font-normal text-muted">Pick a day in the next 2 weeks. Not a stressful one.</span>
+        <input type="date" value={pick} min={today()} max={addDays(today(), 14)} onChange={(e) => setPick(e.target.value)} className="mt-2 h-[52px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-[15.5px] font-semibold" />
       </label>
       <Button icon="check" disabled={!d.perDay || !d.packPrice} onClick={() => setD({ ...d, quitDay: pick })}>Set my quit day</Button>
     </div>
@@ -70,33 +70,33 @@ export function QuitCoach() {
     <div className="flex flex-col gap-5">
       <div className="rounded-[var(--radius-xl)] bg-[#3A1A12] p-6 text-white">
         {before ? (
-          <><p className="text-[14px] font-semibold text-white/70">Your quit day is in</p><p className="mt-1 font-display text-[56px] leading-none font-bold">{-days} day{days === -1 ? "" : "s"}</p><p className="mt-3 text-[15px] leading-6 text-white/80">Before then: tell a friend, remove lighters and ashtrays, and plan what you&rsquo;ll do instead after meals.</p></>
+          <><p className="text-[13px] font-semibold text-white/70">Your quit day is in</p><p className="mt-1 font-display text-[54.5px] leading-none font-bold">{-days} day{days === -1 ? "" : "s"}</p><p className="mt-3 text-[14px] leading-6 text-white/80">Before then: tell a friend, remove lighters and ashtrays, and plan what you&rsquo;ll do instead after meals.</p></>
         ) : (
-          <><p className="text-[14px] font-semibold text-white/70">Smoke-free for</p><p className="mt-1 font-display text-[56px] leading-none font-bold">{sinceSlip} day{sinceSlip === 1 ? "" : "s"}</p>
-            <div className="mt-5 grid grid-cols-2 gap-3"><div className="rounded-[var(--radius-lg)] bg-white/10 p-3"><p className="text-[12px] text-white/70">Money saved</p><p className="font-display text-[22px] font-bold text-[#FFD166]">{naira(saved)}</p></div><div className="rounded-[var(--radius-lg)] bg-white/10 p-3"><p className="text-[12px] text-white/70">Sticks not smoked</p><p className="font-display text-[22px] font-bold">{notSmoked}</p></div></div></>
+          <><p className="text-[13px] font-semibold text-white/70">Smoke-free for</p><p className="mt-1 font-display text-[54.5px] leading-none font-bold">{sinceSlip} day{sinceSlip === 1 ? "" : "s"}</p>
+            <div className="mt-5 grid grid-cols-2 gap-3"><div className="rounded-[var(--radius-lg)] bg-white/10 p-3"><p className="text-[12px] text-white/70">Money saved</p><p className="font-display text-[20.5px] font-bold text-[#FFD166]">{naira(saved)}</p></div><div className="rounded-[var(--radius-lg)] bg-white/10 p-3"><p className="text-[12px] text-white/70">Sticks not smoked</p><p className="font-display text-[20.5px] font-bold">{notSmoked}</p></div></div></>
         )}
       </div>
 
-      <button type="button" onClick={() => setCraving(true)} className="flex min-h-[72px] items-center justify-center gap-3 rounded-[var(--radius-xl)] bg-coral text-[20px] font-bold text-white shadow-[0_12px_32px_-12px_#ff6b4a] active:scale-[.98]">
+      <button type="button" onClick={() => setCraving(true)} className="flex min-h-[72px] items-center justify-center gap-3 rounded-[var(--radius-xl)] bg-coral text-[18.5px] font-bold text-white shadow-[0_12px_32px_-12px_#ff6b4a] active:scale-[.98]">
         <Icon name="smoke" size={26} strokeWidth={2} />I have a craving
       </button>
-      {d.cravings.length > 0 && <p className="-mt-2 text-center text-[14px] text-muted"><b className="text-ink">{beaten}</b> craving{beaten === 1 ? "" : "s"} beaten so far</p>}
+      {d.cravings.length > 0 && <p className="-mt-2 text-center text-[13px] text-muted"><b className="text-ink">{beaten}</b> craving{beaten === 1 ? "" : "s"} beaten so far</p>}
 
-      {d.reasons.length > 0 && <Card tone="sun"><p className="text-[14px] font-semibold text-check-text">Remember why</p><p className="mt-1 text-[18px] font-bold">{d.reasons.join(" · ")}</p></Card>}
+      {d.reasons.length > 0 && <Card tone="sun"><p className="text-[13px] font-semibold text-check-text">Remember why</p><p className="mt-1 text-[16.5px] font-bold">{d.reasons.join(" · ")}</p></Card>}
 
       <PlusGate what="Daily messages and your health timeline" compact>
         <div className="flex flex-col gap-4">
-          {!before && <Card><p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">Today&rsquo;s message</p><p className="mt-2 text-[16px] leading-7">{MESSAGES[Math.min(days, MESSAGES.length - 1)] ?? MESSAGES[6]}</p>{days >= 7 && <p className="mt-2 text-[14px] text-muted">Keep going. Every smoke-free day adds up.</p>}</Card>}
+          {!before && <Card><p className="text-[12.5px] font-semibold tracking-[0.06em] text-primary uppercase">Today&rsquo;s message</p><p className="mt-2 text-[15px] leading-7">{MESSAGES[Math.min(days, MESSAGES.length - 1)] ?? MESSAGES[6]}</p>{days >= 7 && <p className="mt-2 text-[13px] text-muted">Keep going. Every smoke-free day adds up.</p>}</Card>}
           <Card>
-            <h3 className="text-[17px] font-bold">What&rsquo;s happening in your body</h3>
+            <h3 className="text-[15.5px] font-bold">What&rsquo;s happening in your body</h3>
             <ol className="mt-3 flex flex-col gap-3">
-              {TIMELINE.map(([day, t]) => { const done = !before && days >= day; return <li key={day} className="flex gap-3"><span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${done ? "bg-primary text-white" : "border-2 border-line-strong"}`}>{done && <Icon name="check" size={12} strokeWidth={3} />}</span><p className={`text-[15px] leading-6 ${done ? "" : "text-muted"}`}>{t}</p></li>; })}
+              {TIMELINE.map(([day, t]) => { const done = !before && days >= day; return <li key={day} className="flex gap-3"><span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${done ? "bg-primary text-white" : "border-2 border-line-strong"}`}>{done && <Icon name="check" size={12} strokeWidth={3} />}</span><p className={`text-[14px] leading-6 ${done ? "" : "text-muted"}`}>{t}</p></li>; })}
             </ol>
           </Card>
         </div>
       </PlusGate>
 
-      {!before && <button type="button" onClick={() => setD({ ...d, slips: [...d.slips, today()] })} className="min-h-[44px] text-[15px] font-semibold text-muted underline">I smoked today</button>}
+      {!before && <button type="button" onClick={() => setD({ ...d, slips: [...d.slips, today()] })} className="min-h-[44px] text-[14px] font-semibold text-muted underline">I smoked today</button>}
       {d.slips.at(-1) === today() && <Hint icon="heart" title="A slip isn't a fall">Most people slip before they stop for good. Don&rsquo;t buy a pack. Start again right now. Your money and days still count.</Hint>}
       <SavedHere onClear={reset} />
     </div>
@@ -109,10 +109,10 @@ function Craving({ onDone }: { onDone: (beat: boolean) => void }) {
     <div className="flex flex-col gap-4">
       <StepTitle title="This will pass. Give it 2 minutes." sub="Do the 4 Ds while you breathe." />
       <div className="grid grid-cols-2 gap-2">
-        {DS.map(([icon, t, s]) => <div key={t} className="rounded-[var(--radius-lg)] border border-line bg-surface p-3"><Icon name={icon} size={20} strokeWidth={2} className="text-act-text" /><p className="mt-1.5 text-[15px] font-bold">{t}</p><p className="text-[13px] leading-snug text-muted">{s}</p></div>)}
+        {DS.map(([icon, t, s]) => <div key={t} className="rounded-[var(--radius-lg)] border border-line bg-surface p-3"><Icon name={icon} size={20} strokeWidth={2} className="text-act-text" /><p className="mt-1.5 text-[14px] font-bold">{t}</p><p className="text-[12.5px] leading-snug text-muted">{s}</p></div>)}
       </div>
       <div className="rounded-[var(--radius-xl)] bg-[#3A1A12] px-4 py-8"><Breather pattern="sigh" totalSeconds={120} running={running} dark color="#FF8A6B" onDone={() => setRunning(false)} /></div>
-      <p className="text-center text-[16px] font-semibold">{running ? "Keep breathing…" : "How's the craving now?"}</p>
+      <p className="text-center text-[15px] font-semibold">{running ? "Keep breathing…" : "How's the craving now?"}</p>
       <div className="grid grid-cols-2 gap-2">
         <Button icon="check" onClick={() => onDone(true)}>It passed</Button>
         <Button variant="secondary" onClick={() => onDone(false)}>Still there</Button>

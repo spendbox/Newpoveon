@@ -163,7 +163,7 @@ export function VideoPlayer({ timeline, render, label, onClose, onEnded, bg = "#
 
         {status !== "playing" && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="flex items-center gap-2 rounded-full bg-[#FFD166] px-5 py-3 text-[15px] font-bold whitespace-nowrap text-[#161B22] shadow-[0_10px_30px_rgba(0,0,0,0.3)]">
+            <span className="flex items-center gap-2 rounded-full bg-[#FFD166] px-5 py-3 text-[14px] font-bold whitespace-nowrap text-[#161B22] shadow-[0_10px_30px_rgba(0,0,0,0.3)]">
               {status === "loading" ? "Loading…" : status === "ended" ? <><ReplayGlyph /> Play again</> : <><PlayGlyph /> Play</>}
             </span>
           </div>

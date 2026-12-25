@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { whatsappShareLink } from "@/lib/whatsapp";
 
-const btn = "flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-5 text-[15px] font-semibold hover:bg-ground";
+const btn = "flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-5 text-[14px] font-semibold hover:bg-ground";
 
 /** Copy the card link, share it on WhatsApp, or save the QR picture. */
 export function QrActions({ url, svgId, fileName, shareText }: { url: string; svgId: string; fileName: string; shareText: string }) {

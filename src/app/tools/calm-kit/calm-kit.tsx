@@ -18,13 +18,13 @@ export function CalmKit() {
   const [kit, setKit] = useState<Kit | null>(null);
   if (!kit) return (
     <div className="flex flex-col gap-4">
-      <p className="text-[16px] font-semibold">What do you need right now?</p>
+      <p className="text-[15px] font-semibold">What do you need right now?</p>
       <div className="grid grid-cols-2 gap-3">
         {KITS.map((k) => (
           <button key={k.id} type="button" onClick={() => setKit(k.id)}
             className="flex min-h-[150px] flex-col justify-between rounded-[var(--radius-xl)] border border-line bg-surface p-4 text-left transition hover:border-line-strong hover:shadow-[var(--shadow-md)] active:scale-[.98]">
             <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-primary-soft text-primary"><Icon name={k.icon} size={22} strokeWidth={2} /></span>
-            <span><span className="block text-[18px] leading-tight font-bold">{k.name}</span><span className="mt-0.5 block text-[14px] leading-snug text-muted">{k.sub}</span><span className="mt-2 block text-[12px] font-semibold text-subtle">{k.time}</span></span>
+            <span><span className="block text-[16.5px] leading-tight font-bold">{k.name}</span><span className="mt-0.5 block text-[13px] leading-snug text-muted">{k.sub}</span><span className="mt-2 block text-[12px] font-semibold text-subtle">{k.time}</span></span>
           </button>
         ))}
       </div>
@@ -33,7 +33,7 @@ export function CalmKit() {
   );
   return (
     <div>
-      <button type="button" onClick={() => setKit(null)} className="mb-4 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-primary"><Icon name="arrowLeft" size={16} strokeWidth={2.4} />All calm tools</button>
+      <button type="button" onClick={() => setKit(null)} className="mb-4 inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold text-primary"><Icon name="arrowLeft" size={16} strokeWidth={2.4} />All calm tools</button>
       {kit === "breathe" && <Breathe />}
       {kit === "ground" && <Ground />}
       {kit === "unclench" && <Unclench />}
@@ -53,7 +53,7 @@ function Breathe() {
       <div className="rounded-[var(--radius-xl)] bg-[#161B22] px-4 py-8">
         <Breather pattern={pattern} totalSeconds={120} running={running} dark color="#5B7FBF" onDone={() => { setRunning(false); setDone(true); }} />
       </div>
-      {done && <p className="mt-4 rounded-[var(--radius-lg)] bg-good-bg p-4 text-[15px] font-semibold text-good-text">Well done. Notice how your shoulders and jaw feel now.</p>}
+      {done && <p className="mt-4 rounded-[var(--radius-lg)] bg-good-bg p-4 text-[14px] font-semibold text-good-text">Well done. Notice how your shoulders and jaw feel now.</p>}
       <Button className="mt-5 w-full" variant={running ? "secondary" : "primary"} icon={running ? "pause" : "play"} onClick={() => { setRunning((r) => !r); setDone(false); }}>{running ? "Stop" : done ? "Again" : "Start, 2 minutes"}</Button>
     </div>
   );
@@ -77,8 +77,8 @@ function Ground() {
   if (i >= SENSES.length) return (
     <Card className="!bg-good-bg text-center">
       <Icon name="check" size={32} strokeWidth={2.6} className="mx-auto text-good-text" />
-      <h2 className="mt-2 text-[24px] font-bold">You&rsquo;re here, now.</h2>
-      <p className="mt-1 text-[15px] text-muted">Take one slow breath before you carry on.</p>
+      <h2 className="mt-2 text-[22.5px] font-bold">You&rsquo;re here, now.</h2>
+      <p className="mt-1 text-[14px] text-muted">Take one slow breath before you carry on.</p>
       <Button variant="secondary" className="mt-5 w-full" icon="refresh" onClick={() => { setI(0); setTicks(0); }}>Do it again</Button>
     </Card>
   );
@@ -86,11 +86,11 @@ function Ground() {
     <div>
       <Progress value={i / SENSES.length} label={`${i + 1} of 5`} />
       <div className="mt-6 text-center">
-        <p className="font-display text-[88px] leading-none font-bold text-primary">{s.n}</p>
-        <h2 className="mt-2 text-[26px] font-bold">{s.what}</h2>
-        <p className="mt-2 text-[15px] text-muted">{s.hint}</p>
+        <p className="font-display text-[86.5px] leading-none font-bold text-primary">{s.n}</p>
+        <h2 className="mt-2 text-[24.5px] font-bold">{s.what}</h2>
+        <p className="mt-2 text-[14px] text-muted">{s.hint}</p>
       </div>
-      <p className="mt-6 text-center text-[14px] font-semibold text-muted">Tap a dot as you name each one, in your head or out loud.</p>
+      <p className="mt-6 text-center text-[13px] font-semibold text-muted">Tap a dot as you name each one, in your head or out loud.</p>
       <div className="mt-3 flex justify-center"><SoundToggle /></div>
       <div className="mt-3 flex justify-center gap-3">
         {Array.from({ length: s.n }, (_, k) => (
@@ -140,8 +140,8 @@ function Unclench() {
   );
   if (i >= BODY.length) return (
     <Card className="!bg-good-bg text-center">
-      <h2 className="text-[24px] font-bold">Notice the difference.</h2>
-      <p className="mt-1 text-[15px] text-muted">Your body knows how to relax. Come back any time.</p>
+      <h2 className="text-[22.5px] font-bold">Notice the difference.</h2>
+      <p className="mt-1 text-[14px] text-muted">Your body knows how to relax. Come back any time.</p>
       <Button variant="secondary" className="mt-5 w-full" icon="refresh" onClick={() => { setI(0); setPhase("tense"); setLeft(5); }}>Again</Button>
     </Card>
   );
@@ -150,10 +150,10 @@ function Unclench() {
     <div>
       <Progress value={i / BODY.length} label={`${i + 1} of ${BODY.length}`} />
       <div className={`mt-6 rounded-[var(--radius-xl)] p-6 text-center transition-colors duration-700 ${phase === "tense" ? "bg-coral-soft" : "bg-primary-soft"}`}>
-        <p className={`text-[14px] font-bold tracking-[0.08em] uppercase ${phase === "tense" ? "text-act-text" : "text-good-text"}`}>{phase === "tense" ? "Tighten" : "Let go"}</p>
-        <h2 className="mt-2 text-[28px] font-bold">{part}</h2>
-        <p className="mt-2 text-[16px] leading-6 text-muted">{phase === "tense" ? how.split("…")[0] + "…" : how.split("…").slice(1).join("…").trim() || "Let it go."}</p>
-        <p className="tabular mt-5 font-display text-[56px] leading-none font-bold" aria-live="polite">{left}</p>
+        <p className={`text-[13px] font-bold tracking-[0.08em] uppercase ${phase === "tense" ? "text-act-text" : "text-good-text"}`}>{phase === "tense" ? "Tighten" : "Let go"}</p>
+        <h2 className="mt-2 text-[26.5px] font-bold">{part}</h2>
+        <p className="mt-2 text-[15px] leading-6 text-muted">{phase === "tense" ? how.split("…")[0] + "…" : how.split("…").slice(1).join("…").trim() || "Let it go."}</p>
+        <p className="tabular mt-5 font-display text-[54.5px] leading-none font-bold" aria-live="polite">{left}</p>
       </div>
     </div>
   );
@@ -170,30 +170,30 @@ function Worry() {
     <div>
       <StepTitle title="Worry time" sub="When a worry pops up, write it down and park it here. Then worry about it only at your set time, for 15 minutes. It trains your mind to let go." />
       <Card>
-        <label htmlFor="worry" className="text-[15px] font-semibold">What&rsquo;s on your mind?</label>
+        <label htmlFor="worry" className="text-[14px] font-semibold">What&rsquo;s on your mind?</label>
         <textarea id="worry" value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="e.g. School fees for next term"
-          className="mt-2 w-full rounded-[var(--radius-md)] border border-line-strong bg-surface p-3 text-[16px] focus:border-primary focus:outline-none" />
+          className="mt-2 w-full rounded-[var(--radius-md)] border border-line-strong bg-surface p-3 text-[15px] focus:border-primary focus:outline-none" />
         <Button className="mt-3 w-full" icon="plus" disabled={!text.trim()} onClick={add}>Park it for later</Button>
       </Card>
       <div className="mt-4 flex items-center justify-between gap-3 rounded-[var(--radius-lg)] bg-surface-2 p-4">
-        <label htmlFor="wt" className="text-[15px] font-semibold">My worry time each day</label>
-        <input id="wt" type="time" value={d.time} onChange={(e) => setD({ ...d, time: e.target.value })} className="h-11 rounded-[var(--radius-sm)] border border-line-strong bg-surface px-2 text-[16px] font-semibold" />
+        <label htmlFor="wt" className="text-[14px] font-semibold">My worry time each day</label>
+        <input id="wt" type="time" value={d.time} onChange={(e) => setD({ ...d, time: e.target.value })} className="h-11 rounded-[var(--radius-sm)] border border-line-strong bg-surface px-2 text-[15px] font-semibold" />
       </div>
       {ready && open.length > 0 && (
         <div className="mt-5">
-          <h3 className="text-[17px] font-bold">Parked ({open.length})</h3>
-          <p className="mt-1 text-[14px] text-muted">At {d.time}, go through them. For each one: can I do something about it? If yes, plan one step. If not, let it go.</p>
+          <h3 className="text-[15.5px] font-bold">Parked ({open.length})</h3>
+          <p className="mt-1 text-[13px] text-muted">At {d.time}, go through them. For each one: can I do something about it? If yes, plan one step. If not, let it go.</p>
           <ul className="mt-3 flex flex-col gap-2">
             {open.map((w) => (
               <li key={w.id} className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-line bg-surface p-3">
-                <p className="min-w-0 flex-1 text-[15px]">{w.text}</p>
-                <button type="button" onClick={() => setD({ ...d, items: d.items.map((x) => x.id === w.id ? { ...x, done: true } : x) })} className="min-h-[44px] shrink-0 rounded-full bg-primary-soft px-4 text-[14px] font-semibold text-primary">Let it go</button>
+                <p className="min-w-0 flex-1 text-[14px]">{w.text}</p>
+                <button type="button" onClick={() => setD({ ...d, items: d.items.map((x) => x.id === w.id ? { ...x, done: true } : x) })} className="min-h-[44px] shrink-0 rounded-full bg-primary-soft px-4 text-[13px] font-semibold text-primary">Let it go</button>
               </li>
             ))}
           </ul>
         </div>
       )}
-      {ready && d.items.some((w) => w.done) && <p className="mt-4 text-center text-[14px] text-good-text"><Icon name="check" size={14} strokeWidth={3} className="inline" /> {d.items.filter((w) => w.done).length} worries let go so far</p>}
+      {ready && d.items.some((w) => w.done) && <p className="mt-4 text-center text-[13px] text-good-text"><Icon name="check" size={14} strokeWidth={3} className="inline" /> {d.items.filter((w) => w.done).length} worries let go so far</p>}
       <SavedHere onClear={reset} />
     </div>
   );

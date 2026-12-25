@@ -33,16 +33,16 @@ export function DailyCard({ card, footer, showReason = true, video = true, class
           {video && <CardVideo card={card} />}
         </span>
       </div>
-      <h3 className="mt-5 font-display text-[28px] leading-[1.08] font-bold tracking-[-0.01em]">{card.title}</h3>
-      <p className="mt-3 text-[16px] leading-relaxed opacity-90">{card.body}</p>
+      <h3 className="mt-5 font-display text-[26.5px] leading-[1.08] font-bold tracking-[-0.01em]">{card.title}</h3>
+      <p className="mt-3 text-[15px] leading-relaxed opacity-90">{card.body}</p>
       <div className="mt-5 border-t border-current/15 pt-4">
         <p className="text-[12px] font-bold tracking-[0.08em] uppercase opacity-60">Why it works</p>
-        <p className="mt-1 text-[15px] leading-snug opacity-90">{card.why}</p>
+        <p className="mt-1 text-[14px] leading-snug opacity-90">{card.why}</p>
         <p className="mt-3 text-[12px] font-bold tracking-[0.08em] uppercase opacity-60">What you get back</p>
-        <p className="mt-1 text-[15px] leading-snug font-semibold">{TOPIC_PAYOFF[card.topic]}</p>
+        <p className="mt-1 text-[14px] leading-snug font-semibold">{TOPIC_PAYOFF[card.topic]}</p>
       </div>
       {showReason && card.reason && (
-        <p className={`mt-4 flex items-start gap-2 rounded-2xl px-3.5 py-2.5 text-[14px] leading-snug font-semibold ${look.soft}`}>
+        <p className={`mt-4 flex items-start gap-2 rounded-2xl px-3.5 py-2.5 text-[13px] leading-snug font-semibold ${look.soft}`}>
           <Icon name="user" size={16} strokeWidth={2.2} className="mt-0.5 shrink-0" />
           <span><span className="opacity-70">Picked for you: </span>{card.reason}</span>
         </p>

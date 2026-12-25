@@ -23,9 +23,9 @@ export function PageHead({ eyebrow, title, sub, action }: { eyebrow?: string; ti
   return (
     <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div>
-        {eyebrow && <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">{eyebrow}</p>}
-        <h1 className="mt-1 text-[30px] leading-[1.05] font-bold md:text-4xl">{title}</h1>
-        {sub && <p className="mt-1 text-[15px] text-muted">{sub}</p>}
+        {eyebrow && <p className="text-[12.5px] font-semibold tracking-[0.06em] text-primary uppercase">{eyebrow}</p>}
+        <h1 className="mt-1 text-[28.5px] leading-[1.05] font-bold md:text-4xl">{title}</h1>
+        {sub && <p className="mt-1 text-[14px] text-muted">{sub}</p>}
       </div>
       {action}
     </div>
@@ -37,7 +37,7 @@ export function NoChecksYet() {
     <section className="grid items-center gap-6 rounded-[var(--radius-xl)] border border-line bg-surface p-6 md:grid-cols-[1fr_200px] md:p-10">
       <div>
         <h2 className="text-3xl font-semibold">Let&apos;s get your first scores</h2>
-        <p className="mt-2 text-[17px] text-muted">Take the 10-minute check. Your wellbeing, heart age, diabetes risk and more will live here, so you can watch them improve.</p>
+        <p className="mt-2 text-[15.5px] text-muted">Take the 10-minute check. Your wellbeing, heart age, diabetes risk and more will live here, so you can watch them improve.</p>
         <ButtonLink href="/check" className="mt-6" iconRight="arrowRight">Start my check</ButtonLink>
       </div>
       <div className="mx-auto w-[180px]"><Mannequin crop="upper" className="h-auto w-full" /></div>
@@ -80,7 +80,7 @@ export function ResultsPanel({ history, lab = null }: { history: Row[]; lab?: La
       </div>
       <section className="rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-8" aria-labelledby="map">
         <h2 id="map" className="text-xl font-semibold">Body map</h2>
-        <p className="mt-1 text-[15px] text-muted">Tap a point to see your result there and how to improve it.</p>
+        <p className="mt-1 text-[14px] text-muted">Tap a point to see your result there and how to improve it.</p>
         <div className="mt-6"><BodyMap mode="results" results={Object.fromEntries(latest.results.cards.map((c) => [c.id, { status: c.status, value: displayValue(c), summary: c.summary }]))} /></div>
       </section>
       <section aria-labelledby="all">
@@ -136,7 +136,7 @@ export function ProgressPanel({ history, saved = null }: { history: Row[]; saved
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 id={`tr-${x.key}`} className="font-semibold">{x.title}</h3>
-                  <p className="text-[13px] text-muted">{x.sub}</p>
+                  <p className="text-[12.5px] text-muted">{x.sub}</p>
                 </div>
                 {last && <p className="font-display text-2xl font-bold whitespace-nowrap tabular">{last.value}{x.unit}</p>}
               </div>
@@ -158,8 +158,8 @@ export function ProgressPanel({ history, saved = null }: { history: Row[]; saved
         <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[var(--radius-xl)] border border-line bg-surface">
           {history.map((h) => (
             <li key={h.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-4">
-              <span><span className="block font-semibold">{dateFmt.format(new Date(h.created_at))}</span><span className="block text-[13px] text-muted">{entryLabel(h.consent_text)}</span></span>
-              <span className="flex flex-wrap gap-1.5 text-[13px]">
+              <span><span className="block font-semibold">{dateFmt.format(new Date(h.created_at))}</span><span className="block text-[12.5px] text-muted">{entryLabel(h.consent_text)}</span></span>
+              <span className="flex flex-wrap gap-1.5 text-[12.5px]">
                 {h.results.wellbeing && <span className="rounded-full bg-primary-soft px-2.5 py-1 font-semibold text-primary">Wellbeing {h.results.wellbeing.score}</span>}
                 {h.heart_age && <span className="rounded-full bg-coral-soft px-2.5 py-1 font-semibold text-act-text">Heart age {h.heart_age}</span>}
                 {card(h.results, "diabetes") && <span className="rounded-full bg-lavender-soft px-2.5 py-1 font-semibold text-lavender">Diabetes {card(h.results, "diabetes")!.value.toLowerCase()}</span>}
@@ -201,7 +201,7 @@ export function CheckupsPanel({ history }: { history: Row[] }) {
         <section aria-labelledby="done">
           <h2 id="done" className="text-xl font-semibold">Done</h2>
           <ul className="mt-3 flex flex-col gap-2">
-            {done.map((r) => <li key={r.id} className="flex items-center gap-2 text-[15px]"><Icon name="check" size={18} strokeWidth={2.4} className="text-primary" />{r.title}</li>)}
+            {done.map((r) => <li key={r.id} className="flex items-center gap-2 text-[14px]"><Icon name="check" size={18} strokeWidth={2.4} className="text-primary" />{r.title}</li>)}
           </ul>
         </section>
       )}

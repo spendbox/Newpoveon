@@ -98,17 +98,17 @@ export function ChatScreen({ id, initial }: { id: string; initial: Turn[] }) {
       <header className="flex items-center gap-3 border-b border-line px-4 py-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EAF4EF]"><Pove size={34} happy /></span>
         <span className="min-w-0 flex-1 leading-tight">
-          <b className="block text-[16px]">Pove</b>
-          <span className="block text-[12.5px] text-muted">{busy ? "Typing…" : "AI health assistant · a doctor reviews every chat"}</span>
+          <b className="block text-[15px]">Pove</b>
+          <span className="block text-[12px] text-muted">{busy ? "Typing…" : "AI health assistant · a doctor reviews every chat"}</span>
         </span>
         {sent > 0 && !finishing && (
-          <button type="button" onClick={finish} className="min-h-[40px] shrink-0 rounded-full bg-surface-2 px-4 text-[14px] font-semibold hover:bg-line">Finish</button>
+          <button type="button" onClick={finish} className="min-h-[40px] shrink-0 rounded-full bg-surface-2 px-4 text-[13px] font-semibold hover:bg-line">Finish</button>
         )}
       </header>
 
       <div ref={list} className="flex flex-1 flex-col gap-2.5 overflow-y-auto bg-ground px-3 py-4 sm:px-5" aria-live="polite">
         {turns.map((t, i) => (
-          <div key={i} className={`max-w-[85%] rounded-[22px] px-4 py-2.5 text-[15.5px] leading-relaxed whitespace-pre-line shadow-[0_6px_18px_-14px_rgb(0_0_0/0.4)] ${t.role === "user" ? "self-end rounded-br-md bg-[#136F58] text-white" : "self-start rounded-bl-md bg-surface text-ink"}`}>
+          <div key={i} className={`max-w-[85%] rounded-[22px] px-4 py-2.5 text-[14.5px] leading-relaxed whitespace-pre-line shadow-[0_6px_18px_-14px_rgb(0_0_0/0.4)] ${t.role === "user" ? "self-end rounded-br-md bg-[#136F58] text-white" : "self-start rounded-bl-md bg-surface text-ink"}`}>
             {t.text || <span className="inline-flex gap-1 py-1.5" aria-label="Pove is typing">{[0, 1, 2].map((d) => <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-subtle" style={{ animationDelay: `${d * 0.15}s` }} />)}</span>}
           </div>
         ))}
@@ -117,21 +117,21 @@ export function ChatScreen({ id, initial }: { id: string; initial: Turn[] }) {
         )}
         {(advised || left === 0) && !finishing && (
           <div className="mt-2 rounded-[22px] bg-surface p-4 ring-1 ring-line">
-            <p className="text-[15px] font-semibold">{left === 0 ? "You've reached the message limit for this chat." : "Pove has given his advice."}</p>
-            <p className="mt-1 text-[14px] text-muted">Get your written plan and checklist. A doctor will review your chat.</p>
-            <button type="button" onClick={finish} className="mt-3 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-[16px] font-bold text-white"><Icon name="clipboard" size={19} strokeWidth={2.3} />Get my written plan</button>
-            {left > 0 && <p className="mt-2 text-center text-[13px] text-muted">Or keep typing if you have more questions.</p>}
+            <p className="text-[14px] font-semibold">{left === 0 ? "You've reached the message limit for this chat." : "Pove has given his advice."}</p>
+            <p className="mt-1 text-[13px] text-muted">Get your written plan and checklist. A doctor will review your chat.</p>
+            <button type="button" onClick={finish} className="mt-3 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-[15px] font-bold text-white"><Icon name="clipboard" size={19} strokeWidth={2.3} />Get my written plan</button>
+            {left > 0 && <p className="mt-2 text-center text-[12.5px] text-muted">Or keep typing if you have more questions.</p>}
           </div>
         )}
-        {finishing && <p role="status" className="mt-2 self-center rounded-full bg-surface px-4 py-2 text-[14px] font-semibold">Writing your plan… this can take a minute.</p>}
+        {finishing && <p role="status" className="mt-2 self-center rounded-full bg-surface px-4 py-2 text-[13px] font-semibold">Writing your plan… this can take a minute.</p>}
       </div>
 
-      {error && <p role="alert" className="bg-act-bg px-4 py-2 text-[14px] font-semibold text-act-text">{error}</p>}
+      {error && <p role="alert" className="bg-act-bg px-4 py-2 text-[13px] font-semibold text-act-text">{error}</p>}
       <form onSubmit={send} className="flex items-end gap-2 border-t border-line bg-surface p-3">
         <label className="sr-only" htmlFor="chat-box">Message Pove</label>
         <textarea id="chat-box" ref={box} value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} maxLength={1200} disabled={finishing || left === 0}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); void send(); } }}
-          placeholder={left === 0 ? "Message limit reached" : "Type your message"} className="max-h-36 min-h-[48px] min-w-0 flex-1 resize-none rounded-[24px] border border-line-strong bg-surface px-4 py-3 text-[16px] outline-none focus:ring-2 focus:ring-[#1F9A78] disabled:opacity-50" />
+          placeholder={left === 0 ? "Message limit reached" : "Type your message"} className="max-h-36 min-h-[48px] min-w-0 flex-1 resize-none rounded-[24px] border border-line-strong bg-surface px-4 py-3 text-[15px] outline-none focus:ring-2 focus:ring-[#1F9A78] disabled:opacity-50" />
         <button type="submit" disabled={!draft.trim() || busy || finishing || left === 0} aria-label="Send" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#136F58] text-white transition active:scale-95 disabled:opacity-40"><Icon name="arrowRight" size={22} strokeWidth={2.6} /></button>
       </form>
       <p className="bg-surface px-4 pb-2 text-center text-[11.5px] text-subtle">{left <= 10 ? `${left} message${left === 1 ? "" : "s"} left · ` : ""}Pove is an AI, not a doctor. In an emergency, call 112.</p>

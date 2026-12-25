@@ -48,7 +48,7 @@ export function PuzzleGrid({ grid, picked }: { grid: Cell[]; picked?: Cell | nul
     <div className="mx-auto grid w-full max-w-[330px] grid-cols-3 gap-1.5 rounded-[20px] bg-[var(--gs,#dfe7e4)] p-1.5">
       {grid.map((c, i) => <div key={i} className="aspect-square rounded-[10px] bg-white p-1"><PuzzleCell cell={c} /></div>)}
       <div className={`grid aspect-square place-items-center rounded-[10px] p-1 ${picked ? "bg-white ring-[3px] ring-[var(--ga,#136f58)]" : "border-2 border-dashed border-[#8a9a94] bg-white/60"}`}>
-        {picked ? <PuzzleCell cell={picked} /> : <span className="text-[34px] font-bold text-[#8a9a94]">?</span>}
+        {picked ? <PuzzleCell cell={picked} /> : <span className="text-[32.5px] font-bold text-[#8a9a94]">?</span>}
       </div>
     </div>
   );

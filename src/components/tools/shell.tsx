@@ -41,10 +41,10 @@ export function ToolsHeader() {
         <div className="flex min-w-0 items-center gap-1 md:gap-3">
           <BackButton fallback="/tools" className="hover:bg-surface-2 md:hidden" />
           <HomeLink label="Poveon home" className="hidden md:block"><PoveonMark size={28} /></HomeLink>
-          <Link href="/tools" className="flex items-center gap-2 rounded-full px-2 py-1.5 text-[15px] font-semibold md:text-[17px]"><span className="md:hidden"><PoveonMark size={22} /></span>Tools</Link>
+          <Link href="/tools" className="flex items-center gap-2 rounded-full px-2 py-1.5 text-[14px] font-semibold md:text-[15.5px]"><span className="md:hidden"><PoveonMark size={22} /></span>Tools</Link>
         </div>
         <nav aria-label="Main" className="flex items-center gap-1">
-          {NAV.map((n) => <Link key={n.href} href={n.href} className="hidden min-h-[44px] items-center rounded-full px-3 text-[15px] font-medium text-muted hover:bg-surface-2 hover:text-ink md:inline-flex">{n.label}</Link>)}
+          {NAV.map((n) => <Link key={n.href} href={n.href} className="hidden min-h-[44px] items-center rounded-full px-3 text-[14px] font-medium text-muted hover:bg-surface-2 hover:text-ink md:inline-flex">{n.label}</Link>)}
           <span className="hidden md:block"><AccountLink /></span>
           <Link href="/account" aria-label="My dashboard" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-2 md:hidden"><Icon name="user" size={20} strokeWidth={2.2} /></Link>
         </nav>
@@ -59,13 +59,13 @@ function Related({ tool }: { tool: Tool }) {
   const list = [...same, ...READY_TOOLS.filter((t) => ["calm-meter", "bp-week", "heart-rewind"].includes(t.slug) && t.slug !== tool.slug && !same.includes(t))].slice(0, 3);
   return (
     <section>
-      <h2 className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">Try next</h2>
+      <h2 className="text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">Try next</h2>
       <ul className="mt-3 flex flex-col gap-2">
         {list.map((t) => (
           <li key={t.slug}>
             <Link href={`/tools/${t.slug}`} className="flex min-h-[64px] items-center gap-3 rounded-[var(--radius-lg)] border border-line bg-surface p-3 transition hover:border-line-strong hover:shadow-[var(--shadow-sm)]">
               <ToolIcon tool={t} size={40} />
-              <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">{t.name}</span><span className="block truncate text-[13px] text-muted">{t.tagline}</span></span>
+              <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{t.name}</span><span className="block truncate text-[12.5px] text-muted">{t.tagline}</span></span>
               <Icon name="arrowRight" size={16} strokeWidth={2.4} className="shrink-0 text-primary" />
             </Link>
           </li>
@@ -91,8 +91,8 @@ export function ToolPage({ tool, children, intro, hideHead = false }: { tool: To
             <div className="mb-6 flex items-start gap-4">
               <ToolIcon tool={tool} size={56} />
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2"><h1 className="text-[28px] leading-tight font-bold md:text-[34px]">{tool.name}</h1><AccessPill tool={tool} /></div>
-                <p className="mt-1 text-[16px] leading-snug text-muted md:text-[17px]">{intro ?? tool.tagline}</p>
+                <div className="flex flex-wrap items-center gap-2"><h1 className="text-[26.5px] leading-tight font-bold md:text-[32.5px]">{tool.name}</h1><AccessPill tool={tool} /></div>
+                <p className="mt-1 text-[15px] leading-snug text-muted md:text-[15.5px]">{intro ?? tool.tagline}</p>
                 {!tool.comingSoon && <ToolVideo tool={tool} />}
               </div>
             </div>
@@ -100,12 +100,12 @@ export function ToolPage({ tool, children, intro, hideHead = false }: { tool: To
           {tool.comingSoon ? <ComingSoon tool={tool} /> : hideHead ? children : <ForPerson tool={tool}>{children}</ForPerson>}
         </div>
         <aside className="mx-auto mt-8 flex w-full max-w-[560px] flex-col gap-6 lg:sticky lg:top-24 lg:mx-0 lg:mt-0 lg:max-w-none">
-          <p className="hidden items-center gap-3 text-[14px] font-semibold text-muted lg:flex">
+          <p className="hidden items-center gap-3 text-[13px] font-semibold text-muted lg:flex">
             <span className="inline-flex items-center gap-1.5"><Icon name="clock" size={15} strokeWidth={2} />{tool.time}</span><AccessPill tool={tool} />
           </p>
           <WhyItWorks tool={tool} />
           {!hideHead && <Related tool={tool} />}
-          <p className="text-center text-[13px] leading-5 text-subtle lg:text-left">
+          <p className="text-center text-[12.5px] leading-5 text-subtle lg:text-left">
             This tool supports your health. It is not a diagnosis. If you feel unwell, talk to a doctor. In an emergency call <a href="tel:112" className="underline">112</a>.
           </p>
         </aside>
@@ -119,9 +119,9 @@ function ComingSoon({ tool }: { tool: Tool }) {
   return (
     <section className="rounded-[var(--radius-xl)] border border-line bg-surface p-6 text-center">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-lavender-soft text-[#4B3FC2]"><Icon name="clock" size={26} strokeWidth={2.2} /></span>
-      <h2 className="mt-4 text-[24px] leading-tight font-bold">{tool.name} is coming soon</h2>
-      <p className="mx-auto mt-2 max-w-sm text-[16px] leading-6 text-muted">We&apos;re putting the finishing touches on it. In the meantime, these tools are ready to use.</p>
-      <Link href="/tools" className="mt-5 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary px-6 text-[16px] font-semibold text-white">See all tools<Icon name="arrowRight" size={16} strokeWidth={2.4} /></Link>
+      <h2 className="mt-4 text-[22.5px] leading-tight font-bold">{tool.name} is coming soon</h2>
+      <p className="mx-auto mt-2 max-w-sm text-[15px] leading-6 text-muted">We&apos;re putting the finishing touches on it. In the meantime, these tools are ready to use.</p>
+      <Link href="/tools" className="mt-5 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary px-6 text-[15px] font-semibold text-white">See all tools<Icon name="arrowRight" size={16} strokeWidth={2.4} /></Link>
     </section>
   );
 }
@@ -129,11 +129,11 @@ function ComingSoon({ tool }: { tool: Tool }) {
 export function WhyItWorks({ tool }: { tool: Tool }) {
   return (
     <details className="group rounded-[var(--radius-lg)] border border-line bg-surface p-4 [&_summary::-webkit-details-marker]:hidden">
-      <summary className="flex min-h-[28px] cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold">
+      <summary className="flex min-h-[28px] cursor-pointer list-none items-center justify-between gap-3 text-[14px] font-semibold">
         <span className="inline-flex items-center gap-2"><Icon name="shield" size={18} strokeWidth={2} className="text-primary" />Why this works</span>
         <Icon name="arrowRight" size={16} strokeWidth={2} className="transition-transform group-open:rotate-90" />
       </summary>
-      <p className="mt-3 text-[15px] leading-6 text-ink/90">{tool.why}</p>
+      <p className="mt-3 text-[14px] leading-6 text-ink/90">{tool.why}</p>
       <p className="mt-2 text-xs leading-5 text-subtle">Source: {tool.source}</p>
     </details>
   );

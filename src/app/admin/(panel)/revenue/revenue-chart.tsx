@@ -50,7 +50,7 @@ export function RevenueChart({ buckets: raw, series, stepWord }: { buckets: Char
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]" aria-label="Legend">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px]" aria-label="Legend">
           {series.map((s, i) => (
             <li key={s.key} className={`inline-flex items-center gap-1.5 ${used[i] ? "" : "opacity-50"}`}>
               <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: COLORS[i] }} aria-hidden="true" />{s.label}
@@ -58,13 +58,13 @@ export function RevenueChart({ buckets: raw, series, stepWord }: { buckets: Char
           ))}
         </ul>
         <div className="flex flex-wrap gap-2">
-        <div className="inline-flex rounded-lg border border-line p-0.5 text-[13px] font-semibold" role="group" aria-label="Show">
+        <div className="inline-flex rounded-lg border border-line p-0.5 text-[12.5px] font-semibold" role="group" aria-label="Show">
           {[["Money", false], ["Number of payments", true]].map(([l, v]) => (
             <button key={l as string} type="button" onClick={() => setByCount(v as boolean)} aria-pressed={byCount === v}
               className={`rounded-md px-2.5 py-0.5 whitespace-nowrap ${byCount === v ? "bg-accent text-white" : "hover:bg-ground"}`}>{l as string}</button>
           ))}
         </div>
-        <button type="button" onClick={() => setTable((t) => !t)} className="rounded-lg border border-line px-3 py-1 text-[13px] font-semibold whitespace-nowrap hover:bg-ground" aria-pressed={table}>
+        <button type="button" onClick={() => setTable((t) => !t)} className="rounded-lg border border-line px-3 py-1 text-[12.5px] font-semibold whitespace-nowrap hover:bg-ground" aria-pressed={table}>
           {table ? "Show chart" : "Show as table"}
         </button>
         </div>
@@ -123,7 +123,7 @@ export function RevenueChart({ buckets: raw, series, stepWord }: { buckets: Char
             })}
           </svg>
           {hover !== null && buckets[hover] && (
-            <div className="pointer-events-none absolute top-1 z-10 w-56 rounded-lg border border-line bg-surface p-3 text-[13px] shadow-[var(--shadow-md)]"
+            <div className="pointer-events-none absolute top-1 z-10 w-56 rounded-lg border border-line bg-surface p-3 text-[12.5px] shadow-[var(--shadow-md)]"
               style={{ left: Math.min(Math.max(0, left + hover * slot + slot / 2 - 112), width - 224) }}>
               <p className="font-semibold">{buckets[hover].long}</p>
               <p className="mb-1.5 font-display text-lg font-semibold tabular">{fmt(totals[hover])}</p>

@@ -58,9 +58,9 @@ export function FamilyWatch() {
         const last = x.readings[0];
         return (
           <button key={x.id} type="button" onClick={() => setOpen(x.id)} className="flex items-center gap-4 rounded-[var(--radius-xl)] border border-line bg-surface p-4 text-left hover:border-line-strong">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-soft font-display text-[20px] font-bold text-primary">{x.name[0]}</span>
-            <span className="min-w-0 flex-1"><span className="block text-[18px] font-bold">{x.name}</span><span className="block text-[14px] text-muted">{last ? `${value(last)} · ${ago(last.created_at)}` : "No readings yet"}</span></span>
-            {last && <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-bold ${TONE[last.status]}`}><Icon name={ICON[last.status]} size={12} strokeWidth={2.6} />{statusWord(last.status, last.kind, last.kind === "bp" ? last.sys! : last.sugar!)}</span>}
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-soft font-display text-[18.5px] font-bold text-primary">{x.name[0]}</span>
+            <span className="min-w-0 flex-1"><span className="block text-[16.5px] font-bold">{x.name}</span><span className="block text-[13px] text-muted">{last ? `${value(last)} · ${ago(last.created_at)}` : "No readings yet"}</span></span>
+            {last && <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-bold ${TONE[last.status]}`}><Icon name={ICON[last.status]} size={12} strokeWidth={2.6} />{statusWord(last.status, last.kind, last.kind === "bp" ? last.sys! : last.sugar!)}</span>}
           </button>
         );
       })}
@@ -73,13 +73,13 @@ function Intro() {
   return (
     <div className="flex flex-col gap-4">
       <div className="rounded-[var(--radius-xl)] bg-[#161B22] p-5 text-white">
-        <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 font-display text-[18px] font-bold">M</span><div><p className="text-[17px] font-bold">Mum</p><p className="text-[13px] text-white/65">Added by Mum · 8 min ago</p></div><span className="ml-auto inline-flex items-center gap-1 rounded-full bg-good-bg px-2.5 py-1 text-[13px] font-bold text-good-text"><Icon name="check" size={12} strokeWidth={2.6} />Normal</span></div>
-        <p className="mt-4 font-display text-[44px] leading-none font-bold">128/82</p>
-        <p className="mt-1 text-[13px] text-white/65">mmHg · seen by Tunde, Ada and you</p>
+        <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 font-display text-[16.5px] font-bold">M</span><div><p className="text-[15.5px] font-bold">Mum</p><p className="text-[12.5px] text-white/65">Added by Mum · 8 min ago</p></div><span className="ml-auto inline-flex items-center gap-1 rounded-full bg-good-bg px-2.5 py-1 text-[12.5px] font-bold text-good-text"><Icon name="check" size={12} strokeWidth={2.6} />Normal</span></div>
+        <p className="mt-4 font-display text-[42.5px] leading-none font-bold">128/82</p>
+        <p className="mt-1 text-[12.5px] text-white/65">mmHg · seen by Tunde, Ada and you</p>
       </div>
       <ul className="flex flex-col gap-3">
         {[["phone", "Mum adds readings from her own phone", "A private link. No app, no password."], ["family", "Brothers and sisters see every reading", "From Lagos, London or Houston."], ["alert", "Everyone gets an email if a reading is high", "With clear advice on what to do."]].map(([icon, t, sub]) => (
-          <li key={t} className="flex gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><Icon name={icon as "phone"} size={20} strokeWidth={2} /></span><div><p className="text-[16px] font-semibold">{t}</p><p className="text-[14px] text-muted">{sub}</p></div></li>
+          <li key={t} className="flex gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><Icon name={icon as "phone"} size={20} strokeWidth={2} /></span><div><p className="text-[15px] font-semibold">{t}</p><p className="text-[13px] text-muted">{sub}</p></div></li>
         ))}
       </ul>
       <ButtonLink href="/login?next=/tools/family-watch" icon="user">Sign in to start</ButtonLink>
@@ -93,7 +93,7 @@ function Create({ onDone, onCancel }: { onDone: (id: string) => void; onCancel?:
   const [tracks, setTracks] = useState<string[]>(["bp"]);
   const [me, setMe] = useState("");
   const [err, setErr] = useState<string | null>(null);
-  const field = "h-[52px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-[16px] focus:border-primary focus:outline-none";
+  const field = "h-[52px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-[15px] focus:border-primary focus:outline-none";
   // People already in My family: one tap fills the form.
   const family = (usePerson()?.people ?? []).filter((p) => p.id !== "me" && RELATIONS.some((r) => r[0] === p.relation));
   return (
@@ -101,23 +101,23 @@ function Create({ onDone, onCancel }: { onDone: (id: string) => void; onCancel?:
       <StepTitle title="Who do you want to look after?" />
       {family.length > 0 && (
         <div>
-          <p className="mb-2 text-[15px] font-semibold">From My family</p>
+          <p className="mb-2 text-[14px] font-semibold">From My family</p>
           <div className="flex flex-wrap gap-2">
             {family.map((p) => (
               <button key={p.id} type="button" aria-pressed={name === p.name} onClick={() => { setName(p.name); setRelation(p.relation as (typeof RELATIONS)[number][0]); }}
-                className={`min-h-[44px] rounded-full border px-4 text-[15px] font-semibold ${name === p.name ? "border-primary bg-primary text-white" : "border-line-strong bg-surface hover:border-ink/40"}`}>{p.name}</button>
+                className={`min-h-[44px] rounded-full border px-4 text-[14px] font-semibold ${name === p.name ? "border-primary bg-primary text-white" : "border-line-strong bg-surface hover:border-ink/40"}`}>{p.name}</button>
             ))}
           </div>
-          <p className="mt-3 text-[13px] text-subtle">Or someone else:</p>
+          <p className="mt-3 text-[12.5px] text-subtle">Or someone else:</p>
         </div>
       )}
       <Choices label="Relation" cols={2} value={relation} onChange={(r) => { setRelation(r); if (!name) setName(RELATIONS.find((x) => x[0] === r)![1].replace("Someone else", "").replace("Brother or sister", "").replace("Grandparent", "Grandma")); }} options={RELATIONS.map(([value, label]) => ({ value, label }))} />
       <label className="text-sm font-semibold">What do you call them?<input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Mum, Daddy, Mama Ngozi" maxLength={40} className={`mt-1.5 ${field}`} /></label>
       <div><p className="mb-2 text-sm font-semibold">What will you track?</p><Chips label="Track" values={tracks} onToggle={(t) => setTracks(tracks.includes(t) ? tracks.filter((x) => x !== t) : [...tracks, t])} options={[{ value: "bp", label: "Blood pressure" }, { value: "sugar", label: "Blood sugar" }]} /></div>
       <label className="text-sm font-semibold">Your name (shown to the family)<input value={me} onChange={(e) => setMe(e.target.value)} placeholder="e.g. Chioma" maxLength={40} className={`mt-1.5 ${field}`} /></label>
-      {err && <p role="alert" className="text-[14px] text-act-text">{err}</p>}
+      {err && <p role="alert" className="text-[13px] text-act-text">{err}</p>}
       <Button icon="check" disabled={!name.trim() || !relation || !tracks.length || !me.trim()} onClick={async () => { try { setErr(null); const j = await post({ action: "create", name, relation, tracks, me }); onDone(j.watchId); } catch (e) { setErr((e as Error).message); } }}>Start watching</Button>
-      {onCancel && <button type="button" onClick={onCancel} className="min-h-[44px] text-[15px] font-semibold text-muted">Cancel</button>}
+      {onCancel && <button type="button" onClick={onCancel} className="min-h-[44px] text-[14px] font-semibold text-muted">Cancel</button>}
     </div>
   );
 }
@@ -142,32 +142,32 @@ function WatchView({ w, reload, back, onNew }: { w: Watch; reload: () => Promise
 
   return (
     <div className="flex flex-col gap-5">
-      {back && <button type="button" onClick={back} className="-mb-2 inline-flex min-h-[44px] items-center gap-1.5 self-start text-[15px] font-semibold text-primary"><Icon name="arrowLeft" size={16} strokeWidth={2.4} />Everyone</button>}
+      {back && <button type="button" onClick={back} className="-mb-2 inline-flex min-h-[44px] items-center gap-1.5 self-start text-[14px] font-semibold text-primary"><Icon name="arrowLeft" size={16} strokeWidth={2.4} />Everyone</button>}
       <div className="rounded-[var(--radius-xl)] bg-[#161B22] p-5 text-white">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 font-display text-[18px] font-bold">{w.name[0]}</span>
-          <div className="min-w-0"><p className="text-[18px] font-bold">{w.name}</p><p className="text-[13px] text-white/65">{last ? `Added by ${last.added_by} · ${ago(last.created_at)}` : "No readings yet"}</p></div>
-          {last && <span className={`ml-auto inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-bold ${TONE[last.status]}`}><Icon name={ICON[last.status]} size={12} strokeWidth={2.6} />{statusWord(last.status, last.kind, last.kind === "bp" ? last.sys! : last.sugar!)}</span>}
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 font-display text-[16.5px] font-bold">{w.name[0]}</span>
+          <div className="min-w-0"><p className="text-[16.5px] font-bold">{w.name}</p><p className="text-[12.5px] text-white/65">{last ? `Added by ${last.added_by} · ${ago(last.created_at)}` : "No readings yet"}</p></div>
+          {last && <span className={`ml-auto inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-bold ${TONE[last.status]}`}><Icon name={ICON[last.status]} size={12} strokeWidth={2.6} />{statusWord(last.status, last.kind, last.kind === "bp" ? last.sys! : last.sugar!)}</span>}
         </div>
-        {last ? <><p className="tabular mt-4 font-display text-[48px] leading-none font-bold">{value(last)}</p><p className="mt-1 text-[13px] text-white/65">{unitOf(last)}</p></> : <p className="mt-4 text-[15px] text-white/80">Add the first reading below, or send {w.name} a link so they can add their own.</p>}
-        {last && last.status === "urgent" && <p className="mt-4 rounded-[var(--radius-md)] bg-white p-3 text-[14px] leading-6 text-act-text"><b>Very high.</b> Call {w.name} now. If there&rsquo;s chest pain, a bad headache, weakness or confusion, call 112.</p>}
+        {last ? <><p className="tabular mt-4 font-display text-[46.5px] leading-none font-bold">{value(last)}</p><p className="mt-1 text-[12.5px] text-white/65">{unitOf(last)}</p></> : <p className="mt-4 text-[14px] text-white/80">Add the first reading below, or send {w.name} a link so they can add their own.</p>}
+        {last && last.status === "urgent" && <p className="mt-4 rounded-[var(--radius-md)] bg-white p-3 text-[13px] leading-6 text-act-text"><b>Very high.</b> Call {w.name} now. If there&rsquo;s chest pain, a bad headache, weakness or confusion, call 112.</p>}
       </div>
       {days !== null && days > 3 && <Hint icon="clock" title={`No reading for ${Math.floor(days)} days`}>A gentle reminder to {w.name} helps. Regular readings catch problems early.</Hint>}
 
       {form ? (
-        <Card><StepTitle title={`New reading for ${w.name}`} /><ReadingForm tracks={w.tracks} onSubmit={save} busy={busy} />{err && <p role="alert" className="mt-2 text-[14px] text-act-text">{err}</p>}<button type="button" onClick={() => setForm(false)} className="mt-2 min-h-[44px] w-full text-[15px] font-semibold text-muted">Cancel</button></Card>
+        <Card><StepTitle title={`New reading for ${w.name}`} /><ReadingForm tracks={w.tracks} onSubmit={save} busy={busy} />{err && <p role="alert" className="mt-2 text-[13px] text-act-text">{err}</p>}<button type="button" onClick={() => setForm(false)} className="mt-2 min-h-[44px] w-full text-[14px] font-semibold text-muted">Cancel</button></Card>
       ) : <Button icon="plus" onClick={() => setForm(true)}>Add a reading</Button>}
 
       {w.readings.length > 1 && <Trend readings={w.readings} />}
 
       {w.readings.length > 0 && (
         <Card>
-          <h3 className="text-[17px] font-bold">Recent readings</h3>
+          <h3 className="text-[15.5px] font-bold">Recent readings</h3>
           <ul className="mt-2 divide-y divide-line">
             {w.readings.slice(0, 10).map((r) => (
               <li key={r.id} className="flex items-center gap-3 py-2.5">
                 <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${TONE[r.status]}`}><Icon name={ICON[r.status]} size={14} strokeWidth={2.6} /></span>
-                <div className="min-w-0 flex-1"><p className="tabular text-[16px] font-semibold">{value(r)} <span className="text-[13px] font-normal text-muted">{r.kind === "bp" ? "mmHg" : "mg/dL"}</span></p><p className="text-[13px] text-muted">{r.added_by} · {ago(r.created_at)}</p></div>
+                <div className="min-w-0 flex-1"><p className="tabular text-[15px] font-semibold">{value(r)} <span className="text-[12.5px] font-normal text-muted">{r.kind === "bp" ? "mmHg" : "mg/dL"}</span></p><p className="text-[12.5px] text-muted">{r.added_by} · {ago(r.created_at)}</p></div>
               </li>
             ))}
           </ul>
@@ -175,22 +175,22 @@ function WatchView({ w, reload, back, onNew }: { w: Watch; reload: () => Promise
       )}
 
       <Card>
-        <h3 className="text-[17px] font-bold">The family</h3>
-        <ul className="mt-3 flex flex-wrap gap-2">{w.members.map((m) => <li key={m.user_id} className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-[14px] font-semibold"><Icon name="user" size={14} strokeWidth={2} />{m.name}{m.role === "owner" && <span className="text-[12px] font-normal text-muted">(set up)</span>}</li>)}</ul>
+        <h3 className="text-[15.5px] font-bold">The family</h3>
+        <ul className="mt-3 flex flex-wrap gap-2">{w.members.map((m) => <li key={m.user_id} className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-[13px] font-semibold"><Icon name="user" size={14} strokeWidth={2} />{m.name}{m.role === "owner" && <span className="text-[12px] font-normal text-muted">(set up)</span>}</li>)}</ul>
         {w.isOwner && (
           <div className="mt-4 flex flex-col gap-3">
             <ShareRow label="Invite a brother or sister" sub="They'll see readings and get alerts. Link works for 14 days." url={links.invite} onMake={() => link("invite")} msg={(u) => `Join me in looking after ${w.name}'s health on Poveon. You'll see every reading and get an alert if one is high: ${u}`} />
             <ShareRow label={`Link for ${w.name}'s phone`} sub="Lets them add readings without an account. Keep it private." url={links.reading} onMake={() => link("readingLink")} msg={(u) => `${w.name}, use this link to send your blood pressure readings to the family. Save it on your phone: ${u}`} />
           </div>
         )}
-        <label className="mt-4 flex min-h-[44px] items-center justify-between gap-3 border-t border-line pt-3 text-[15px]">Email me if a reading is high
+        <label className="mt-4 flex min-h-[44px] items-center justify-between gap-3 border-t border-line pt-3 text-[14px]">Email me if a reading is high
           <input type="checkbox" checked={meAlerts} onChange={async (e) => { await post({ action: "alerts", watchId: w.id, on: e.target.checked }); await reload(); }} className="h-6 w-6 accent-[var(--color-primary)]" />
         </label>
       </Card>
-      {err && !form && <p role="alert" className="text-[14px] text-act-text">{err}</p>}
+      {err && !form && <p role="alert" className="text-[13px] text-act-text">{err}</p>}
       <div className="flex justify-between">
-        <button type="button" onClick={onNew} className="min-h-[44px] text-[14px] font-semibold text-primary">Watch someone else</button>
-        <button type="button" onClick={async () => { if (confirm(w.isOwner ? `Delete ${w.name} and all readings for everyone?` : `Stop watching ${w.name}?`)) { await post({ action: w.isOwner ? "delete" : "leave", watchId: w.id }); location.reload(); } }} className="min-h-[44px] text-[14px] font-semibold text-muted underline">{w.isOwner ? "Delete" : "Leave"}</button>
+        <button type="button" onClick={onNew} className="min-h-[44px] text-[13px] font-semibold text-primary">Watch someone else</button>
+        <button type="button" onClick={async () => { if (confirm(w.isOwner ? `Delete ${w.name} and all readings for everyone?` : `Stop watching ${w.name}?`)) { await post({ action: w.isOwner ? "delete" : "leave", watchId: w.id }); location.reload(); } }} className="min-h-[44px] text-[13px] font-semibold text-muted underline">{w.isOwner ? "Delete" : "Leave"}</button>
       </div>
       <p className="text-center text-[12px] text-subtle">Readings are shared only with the family members listed above. <Link href="/privacy" className="underline">Privacy</Link></p>
     </div>
@@ -201,13 +201,13 @@ function ShareRow({ label, sub, url, onMake, msg }: { label: string; sub: string
   const [copied, setCopied] = useState(false);
   return (
     <div className="rounded-[var(--radius-lg)] bg-surface-2 p-3.5">
-      <p className="text-[15px] font-semibold">{label}</p><p className="text-[13px] text-muted">{sub}</p>
+      <p className="text-[14px] font-semibold">{label}</p><p className="text-[12.5px] text-muted">{sub}</p>
       {url ? (
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <a href={whatsappShareLink(msg(url))} target="_blank" rel="noreferrer" className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-primary text-[14px] font-semibold text-white"><Icon name="whatsapp" size={16} strokeWidth={2} />WhatsApp</a>
-          <button type="button" onClick={() => { void navigator.clipboard.writeText(url); setCopied(true); }} className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-line-strong bg-surface text-[14px] font-semibold"><Icon name={copied ? "check" : "link"} size={16} strokeWidth={2} />{copied ? "Copied" : "Copy link"}</button>
+          <a href={whatsappShareLink(msg(url))} target="_blank" rel="noreferrer" className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-primary text-[13px] font-semibold text-white"><Icon name="whatsapp" size={16} strokeWidth={2} />WhatsApp</a>
+          <button type="button" onClick={() => { void navigator.clipboard.writeText(url); setCopied(true); }} className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-line-strong bg-surface text-[13px] font-semibold"><Icon name={copied ? "check" : "link"} size={16} strokeWidth={2} />{copied ? "Copied" : "Copy link"}</button>
         </div>
-      ) : <button type="button" onClick={onMake} className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold text-primary"><Icon name="link" size={16} strokeWidth={2} />Make the link</button>}
+      ) : <button type="button" onClick={onMake} className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-primary"><Icon name="link" size={16} strokeWidth={2} />Make the link</button>}
     </div>
   );
 }
@@ -224,7 +224,7 @@ function Trend({ readings }: { readings: Reading[] }) {
   const limit = isBp ? 135 : 126;
   return (
     <Card>
-      <h3 className="text-[17px] font-bold">{isBp ? "Top number, last readings" : "Blood sugar, last readings"}</h3>
+      <h3 className="text-[15.5px] font-bold">{isBp ? "Top number, last readings" : "Blood sugar, last readings"}</h3>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 h-[130px] w-full" role="img" aria-label="Trend">
         <rect x="0" y={y(limit)} width={W} height={H - y(limit)} fill="#E6F4EE" />
         <line x1="0" x2={W} y1={y(limit)} y2={y(limit)} stroke="#2FA383" strokeDasharray="4 4" />

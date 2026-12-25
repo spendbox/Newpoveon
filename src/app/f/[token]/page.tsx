@@ -19,7 +19,7 @@ export default async function InvitePage({ params }: PageProps<"/f/[token]">) {
       ) : (
         <section className="rounded-[var(--radius-xl)] border border-line bg-surface p-6">
           <h1 className="text-2xl font-semibold">This link has expired</h1>
-          <p className="mt-2 text-[15px] text-muted">Links work once and last 14 days. Ask the person who sent it to make a new one.</p>
+          <p className="mt-2 text-[14px] text-muted">Links work once and last 14 days. Ask the person who sent it to make a new one.</p>
         </section>
       )}
     </Narrow>

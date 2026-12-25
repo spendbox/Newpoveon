@@ -60,7 +60,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/account/pla
         <PageHead eyebrow="My plan" title="Your plan starts with Pove" sub="Talk to Pove first. He reads your health check, asks a few questions, then builds your plan and daily cards and puts them on your checklist." />
         <Link href="/account/dr-pove" className="flex max-w-xl items-center gap-4 rounded-[28px] bg-[#161B22] p-5 text-white">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FFD166] text-[#161B22]"><Icon name="phone" size={22} strokeWidth={2.4} /></span>
-          <span className="min-w-0 flex-1"><span className="block font-display text-[20px] leading-tight font-bold">Talk to Pove</span><span className="block text-[14px] text-white/70">A short voice call. Your plan appears on Home afterwards.</span></span>
+          <span className="min-w-0 flex-1"><span className="block font-display text-[18.5px] leading-tight font-bold">Talk to Pove</span><span className="block text-[13px] text-white/70">A short voice call. Your plan appears on Home afterwards.</span></span>
           <Icon name="arrowRight" size={18} strokeWidth={2.4} className="shrink-0 text-[#FFD166]" />
         </Link>
       </>
@@ -109,7 +109,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/account/pla
         {justPaid && <div className="mb-4"><Notice tone="good">You&apos;re all set. Your plan starts this week, and we&apos;ve emailed you the details.</Notice></div>}
         <PlanRules prefs={prefs} suggested={suggested} />
         {cards && <DailyCards today={cards.today} more={cards.more} day={today} userKey={user.id} />}
-        <h2 className="mb-4 text-[26px] leading-tight font-bold">Your weekly goals</h2>
+        <h2 className="mb-4 text-[24.5px] leading-tight font-bold">Your weekly goals</h2>
         <PlanHome personal={personal} perkLabel={perkLabel} goals={loaded.goals} today={today} paidUntil={loaded.plan.paid_until!} startsOn={loaded.plan.starts_on ?? today} reminders={loaded.plan.reminders} recheckDue={recheckDue} />
       </>
     );
@@ -135,10 +135,10 @@ export default async function PlanPage({ searchParams }: PageProps<"/account/pla
       {payFailed && <div className="mb-4"><Notice tone="warn">We couldn&apos;t confirm your payment. If you were charged, it will show here within a few minutes, or contact us at {site.legal.email}.</Notice></div>}
       {cards && <DailyCards today={cards.today} more={[]} day={today} userKey={user.id} locked />}
       <section className="max-w-2xl rounded-[var(--radius-xl)] border border-line bg-surface p-6">
-        <p className="text-[17px] text-ink/85">
+        <p className="text-[15.5px] text-ink/85">
           {ended ? `Take a new check to see how your scores have moved and renew your plan for another ${monthsText(settings.months)}. Your history is kept.` : settings.price ? `Your plan comes with your health check. For ${ngn} you get your full results and a personal plan for ${monthsText(settings.months)}, made from them.` : "Your plan comes free with your health check: your full results and a personal plan made from them."}
         </p>
-        <ul className="mt-4 flex flex-col gap-2 text-[15px]">
+        <ul className="mt-4 flex flex-col gap-2 text-[14px]">
           {[...(features.planGoals ? ["Three new cards every morning, picked from your own check", "Move more, sleep better, lose weight, eat better or feel calmer: up to 3 at a time", "A daily check-off and a weekly review that adjusts your targets", "Sunday summaries and a midweek nudge by email"] : ["Three new cards every morning, picked from your own check", "New habits, food swaps, quick wins and 7-day challenges to tick off", "One of your cards by email every 5 days", "Cards you can share or save as pictures"]), ...(perkLabel ? [`${perkText(perkLabel)} while your plan is active`] : [])].map((x) => (
             <li key={x} className="flex gap-2"><Icon name="check" size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-primary" />{x}</li>
           ))}

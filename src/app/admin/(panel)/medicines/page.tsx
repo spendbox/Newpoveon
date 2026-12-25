@@ -42,7 +42,7 @@ export default async function MedicinesAdmin({ searchParams }: { searchParams: P
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <label className="flex items-start gap-3">
                     <input type="checkbox" name={`on_${m.slug}`} defaultChecked={!settings.off.includes(m.slug)} className="mt-1 h-5 w-5 accent-[#136F58]" />
-                    <span><b className="text-[15px]">{m.name}</b> <span className="text-sm text-muted">· {m.group}</span><span className="block text-sm text-muted">{m.use}. Sold as {m.brands.join(", ")}.</span></span>
+                    <span><b className="text-[14px]">{m.name}</b> <span className="text-sm text-muted">· {m.group}</span><span className="block text-sm text-muted">{m.use}. Sold as {m.brands.join(", ")}.</span></span>
                   </label>
                   <span className="flex flex-wrap gap-1.5">
                     {m.pregnancy === "avoid" && <Badge tone="warn">Not in pregnancy</Badge>}

@@ -41,8 +41,8 @@ export function SectionHub({ states, answers, name, shell, onOpen, onResults, on
         <button type="button" onClick={onClose} aria-label="Back to start" className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface hover:bg-surface-2">
           <Icon name="close" size={18} strokeWidth={2} />
         </button>
-        <span className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">Your check</span>
-        <Link href="/doctor" aria-label={HELP.label} className="flex h-11 items-center gap-1.5 rounded-full border border-line bg-surface pr-3.5 pl-1.5 text-[13px] font-medium hover:bg-surface-2">
+        <span className="text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">Your check</span>
+        <Link href="/doctor" aria-label={HELP.label} className="flex h-11 items-center gap-1.5 rounded-full border border-line bg-surface pr-3.5 pl-1.5 text-[12.5px] font-medium hover:bg-surface-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-white"><Icon name={HELP.icon} size={16} strokeWidth={2} /></span>{HELP.short}
         </Link>
       </div>
@@ -53,8 +53,8 @@ export function SectionHub({ states, answers, name, shell, onOpen, onResults, on
         <BodyProgress done={Object.fromEntries(states.map((x) => [x.key, x.done])) as Record<ChapterKey, boolean>} current={allDone ? null : next?.key ?? null}
           className="h-[150px] w-[56px] shrink-0" label={`${doneCount} of ${states.length} sections done`} />
         <div>
-          <p className="text-[17px] leading-snug font-semibold">{allDone ? "Your body is all filled in" : `${doneCount} of ${states.length} sections done`}</p>
-          <p className="mt-1 text-[14px] leading-snug text-muted">{allDone ? "Every result is ready to see." : "Each section lights up a part. Fill them all to see your results."}</p>
+          <p className="text-[15.5px] leading-snug font-semibold">{allDone ? "Your body is all filled in" : `${doneCount} of ${states.length} sections done`}</p>
+          <p className="mt-1 text-[13px] leading-snug text-muted">{allDone ? "Every result is ready to see." : "Each section lights up a part. Fill them all to see your results."}</p>
         </div>
       </div>
 
@@ -68,7 +68,7 @@ export function SectionHub({ states, answers, name, shell, onOpen, onResults, on
             {next.started ? "Carry on" : doneCount === 0 ? "Start" : "Next"}: {CHAPTERS[next.index].title}
           </Button>
         )}
-        {!allDone && <p className="mt-3 text-center text-[13px] leading-snug text-muted">Your results open once all {states.length} sections are done. No rush: come back any time.</p>}
+        {!allDone && <p className="mt-3 text-center text-[12.5px] leading-snug text-muted">Your results open once all {states.length} sections are done. No rush: come back any time.</p>}
       </div>
       <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-subtle"><Icon name="shield" size={14} strokeWidth={2} /> Saved privately on this phone as you go</p>
     </div>
@@ -100,8 +100,8 @@ export function SectionList({ states, answers, onOpen, lockAfterYou = true, abou
                 <Icon name={s.done ? "check" : locked ? "lock" : ICON[s.key]} size={20} strokeWidth={s.done ? 3 : 2} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[16px] leading-snug font-semibold">{s.title}</span>
-                <span className="mt-0.5 block text-[13px] leading-snug text-muted">
+                <span className="block text-[15px] leading-snug font-semibold">{s.title}</span>
+                <span className="mt-0.5 block text-[12.5px] leading-snug text-muted">
                   {s.done ? `${sectionTeaser(s.key, answers)[0]} is ready · tap to change answers`
                     : locked ? "Opens after About you"
                     : s.started ? `${s.answered} of ${s.total} answered · about ${s.minutes} min left`

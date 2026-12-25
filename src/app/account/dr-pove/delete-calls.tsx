@@ -21,7 +21,7 @@ export function DeleteCall({ id, label }: { id: string | "all"; label: string })
   });
   if (gone) {
     return (
-      <p role="status" className={`flex items-start gap-2 rounded-[var(--radius-lg)] bg-good-bg p-3 text-[14px] font-semibold text-good-text ${all ? "" : "w-full"}`}>
+      <p role="status" className={`flex items-start gap-2 rounded-[var(--radius-lg)] bg-good-bg p-3 text-[13px] font-semibold text-good-text ${all ? "" : "w-full"}`}>
         <Icon name="check" size={16} strokeWidth={2.6} className="mt-0.5 shrink-0" />
         {all ? "Deleted. Pove has forgotten all those calls, and what they added to your Home page is gone." : "Deleted. Pove has forgotten this call, and what it added to your Home page is gone."}
       </p>
@@ -29,18 +29,18 @@ export function DeleteCall({ id, label }: { id: string | "all"; label: string })
   }
   if (!ask) {
     return all
-      ? <button type="button" onClick={() => setAsk(true)} className="inline-flex min-h-[44px] items-center gap-1.5 text-[14.5px] font-semibold text-act-text hover:underline"><Icon name="trash" size={16} strokeWidth={2.2} />Delete all past calls</button>
+      ? <button type="button" onClick={() => setAsk(true)} className="inline-flex min-h-[44px] items-center gap-1.5 text-[13.5px] font-semibold text-act-text hover:underline"><Icon name="trash" size={16} strokeWidth={2.2} />Delete all past calls</button>
       : <button type="button" onClick={() => setAsk(true)} aria-label={`Delete ${label}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-act-bg hover:text-act-text"><Icon name="trash" size={18} strokeWidth={2.2} /></button>;
   }
   return (
     <div role="alertdialog" aria-label="Delete this call?" className={`flex flex-wrap items-center gap-2 rounded-[var(--radius-lg)] bg-act-bg p-3 text-act-text ${all ? "" : "w-full"}`}>
-      <span className="min-w-0 flex-1 basis-full text-[14px] leading-snug">
+      <span className="min-w-0 flex-1 basis-full text-[13px] leading-snug">
         <b className="block font-bold">{all ? "Delete every past call?" : "Delete this call?"}</b>
         Everything tied to {all ? "them" : "it"} is wiped for good: what was said, the summary, the checklist items and everyday cards {all ? "they" : "it"} added, and everything Pove learned from {all ? "them" : "it"}. He won&apos;t remember {all ? "them" : "it"}. This can&apos;t be undone.
       </span>
       <HoldButton onConfirm={go} disabled={busy} className="!min-h-[40px] !bg-white/70" doneLabel="Deleting…"><Icon name="trash" size={15} strokeWidth={2.4} />{busy ? "Deleting…" : "Hold to delete"}</HoldButton>
-      <button type="button" onClick={() => setAsk(false)} className="min-h-[40px] rounded-full px-3 text-[14px] font-semibold">Keep</button>
-      {err && <span className="w-full text-[13px]">{err}</span>}
+      <button type="button" onClick={() => setAsk(false)} className="min-h-[40px] rounded-full px-3 text-[13px] font-semibold">Keep</button>
+      {err && <span className="w-full text-[12.5px]">{err}</span>}
     </div>
   );
 }

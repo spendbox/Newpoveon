@@ -50,18 +50,18 @@ export function MinutesPicker({ price, signedIn, dark = false, id, cta = "Pay an
       <MinutesSlider value={m} onChange={setM} price={price} dark={dark} />
       {!signedIn && (
         <label className="mt-4 block">
-          <span className={`text-[13px] font-semibold ${sub}`}>Your email, for the receipt</span>
+          <span className={`text-[12.5px] font-semibold ${sub}`}>Your email, for the receipt</span>
           <input ref={emailRef} id={id ? `${id}-email` : undefined} type="email" aria-invalid={emailHint && !okEmail ? true : undefined} autoComplete="email" inputMode="email" required value={email} onChange={(e) => { setEmail(e.target.value); setEmailHint(false); }} placeholder="you@example.com"
-            className={`mt-1.5 block min-h-[50px] w-full rounded-xl px-4 text-[16px] outline-none focus:ring-2 focus:ring-[#1F9A78] ${emailHint && !okEmail ? "ring-2 ring-[#E0492B]" : ""} ${dark ? "bg-white/10 text-white placeholder:text-white/40" : "bg-surface-2 text-ink placeholder:text-subtle"}`} />
-          {emailHint && !okEmail && <span role="alert" className={`mt-1.5 block text-[13px] font-semibold ${dark ? "text-[#FFB4A2]" : "text-act-text"}`}>Add your email so we can send your receipt.</span>}
+            className={`mt-1.5 block min-h-[50px] w-full rounded-xl px-4 text-[15px] outline-none focus:ring-2 focus:ring-[#1F9A78] ${emailHint && !okEmail ? "ring-2 ring-[#E0492B]" : ""} ${dark ? "bg-white/10 text-white placeholder:text-white/40" : "bg-surface-2 text-ink placeholder:text-subtle"}`} />
+          {emailHint && !okEmail && <span role="alert" className={`mt-1.5 block text-[12.5px] font-semibold ${dark ? "text-[#FFB4A2]" : "text-act-text"}`}>Add your email so we can send your receipt.</span>}
         </label>
       )}
-      {error && <p role="alert" className="mt-3 rounded-xl bg-act-bg px-3 py-2 text-[14px] font-semibold text-act-text">{error}</p>}
+      {error && <p role="alert" className="mt-3 rounded-xl bg-act-bg px-3 py-2 text-[13px] font-semibold text-act-text">{error}</p>}
       <ProgressButton type="submit" busy={busy} busyLabel="Opening secure payment…"
-        className="mt-4 min-h-[62px] rounded-2xl bg-[linear-gradient(160deg,#2FB08C,#136F58)] px-4 text-[18px] font-bold text-white shadow-[0_16px_32px_-14px_rgb(19_111_88/0.9)] hover:brightness-105 active:scale-[0.97]">
+        className="mt-4 min-h-[62px] rounded-2xl bg-[linear-gradient(160deg,#2FB08C,#136F58)] px-4 text-[16.5px] font-bold text-white shadow-[0_16px_32px_-14px_rgb(19_111_88/0.9)] hover:brightness-105 active:scale-[0.97]">
         <Icon name="mic" size={21} strokeWidth={2.4} /> {cta}
       </ProgressButton>
-      <p className={`mt-3 flex items-center justify-center gap-1.5 text-center text-[12.5px] ${dark ? "text-white/60" : "text-subtle"}`}>
+      <p className={`mt-3 flex items-center justify-center gap-1.5 text-center text-[12px] ${dark ? "text-white/60" : "text-subtle"}`}>
         <Icon name="lock" size={14} strokeWidth={2.2} /> {signedIn ? "Minutes go to your account" : "No account needed to start"} · Paid securely with Paystack
       </p>
     </form>

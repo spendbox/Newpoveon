@@ -38,13 +38,13 @@ export function BioAgePromo({ state, price, memberPrice = null }: { state: BioPr
 
         <div className="relative grid items-center gap-8 md:grid-cols-[1.1fr_1fr] md:gap-12">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-[13px] font-semibold text-white/90 ring-1 ring-white/15">
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-[12.5px] font-semibold text-white/90 ring-1 ring-white/15">
               <span className="h-2 w-2 rounded-full bg-sun" aria-hidden="true" /> New · Biological Age Check
             </p>
-            <h2 id="bio-promo" className="mt-4 text-[34px] leading-[1.05] font-bold text-white md:text-[46px]">
+            <h2 id="bio-promo" className="mt-4 text-[32.5px] leading-[1.05] font-bold text-white md:text-[44.5px]">
               {mine ? <>Your body is <span className="text-sun">{bio}</span>.</> : <>Are you a <span className="whitespace-nowrap">30-year-old</span> in a <span className="text-sun"><span className="whitespace-nowrap">50-year-old&apos;s</span> body?</span></>}
             </h2>
-            <p className="mt-3 max-w-md text-[17px] leading-relaxed text-white/75">
+            <p className="mt-3 max-w-md text-[15.5px] leading-relaxed text-white/75">
               {mine
                 ? `That's ${differenceText(diff)}. See what's shaping it, and re-test to watch it change.`
                 : "We send a trained health worker to your home to take a small blood sample. From nine routine results, you'll see how old your body really is, and what's adding or taking away years."}
@@ -52,17 +52,17 @@ export function BioAgePromo({ state, price, memberPrice = null }: { state: BioPr
 
             <ul className="mt-5 flex flex-wrap gap-2">
               {facts.map(([icon, text]) => (
-                <li key={text} className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3 py-1.5 text-[13px] font-medium text-white/85 ring-1 ring-white/10">
+                <li key={text} className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3 py-1.5 text-[12.5px] font-medium text-white/85 ring-1 ring-white/10">
                   <Icon name={icon} size={15} strokeWidth={2.2} className="text-primary-soft" />{text}
                 </li>
               ))}
             </ul>
 
             <p className="mt-6 flex flex-wrap items-baseline gap-x-2">
-              <span className="font-display text-[30px] leading-none font-bold">₦{(memberPrice ?? price).toLocaleString("en-NG")}</span>{member && <span className="text-[15px] text-white/50 line-through">₦{price.toLocaleString("en-NG")}</span>}
-              <span className="text-[14px] text-white/60">{member ? "your plan member price · " : ""}pay on WhatsApp when we confirm your time</span>
+              <span className="font-display text-[28.5px] leading-none font-bold">₦{(memberPrice ?? price).toLocaleString("en-NG")}</span>{member && <span className="text-[14px] text-white/50 line-through">₦{price.toLocaleString("en-NG")}</span>}
+              <span className="text-[13px] text-white/60">{member ? "your plan member price · " : ""}pay on WhatsApp when we confirm your time</span>
             </p>
-            <p className="mt-3 flex items-start gap-2 text-[14px] text-white/70">
+            <p className="mt-3 flex items-start gap-2 text-[13px] text-white/70">
               <Icon name="shield" size={16} strokeWidth={2.2} className="mt-0.5 shrink-0 text-primary-soft" />
               <span>{BIO_STUDY_SHORT}. <Link href="/home-tests#bio-study" className="font-semibold whitespace-nowrap text-white underline underline-offset-2">How accurate is it?</Link></span>
             </p>
@@ -70,21 +70,21 @@ export function BioAgePromo({ state, price, memberPrice = null }: { state: BioPr
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
               {state.kind === "guest" && (
                 <>
-                  <Link href="/home-tests#biological-age" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-white px-6 text-[16px] font-semibold whitespace-nowrap text-ink hover:bg-primary-soft">
+                  <Link href="/home-tests#biological-age" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-white px-6 text-[15px] font-semibold whitespace-nowrap text-ink hover:bg-primary-soft">
                     Find my biological age <Icon name="arrowRight" size={18} strokeWidth={2.4} />
                   </Link>
-                  <Link href="/login?next=/account/bio-age" className="text-center text-[15px] font-semibold text-white/80 underline-offset-4 hover:underline">Log in to book</Link>
+                  <Link href="/login?next=/account/bio-age" className="text-center text-[14px] font-semibold text-white/80 underline-offset-4 hover:underline">Log in to book</Link>
                 </>
               )}
               {state.kind === "member" && (
                 <>
                   <WhatsAppButton size="lg" message={ask("Hello, I'd like to book the Biological Age Check.")}>Book on WhatsApp</WhatsAppButton>
-                  <Link href="/account/bio-age" className="text-center text-[15px] font-semibold text-white/80 underline-offset-4 hover:underline">How it works</Link>
+                  <Link href="/account/bio-age" className="text-center text-[14px] font-semibold text-white/80 underline-offset-4 hover:underline">How it works</Link>
                 </>
               )}
               {state.kind === "result" && (
                 <>
-                  <Link href="/account/bio-age" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-white px-6 text-[16px] font-semibold whitespace-nowrap text-ink hover:bg-primary-soft">
+                  <Link href="/account/bio-age" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-white px-6 text-[15px] font-semibold whitespace-nowrap text-ink hover:bg-primary-soft">
                     See my result <Icon name="arrowRight" size={18} strokeWidth={2.4} />
                   </Link>
                   <WhatsAppButton size="sm" message={ask("Hello, I'd like to book a repeat Biological Age Check.")}>Book a re-test</WhatsAppButton>
@@ -101,17 +101,17 @@ export function BioAgePromo({ state, price, memberPrice = null }: { state: BioPr
               <DnaHelix className="pointer-events-none absolute top-4 right-4 h-[168px] w-[76px]" />
               <p className="relative text-[12px] font-semibold tracking-[0.1em] text-white/60 uppercase">{mine ? "Your latest result" : "Example result"}</p>
               <div className="relative mt-2 flex items-end gap-3">
-                <span className="font-display text-[72px] leading-none font-bold">{bio}</span>
-                <span className="pb-2 text-[15px] text-white/70">body age</span>
+                <span className="font-display text-[70.5px] leading-none font-bold">{bio}</span>
+                <span className="pb-2 text-[14px] text-white/70">body age</span>
               </div>
-              <p className={`relative mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-semibold ${diff < 0 ? "bg-good-bg text-good-text" : diff > 0 ? "bg-sun text-ink" : "bg-white/15 text-white"}`}>
+              <p className={`relative mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-semibold ${diff < 0 ? "bg-good-bg text-good-text" : diff > 0 ? "bg-sun text-ink" : "bg-white/15 text-white"}`}>
                 {diff < 0 && <Icon name="check" size={13} strokeWidth={3} />}{diff === 0 ? "Same as real age" : `${Math.abs(diff)} year${Math.abs(diff) === 1 ? "" : "s"} ${diff < 0 ? "younger" : "older"}`}
               </p>
 
               <div className="relative mt-5 space-y-3" role="img" aria-label={`Real age ${real}, body age ${bio}`}>
                 {[["Real age", real, "bg-white/45", "bp-bar"], ["Body age", bio, "bg-sun", "bp-bar bp-bar-2"]].map(([label, v, color, anim]) => (
                   <div key={label as string}>
-                    <div className="flex justify-between text-[13px] text-white/70"><span>{label}</span><span className="font-semibold text-white">{v}</span></div>
+                    <div className="flex justify-between text-[12.5px] text-white/70"><span>{label}</span><span className="font-semibold text-white">{v}</span></div>
                     <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-white/10">
                       <div className={`h-full rounded-full ${color} ${anim}`} style={{ width: `${((v as number) / scale) * 100}%` }} />
                     </div>

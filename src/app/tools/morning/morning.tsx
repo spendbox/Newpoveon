@@ -36,11 +36,11 @@ export function Morning() {
 
   const strip = (
     <Card>
-      <div className="flex items-baseline justify-between"><h3 className="text-[16px] font-bold">Your last 2 weeks</h3><p className="text-[14px] text-muted"><b className="text-ink">{done7}</b> of the last 7 days</p></div>
+      <div className="flex items-baseline justify-between"><h3 className="text-[15px] font-bold">Your last 2 weeks</h3><p className="text-[13px] text-muted"><b className="text-ink">{done7}</b> of the last 7 days</p></div>
       <div className="mt-3 grid grid-cols-7 gap-1.5">
         {last14.map((day) => { const e = d.entries.find((x) => x.day === day); return <span key={day} title={day} className={`flex aspect-square items-center justify-center rounded-[10px] text-[12px] font-semibold ${e?.done ? "bg-primary text-white" : e ? "bg-primary-soft text-primary" : day === t ? "border-2 border-dashed border-line-strong text-subtle" : "bg-surface-2 text-subtle"}`}>{Number(day.slice(8))}</span>; })}
       </div>
-      <p className="mt-3 text-[13px] text-muted">Missed a day? No problem. The rule is: never miss twice.</p>
+      <p className="mt-3 text-[12.5px] text-muted">Missed a day? No problem. The rule is: never miss twice.</p>
     </Card>
   );
 
@@ -49,9 +49,9 @@ export function Morning() {
     return (
       <div className="flex flex-col gap-4">
         <Card className={todayE.done ? "!bg-good-bg" : "!bg-sun-soft"}>
-          <p className="text-[13px] font-semibold tracking-[0.06em] uppercase text-check-text">{todayE.done ? "Done for today" : "Your 2 minutes today"}</p>
-          <div className="mt-3 flex gap-3"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface text-check-text"><Icon name={p.icon} size={24} strokeWidth={2} /></span><div><h2 className="text-[22px] leading-tight font-bold">{p.title}</h2><p className="mt-1.5 text-[15px] leading-6 text-muted">{p.how}</p></div></div>
-          {p.link && <Link href={p.link[0]} className="mt-3 inline-flex min-h-[44px] items-center gap-1 text-[15px] font-semibold text-primary">Open {p.link[1]}<Icon name="arrowRight" size={14} strokeWidth={2.4} /></Link>}
+          <p className="text-[12.5px] font-semibold tracking-[0.06em] uppercase text-check-text">{todayE.done ? "Done for today" : "Your 2 minutes today"}</p>
+          <div className="mt-3 flex gap-3"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface text-check-text"><Icon name={p.icon} size={24} strokeWidth={2} /></span><div><h2 className="text-[20.5px] leading-tight font-bold">{p.title}</h2><p className="mt-1.5 text-[14px] leading-6 text-muted">{p.how}</p></div></div>
+          {p.link && <Link href={p.link[0]} className="mt-3 inline-flex min-h-[44px] items-center gap-1 text-[14px] font-semibold text-primary">Open {p.link[1]}<Icon name="arrowRight" size={14} strokeWidth={2.4} /></Link>}
           {!todayE.done && <Button className="mt-3 w-full" icon="check" onClick={() => setD({ entries: d.entries.map((e) => e.day === t ? { ...e, done: true } : e) })}>I did it</Button>}
         </Card>
         {strip}
@@ -66,11 +66,11 @@ export function Morning() {
       {missedYesterday && <Hint icon="heart" title="Welcome back">Yesterday got away from you. That&rsquo;s fine. Today counts.</Hint>}
       {QS.map((q) => (
         <div key={q.key}>
-          <p className="mb-2 text-[17px] font-bold">{q.q}</p>
+          <p className="mb-2 text-[15.5px] font-bold">{q.q}</p>
           <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={q.q}>
             {q.opts.map(([icon, label], i) => {
               const on = ans[q.key] === i;
-              return <button key={label} type="button" role="radio" aria-checked={on} onClick={() => setAns({ ...ans, [q.key]: i as Lvl })} className={`flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-[var(--radius-lg)] border transition active:scale-95 ${on ? "border-primary bg-primary text-white" : "border-line bg-surface"}`}><Icon name={icon} size={26} strokeWidth={2} /><span className="text-[15px] font-semibold">{label}</span></button>;
+              return <button key={label} type="button" role="radio" aria-checked={on} onClick={() => setAns({ ...ans, [q.key]: i as Lvl })} className={`flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-[var(--radius-lg)] border transition active:scale-95 ${on ? "border-primary bg-primary text-white" : "border-line bg-surface"}`}><Icon name={icon} size={26} strokeWidth={2} /><span className="text-[14px] font-semibold">{label}</span></button>;
             })}
           </div>
         </div>

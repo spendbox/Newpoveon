@@ -25,7 +25,7 @@ export function AccountLink({ className = "" }: { className?: string }) {
     setSignedIn(looksSignedIn());
   }, []);
   return (
-    <Link href="/account" className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-4 py-2 text-[15px] font-medium transition-transform hover:border-line-strong active:scale-95 ${className}`}>
+    <Link href="/account" className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-4 py-2 text-[14px] font-medium transition-transform hover:border-line-strong active:scale-95 ${className}`}>
       <Label text={signedIn ? "My dashboard" : "Log in"} />
     </Link>
   );

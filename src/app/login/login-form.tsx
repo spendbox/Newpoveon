@@ -82,14 +82,14 @@ export function LoginForm({ next, changeEmail, presetEmail, withPassword, onDone
       )}
       {step === "email" && presetEmail && !changeEmail && (
         <div className="flex flex-col gap-3">
-          <p className="rounded-[var(--radius-md)] bg-surface-2 px-4 py-3 text-[15px]">Your email: <b className="break-all">{presetEmail}</b></p>
+          <p className="rounded-[var(--radius-md)] bg-surface-2 px-4 py-3 text-[14px]">Your email: <b className="break-all">{presetEmail}</b></p>
           {error && <Notice tone="warn">{error}</Notice>}
           <Button type="button" loading={busy} onClick={() => start()} icon="shield">{busy ? "Sending…" : "Email me a code"}</Button>
         </div>
       )}
       {step === "email" && known && !presetEmail && !changeEmail && (
         <form onSubmit={start} className="flex flex-col gap-3">
-          <p className="rounded-[var(--radius-md)] bg-surface-2 px-4 py-3 text-[15px]">Welcome back, <b className="break-all">{known}</b></p>
+          <p className="rounded-[var(--radius-md)] bg-surface-2 px-4 py-3 text-[14px]">Welcome back, <b className="break-all">{known}</b></p>
           {error && <Notice tone="warn">{error}</Notice>}
           <Button type="submit" loading={busy} iconRight="arrowRight" className="w-full">{busy ? "Checking…" : "Continue"}</Button>
           <button type="button" onClick={other} className="self-start text-sm font-medium text-primary hover:underline">Use a different email</button>

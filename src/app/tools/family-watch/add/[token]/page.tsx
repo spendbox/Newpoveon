@@ -15,7 +15,7 @@ export default async function Page({ params }: PageProps<"/tools/family-watch/ad
   return (
     <ToolPage tool={tool} hideHead>
       {w ? <AddByLink token={token} name={w.name} tracks={w.tracks} /> : (
-        <div className="rounded-[var(--radius-xl)] bg-surface-2 p-6 text-center"><h1 className="text-[24px] font-bold">This link doesn&rsquo;t work any more</h1><p className="mt-2 text-[15px] text-muted">Ask your family to send you a new one.</p></div>
+        <div className="rounded-[var(--radius-xl)] bg-surface-2 p-6 text-center"><h1 className="text-[22.5px] font-bold">This link doesn&rsquo;t work any more</h1><p className="mt-2 text-[14px] text-muted">Ask your family to send you a new one.</p></div>
       )}
     </ToolPage>
   );

@@ -239,7 +239,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
       {/* Every payment in the period, as a table. */}
       <Card className="!p-0">
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <h2 className="text-[17px] font-semibold">Payments <span className="text-sm font-normal text-muted">({listed.length.toLocaleString("en-NG")}{q ? " matching" : ""})</span></h2>
+        <h2 className="text-[15.5px] font-semibold">Payments <span className="text-sm font-normal text-muted">({listed.length.toLocaleString("en-NG")}{q ? " matching" : ""})</span></h2>
         <div className="flex gap-2">
           <form className="flex gap-2" role="search">
             {[...keep.entries()].filter(([k]) => k !== "q").map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}

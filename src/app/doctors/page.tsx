@@ -25,8 +25,8 @@ function PatientCard({ p }: { p: PatientRow }) {
         <span className="flex flex-wrap items-center gap-2"><b className="truncate">{p.name}</b>{p.urgent && <span className="rounded-full bg-act-bg px-2 py-0.5 text-[11px] font-bold text-act-text">URGENT</span>}{p.unread > 0 && !p.urgent && <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-white">{p.unread} new</span>}</span>
         <span className="mt-1 flex flex-wrap gap-1">
           {flags.length ? flags.slice(0, 3).map((a) => <span key={a.area} className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${tone[a.status]}`}>{AREA_LABEL[a.area]}</span>)
-            : p.areas.length ? <span className="text-[12.5px] text-good-text">All looking good</span>
-            : <span className="text-[12.5px] text-muted">{p.share_health ? "Health check not done yet" : "Health check not shared"}</span>}
+            : p.areas.length ? <span className="text-[12px] text-good-text">All looking good</span>
+            : <span className="text-[12px] text-muted">{p.share_health ? "Health check not done yet" : "Health check not shared"}</span>}
         </span>
       </span>
       <span className="shrink-0 text-[12px] text-muted">{p.lastAt ? when.format(new Date(p.lastAt)) : ""}</span>
@@ -42,7 +42,7 @@ export default async function DoctorsPage() {
     return (
       <section className="mx-auto mt-6 max-w-md rounded-[var(--radius-xl)] border border-line bg-surface p-6">
         <h1 className="text-2xl font-bold">Doctors&apos; log in</h1>
-        <p className="mt-1 mb-4 text-[15px] text-muted">Use the email we added you with. We&apos;ll send you a code.</p>
+        <p className="mt-1 mb-4 text-[14px] text-muted">Use the email we added you with. We&apos;ll send you a code.</p>
         <LoginForm next="/doctors" />
       </section>
     );
@@ -52,7 +52,7 @@ export default async function DoctorsPage() {
     return (
       <section className="mx-auto mt-6 max-w-md rounded-[var(--radius-xl)] bg-surface-2 p-6">
         <h1 className="text-xl font-bold">This isn&apos;t a doctor account</h1>
-        <p className="mt-2 text-[15px] text-muted">You&apos;re signed in as {user.email}. Only doctors added by our team can use this page. If you should have access, contact us.</p>
+        <p className="mt-2 text-[14px] text-muted">You&apos;re signed in as {user.email}. Only doctors added by our team can use this page. If you should have access, contact us.</p>
         <Link href="/account" className="mt-3 inline-block font-semibold text-primary underline">Go to my account</Link>
       </section>
     );
@@ -68,13 +68,13 @@ export default async function DoctorsPage() {
   const setUp = !doctor.specialty || !doctor.consult_fee;
   return (
     <>
-      <p className="text-[14px] font-semibold text-primary">Welcome back</p>
-      <h1 className="text-[30px] leading-tight font-bold">Dr {doctor.name}</h1>
+      <p className="text-[13px] font-semibold text-primary">Welcome back</p>
+      <h1 className="text-[28.5px] leading-tight font-bold">Dr {doctor.name}</h1>
 
       {setUp && (
         <Link href="/doctors/profile" className="mt-4 flex items-center gap-3 rounded-[var(--radius-lg)] bg-sun-soft p-4 text-[#6b4700]">
           <Icon name="edit" size={20} strokeWidth={2} />
-          <span className="min-w-0 flex-1"><b className="block">Finish your profile</b><span className="text-[13.5px]">Add your speciality and your consultation fee so your card looks complete.</span></span>
+          <span className="min-w-0 flex-1"><b className="block">Finish your profile</b><span className="text-[13px]">Add your speciality and your consultation fee so your card looks complete.</span></span>
           <Icon name="arrowRight" size={16} strokeWidth={2} />
         </Link>
       )}
@@ -91,8 +91,8 @@ export default async function DoctorsPage() {
           <QrCode text={url} label="Your QR code" className="h-40 w-40 shrink-0 rounded-[var(--radius-md)] border border-line" />
           <div>
             <h2 className="text-xl font-bold">Your first patient is one scan away</h2>
-            <p className="mt-1 text-[15px] text-muted">Show this to a patient. They scan it, add you to their network and can message you straight away.</p>
-            <Link href="/doctors/card" className="mt-3 inline-flex min-h-[48px] items-center rounded-full bg-ink px-6 text-[15px] font-semibold text-white">Open my card</Link>
+            <p className="mt-1 text-[14px] text-muted">Show this to a patient. They scan it, add you to their network and can message you straight away.</p>
+            <Link href="/doctors/card" className="mt-3 inline-flex min-h-[48px] items-center rounded-full bg-ink px-6 text-[14px] font-semibold text-white">Open my card</Link>
           </div>
         </section>
       )}
@@ -106,7 +106,7 @@ export default async function DoctorsPage() {
       {flagged.length > 0 && (
         <section className="mt-6" aria-labelledby="flag">
           <h2 id="flag" className="mb-1 text-lg font-semibold">Health check flags</h2>
-          <p className="mb-2 text-[13.5px] text-muted">Patients who shared a health check with something worth a look.</p>
+          <p className="mb-2 text-[13px] text-muted">Patients who shared a health check with something worth a look.</p>
           <ul className="flex flex-col gap-2">{flagged.map((p) => <li key={p.id}><PatientCard p={p} /></li>)}</ul>
         </section>
       )}
@@ -123,8 +123,8 @@ export default async function DoctorsPage() {
           <ul className="divide-y divide-line rounded-[var(--radius-lg)] border border-line bg-surface">
             {invited.map((p) => (
               <li key={p.id} className="flex items-center gap-3 px-4 py-3">
-                <span className="min-w-0 flex-1 text-[14px]"><b className="block truncate">{p.label ? `${p.label} · ` : ""}{p.email}</b><span className="text-muted">Sent {when.format(new Date(p.invited_at))}</span></span>
-                <form action={cancelInviteAction}><input type="hidden" name="link" value={p.id} /><SubmitButton className="min-h-[40px] rounded-full border border-line-strong px-4 text-[14px] font-semibold">Cancel</SubmitButton></form>
+                <span className="min-w-0 flex-1 text-[13px]"><b className="block truncate">{p.label ? `${p.label} · ` : ""}{p.email}</b><span className="text-muted">Sent {when.format(new Date(p.invited_at))}</span></span>
+                <form action={cancelInviteAction}><input type="hidden" name="link" value={p.id} /><SubmitButton className="min-h-[40px] rounded-full border border-line-strong px-4 text-[13px] font-semibold">Cancel</SubmitButton></form>
               </li>
             ))}
           </ul>

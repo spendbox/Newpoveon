@@ -85,7 +85,7 @@ export default async function ToolPage({ params, searchParams }: PageProps<"/acc
           {growthPoints.length ? (
             <GrowthChart measure={measure} sex={member.sex} points={growthPoints} nowMonths={exactAgeInMonths(member.dob)} />
           ) : (
-            <p className="mt-4 text-[15px] text-muted">{entries.length ? `No ${measure} saved yet.` : "Add a measurement below to start the chart."}</p>
+            <p className="mt-4 text-[14px] text-muted">{entries.length ? `No ${measure} saved yet.` : "Add a measurement below to start the chart."}</p>
           )}
           {measure === "weight" && months > 120 && <p className="mt-2 text-sm text-muted">WHO weight charts stop at 10 years. Use BMI after that.</p>}
         </section>
@@ -105,7 +105,7 @@ export default async function ToolPage({ params, searchParams }: PageProps<"/acc
           {form}
         </section>
       ) : (
-        <Link href="?new=1" className="flex min-h-[54px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary px-6 text-[17px] font-semibold whitespace-nowrap text-white hover:bg-primary-hover">Do it again <Icon name="arrowRight" size={18} strokeWidth={2} /></Link>
+        <Link href="?new=1" className="flex min-h-[54px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary px-6 text-[15.5px] font-semibold whitespace-nowrap text-white hover:bg-primary-hover">Do it again <Icon name="arrowRight" size={18} strokeWidth={2} /></Link>
       )}
 
       {entries.length > 1 && kind !== "vaccines" && (
@@ -113,7 +113,7 @@ export default async function ToolPage({ params, searchParams }: PageProps<"/acc
           <h2 className="mb-2 text-lg font-semibold">History</h2>
           <ul className="divide-y divide-line rounded-[var(--radius-lg)] border border-line bg-surface">
             {entries.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-[15px]">
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-[14px]">
                 <span>{when.format(new Date(kind === "growth" ? (e.data as unknown as GrowthInput).date : e.created_at))}</span>
                 <span className="text-muted tabular">{historyText(kind, e.data, e.result)}</span>
               </li>

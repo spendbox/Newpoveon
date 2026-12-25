@@ -42,8 +42,8 @@ export function EverydayCards({ cards }: { cards: EverydayCard[] }) {
         <span className="flex w-full items-start justify-between gap-3">
           <span className="min-w-0">
             <span className="block text-[12px] font-bold tracking-[0.08em] text-[#8a5a00] uppercase">Today · changes every day</span>
-            <span id="everyday" className="mt-1 block font-display text-[24px] leading-tight font-bold">Everyday cards</span>
-            <span className="mt-1 block text-[14.5px] leading-snug text-[#161B22]/70">
+            <span id="everyday" className="mt-1 block font-display text-[22.5px] leading-tight font-bold">Everyday cards</span>
+            <span className="mt-1 block text-[13.5px] leading-snug text-[#161B22]/70">
               {cards.length} {cards.length === 1 ? "card" : "cards"}{fromPove ? `, ${fromPove} from Pove` : ""}. Tap to see what to do and why, with a short video.
             </span>
           </span>
@@ -53,10 +53,10 @@ export function EverydayCards({ cards }: { cards: EverydayCard[] }) {
           {cards.slice(0, 3).map((c) => (
             <span key={c.id} className="flex items-center gap-2.5 rounded-2xl bg-white/70 px-3 py-2.5">
               <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${KIND_LOOK[c.kind].bg} ${KIND_LOOK[c.kind].ink}`}><Icon name={c.from === "pove" ? "stethoscope" : KIND_LOOK[c.kind].icon} size={15} strokeWidth={2.4} /></span>
-              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{c.title}</span>
+              <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{c.title}</span>
             </span>
           ))}
-          {cards.length > 3 && <span className="px-1 text-[13.5px] font-semibold text-[#161B22]/60">+ {cards.length - 3} more</span>}
+          {cards.length > 3 && <span className="px-1 text-[13px] font-semibold text-[#161B22]/60">+ {cards.length - 3} more</span>}
         </span>
       </button>
 
@@ -73,34 +73,34 @@ export function EverydayCards({ cards }: { cards: EverydayCard[] }) {
               if (dx > 60) setAt(Math.max(0, at! - 1));
             }}>
             <div className="mb-2 flex items-center justify-between">
-              <span className="rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#161B22] shadow-md">{at! + 1} of {cards.length}</span>
+              <span className="rounded-full bg-white px-3 py-1.5 text-[12.5px] font-bold text-[#161B22] shadow-md">{at! + 1} of {cards.length}</span>
               <button type="button" onClick={() => setAt(null)} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#161B22] shadow-md"><Icon name="close" size={18} strokeWidth={2.4} /></button>
             </div>
             <DailyCard key={card.id} card={card} footer={
               <div className="flex flex-col gap-3">
                 {card.from === "pove" && (
-                  <p className="flex items-center gap-1.5 text-[13px] font-semibold opacity-70">
+                  <p className="flex items-center gap-1.5 text-[12.5px] font-semibold opacity-70">
                     <Icon name="stethoscope" size={14} strokeWidth={2.4} />From Pove{card.person ? ` · for ${card.person}` : ""}{card.until ? ` · every day until ${short.format(new Date(`${card.until}T12:00:00Z`))}` : ""}
                   </p>
                 )}
                 {card.from === "pove" && card.taskIds?.length ? (
                   <button type="button" onClick={() => { setEdit({ ids: card.taskIds!, title: card.title, note: card.body, noteLabel: "What to do", kind: "card" }); setAt(null); }}
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-current/25 text-[15px] font-semibold">
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-current/25 text-[14px] font-semibold">
                     <Icon name="edit" size={16} strokeWidth={2.4} />Edit or delete this card
                   </button>
                 ) : null}
                 {card.tool && (
-                  <Link href={`/tools/${card.tool}`} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#161B22] text-[15px] font-bold whitespace-nowrap text-white">
+                  <Link href={`/tools/${card.tool}`} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#161B22] text-[14px] font-bold whitespace-nowrap text-white">
                     Open {tool?.name ?? "the tool"} <Icon name="arrowRight" size={17} strokeWidth={2.6} />
                   </Link>
                 )}
                 <div className="grid grid-cols-2 gap-2">
-                  <button type="button" disabled={at === 0} onClick={() => setAt(at! - 1)} className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-black/10 text-[15px] font-semibold disabled:opacity-35">
+                  <button type="button" disabled={at === 0} onClick={() => setAt(at! - 1)} className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-black/10 text-[14px] font-semibold disabled:opacity-35">
                     <Icon name="arrowRight" size={16} strokeWidth={2.6} className="rotate-180" /> Back
                   </button>
                   {at! < cards.length - 1
-                    ? <button type="button" onClick={() => setAt(at! + 1)} className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-black/10 text-[15px] font-semibold">Next <Icon name="arrowRight" size={16} strokeWidth={2.6} /></button>
-                    : <button type="button" onClick={() => setAt(null)} className="flex h-11 items-center justify-center rounded-full bg-black/10 text-[15px] font-semibold">Done</button>}
+                    ? <button type="button" onClick={() => setAt(at! + 1)} className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-black/10 text-[14px] font-semibold">Next <Icon name="arrowRight" size={16} strokeWidth={2.6} /></button>
+                    : <button type="button" onClick={() => setAt(null)} className="flex h-11 items-center justify-center rounded-full bg-black/10 text-[14px] font-semibold">Done</button>}
                 </div>
               </div>
             } />

@@ -130,7 +130,7 @@ export function ToolVideo({ tool, onEnded, label = "Watch how it works" }: { too
   return (
     <>
       <button type="button" onClick={() => { primeAudio(); setOpen(true); }}
-        className="group mt-3 inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-ink py-1.5 pr-4 pl-1.5 text-[14px] font-semibold text-white transition hover:bg-[#161B22] active:scale-[.98]">
+        className="group mt-3 inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-ink py-1.5 pr-4 pl-1.5 text-[13px] font-semibold text-white transition hover:bg-[#161B22] active:scale-[.98]">
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFD166] text-ink transition-transform group-hover:scale-105"><PlayGlyph size={13} /></span>
         {label} <span className="font-normal text-white/60">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}</span>
       </button>

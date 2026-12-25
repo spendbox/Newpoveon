@@ -23,19 +23,19 @@ export function ShareLink({ memberId, name, who }: { memberId: string; name: str
   return (
     <section className="rounded-[var(--radius-xl)] border border-line bg-primary-soft/50 p-5">
       <h2 className="flex items-center gap-2 text-lg font-semibold"><Icon name="link" size={18} strokeWidth={2.2} /> Send {name} a link to fill in themselves</h2>
-      <p className="mt-1 text-[14px] text-muted">{name} opens it on their own phone, ticks to agree, and answers. No account and no email needed. Works once and lasts 14 days.</p>
+      <p className="mt-1 text-[13px] text-muted">{name} opens it on their own phone, ticks to agree, and answers. No account and no email needed. Works once and lasts 14 days.</p>
       {!link ? (
-        <button type="button" onClick={make} disabled={busy} className="mt-3 flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-ink px-6 text-[16px] font-semibold text-white disabled:opacity-60">{busy ? "Making…" : "Make the link"}</button>
+        <button type="button" onClick={make} disabled={busy} className="mt-3 flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white disabled:opacity-60">{busy ? "Making…" : "Make the link"}</button>
       ) : (
         <div className="mt-3 flex flex-col gap-2">
-          <input readOnly aria-label="Private link" value={link} onFocus={(e) => e.target.select()} className="min-h-[46px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-[14px]" />
+          <input readOnly aria-label="Private link" value={link} onFocus={(e) => e.target.select()} className="min-h-[46px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-[13px]" />
           <div className="flex flex-wrap gap-2">
             <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" className="flex min-h-[50px] items-center justify-center rounded-full bg-[#25D366] px-5 font-semibold whitespace-nowrap text-white">Send on WhatsApp</a>
             <button type="button" onClick={() => { navigator.clipboard?.writeText(link); setCopied(true); }} className="flex min-h-[50px] items-center justify-center rounded-full border border-line-strong bg-surface px-5 font-semibold whitespace-nowrap">{copied ? "Copied" : "Copy link"}</button>
           </div>
         </div>
       )}
-      {error && <p role="alert" className="mt-2 text-[14px] font-semibold text-act-text">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-[13px] font-semibold text-act-text">{error}</p>}
     </section>
   );
 }

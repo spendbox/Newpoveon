@@ -14,8 +14,8 @@ export function Greeting({ sub }: { sub?: string }) {
   const date = new Intl.DateTimeFormat("en-NG", { weekday: "long", day: "numeric", month: "long", timeZone: site.timeZone }).format(now);
   return (
     <header className="mb-5">
-      <h1 className="text-[30px] leading-[1.1] font-semibold md:text-[40px]"><span className="font-bold">{hello},</span> <span className="text-subtle">welcome back</span></h1>
-      <p className="mt-1 text-[14px] text-muted md:text-[15px]">{date}{sub && <> · {sub}</>}</p>
+      <h1 className="text-[28.5px] leading-[1.1] font-semibold md:text-[38.5px]"><span className="font-bold">{hello},</span> <span className="text-subtle">welcome back</span></h1>
+      <p className="mt-1 text-[13px] text-muted md:text-[14px]">{date}{sub && <> · {sub}</>}</p>
     </header>
   );
 }
@@ -47,8 +47,8 @@ export function HealthRing({ cards, className = "" }: { cards: ResultCard[]; cla
         <text x="60" y="70" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="700" fontSize="30" fill="#161B22">{good}/{cards.length}</text>
       </svg>
       <span className="min-w-0 flex-1">
-        <span className="block text-[16px] font-semibold">Your health</span>
-        <span className="mt-0.5 block text-[14px] leading-snug text-muted">{text}</span>
+        <span className="block text-[15px] font-semibold">Your health</span>
+        <span className="mt-0.5 block text-[13px] leading-snug text-muted">{text}</span>
       </span>
       <Icon name="arrowRight" size={18} strokeWidth={2.2} className="shrink-0 text-subtle" />
     </Link>

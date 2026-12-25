@@ -107,9 +107,9 @@ export function ChatSection({ questions, answers, onAnswer, title, name, other, 
       <>
         {l && <BotBubble theme={theme} animate={animate}>{l}</BotBubble>}
         <BotBubble theme={theme} avatar animate={animate}>
-          {stem && <span className="mb-1 block text-[13px] font-semibold opacity-70">{stem}</span>}
+          {stem && <span className="mb-1 block text-[12.5px] font-semibold opacity-70">{stem}</span>}
           <span id={`cq-${q.id}`} className="block font-semibold">{q.title}</span>
-          {help && <span className="mt-1 block text-[13.5px] opacity-70">{help}</span>}
+          {help && <span className="mt-1 block text-[13px] opacity-70">{help}</span>}
         </BotBubble>
       </>
     );
@@ -126,27 +126,27 @@ export function ChatSection({ questions, answers, onAnswer, title, name, other, 
       composer={
         editQ ? (
           <div>
-            <div className={`mb-2 flex items-center gap-2 rounded-[14px] px-3 py-2 text-[13px] font-semibold ${theme.dark ? "bg-white/10 text-white" : "bg-sun-soft text-ink"}`}>
+            <div className={`mb-2 flex items-center gap-2 rounded-[14px] px-3 py-2 text-[12.5px] font-semibold ${theme.dark ? "bg-white/10 text-white" : "bg-sun-soft text-ink"}`}>
               <Icon name="edit" size={14} strokeWidth={2.4} /><span className="min-w-0 flex-1 truncate">Changing: {editQ.title}</span>
               <button type="button" onClick={() => setEditing(null)} className="shrink-0 underline">Cancel</button>
             </div>
             <Composer key={`edit-${editQ.id}`} q={editQ} value={answers[editQ.id]} theme={theme} onSend={(v) => send(editQ, v)} />
           </div>
         ) : typing ? (
-          <p className={`py-3 text-center text-[14px] font-semibold ${theme.dark ? "text-white/60" : "text-muted"}`}>Pove is typing…</p>
+          <p className={`py-3 text-center text-[13px] font-semibold ${theme.dark ? "text-white/60" : "text-muted"}`}>Pove is typing…</p>
         ) : asking ? (
           <div>
             <Composer key={asking.id} q={asking} value={answers[asking.id]} theme={theme} disabled={sent} onSend={(v) => send(asking, v)} />
-            <button type="button" onClick={onLater} className={`mx-auto mt-1.5 flex min-h-[36px] items-center gap-1.5 px-3 text-[13px] font-semibold ${theme.dark ? "text-white/60" : "text-muted"} hover:underline`}>
+            <button type="button" onClick={onLater} className={`mx-auto mt-1.5 flex min-h-[36px] items-center gap-1.5 px-3 text-[12.5px] font-semibold ${theme.dark ? "text-white/60" : "text-muted"} hover:underline`}>
               <Icon name="clock" size={14} strokeWidth={2} /> Finish later
             </button>
           </div>
         ) : (
           <div className="flex flex-col gap-2">
-            <button type="button" onClick={onDone} className="flex h-[54px] items-center justify-center gap-2 rounded-full text-[16px] font-bold text-white active:scale-[0.99]" style={{ background: theme.me }}>
+            <button type="button" onClick={onDone} className="flex h-[54px] items-center justify-center gap-2 rounded-full text-[15px] font-bold text-white active:scale-[0.99]" style={{ background: theme.me }}>
               {doneLabel} <Icon name="arrowRight" size={18} strokeWidth={2.4} />
             </button>
-            <button type="button" onClick={onLater} className={`min-h-[36px] text-center text-[13px] font-semibold ${theme.dark ? "text-white/60" : "text-muted"} hover:underline`}>Later: back to the sections</button>
+            <button type="button" onClick={onLater} className={`min-h-[36px] text-center text-[12.5px] font-semibold ${theme.dark ? "text-white/60" : "text-muted"} hover:underline`}>Later: back to the sections</button>
           </div>
         )
       }>
@@ -174,7 +174,7 @@ export function ChatSection({ questions, answers, onAnswer, title, name, other, 
           {ask(current, lastPast, past.length > 0)}
           {canSpeak && !typing && voice.pref !== null && hasClip(`q-${current.id}`, spokenQuestion(current)) && (
             <button type="button" onClick={() => (voice.playing ? voice.stop() : voice.say(lineFor(current)))}
-              className={`ml-11 inline-flex min-h-[36px] items-center gap-1.5 self-start rounded-full px-3 text-[13px] font-semibold ${theme.dark ? "bg-white/10 text-white" : "bg-white/80 text-ink shadow-sm"}`}>
+              className={`ml-11 inline-flex min-h-[36px] items-center gap-1.5 self-start rounded-full px-3 text-[12.5px] font-semibold ${theme.dark ? "bg-white/10 text-white" : "bg-white/80 text-ink shadow-sm"}`}>
               <Icon name="sound" size={15} strokeWidth={2.2} />{voice.playing ? "Stop" : "Listen"}
             </button>
           )}
@@ -182,7 +182,7 @@ export function ChatSection({ questions, answers, onAnswer, title, name, other, 
       ) : doneNow && (
         <BotBubble theme={theme} avatar animate>
           <span className="font-semibold">That&apos;s {title} done{name && !other ? `, ${name}` : ""}! 🎉</span>
-          <span className="mt-1 block text-[14px] opacity-75">Tap any answer above if you want to change it.</span>
+          <span className="mt-1 block text-[13px] opacity-75">Tap any answer above if you want to change it.</span>
         </BotBubble>
       )}
     </ChatShell>
