@@ -48,11 +48,11 @@ export function BodyMap({ mode, results, initial }: { mode: "explore" | "results
             return [a, `${AREA_POINTS[a].label}${st ? `: ${STATUS_LABEL[st]}` : ""}`];
           })) as Record<BodyArea, string>}
         />
-        <p className="mt-1 text-center text-[13px] text-muted">Tap a bubble or an organ</p>
+        <p className="mt-1 text-center text-[12.5px] text-muted">Tap a bubble or an organ</p>
       </div>
 
       <div ref={panel} aria-live="polite" className="scroll-mt-4">
-        <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">{AREA_POINTS[sel].label}</p>
+        <p className="text-[12.5px] font-semibold tracking-[0.06em] text-primary uppercase">{AREA_POINTS[sel].label}</p>
         <ul className="mt-3 flex flex-col gap-3">
           {topicsFor(sel).map((s) => {
             const t = LEARN[s];
@@ -70,10 +70,10 @@ export function BodyMap({ mode, results, initial }: { mode: "explore" | "results
                           <span className="font-display text-2xl font-bold">{r.value}</span>
                           <span className={`text-sm font-semibold ${TEXT[r.status]}`}>{STATUS_LABEL[r.status]}</span>
                         </span>
-                        {r.summary && <span className="mt-1 block text-[15px] leading-snug text-ink/80">{r.summary}</span>}
+                        {r.summary && <span className="mt-1 block text-[14px] leading-snug text-ink/80">{r.summary}</span>}
                       </>
                     ) : (
-                      <span className="mt-0.5 block text-[15px] text-muted">{t.tagline}</span>
+                      <span className="mt-0.5 block text-[14px] text-muted">{t.tagline}</span>
                     )}
                     <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary">How to improve it <Icon name="arrowRight" size={14} strokeWidth={2} className="transition-transform group-hover:translate-x-0.5" /></span>
                   </span>
@@ -85,7 +85,7 @@ export function BodyMap({ mode, results, initial }: { mode: "explore" | "results
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Body areas">
           {shown.map((a) => (
             <button key={a} type="button" onClick={() => pick(a, false)} aria-pressed={a === sel}
-              className={`min-h-[36px] rounded-full border px-3 text-[13px] font-medium transition-colors ${a === sel ? "border-ink bg-ink text-white" : "border-line bg-surface text-muted hover:text-ink"}`}>
+              className={`min-h-[36px] rounded-full border px-3 text-[12.5px] font-medium transition-colors ${a === sel ? "border-ink bg-ink text-white" : "border-line bg-surface text-muted hover:text-ink"}`}>
               <span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: ORGANS[a].color }} />{AREA_POINTS[a].label}
             </button>
           ))}

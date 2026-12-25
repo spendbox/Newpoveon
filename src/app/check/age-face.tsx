@@ -107,7 +107,7 @@ export function AgeFace({ age, female }: { age: number; female: boolean }) {
           </motion.div>
         </AnimatePresence>
       </div>
-      <motion.span key={`l-${stage}`} className="mt-1 rounded-full bg-black/10 px-3 py-1 text-[13px] font-semibold"
+      <motion.span key={`l-${stage}`} className="mt-1 rounded-full bg-black/10 px-3 py-1 text-[12.5px] font-semibold"
         initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
         {today ? `You today, age ${age}` : STAGES[stage]}
       </motion.span>

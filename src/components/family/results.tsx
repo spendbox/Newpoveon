@@ -16,7 +16,7 @@ function Box({ title, status, value, children }: { title: string; status: Status
         <StatusLabel status={status} />
       </div>
       {value && <p className="font-display text-xl leading-6 font-semibold">{value}</p>}
-      <div className="text-[15px] leading-6 text-ink/90">{children}</div>
+      <div className="text-[14px] leading-6 text-ink/90">{children}</div>
     </article>
   );
 }
@@ -48,7 +48,7 @@ export function EntryResult({ kind, result }: { kind: EntryKind; result: Record<
               </Box>
             ))}
           </div>
-          <p className="text-[15px] text-muted">{r.summary}</p>
+          <p className="text-[14px] text-muted">{r.summary}</p>
         </div>
       );
     }

@@ -44,12 +44,12 @@ export default async function BioAgePage() {
         {rows.length >= 2 && (
           <section className="rounded-[var(--radius-xl)] border border-line bg-surface p-5" aria-labelledby="trend">
             <h2 id="trend" className="font-semibold">Over time</h2>
-            <p className="text-[13px] text-muted">Biological age, in years. Lower is better.</p>
+            <p className="text-[12.5px] text-muted">Biological age, in years. Lower is better.</p>
             <div className="mt-3">
               <TrendLine label="Biological age over time" points={[...rows].reverse().map((r) => ({ date: shortFmt.format(day(r.sample_date)), value: Math.round(r.pheno_age) }))}
                 min={Math.max(0, Math.floor((Math.min(...rows.map((r) => r.pheno_age)) - 5) / 5) * 5)} max={Math.ceil((Math.max(...rows.map((r) => r.pheno_age)) + 5) / 5) * 5} />
             </div>
-            <ul className="mt-4 divide-y divide-line text-[15px]">
+            <ul className="mt-4 divide-y divide-line text-[14px]">
               {rows.map((r) => (
                 <li key={r.id} className="flex items-center justify-between gap-3 py-2.5">
                   <span className="font-medium">{dayFmt.format(day(r.sample_date))}</span>
@@ -63,7 +63,7 @@ export default async function BioAgePage() {
         <section className="flex flex-col gap-4 rounded-[var(--radius-xl)] bg-primary-soft p-5 md:flex-row md:items-center md:justify-between" aria-label="Book a test">
           <div>
             <p className="font-semibold">{latest ? "Re-test in 6 to 12 months" : "Book your test"} · ₦{price.toLocaleString("en-NG")}{offer.member != null && <span className="ml-2 rounded-full bg-good-bg px-2 py-0.5 text-[12px] font-semibold text-good-text">member price</span>}</p>
-            <p className="text-[15px] text-ink/75">{latest ? "See if your changes are taking years off." : "We send a trained health worker to your home to take a small blood sample. Your result appears here, and we email you."} Message us on WhatsApp{code ? " with your ID" : ""}.</p>
+            <p className="text-[14px] text-ink/75">{latest ? "See if your changes are taking years off." : "We send a trained health worker to your home to take a small blood sample. Your result appears here, and we email you."} Message us on WhatsApp{code ? " with your ID" : ""}.</p>
           </div>
           <WhatsAppButton message={ask} size="sm" className="shrink-0 self-start md:self-auto">Book on WhatsApp</WhatsAppButton>
         </section>

@@ -44,15 +44,15 @@ export function CallScreen({ c, onMinimize }: { c: CallControls; onMinimize: () 
 
   const emergency = c.emergency && (
     <div role="alert" className="mx-4 mb-3 rounded-[var(--radius-lg)] bg-act-bg p-4 text-act-text">
-      <b className="block text-[16px]">This may be an emergency.</b>
-      <span className="text-[14px]">Call 112 or go to the nearest hospital now.</span>
+      <b className="block text-[15px]">This may be an emergency.</b>
+      <span className="text-[13px]">Call 112 or go to the nearest hospital now.</span>
       <a href="tel:112" className="mt-2 flex min-h-[46px] items-center justify-center rounded-full bg-act-text font-bold text-white">Call 112</a>
     </div>
   );
   const typeBox = c.typing && connected && (
     <form onSubmit={(e) => { e.preventDefault(); c.submitDraft(); }} className="mx-4 mb-3 flex gap-2">
-      <input value={c.draft} onChange={(e) => c.setDraft(e.target.value)} maxLength={600} placeholder="Type to Pove" aria-label="Type your reply" className={`min-h-[48px] min-w-0 flex-1 rounded-full px-5 text-[15px] outline-none border border-line-strong bg-surface`} />
-      <button disabled={!c.draft.trim() || c.phase === "thinking" || c.phase === "ending"} className="min-h-[48px] rounded-full bg-[#2FA88A] px-5 text-[15px] font-semibold text-white disabled:opacity-50">Send</button>
+      <input value={c.draft} onChange={(e) => c.setDraft(e.target.value)} maxLength={600} placeholder="Type to Pove" aria-label="Type your reply" className={`min-h-[48px] min-w-0 flex-1 rounded-full px-5 text-[14px] outline-none border border-line-strong bg-surface`} />
+      <button disabled={!c.draft.trim() || c.phase === "thinking" || c.phase === "ending"} className="min-h-[48px] rounded-full bg-[#2FA88A] px-5 text-[14px] font-semibold text-white disabled:opacity-50">Send</button>
     </form>
   );
   const micIcon: IconName = c.muted || !c.hasMic ? "micOff" : "mic";
@@ -68,37 +68,37 @@ export function CallScreen({ c, onMinimize }: { c: CallControls; onMinimize: () 
             <Icon name="arrowLeft" size={18} strokeWidth={2.4} className="-rotate-90" />
           </button>
         )}
-        <span className="rounded-full bg-surface px-3 py-1.5 text-[13px] font-semibold text-muted tabular-nums shadow-sm">{connected ? clockText(c) : "Pove"}</span>
+        <span className="rounded-full bg-surface px-3 py-1.5 text-[12.5px] font-semibold text-muted tabular-nums shadow-sm">{connected ? clockText(c) : "Pove"}</span>
       </span>
       <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-semibold text-brand shadow-sm"><Icon name="shield" size={13} strokeWidth={2.4} />AI health assistant</span>
     </div>
     <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
       <Avatar size={168} ring={c.phase === "ringing" || c.phase === "speaking"} talking={c.phase === "speaking"} level={c.level} listening={c.phase === "listening"} />
-      <h1 className="mt-4 font-display text-[26px] font-bold">Pove</h1>
-      <span className="mt-1 inline-flex items-center gap-2 text-[14px] font-semibold text-brand">{(c.phase === "listening" || c.phase === "speaking") && <span className="h-2 w-2 animate-pulse rounded-full bg-brand" />}{c.phase === "ready" ? "Your AI health assistant" : status}</span>
-      {caption && <p className="mt-4 line-clamp-5 max-w-[32ch] text-[15px] leading-snug text-muted">{caption}</p>}
+      <h1 className="mt-4 font-display text-[24.5px] font-bold">Pove</h1>
+      <span className="mt-1 inline-flex items-center gap-2 text-[13px] font-semibold text-brand">{(c.phase === "listening" || c.phase === "speaking") && <span className="h-2 w-2 animate-pulse rounded-full bg-brand" />}{c.phase === "ready" ? "Your AI health assistant" : status}</span>
+      {caption && <p className="mt-4 line-clamp-5 max-w-[32ch] text-[14px] leading-snug text-muted">{caption}</p>}
     </div>
     {connected && c.blocked && (
-      <button type="button" onClick={c.unblock} className="mx-4 mb-3 flex min-h-[64px] items-center justify-center gap-3 rounded-[var(--radius-lg)] bg-[#161B22] text-[18px] font-bold text-white shadow-lg">
+      <button type="button" onClick={c.unblock} className="mx-4 mb-3 flex min-h-[64px] items-center justify-center gap-3 rounded-[var(--radius-lg)] bg-[#161B22] text-[16.5px] font-bold text-white shadow-lg">
         <Icon name="sound" size={24} strokeWidth={2.4} className="text-[#FFD166]" />Tap to hear Pove
       </button>
     )}
     {connected && !c.sound && !c.blocked && (
-      <button type="button" onClick={c.toggleSound} className="mx-4 mb-3 flex min-h-[52px] items-center justify-center gap-2 rounded-[var(--radius-lg)] bg-sun-soft px-4 text-[15px] font-bold text-[#6b4700]">
+      <button type="button" onClick={c.toggleSound} className="mx-4 mb-3 flex min-h-[52px] items-center justify-center gap-2 rounded-[var(--radius-lg)] bg-sun-soft px-4 text-[14px] font-bold text-[#6b4700]">
         <Icon name="mute" size={20} strokeWidth={2.4} />Pove&apos;s voice is off. Tap to turn it on
       </button>
     )}
     {connected && c.voiceTrouble && c.sound && !c.blocked && (
-      <p role="status" className="mx-4 mb-3 rounded-[var(--radius-lg)] bg-sun-soft px-4 py-3 text-center text-[14px] text-[#6b4700]">The line is weak, so Pove&apos;s last words are written above. Check your phone&apos;s volume. He&apos;ll keep talking as the line improves.</p>
+      <p role="status" className="mx-4 mb-3 rounded-[var(--radius-lg)] bg-sun-soft px-4 py-3 text-center text-[13px] text-[#6b4700]">The line is weak, so Pove&apos;s last words are written above. Check your phone&apos;s volume. He&apos;ll keep talking as the line improves.</p>
     )}
     {connected && c.needTap && !c.blocked && (
-      <button type="button" onClick={() => void c.continueCall()} className="mx-4 mb-3 flex min-h-[64px] items-center justify-center gap-3 rounded-[var(--radius-lg)] bg-[#161B22] text-[18px] font-bold text-white shadow-lg">
+      <button type="button" onClick={() => void c.continueCall()} className="mx-4 mb-3 flex min-h-[64px] items-center justify-center gap-3 rounded-[var(--radius-lg)] bg-[#161B22] text-[16.5px] font-bold text-white shadow-lg">
         <Icon name="mic" size={24} strokeWidth={2.4} className="text-[#6EE7B7]" />Tap to keep talking
       </button>
     )}
-    {connected && c.notice && <p role="status" className="mx-4 mb-3 rounded-[var(--radius-lg)] bg-surface px-4 py-3 text-center text-[14px] font-medium text-ink shadow-sm">{c.notice}</p>}
+    {connected && c.notice && <p role="status" className="mx-4 mb-3 rounded-[var(--radius-lg)] bg-surface px-4 py-3 text-center text-[13px] font-medium text-ink shadow-sm">{c.notice}</p>}
     {emergency}{typeBox}
-    {c.phase === "ready" ? <div className="flex flex-col items-center gap-2 pb-4"><CallBtn onClick={() => void c.placeCall()} /><span className="text-[14px] font-semibold">Call Pove</span><span className="mt-1 max-w-[30ch] text-center text-[13px] text-muted">Stay on this screen during the call. If you leave the browser, the call pauses until you come back.</span></div> : (
+    {c.phase === "ready" ? <div className="flex flex-col items-center gap-2 pb-4"><CallBtn onClick={() => void c.placeCall()} /><span className="text-[13px] font-semibold">Call Pove</span><span className="mt-1 max-w-[30ch] text-center text-[12.5px] text-muted">Stay on this screen during the call. If you leave the browser, the call pauses until you come back.</span></div> : (
       <div className="mx-auto flex items-center gap-3 rounded-full bg-surface p-2.5 shadow-[0_12px_40px_-12px_rgba(22,27,34,0.35)]">
         <Ctl icon={micIcon} label="Mute" on={c.muted || !c.hasMic} disabled={busy} onClick={() => void c.toggleMute()} />
         <Ctl icon="edit" label="Type" on={c.typing} disabled={busy} onClick={() => c.setTyping(!c.typing)} />

@@ -54,12 +54,12 @@ export function MoodSteps() {
   if (!d.start) return (
     <div className="flex flex-col gap-4">
       <Card tone="sun">
-        <h2 className="text-[22px] leading-tight font-bold">Low mood shrinks your world. This plan grows it back, one small step a day.</h2>
-        <p className="mt-2 text-[15px] leading-6 text-muted">In a big UK trial, this simple method worked as well as full therapy.</p>
+        <h2 className="text-[20.5px] leading-tight font-bold">Low mood shrinks your world. This plan grows it back, one small step a day.</h2>
+        <p className="mt-2 text-[14px] leading-6 text-muted">In a big UK trial, this simple method worked as well as full therapy.</p>
       </Card>
       <ol className="flex flex-col gap-3">
         {WEEKS.map((w, i) => (
-          <li key={w.title} className="flex items-center gap-3"><span className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-[12px] bg-surface-2 text-[11px] leading-none font-semibold text-muted">Week<b className="text-[15px] text-ink">{i + 1}</b></span><span className="text-[16px] font-semibold">{w.title}</span>{i > 0 && <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-[#FFD166]"><Icon name="plus" size={10} strokeWidth={3} />Plus</span>}</li>
+          <li key={w.title} className="flex items-center gap-3"><span className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-[12px] bg-surface-2 text-[11px] leading-none font-semibold text-muted">Week<b className="text-[14px] text-ink">{i + 1}</b></span><span className="text-[15px] font-semibold">{w.title}</span>{i > 0 && <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-[#FFD166]"><Icon name="plus" size={10} strokeWidth={3} />Plus</span>}</li>
         ))}
       </ol>
       <Hint icon="chart" title="First, a 2-minute check">9 short questions, so you can see your progress every 2 weeks.</Hint>
@@ -77,8 +77,8 @@ export function MoodSteps() {
   const body = (
     <div className="flex flex-col gap-5">
       <Card>
-        <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">Week {week + 1} · {W.title}</p>
-        <p className="mt-2 text-[15px] leading-6">{W.lesson}</p>
+        <p className="text-[12.5px] font-semibold tracking-[0.06em] text-primary uppercase">Week {week + 1} · {W.title}</p>
+        <p className="mt-2 text-[14px] leading-6">{W.lesson}</p>
       </Card>
       <TodayPlan acts={todays} kinds={W.kinds} onChange={(acts) => setD({ ...d, acts: [...d.acts.filter((a) => a.day !== today()), ...acts] })} />
       <GoodThings value={d.good.find((g) => g.day === today())?.items ?? []} onSave={(items) => setD({ ...d, good: [...d.good.filter((g) => g.day !== today()), { day: today(), items }] })} />
@@ -88,10 +88,10 @@ export function MoodSteps() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <div className="flex items-baseline justify-between"><p className="text-[15px] font-semibold">Day {Math.min(day + 1, 28)} of 28</p><p className="text-[13px] text-muted">{d.acts.filter((a) => a.done).length} step{d.acts.filter((a) => a.done).length === 1 ? "" : "s"} done</p></div>
+        <div className="flex items-baseline justify-between"><p className="text-[14px] font-semibold">Day {Math.min(day + 1, 28)} of 28</p><p className="text-[12.5px] text-muted">{d.acts.filter((a) => a.done).length} step{d.acts.filter((a) => a.done).length === 1 ? "" : "s"} done</p></div>
         <div className="mt-2"><Progress value={Math.min(1, (day + 1) / 28)} /></div>
       </div>
-      {retestDue && <Card tone="sun" className="flex items-center gap-3"><Icon name="chart" size={22} strokeWidth={2} className="shrink-0 text-check-text" /><p className="flex-1 text-[15px] font-semibold">Time for your 2-week check</p><Button variant="secondary" className="!min-h-[44px]" onClick={() => setQuiz(true)}>Start</Button></Card>}
+      {retestDue && <Card tone="sun" className="flex items-center gap-3"><Icon name="chart" size={22} strokeWidth={2} className="shrink-0 text-check-text" /><p className="flex-1 text-[14px] font-semibold">Time for your 2-week check</p><Button variant="secondary" className="!min-h-[44px]" onClick={() => setQuiz(true)}>Start</Button></Card>}
       {week === 0 ? body : <PlusGate what={`Week ${week + 1} of Mood Steps`}>{body}</PlusGate>}
       <Scores scores={d.scores} acts={d.acts} />
       <SavedHere onClear={reset} />
@@ -107,14 +107,14 @@ function TodayPlan({ acts, kinds, onChange }: { acts: Act[]; kinds: Kind[]; onCh
   const r = rating && acts.find((a) => a.id === rating.id);
   return (
     <Card>
-      <h3 className="text-[19px] font-bold">Today&rsquo;s small step</h3>
+      <h3 className="text-[17.5px] font-bold">Today&rsquo;s small step</h3>
       {acts.length > 0 && (
         <ul className="mt-3 flex flex-col gap-2">
           {acts.map((a) => (
             <li key={a.id} className={`flex items-center gap-3 rounded-[var(--radius-lg)] p-3 ${a.done ? "bg-good-bg" : "bg-surface-2"}`}>
               <Icon name={IDEAS[a.kind].icon} size={20} strokeWidth={2} className={a.done ? "text-good-text" : "text-muted"} />
-              <div className="min-w-0 flex-1"><p className="text-[15px] font-semibold">{a.text}</p>{a.done && a.before !== undefined && a.after !== undefined && <p className="text-[13px] text-good-text">Mood {a.before} → {a.after}{a.after > a.before ? ". It helped." : ""}</p>}</div>
-              {!a.done && <button type="button" onClick={() => { setRating({ id: a.id, stage: "before" }); setVal(5); }} className="min-h-[44px] shrink-0 rounded-full bg-primary px-4 text-[14px] font-semibold text-white">I did it</button>}
+              <div className="min-w-0 flex-1"><p className="text-[14px] font-semibold">{a.text}</p>{a.done && a.before !== undefined && a.after !== undefined && <p className="text-[12.5px] text-good-text">Mood {a.before} → {a.after}{a.after > a.before ? ". It helped." : ""}</p>}</div>
+              {!a.done && <button type="button" onClick={() => { setRating({ id: a.id, stage: "before" }); setVal(5); }} className="min-h-[44px] shrink-0 rounded-full bg-primary px-4 text-[13px] font-semibold text-white">I did it</button>}
             </li>
           ))}
         </ul>
@@ -129,15 +129,15 @@ function TodayPlan({ acts, kinds, onChange }: { acts: Act[]; kinds: Kind[]; onCh
           }}>{rating.stage === "before" ? "Next" : "Save"}</Button>
         </div>
       )}
-      <p className="mt-5 text-[14px] font-semibold text-muted">{acts.length ? "Add another (optional)" : "Pick one small thing for today"}</p>
+      <p className="mt-5 text-[13px] font-semibold text-muted">{acts.length ? "Add another (optional)" : "Pick one small thing for today"}</p>
       <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
         {kinds.map((k) => (
-          <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold ${kind === k ? "bg-ink text-white" : "bg-surface-2"}`}><Icon name={IDEAS[k].icon} size={14} strokeWidth={2.2} />{IDEAS[k].label}</button>
+          <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold ${kind === k ? "bg-ink text-white" : "bg-surface-2"}`}><Icon name={IDEAS[k].icon} size={14} strokeWidth={2.2} />{IDEAS[k].label}</button>
         ))}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {IDEAS[kind].list.filter((t) => !acts.some((a) => a.text === t)).map((t) => (
-          <button key={t} type="button" onClick={() => add(t)} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3.5 text-[14px] font-medium hover:border-primary"><Icon name="plus" size={14} strokeWidth={2.4} className="text-primary" />{t}</button>
+          <button key={t} type="button" onClick={() => add(t)} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3.5 text-[13px] font-medium hover:border-primary"><Icon name="plus" size={14} strokeWidth={2.4} className="text-primary" />{t}</button>
         ))}
       </div>
     </Card>
@@ -149,12 +149,12 @@ function GoodThings({ value, onSave }: { value: string[]; onSave: (v: string[]) 
   const [saved, setSaved] = useState(value.length > 0);
   return (
     <Card tone="soft">
-      <h3 className="text-[19px] font-bold">Tonight: three good things</h3>
-      <p className="mt-1 text-[14px] text-muted">Small is fine. &ldquo;The jollof was nice.&rdquo; &ldquo;NEPA brought light.&rdquo;</p>
+      <h3 className="text-[17.5px] font-bold">Tonight: three good things</h3>
+      <p className="mt-1 text-[13px] text-muted">Small is fine. &ldquo;The jollof was nice.&rdquo; &ldquo;NEPA brought light.&rdquo;</p>
       <div className="mt-3 flex flex-col gap-2">
         {items.map((v, i) => (
           <input key={i} value={v} aria-label={`Good thing ${i + 1}`} placeholder={`${i + 1}.`} onChange={(e) => { setItems(items.map((x, k) => k === i ? e.target.value : x)); setSaved(false); }}
-            className="h-12 rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-[16px] focus:border-primary focus:outline-none" />
+            className="h-12 rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-[15px] focus:border-primary focus:outline-none" />
         ))}
       </div>
       <Button variant="secondary" className="mt-3 w-full" icon={saved ? "check" : undefined} disabled={saved || !items.some((x) => x.trim())} onClick={() => { onSave(items.filter((x) => x.trim())); setSaved(true); }}>{saved ? "Saved" : "Save tonight's three"}</Button>
@@ -169,12 +169,12 @@ function Scores({ scores, acts }: { scores: Data["scores"]; acts: Act[] }) {
   const band = (s: number) => s <= 4 ? "Minimal" : s <= 9 ? "Mild" : s <= 14 ? "Moderate" : s <= 19 ? "Moderately severe" : "Severe";
   return (
     <Card>
-      <h3 className="text-[17px] font-bold">Your progress</h3>
+      <h3 className="text-[15.5px] font-bold">Your progress</h3>
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <div className="rounded-[var(--radius-lg)] bg-surface-2 p-3"><p className="text-[13px] font-semibold text-muted">Mood score</p><p className="tabular mt-1 font-display text-[26px] font-bold">{last.score}<span className="text-[14px] text-subtle">/27</span></p><p className="text-[13px] text-muted">{band(last.score)}{scores.length > 1 && last.score < first.score ? `, down from ${first.score}` : ""}</p></div>
-        <div className="rounded-[var(--radius-lg)] bg-surface-2 p-3"><p className="text-[13px] font-semibold text-muted">Mood lift per step</p><p className="tabular mt-1 font-display text-[26px] font-bold">{lift === null ? "–" : `${lift > 0 ? "+" : ""}${lift.toFixed(1)}`}</p><p className="text-[13px] text-muted">{lift === null ? "Rate your next step" : "points out of 10"}</p></div>
+        <div className="rounded-[var(--radius-lg)] bg-surface-2 p-3"><p className="text-[12.5px] font-semibold text-muted">Mood score</p><p className="tabular mt-1 font-display text-[24.5px] font-bold">{last.score}<span className="text-[13px] text-subtle">/27</span></p><p className="text-[12.5px] text-muted">{band(last.score)}{scores.length > 1 && last.score < first.score ? `, down from ${first.score}` : ""}</p></div>
+        <div className="rounded-[var(--radius-lg)] bg-surface-2 p-3"><p className="text-[12.5px] font-semibold text-muted">Mood lift per step</p><p className="tabular mt-1 font-display text-[24.5px] font-bold">{lift === null ? "–" : `${lift > 0 ? "+" : ""}${lift.toFixed(1)}`}</p><p className="text-[12.5px] text-muted">{lift === null ? "Rate your next step" : "points out of 10"}</p></div>
       </div>
-      {last.score >= 15 && <p className="mt-3 rounded-[var(--radius-md)] bg-act-bg p-3 text-[14px] leading-6 text-act-text">Your score is high. This plan helps, but please also talk to a doctor or our team. You don&rsquo;t have to carry this alone.</p>}
+      {last.score >= 15 && <p className="mt-3 rounded-[var(--radius-md)] bg-act-bg p-3 text-[13px] leading-6 text-act-text">Your score is high. This plan helps, but please also talk to a doctor or our team. You don&rsquo;t have to carry this alone.</p>}
       <p className="mt-3 text-[12px] text-subtle">Lower is better. Mood score uses the PHQ-9, which doctors use worldwide.</p>
     </Card>
   );
@@ -195,7 +195,7 @@ function Phq9({ onDone, onCancel }: { onDone: (score: number) => void; onCancel:
         else setAns(next);
       }} options={FREQ} />
       <div className="mt-4 flex justify-between">
-        <button type="button" className="min-h-[44px] text-[15px] font-semibold text-muted" onClick={() => (i ? setAns(ans.slice(0, -1)) : onCancel())}>{i ? "Back" : "Cancel"}</button>
+        <button type="button" className="min-h-[44px] text-[14px] font-semibold text-muted" onClick={() => (i ? setAns(ans.slice(0, -1)) : onCancel())}>{i ? "Back" : "Cancel"}</button>
       </div>
     </div>
   );

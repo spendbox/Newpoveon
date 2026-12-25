@@ -11,14 +11,14 @@ type Profile = {
 };
 
 const ALLERGY_PICKS = ["Penicillin", "Sulfa drugs", "Aspirin", "Ibuprofen", "Paracetamol", "Chloroquine"];
-const chip = "inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 text-[14.5px] font-medium transition";
+const chip = "inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 text-[13.5px] font-medium transition";
 
 function Card({ icon, tone, title, sub, children }: { icon: IconName; tone: string; title: string; sub: string; children: ReactNode }) {
   return (
     <section className="rounded-[var(--radius-xl)] border border-line bg-surface p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${tone}`}><Icon name={icon} size={20} strokeWidth={2} /></span>
-        <div className="min-w-0"><h2 className="text-[17px] font-bold">{title}</h2><p className="text-[14px] text-muted">{sub}</p></div>
+        <div className="min-w-0"><h2 className="text-[15.5px] font-bold">{title}</h2><p className="text-[13px] text-muted">{sub}</p></div>
       </div>
       <div className="mt-4">{children}</div>
     </section>
@@ -43,8 +43,8 @@ function ListInput({ items, setItems, placeholder, picks = [], label }: { items:
       )}
       <div className="flex gap-2">
         <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(text); } }} placeholder={placeholder} aria-label={label} maxLength={60}
-          className="min-h-[48px] min-w-0 flex-1 rounded-[var(--radius-md)] border border-line-strong bg-white px-3.5 text-[16px]" />
-        <button type="button" onClick={() => add(text)} disabled={text.trim().length < 2} className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-full bg-ink px-5 text-[15px] font-semibold text-white disabled:opacity-40"><Icon name="plus" size={16} strokeWidth={2.4} /> Add</button>
+          className="min-h-[48px] min-w-0 flex-1 rounded-[var(--radius-md)] border border-line-strong bg-white px-3.5 text-[15px]" />
+        <button type="button" onClick={() => add(text)} disabled={text.trim().length < 2} className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-full bg-ink px-5 text-[14px] font-semibold text-white disabled:opacity-40"><Icon name="plus" size={16} strokeWidth={2.4} /> Add</button>
       </div>
       {left.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{left.map((p) => <button key={p} type="button" onClick={() => add(p)} className={`${chip} border-line-strong bg-white text-muted hover:text-ink`}><Icon name="plus" size={13} strokeWidth={2.4} />{p}</button>)}</div>}
     </div>
@@ -53,7 +53,7 @@ function ListInput({ items, setItems, placeholder, picks = [], label }: { items:
 
 function NoneBox({ on, set, disabled, children }: { on: boolean; set: (v: boolean) => void; disabled: boolean; children: ReactNode }) {
   return (
-    <label className={`mt-4 flex min-h-[44px] items-center gap-3 rounded-[var(--radius-md)] bg-surface-2 px-3.5 text-[15px] ${disabled ? "opacity-50" : "cursor-pointer"}`}>
+    <label className={`mt-4 flex min-h-[44px] items-center gap-3 rounded-[var(--radius-md)] bg-surface-2 px-3.5 text-[14px] ${disabled ? "opacity-50" : "cursor-pointer"}`}>
       <input type="checkbox" checked={on && !disabled} disabled={disabled} onChange={(e) => set(e.target.checked)} className="h-5 w-5 accent-[#136F58]" />{children}
     </label>
   );
@@ -62,10 +62,10 @@ function NoneBox({ on, set, disabled, children }: { on: boolean; set: (v: boolea
 function Choice<T extends string | boolean>({ value, set, options, label }: { value: T | null; set: (v: T) => void; options: [T, string][]; label: string }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-[15px] font-semibold">{label}</legend>
+      <legend className="mb-2 text-[14px] font-semibold">{label}</legend>
       <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>{options.map(([v, l]) => (
         <button key={String(v)} type="button" onClick={() => set(v)} aria-pressed={value === v}
-          className={`min-h-[48px] rounded-[var(--radius-md)] border text-center text-[15px] font-semibold ${value === v ? "border-[#136F58] bg-[#EAF4EF] text-[#0F5A48]" : "border-line-strong bg-white"}`}>{l}</button>
+          className={`min-h-[48px] rounded-[var(--radius-md)] border text-center text-[14px] font-semibold ${value === v ? "border-[#136F58] bg-[#EAF4EF] text-[#0F5A48]" : "border-line-strong bg-white"}`}>{l}</button>
       ))}</div>
     </fieldset>
   );
@@ -90,7 +90,7 @@ export function HealthForm({ initial, woman, action = saveHealthAction, hidden =
           const on = p.conditions.includes(c);
           return <button key={c} type="button" onClick={() => toggle(c)} aria-pressed={on} className={`${chip} ${on ? "border-[#136F58] bg-[#EAF4EF] text-[#0F5A48]" : "border-line-strong bg-white"}`}>{on && <Icon name="check" size={14} strokeWidth={2.6} />}{CONDITIONS[c]}</button>;
         })}</div>
-        <label className="mt-4 block text-[15px] font-semibold">Anything else<input value={p.other_conditions} onChange={(e) => set("other_conditions", e.target.value.slice(0, 300))} placeholder="For example thyroid problem" className="mt-1.5 block min-h-[48px] w-full rounded-[var(--radius-md)] border border-line-strong bg-white px-3.5 text-[16px] font-normal" /></label>
+        <label className="mt-4 block text-[14px] font-semibold">Anything else<input value={p.other_conditions} onChange={(e) => set("other_conditions", e.target.value.slice(0, 300))} placeholder="For example thyroid problem" className="mt-1.5 block min-h-[48px] w-full rounded-[var(--radius-md)] border border-line-strong bg-white px-3.5 text-[15px] font-normal" /></label>
         <NoneBox on={p.no_conditions} set={(v) => set("no_conditions", v)} disabled={p.conditions.length > 0 || !!p.other_conditions.trim()}>{name ? `${name} has none of these` : "I have none of these"}</NoneBox>
       </Card>
 
@@ -105,12 +105,12 @@ export function HealthForm({ initial, woman, action = saveHealthAction, hidden =
             <Choice label={name ? `Is ${name} pregnant?` : "Are you pregnant?"} value={p.pregnant} set={(v) => set("pregnant", v)} options={[["no", "No"], ["yes", "Yes"], ["maybe", "Not sure"]]} />
             <Choice label={name ? `Is ${name} breastfeeding?` : "Are you breastfeeding?"} value={p.breastfeeding} set={(v) => set("breastfeeding", v)} options={[[false, "No"], [true, "Yes"]]} />
           </div>
-          <p className="mt-3 text-[13px] text-muted">We ask again after a month, as this changes.</p>
+          <p className="mt-3 text-[12.5px] text-muted">We ask again after a month, as this changes.</p>
         </Card>
       )}
 
       <div>
-        <SubmitButton pendingText="Saving…" className="flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#136F58] px-8 text-[16px] font-bold text-white md:w-auto">Save {their} health details</SubmitButton>
+        <SubmitButton pendingText="Saving…" className="flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#136F58] px-8 text-[15px] font-bold text-white md:w-auto">Save {their} health details</SubmitButton>
       </div>
     </form>
   );

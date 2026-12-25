@@ -12,7 +12,7 @@ export function H1({ children, sub, action }: { children: ReactNode; sub?: React
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
       <div className="min-w-0 max-w-3xl">
-        <h1 className="text-[28px] leading-tight font-semibold tracking-tight sm:text-[32px]">{children}</h1>
+        <h1 className="text-[26.5px] leading-tight font-semibold tracking-tight sm:text-[30.5px]">{children}</h1>
         {sub && <p className="mt-1.5 text-sm text-muted">{sub}</p>}
       </div>
       {action && <div className="flex shrink-0 gap-2">{action}</div>}
@@ -28,7 +28,7 @@ export function CardHead({ title, sub, href, children }: { title: ReactNode; sub
   return (
     <div className="mb-4 flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-[17px] font-semibold">{title}</h2>
+        <h2 className="text-[15.5px] font-semibold">{title}</h2>
         {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-2">{children}{href && <ArrowLink href={href} />}</div>
@@ -57,7 +57,7 @@ export function StatTile({ icon, tone = "green", title, value, note, href, child
         {href && <ArrowLink href={href} label={`Open ${title.toLowerCase()}`} />}
       </div>
       <p className="text-sm font-semibold">{title}</p>
-      <p className="mt-2.5 font-display text-[26px] leading-none font-semibold tabular sm:text-[30px]">{value}</p>
+      <p className="mt-2.5 font-display text-[24.5px] leading-none font-semibold tabular sm:text-[28.5px]">{value}</p>
       {note && <p className="mt-1.5 text-xs text-muted">{note}</p>}
       {children}
     </Card>
@@ -72,7 +72,7 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
 export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
   const hues = ["#2FA88A", "#5B7FBF", "#E07A5F", "#7C6CF0", "#D4A017", "#3D9BD1"];
   const h = hues[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % hues.length];
-  return <span className="flex shrink-0 items-center justify-center rounded-full text-[13px] font-bold text-white uppercase" style={{ width: size, height: size, background: h }} aria-hidden="true">{name.trim().slice(0, 1) || "?"}</span>;
+  return <span className="flex shrink-0 items-center justify-center rounded-full text-[12.5px] font-bold text-white uppercase" style={{ width: size, height: size, background: h }} aria-hidden="true">{name.trim().slice(0, 1) || "?"}</span>;
 }
 /** Views of one page, as a single menu button (not a row of buttons). */
 export function Tabs({ items, active, label = "Show" }: { items: { href: string; label: string; key: string }[]; active: string; label?: string }) {
@@ -105,7 +105,7 @@ export function Donut({ parts, size = 168, center, sub }: { parts: { label: stri
         })}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
-        <span className={`font-display font-semibold leading-tight tabular ${big ? "text-[17px]" : "text-[21px]"}`}>{center}</span>
+        <span className={`font-display font-semibold leading-tight tabular ${big ? "text-[15.5px]" : "text-[19.5px]"}`}>{center}</span>
         {sub && <span className="mt-0.5 text-[11px] text-muted">{total ? sub : "No payments yet"}</span>}
       </div>
     </div>

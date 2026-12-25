@@ -135,7 +135,7 @@ export function AudioPlayer({ src, durationHint, analyseOnLoad = false, tone = "
           <span key={i} className={`flex-1 rounded-full transition-colors duration-150 ${(i + 0.5) / BARS <= pct ? "bg-primary" : "bg-ink/20"}`} style={{ height: `${Math.round(h * 100)}%`, minWidth: 2 }} />
         ))}
       </div>
-      <span className="w-10 shrink-0 text-right text-[13px] font-medium text-muted tabular">{mmss(playing || time > 0 ? time : duration)}</span>
+      <span className="w-10 shrink-0 text-right text-[12.5px] font-medium text-muted tabular">{mmss(playing || time > 0 ? time : duration)}</span>
     </div>
   );
 }

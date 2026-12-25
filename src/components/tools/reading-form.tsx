@@ -28,7 +28,7 @@ export function ReadingForm({ tracks, onSubmit, busy }: { tracks: string[]; onSu
     <div>
       {tracks.length > 1 && (
         <div className="mb-4 flex rounded-full bg-surface-2 p-1" role="tablist">
-          {(["bp", "sugar"] as const).map((k) => <button key={k} role="tab" type="button" aria-selected={kind === k} onClick={() => setKind(k)} className={`flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full text-[15px] font-semibold ${kind === k ? "bg-surface shadow-[var(--shadow-sm)]" : "text-muted"}`}><Icon name={k === "bp" ? "gauge" : "drop"} size={16} strokeWidth={2} />{k === "bp" ? "Blood pressure" : "Blood sugar"}</button>)}
+          {(["bp", "sugar"] as const).map((k) => <button key={k} role="tab" type="button" aria-selected={kind === k} onClick={() => setKind(k)} className={`flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full text-[14px] font-semibold ${kind === k ? "bg-surface shadow-[var(--shadow-sm)]" : "text-muted"}`}><Icon name={k === "bp" ? "gauge" : "drop"} size={16} strokeWidth={2} />{k === "bp" ? "Blood pressure" : "Blood sugar"}</button>)}
         </div>
       )}
       {kind === "bp" ? (
@@ -44,7 +44,7 @@ export function ReadingForm({ tracks, onSubmit, busy }: { tracks: string[]; onSu
         <>
           <div className="flex items-end gap-2">
             <div className="flex-1"><Stepper id="w-sugar" label="Blood sugar" value={sugar} onChange={setSugar} min={unit === "mg/dL" ? 20 : 1} max={unit === "mg/dL" ? 600 : 33} step={unit === "mg/dL" ? 1 : 0.1} /></div>
-            <select aria-label="Unit" value={unit} onChange={(e) => { setUnit(e.target.value as "mg/dL"); setSugar(null); }} className="h-[56px] rounded-[var(--radius-md)] border border-line-strong bg-surface px-2 text-[15px] font-semibold"><option>mg/dL</option><option>mmol/L</option></select>
+            <select aria-label="Unit" value={unit} onChange={(e) => { setUnit(e.target.value as "mg/dL"); setSugar(null); }} className="h-[56px] rounded-[var(--radius-md)] border border-line-strong bg-surface px-2 text-[14px] font-semibold"><option>mg/dL</option><option>mmol/L</option></select>
           </div>
           <p className="mt-4 mb-2 text-sm font-semibold">When was it taken?</p>
           <Choices label="When" cols={2} value={when} onChange={setWhen} options={[{ value: "fasting", label: "Before eating", sub: "Morning, no food" }, { value: "random", label: "Any other time" }]} />

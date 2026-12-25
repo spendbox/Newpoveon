@@ -78,7 +78,7 @@ export function TrendChart({ points, unit = "count", color = "#16705C", height =
         )}
       </svg>
       {hover !== null && points[hover] && (
-        <div className="pointer-events-none absolute top-0 z-10 rounded-lg border border-line bg-surface px-3 py-2 text-[13px] shadow-[var(--shadow-md)]"
+        <div className="pointer-events-none absolute top-0 z-10 rounded-lg border border-line bg-surface px-3 py-2 text-[12.5px] shadow-[var(--shadow-md)]"
           style={{ left: Math.min(Math.max(0, x(hover) - 70), width - 150) }}>
           <p className="text-muted">{points[hover].long}</p>
           <p className="font-display text-base font-semibold tabular">{fmt(points[hover].value, unit)}</p>

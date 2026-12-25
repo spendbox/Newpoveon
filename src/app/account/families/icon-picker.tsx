@@ -5,7 +5,7 @@ import { FAMILY_ICONS } from "@/lib/families/util";
 export function IconPicker({ value = "family" }: { value?: string }) {
   return (
     <fieldset>
-      <legend className="text-[15px] font-semibold">Pick an icon</legend>
+      <legend className="text-[14px] font-semibold">Pick an icon</legend>
       <div className="mt-2 flex flex-wrap gap-2">
         {FAMILY_ICONS.map((n) => (
           <label key={n} className="cursor-pointer">

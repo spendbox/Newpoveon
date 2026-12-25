@@ -25,7 +25,7 @@ export function PulseReader({ onResult, label }: { onResult: (bpm: number, how: 
       <div className="flex flex-col gap-3">
         <div className="flex gap-4 rounded-[var(--radius-xl)] bg-surface-2 p-5">
           <FingerArt />
-          <div className="min-w-0 text-[15px] leading-6">
+          <div className="min-w-0 text-[14px] leading-6">
             <p className="font-semibold">{label}</p>
             <p className="mt-1 text-muted">Rest your fingertip gently over the back camera and the flash. Don&rsquo;t press hard. Keep still for 30 seconds.</p>
           </div>
@@ -118,33 +118,33 @@ function CameraReader({ onResult, onTap }: { onResult: (bpm: number, how: "camer
         <video ref={video} playsInline muted className="absolute h-px w-px opacity-0" />
         <canvas ref={canvas} width={40} height={30} className="hidden" />
         <div className="flex items-center justify-between">
-          <p className="text-[15px] font-semibold" aria-live="polite">
+          <p className="text-[14px] font-semibold" aria-live="polite">
             {state === "starting" && "Opening the camera…"}
             {state === "waiting" && "Cover the camera and flash with your fingertip"}
             {state === "reading" && "Reading your pulse. Keep still."}
             {state === "unclear" && "We couldn't get a clear reading"}
             {state === "blocked" && "We can't use the camera"}
           </p>
-          {state === "reading" && <span className="tabular font-display text-[22px] font-bold">{left}s</span>}
+          {state === "reading" && <span className="tabular font-display text-[20.5px] font-bold">{left}s</span>}
         </div>
         <Wave values={wave} active={state === "reading"} />
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-[#FF8A6B] transition-[width] duration-300" style={{ width: `${state === "reading" ? progress * 100 : 0}%` }} /></div>
       </div>
       {state === "unclear" && (
         <>
-          <p className="text-[15px] leading-6 text-muted">Try again with your finger resting lightly and your hand on a table. Or tap along with your pulse.</p>
+          <p className="text-[14px] leading-6 text-muted">Try again with your finger resting lightly and your hand on a table. Or tap along with your pulse.</p>
           <Button icon="refresh" onClick={() => { setState("starting"); setLeft(SECONDS); setWave([]); setRun((n) => n + 1); }}>Try again</Button>
           <Button variant="secondary" icon="heart" onClick={onTap}>Tap with my pulse</Button>
         </>
       )}
       {state === "blocked" && (
         <>
-          <p className="text-[15px] leading-6 text-muted">Your phone didn&rsquo;t allow the camera. You can tap along with your pulse instead. It works just as well.</p>
+          <p className="text-[14px] leading-6 text-muted">Your phone didn&rsquo;t allow the camera. You can tap along with your pulse instead. It works just as well.</p>
           <Button icon="heart" onClick={onTap}>Tap with my pulse</Button>
         </>
       )}
       {(state === "waiting" || state === "reading" || state === "starting") && (
-        <button type="button" onClick={onTap} className="min-h-[44px] text-[15px] font-semibold text-primary underline">Tap with my pulse instead</button>
+        <button type="button" onClick={onTap} className="min-h-[44px] text-[14px] font-semibold text-primary underline">Tap with my pulse instead</button>
       )}
     </div>
   );
@@ -195,7 +195,7 @@ function TapReader({ onResult, onCamera }: { onResult: (bpm: number, how: "tap")
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="w-full rounded-[var(--radius-xl)] bg-surface-2 p-4 text-[15px] leading-6">
+      <div className="w-full rounded-[var(--radius-xl)] bg-surface-2 p-4 text-[14px] leading-6">
         <p className="font-semibold">Find your pulse</p>
         <p className="mt-1 text-muted">Put two fingers on the inside of your wrist, below the thumb, or on the side of your neck. Tap the circle each time you feel a beat.</p>
       </div>
@@ -204,12 +204,12 @@ function TapReader({ onResult, onCamera }: { onResult: (bpm: number, how: "tap")
         <span key={pulse} className="absolute inset-0 rounded-full bg-coral motion-safe:animate-[ping_0.6s_ease-out_1]" />
         <span className="relative text-center">
           <Icon name="heart" size={40} strokeWidth={2} className="mx-auto" />
-          <span className="mt-1 block text-[18px] font-bold">{left === null ? "Tap to start" : "Tap"}</span>
+          <span className="mt-1 block text-[16.5px] font-bold">{left === null ? "Tap to start" : "Tap"}</span>
         </span>
       </button>
-      <p className="tabular text-[15px] font-semibold text-muted" aria-live="polite">{left === null ? "15 seconds of tapping" : `${count} beats · ${left}s left`}</p>
-      {failed && <p className="text-center text-[15px] text-act-text">We need a few more steady taps. Tap the circle to try again.</p>}
-      {onCamera && <button type="button" onClick={onCamera} className="min-h-[44px] text-[15px] font-semibold text-primary underline">Use the camera instead</button>}
+      <p className="tabular text-[14px] font-semibold text-muted" aria-live="polite">{left === null ? "15 seconds of tapping" : `${count} beats · ${left}s left`}</p>
+      {failed && <p className="text-center text-[14px] text-act-text">We need a few more steady taps. Tap the circle to try again.</p>}
+      {onCamera && <button type="button" onClick={onCamera} className="min-h-[44px] text-[14px] font-semibold text-primary underline">Use the camera instead</button>}
     </div>
   );
 }

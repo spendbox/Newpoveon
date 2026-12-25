@@ -72,7 +72,7 @@ export default async function CardsAdmin({ searchParams }: PageProps<"/admin/car
           return (
             <Card key={c.id} className={o?.hidden ? "opacity-60" : ""}>
               <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
-                <DailyCard card={{ ...e, reason: null }} showReason={false} className="text-[14px]" />
+                <DailyCard card={{ ...e, reason: null }} showReason={false} className="text-[13px]" />
                 <form action={saveCardOverride} className="flex flex-col gap-3">
                   <input type="hidden" name="id" value={c.id} />
                   <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -81,7 +81,7 @@ export default async function CardsAdmin({ searchParams }: PageProps<"/admin/car
                     {o && (o.title || o.body || o.why) && <Badge tone="warn">Edited</Badge>}
                     {o?.hidden && <Badge tone="warn">Hidden</Badge>}
                   </div>
-                  <p className="text-[13px] text-muted">
+                  <p className="text-[12.5px] text-muted">
                     <strong>Shown to:</strong> {c.forAll ? "everyone, and first to people where: " : "only people where: "}{who}
                     {c.sex ? ` · ${c.sex === "female" ? "women" : "men"} only` : ""}{c.minAge ? ` · age ${c.minAge}+` : ""}
                   </p>
@@ -95,7 +95,7 @@ export default async function CardsAdmin({ searchParams }: PageProps<"/admin/car
                     <textarea name="why" maxLength={400} rows={2} defaultValue={e.why} className={`${aInput} py-2`} />
                   </label>
                   {o && (o.title || o.body || o.why) && (
-                    <details className="text-[13px] text-muted">
+                    <details className="text-[12.5px] text-muted">
                       <summary className="cursor-pointer font-semibold">Default text</summary>
                       <p className="mt-1"><strong>{c.title}</strong></p><p>{c.body}</p><p className="italic">{c.why}</p>
                     </details>

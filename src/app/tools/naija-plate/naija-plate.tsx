@@ -47,7 +47,7 @@ export function NaijaPlate() {
           <div className="min-w-0 flex-1">
             {(["veg", "protein", "starch"] as Group[]).map((g) => (
               <div key={g} className="mb-2 last:mb-0">
-                <div className="flex items-baseline justify-between text-[13px]"><span className="inline-flex items-center gap-1.5 font-semibold"><span className="h-2.5 w-2.5 rounded-full" style={{ background: G[g].color }} />{G[g].name}</span><span className="tabular text-muted">{Math.round(sh[g] * 100)}%</span></div>
+                <div className="flex items-baseline justify-between text-[12.5px]"><span className="inline-flex items-center gap-1.5 font-semibold"><span className="h-2.5 w-2.5 rounded-full" style={{ background: G[g].color }} />{G[g].name}</span><span className="tabular text-muted">{Math.round(sh[g] * 100)}%</span></div>
                 <p className="text-[11px] text-subtle">Aim: {G[g].tip}</p>
               </div>
             ))}
@@ -55,34 +55,34 @@ export function NaijaPlate() {
         </div>
         {advice && (
           <div className={`mt-4 rounded-[var(--radius-lg)] p-3.5 ${score >= 80 ? "bg-good-bg" : "bg-check-bg"}`}>
-            <p className={`inline-flex items-center gap-1.5 text-[15px] font-bold ${score >= 80 ? "text-good-text" : "text-check-text"}`}><Icon name={score >= 80 ? "check" : "warning"} size={16} strokeWidth={2.6} />{advice.t}</p>
-            <p className="mt-1 text-[14px] leading-6">{advice.s}</p>
+            <p className={`inline-flex items-center gap-1.5 text-[14px] font-bold ${score >= 80 ? "text-good-text" : "text-check-text"}`}><Icon name={score >= 80 ? "check" : "warning"} size={16} strokeWidth={2.6} />{advice.t}</p>
+            <p className="mt-1 text-[13px] leading-6">{advice.s}</p>
           </div>
         )}
       </Card>
 
       <div>
-        <p className="mb-2 text-[16px] font-semibold">What&rsquo;s on your plate?</p>
+        <p className="mb-2 text-[15px] font-semibold">What&rsquo;s on your plate?</p>
         <div className="mb-3 flex rounded-full bg-surface-2 p-1" role="tablist">
-          {(["starch", "protein", "veg"] as Group[]).map((g) => <button key={g} role="tab" type="button" aria-selected={group === g} onClick={() => setGroup(g)} className={`min-h-[44px] flex-1 rounded-full text-[15px] font-semibold ${group === g ? "bg-surface shadow-[var(--shadow-sm)]" : "text-muted"}`}>{G[g].name}</button>)}
+          {(["starch", "protein", "veg"] as Group[]).map((g) => <button key={g} role="tab" type="button" aria-selected={group === g} onClick={() => setGroup(g)} className={`min-h-[44px] flex-1 rounded-full text-[14px] font-semibold ${group === g ? "bg-surface shadow-[var(--shadow-sm)]" : "text-muted"}`}>{G[g].name}</button>)}
         </div>
         <div className="flex flex-wrap gap-2">
           {FOODS[group].map((f) => {
             const on = items.some((i) => i.name === f);
-            return <button key={f} type="button" aria-pressed={on} onClick={() => toggle(f)} className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-[15px] font-medium transition active:scale-95 ${on ? "border-transparent text-white" : "border-line-strong bg-surface"}`} style={on ? { background: G[group].color } : undefined}>{on ? <Icon name="check" size={14} strokeWidth={3} /> : <Icon name="plus" size={14} strokeWidth={2.4} className="text-muted" />}{f}</button>;
+            return <button key={f} type="button" aria-pressed={on} onClick={() => toggle(f)} className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-[14px] font-medium transition active:scale-95 ${on ? "border-transparent text-white" : "border-line-strong bg-surface"}`} style={on ? { background: G[group].color } : undefined}>{on ? <Icon name="check" size={14} strokeWidth={3} /> : <Icon name="plus" size={14} strokeWidth={2.4} className="text-muted" />}{f}</button>;
           })}
         </div>
       </div>
 
       {items.length > 0 && (
         <Card>
-          <p className="mb-3 text-[16px] font-semibold">How much of each?</p>
+          <p className="mb-3 text-[15px] font-semibold">How much of each?</p>
           <ul className="flex flex-col gap-3">
             {items.map((it) => (
               <li key={it.name} className="flex items-center gap-3">
                 <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: G[it.group].color }} />
-                <span className="min-w-0 flex-1 text-[15px] font-medium">{it.name}</span>
-                <div className="flex rounded-full bg-surface-2 p-0.5">{SIZES.map((s) => <button key={s.v} type="button" aria-pressed={it.size === s.v} onClick={() => setItems(items.map((x) => x.name === it.name ? { ...x, size: s.v } : x))} className={`min-h-[36px] rounded-full px-2.5 text-[13px] font-semibold ${it.size === s.v ? "bg-ink text-white" : "text-muted"}`}>{s.l}</button>)}</div>
+                <span className="min-w-0 flex-1 text-[14px] font-medium">{it.name}</span>
+                <div className="flex rounded-full bg-surface-2 p-0.5">{SIZES.map((s) => <button key={s.v} type="button" aria-pressed={it.size === s.v} onClick={() => setItems(items.map((x) => x.name === it.name ? { ...x, size: s.v } : x))} className={`min-h-[36px] rounded-full px-2.5 text-[12.5px] font-semibold ${it.size === s.v ? "bg-ink text-white" : "text-muted"}`}>{s.l}</button>)}</div>
               </li>
             ))}
           </ul>
@@ -130,17 +130,17 @@ function Cubes({ cubes, people, onChange }: { cubes: number | null; people: numb
   const pct = Math.min(100, (salt / 5) * 100);
   return (
     <Card tone="soft">
-      <h3 className="text-[18px] font-bold">Seasoning cube counter</h3>
-      <p className="mt-1 text-[14px] text-muted">Cubes are mostly salt, and salt raises blood pressure.</p>
+      <h3 className="text-[16.5px] font-bold">Seasoning cube counter</h3>
+      <p className="mt-1 text-[13px] text-muted">Cubes are mostly salt, and salt raises blood pressure.</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Stepper id="cubes" label="Cubes in the pot" value={cubes} onChange={(c) => onChange(c, people)} min={0} max={20} />
         <Stepper id="people" label="People eating" value={people} onChange={(p) => onChange(cubes, p)} min={1} max={20} />
       </div>
       {salt > 0 && (
         <div className="mt-4">
-          <p className="text-[15px]">Each person gets about <b>{salt.toFixed(1)} g of salt</b> from cubes alone. That&rsquo;s <b>{Math.round(pct)}%</b> of the whole day&rsquo;s limit, before the salt in the pot.</p>
+          <p className="text-[14px]">Each person gets about <b>{salt.toFixed(1)} g of salt</b> from cubes alone. That&rsquo;s <b>{Math.round(pct)}%</b> of the whole day&rsquo;s limit, before the salt in the pot.</p>
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-line"><div className={`h-full rounded-full ${pct > 50 ? "bg-coral" : "bg-primary"}`} style={{ width: `${pct}%` }} /></div>
-          <p className="mt-3 text-[14px] leading-6 text-muted"><b className="text-ink">Try:</b> use half the cubes and add crayfish, onions, scent leaf, ginger or garlic for taste.</p>
+          <p className="mt-3 text-[13px] leading-6 text-muted"><b className="text-ink">Try:</b> use half the cubes and add crayfish, onions, scent leaf, ginger or garlic for taste.</p>
         </div>
       )}
     </Card>
@@ -149,11 +149,11 @@ function Cubes({ cubes, people, onChange }: { cubes: number | null; people: numb
 
 function Week({ plates }: { plates: Data["plates"] }) {
   const last = plates.slice(-7);
-  if (!last.length) return <p className="text-center text-[14px] text-muted">Save plates to see your week here.</p>;
+  if (!last.length) return <p className="text-center text-[13px] text-muted">Save plates to see your week here.</p>;
   const avgVeg = last.reduce((s, p) => s + p.veg, 0) / last.length;
   return (
     <Card>
-      <div className="flex items-baseline justify-between"><h3 className="text-[17px] font-bold">Your last {last.length} plates</h3><p className="text-[14px] text-muted">Veg average <b className="text-ink">{Math.round(avgVeg * 100)}%</b></p></div>
+      <div className="flex items-baseline justify-between"><h3 className="text-[15.5px] font-bold">Your last {last.length} plates</h3><p className="text-[13px] text-muted">Veg average <b className="text-ink">{Math.round(avgVeg * 100)}%</b></p></div>
       <div className="mt-3 flex gap-1.5">
         {last.map((p, i) => (
           <div key={i} className="flex h-24 flex-1 flex-col overflow-hidden rounded-[8px]" title={p.day}>

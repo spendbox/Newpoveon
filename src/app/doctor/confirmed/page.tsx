@@ -34,8 +34,8 @@ export default async function ConfirmedPage({ searchParams }: PageProps<"/doctor
       <IllustrationCard name={paid ? "doctor" : "checklist"} className="mt-5" />
       {paid ? (
         <>
-          <h1 className="mt-5 text-[30px] leading-[1.05]">You&apos;re booked{booking ? `, ${booking.name.split(" ")[0]}` : ""}!</h1>
-          <p className="mt-2 text-[17px] text-muted">We&apos;ve received your {booking ? `₦${(booking.amount_kobo / 100).toLocaleString("en-NG")} ` : ""}payment and emailed your confirmation.{booking?.doctor_type ? ` You'll speak with a ${booking.doctor_type.toLowerCase()}.` : ""}</p>
+          <h1 className="mt-5 text-[28.5px] leading-[1.05]">You&apos;re booked{booking ? `, ${booking.name.split(" ")[0]}` : ""}!</h1>
+          <p className="mt-2 text-[15.5px] text-muted">We&apos;ve received your {booking ? `₦${(booking.amount_kobo / 100).toLocaleString("en-NG")} ` : ""}payment and emailed your confirmation.{booking?.doctor_type ? ` You'll speak with a ${booking.doctor_type.toLowerCase()}.` : ""}</p>
           <div className="mt-4 flex items-center gap-3 rounded-[var(--radius-md)] bg-good-bg p-4 text-good-text">
             <Icon name="clock" size={24} />
             <p className="font-semibold">{booking?.slot_starts_at ? formatWhen(booking.slot_starts_at) : "We'll call you to agree a time."}</p>
@@ -45,8 +45,8 @@ export default async function ConfirmedPage({ searchParams }: PageProps<"/doctor
         </>
       ) : (
         <>
-          <h1 className="mt-5 text-[30px] leading-[1.05]">We&apos;re checking your payment</h1>
-          <p className="mt-2 text-[17px] text-muted">
+          <h1 className="mt-5 text-[28.5px] leading-[1.05]">We&apos;re checking your payment</h1>
+          <p className="mt-2 text-[15.5px] text-muted">
             If you completed payment, your confirmation email will arrive shortly. If something went wrong, no money was taken. You can try again or message us.
           </p>
           {reference && <p className="mt-3 text-sm font-medium text-subtle">Reference: {reference}</p>}
@@ -54,7 +54,7 @@ export default async function ConfirmedPage({ searchParams }: PageProps<"/doctor
       )}
       <div className="mt-6 flex flex-col gap-3">
         {wa && (
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[58px] items-center justify-center gap-2 rounded-[var(--radius-md)] border border-line-strong bg-[#25D366] text-[19px] font-semibold">
+          <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[58px] items-center justify-center gap-2 rounded-[var(--radius-md)] border border-line-strong bg-[#25D366] text-[17.5px] font-semibold">
             <Icon name="whatsapp" size={24} /> Chat on WhatsApp
           </a>
         )}

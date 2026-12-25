@@ -45,18 +45,18 @@ export function PlusGate({ what, children, compact = false }: { what: string; ch
   return (
     <section className="rounded-[var(--radius-xl)] border border-white bg-sun-soft p-6">
       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-[#FFD166]"><Icon name="lock" size={22} strokeWidth={2} /></span>
-      <h2 className="mt-4 text-[24px] leading-tight font-bold">{what} comes with Poveon Plus</h2>
+      <h2 className="mt-4 text-[22.5px] leading-tight font-bold">{what} comes with Poveon Plus</h2>
       {!compact && (
         <ul className="mt-4 flex flex-col gap-2.5">
           {PLUS_PERKS.map((p) => (
-            <li key={p} className="flex gap-2.5 text-[15px] leading-snug"><Icon name="check" size={18} strokeWidth={2.4} className="mt-0.5 shrink-0 text-[#7A4A00]" />{p}</li>
+            <li key={p} className="flex gap-2.5 text-[14px] leading-snug"><Icon name="check" size={18} strokeWidth={2.4} className="mt-0.5 shrink-0 text-[#7A4A00]" />{p}</li>
           ))}
         </ul>
       )}
-      <p className="mt-4 text-[14px] text-muted">Plus comes with your Poveon plan. Take the 10-minute check to start it.</p>
+      <p className="mt-4 text-[13px] text-muted">Plus comes with your Poveon plan. Take the 10-minute check to start it.</p>
       <div className="mt-5 flex flex-col gap-2.5">
         <ButtonLink href={access.signedIn ? "/account/retake" : "/check"} iconRight="arrowRight">Get Plus</ButtonLink>
-        {!access.signedIn && <Link href={`/login?next=${encodeURIComponent(path)}`} className="py-2 text-center text-[15px] font-semibold text-ink underline">I already have a plan</Link>}
+        {!access.signedIn && <Link href={`/login?next=${encodeURIComponent(path)}`} className="py-2 text-center text-[14px] font-semibold text-ink underline">I already have a plan</Link>}
       </div>
     </section>
   );
@@ -72,9 +72,9 @@ export function Card({ children, className = "", tone = "white" }: { children: R
 export function StepTitle({ step, title, sub }: { step?: string; title: string; sub?: ReactNode }) {
   return (
     <div className="mb-4">
-      {step && <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">{step}</p>}
-      <h2 className="mt-1 text-[24px] leading-tight font-bold">{title}</h2>
-      {sub && <p className="mt-1.5 text-[15px] leading-6 text-muted">{sub}</p>}
+      {step && <p className="text-[12.5px] font-semibold tracking-[0.06em] text-primary uppercase">{step}</p>}
+      <h2 className="mt-1 text-[22.5px] leading-tight font-bold">{title}</h2>
+      {sub && <p className="mt-1.5 text-[14px] leading-6 text-muted">{sub}</p>}
     </div>
   );
 }
@@ -83,7 +83,7 @@ export function Progress({ value, label }: { value: number; label?: string }) {
   const pct = Math.max(0, Math.min(1, value)) * 100;
   return (
     <div>
-      {label && <p className="mb-1.5 text-[13px] font-semibold text-muted">{label}</p>}
+      {label && <p className="mb-1.5 text-[12.5px] font-semibold text-muted">{label}</p>}
       <div className="h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
         <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${pct}%` }} />
       </div>
@@ -105,8 +105,8 @@ export function Choices<T extends string>({ value, onChange, options, label, col
             className={`flex min-h-[56px] items-center gap-3 rounded-[var(--radius-lg)] border px-4 py-3 text-left transition-[border-color,background,box-shadow,transform] active:scale-[.98] ${on ? "border-primary bg-primary-soft shadow-[0_0_0_1px_var(--color-primary)]" : "border-line bg-surface hover:border-line-strong"}`}>
             {o.icon && <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${on ? "bg-primary text-white" : "bg-surface-2 text-ink"}`}><Icon name={o.icon} size={18} strokeWidth={2} /></span>}
             <span className="min-w-0 flex-1">
-              <span className="block text-[16px] leading-snug font-semibold">{o.label}</span>
-              {o.sub && <span className="block text-[13px] leading-snug text-muted">{o.sub}</span>}
+              <span className="block text-[15px] leading-snug font-semibold">{o.label}</span>
+              {o.sub && <span className="block text-[12.5px] leading-snug text-muted">{o.sub}</span>}
             </span>
             {cols === 1 && <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-primary bg-primary text-white" : "border-line-strong"}`}>{on && <Icon name="check" size={14} strokeWidth={3} />}</span>}
           </button>
@@ -124,7 +124,7 @@ export function Chips({ values, onToggle, options, label }: { values: string[]; 
         const on = values.includes(o.value);
         return (
           <button key={o.value} type="button" aria-pressed={on} onClick={() => onToggle(o.value)}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[22px] border px-4 py-2 text-left text-[15px] leading-snug font-semibold transition active:scale-95 ${on ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-ink hover:border-ink/40"}`}>
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[22px] border px-4 py-2 text-left text-[14px] leading-snug font-semibold transition active:scale-95 ${on ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-ink hover:border-ink/40"}`}>
             {on && <Icon name="check" size={14} strokeWidth={3} className="shrink-0" />}<span>{o.label}</span>
           </button>
         );
@@ -144,7 +144,7 @@ export function Stepper({ value, onChange, min, max, step = 1, label, unit, id }
         <input id={id} inputMode="decimal" value={value ?? ""} placeholder="–"
           onChange={(e) => { const n = Number(e.target.value.replace(/[^\d.]/g, "")); onChange(e.target.value === "" ? null : Number.isFinite(n) ? n : null); }}
           onBlur={() => value !== null && onChange(clamp(value))}
-          className={`tabular w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-12 text-center font-display text-[26px] font-bold focus:border-primary focus:shadow-[0_0_0_4px_var(--color-primary-soft)] focus:outline-none ${unit ? "h-[64px] pb-3.5" : "h-[56px]"}`} />
+          className={`tabular w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-12 text-center font-display text-[24.5px] font-bold focus:border-primary focus:shadow-[0_0_0_4px_var(--color-primary-soft)] focus:outline-none ${unit ? "h-[64px] pb-3.5" : "h-[56px]"}`} />
         {unit && <span className="pointer-events-none absolute inset-x-0 bottom-1.5 text-center text-[11px] font-semibold text-subtle">{unit}</span>}
         <button type="button" aria-label={`Less ${label}`} onClick={() => onChange(clamp((value ?? min) - step))} className={`${btn} left-1`}><Icon name="minus" size={18} strokeWidth={2.4} /></button>
         <button type="button" aria-label={`More ${label}`} onClick={() => onChange(clamp((value ?? min) + step))} className={`${btn} right-1`}><Icon name="plus" size={18} strokeWidth={2.4} /></button>
@@ -159,8 +159,8 @@ export function Slider({ value, onChange, min, max, step = 1, label, format, id 
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-[15px] font-semibold">{label}</label>
-        <span className="tabular font-display text-[20px] font-bold">{format ? format(value) : value}</span>
+        <label htmlFor={id} className="text-[14px] font-semibold">{label}</label>
+        <span className="tabular font-display text-[18.5px] font-bold">{format ? format(value) : value}</span>
       </div>
       <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))}
         className="pv-range w-full" style={{ "--pct": `${pct}%` } as React.CSSProperties} />
@@ -173,9 +173,9 @@ export function Stat({ value, label, sub, tone = "plain" }: { value: ReactNode; 
   const t = { plain: "bg-surface border border-line", good: "bg-good-bg", check: "bg-check-bg", act: "bg-act-bg" }[tone];
   return (
     <div className={`rounded-[var(--radius-lg)] p-4 ${t}`}>
-      <p className="text-[13px] font-semibold text-muted">{label}</p>
-      <p className="tabular mt-1 font-display text-[30px] leading-none font-bold">{value}</p>
-      {sub && <p className="mt-1.5 text-[13px] leading-snug text-muted">{sub}</p>}
+      <p className="text-[12.5px] font-semibold text-muted">{label}</p>
+      <p className="tabular mt-1 font-display text-[28.5px] leading-none font-bold">{value}</p>
+      {sub && <p className="mt-1.5 text-[12.5px] leading-snug text-muted">{sub}</p>}
     </div>
   );
 }
@@ -185,7 +185,7 @@ export function Hint({ icon = "info", title, children }: { icon?: IconName; titl
   return (
     <div className="flex gap-3 rounded-[var(--radius-lg)] bg-surface-2 p-4">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface text-primary"><Icon name={icon} size={18} strokeWidth={2} /></span>
-      <div className="min-w-0"><p className="text-[15px] font-semibold">{title}</p>{children && <div className="mt-0.5 text-[14px] leading-6 text-muted">{children}</div>}</div>
+      <div className="min-w-0"><p className="text-[14px] font-semibold">{title}</p>{children && <div className="mt-0.5 text-[13px] leading-6 text-muted">{children}</div>}</div>
     </div>
   );
 }
@@ -207,7 +207,7 @@ export function SoundToggle({ dark = false, className = "" }: { dark?: boolean; 
   const on = useSoundOn();
   return (
     <button type="button" aria-pressed={on} onClick={() => setSoundOn(!on)}
-      className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition ${dark ? "bg-white/10 text-white hover:bg-white/20" : "border border-line-strong bg-surface text-ink hover:border-ink/40"} ${className}`}>
+      className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[13px] font-semibold transition ${dark ? "bg-white/10 text-white hover:bg-white/20" : "border border-line-strong bg-surface text-ink hover:border-ink/40"} ${className}`}>
       <Icon name={on ? "sound" : "mute"} size={18} strokeWidth={2.2} />{on ? "Voice and music on" : "Sound off"}
     </button>
   );
@@ -260,11 +260,11 @@ export function Breather({ pattern = "slow", totalSeconds = 120, running, onDone
         <div aria-hidden="true" className="absolute rounded-full"
           style={{ width: 260, height: 260, background: color, opacity: dark ? 0.9 : 0.92, transform: `scale(${running ? p.scale : 0.7})`, transition: `transform ${running ? p.seconds : 0.6}s ease-in-out` }} />
         <div className="relative text-center text-white" aria-live="polite">
-          <p className="text-[22px] font-bold">{running ? p.label : "Ready"}</p>
-          <p className="tabular mt-1 font-display text-[44px] leading-none font-bold">{running ? count : "·"}</p>
+          <p className="text-[20.5px] font-bold">{running ? p.label : "Ready"}</p>
+          <p className="tabular mt-1 font-display text-[42.5px] leading-none font-bold">{running ? count : "·"}</p>
         </div>
       </div>
-      <p className={`tabular mt-3 text-[14px] font-semibold ${dark ? "text-white/70" : "text-muted"}`}>{running ? `${mm} left` : PATTERNS[pattern].sub}</p>
+      <p className={`tabular mt-3 text-[13px] font-semibold ${dark ? "text-white/70" : "text-muted"}`}>{running ? `${mm} left` : PATTERNS[pattern].sub}</p>
       <SoundToggle dark={dark} className="mt-4" />
     </div>
   );
@@ -278,7 +278,7 @@ export function SavedHere({ onClear }: { onClear?: () => void }) {
   const ctx = usePerson();
   const who = ctx && ctx.person.id !== "me" ? ` for ${ctx.person.name}` : "";
   return (
-    <p className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[13px] text-subtle">
+    <p className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[12.5px] text-subtle">
       <Icon name="lock" size={14} strokeWidth={2} />{ctx?.signedIn ? `Saved privately${who} in your account.` : `Saved privately${who} on this phone.`}
       {onClear && (sure
         ? <button type="button" className="font-semibold text-act-text underline" onClick={() => { onClear(); setSure(false); }}>Yes, delete everything</button>

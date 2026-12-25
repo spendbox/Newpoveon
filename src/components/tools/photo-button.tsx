@@ -44,7 +44,7 @@ export function PhotoButton<T>({ kind, label, onResult, className = "" }: { kind
   };
   if (!features.photoReading) return (
     <div className={className}>
-      <div aria-disabled="true" className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-line-strong bg-surface-2 px-3 text-[14px] font-semibold text-subtle">
+      <div aria-disabled="true" className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-line-strong bg-surface-2 px-3 text-[13px] font-semibold text-subtle">
         <Icon name="camera" size={20} strokeWidth={2} />{label}<span className="shrink-0 whitespace-nowrap rounded-full bg-sun-soft px-2 py-0.5 text-[12px] text-check-text">Coming soon</span>
       </div>
     </div>
@@ -53,10 +53,10 @@ export function PhotoButton<T>({ kind, label, onResult, className = "" }: { kind
     <div className={className}>
       <input ref={input} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => void pick(e.target.files?.[0])} />
       <button type="button" disabled={busy} onClick={() => input.current?.click()}
-        className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-primary bg-primary-soft px-4 text-[15px] font-semibold text-primary active:scale-[.98] disabled:opacity-70">
+        className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-primary bg-primary-soft px-4 text-[14px] font-semibold text-primary active:scale-[.98] disabled:opacity-70">
         {busy ? <><Spinner />Reading your photo…</> : <><Icon name="camera" size={20} strokeWidth={2} />{label}</>}
       </button>
-      {err && <p role="alert" className="mt-2 text-[14px] leading-5 text-act-text">{err}</p>}
+      {err && <p role="alert" className="mt-2 text-[13px] leading-5 text-act-text">{err}</p>}
     </div>
   );
 }

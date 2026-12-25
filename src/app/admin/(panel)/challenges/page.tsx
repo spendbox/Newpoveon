@@ -82,12 +82,12 @@ export default async function ChallengesAdmin({ searchParams }: { searchParams: 
                 <Badge tone={st === "approved" ? "good" : st === "changes" ? "warn" : "neutral"}>{STATUS.find((s) => s.id === st)!.label}</Badge>
                 {edited && <Badge tone="warn">Reworded</Badge>}
                 {r?.hidden && <Badge tone="warn">Hidden</Badge>}
-                {r?.reviewed_at && st === "approved" && <span className="text-[13px] text-muted">{r.reviewer ? `by ${r.reviewer}, ` : ""}{new Date(r.reviewed_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>}
+                {r?.reviewed_at && st === "approved" && <span className="text-[12.5px] text-muted">{r.reviewer ? `by ${r.reviewer}, ` : ""}{new Date(r.reviewed_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>}
                 <Link href={`/tools/challenges/${c.slug}`} target="_blank" className="ml-auto text-sm font-semibold underline">Open the card</Link>
               </div>
               <h2 className="mt-2 text-lg font-bold">{e.title}</h2>
               <p className="text-sm text-muted">{e.intro}</p>
-              <p className="mt-1 text-[13px] text-subtle"><strong>Sources:</strong> {c.sources}</p>
+              <p className="mt-1 text-[12.5px] text-subtle"><strong>Sources:</strong> {c.sources}</p>
 
               <form action={saveChallengeReview} className="mt-4 flex flex-col gap-3">
                 <input type="hidden" name="slug" value={c.slug} />
@@ -113,7 +113,7 @@ export default async function ChallengesAdmin({ searchParams }: { searchParams: 
                         <textarea name={k} rows={rowsFor(e[k])} defaultValue={lines(e[k])} className={`${aInput} py-2 font-normal`} />
                       </label>
                     ))}
-                    <p className="text-[13px] text-muted">Only what you change is saved. The text in the code stays the default, and &ldquo;Reset to default&rdquo; brings it back. After rewording a card, approve it again.</p>
+                    <p className="text-[12.5px] text-muted">Only what you change is saved. The text in the code stays the default, and &ldquo;Reset to default&rdquo; brings it back. After rewording a card, approve it again.</p>
                   </div>
                 </details>
 

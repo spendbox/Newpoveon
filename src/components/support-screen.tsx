@@ -29,8 +29,8 @@ export function SupportScreen({ onClose }: { onClose: () => void }) {
     <div role="dialog" aria-modal="true" aria-labelledby="support-title" className="fixed inset-0 z-50 overflow-y-auto bg-ground">
       <div className="mx-auto flex min-h-full w-full max-w-[430px] flex-col px-6 pt-7 pb-10">
         <IllustrationCard name="support" />
-        <h2 id="support-title" className="mt-5 text-[27px] leading-[30px]">Thank you for telling us</h2>
-        <p className="mt-2 text-[17px] leading-relaxed text-muted">
+        <h2 id="support-title" className="mt-5 text-[25.5px] leading-[30px]">Thank you for telling us</h2>
+        <p className="mt-2 text-[15.5px] leading-relaxed text-muted">
           It sounds like things have been really hard. You don&apos;t have to go through this alone, and talking to someone can help.
         </p>
         <div className="mt-5 flex flex-col gap-3">

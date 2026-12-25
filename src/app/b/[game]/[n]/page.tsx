@@ -27,15 +27,15 @@ export default async function SharedScore({ params }: { params: Promise<{ game: 
         <div className="bg-[#161B22]"><SiteHeader back /></div>
         <section className={`${WRAP} py-14 text-center md:py-24`}>
           <p className={`${EYEBROW} opacity-75`}>A friend shared this from Poveon</p>
-          <h1 className="mt-5 text-[26px] leading-tight font-semibold md:text-[34px]">
+          <h1 className="mt-5 text-[24.5px] leading-tight font-semibold md:text-[32.5px]">
             {w.before}
-            <span className="my-3 block font-display text-[88px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[130px]">{w.big}</span>
+            <span className="my-3 block font-display text-[86.5px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[128.5px]">{w.big}</span>
             {w.after}
           </h1>
-          <p className="mx-auto mt-6 max-w-md text-[17px] opacity-85">{w.ask}</p>
+          <p className="mx-auto mt-6 max-w-md text-[15.5px] opacity-85">{w.ask}</p>
           <div className="mx-auto mt-8 max-w-sm"><ButtonLink href={`${g.path}?utm_source=share`} iconRight="arrowRight" className="w-full bg-white! text-[#161B22]! hover:bg-white/90!">{w.cta}</ButtonLink></div>
-          <p className="mt-3 text-[13px] opacity-70">Free to play, no account needed. A brain game, not a medical test.</p>
-          <a href="/brain" className="mt-6 inline-block text-[14px] font-semibold underline opacity-85">See all brain games</a>
+          <p className="mt-3 text-[12.5px] opacity-70">Free to play, no account needed. A brain game, not a medical test.</p>
+          <a href="/brain" className="mt-6 inline-block text-[13px] font-semibold underline opacity-85">See all brain games</a>
         </section>
       </div>
     </main>

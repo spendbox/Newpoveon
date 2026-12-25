@@ -32,13 +32,13 @@ export function WellbeingHero({ w, date, children }: { w: WellbeingResult; date?
       <span className="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-primary/30 blur-2xl" aria-hidden="true" />
       <div className="relative flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
         <ScoreRing score={w.score} color={RING[w.band]} size={168}>
-          <span className="font-display text-[44px] leading-none font-bold tabular">{w.score}</span>
+          <span className="font-display text-[42.5px] leading-none font-bold tabular">{w.score}</span>
           <span className="mt-1 text-xs font-semibold text-white/60">out of 100</span>
         </ScoreRing>
         <div className="flex-1">
-          <h2 id="wb-title" className="font-body text-[13px] font-semibold tracking-[0.08em] text-white/65 uppercase">Your wellbeing · last 2 weeks{date ? ` · ${date}` : ""}</h2>
-          <p className="mt-1 font-display text-[30px] leading-tight font-semibold text-white">{BAND_TEXT[w.band]}</p>
-          <p className="mt-1 text-[15px] text-white/75">{BAND_NOTE[w.band]}</p>
+          <h2 id="wb-title" className="font-body text-[12.5px] font-semibold tracking-[0.08em] text-white/65 uppercase">Your wellbeing · last 2 weeks{date ? ` · ${date}` : ""}</h2>
+          <p className="mt-1 font-display text-[28.5px] leading-tight font-semibold text-white">{BAND_TEXT[w.band]}</p>
+          <p className="mt-1 text-[14px] text-white/75">{BAND_NOTE[w.band]}</p>
           <p className="mt-2 text-xs text-white/55">WHO-5 Well-Being Index, last two weeks. Not a diagnosis.</p>
           <Link href="/learn/wellbeing" className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15">
             How to raise it <Icon name="arrowRight" size={16} strokeWidth={2} />
@@ -59,10 +59,10 @@ export function ScoreTile({ href, icon, label, value, note, tone = "neutral" }: 
         <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-primary-soft text-primary"><Icon name={icon} size={18} strokeWidth={2} /></span>
         <span className={`h-2.5 w-2.5 rounded-full ${dot}`} aria-hidden="true" />
       </span>
-      <span className="mt-3 text-[13px] font-medium text-muted">{label}</span>
-      <span className="font-display text-[22px] leading-tight font-bold">{value}</span>
-      {note && <span className="mt-0.5 text-[13px] text-muted">{note}</span>}
-      <span className="mt-auto inline-flex items-center gap-1 pt-3 text-[13px] font-semibold text-primary">Learn more <Icon name="arrowRight" size={13} strokeWidth={2} className="transition-transform group-hover:translate-x-0.5" /></span>
+      <span className="mt-3 text-[12.5px] font-medium text-muted">{label}</span>
+      <span className="font-display text-[20.5px] leading-tight font-bold">{value}</span>
+      {note && <span className="mt-0.5 text-[12.5px] text-muted">{note}</span>}
+      <span className="mt-auto inline-flex items-center gap-1 pt-3 text-[12.5px] font-semibold text-primary">Learn more <Icon name="arrowRight" size={13} strokeWidth={2} className="transition-transform group-hover:translate-x-0.5" /></span>
     </Link>
   );
 }

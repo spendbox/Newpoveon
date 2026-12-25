@@ -41,7 +41,7 @@ export function BackButton({ fallback = "/", label = "Back", className = "" }: {
     router.push(fallback === "/" ? home : fallback);
   }
   return (
-    <button type="button" onClick={go} className={`flex h-10 items-center gap-1.5 rounded-full pr-3 pl-2 text-[15px] font-semibold whitespace-nowrap ${className}`}>
+    <button type="button" onClick={go} className={`flex h-10 items-center gap-1.5 rounded-full pr-3 pl-2 text-[14px] font-semibold whitespace-nowrap ${className}`}>
       <Icon name="arrowLeft" size={18} strokeWidth={2.4} /> {label}
     </button>
   );

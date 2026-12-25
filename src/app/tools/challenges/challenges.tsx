@@ -45,19 +45,19 @@ export function Challenges({ list }: { list: Challenge[] }) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="text-[26px] leading-tight font-bold md:text-[30px]">{self ? "What health challenges are you dealing with?" : `What is ${name} dealing with?`}</h2>
-        <p className="mt-2 text-[16px] leading-6 text-muted">Search or tap. Add as many as you like. Each one gets a plain-language plan, and you can change your list any time. It&apos;s free.</p>
+        <h2 className="text-[24.5px] leading-tight font-bold md:text-[28.5px]">{self ? "What health challenges are you dealing with?" : `What is ${name} dealing with?`}</h2>
+        <p className="mt-2 text-[15px] leading-6 text-muted">Search or tap. Add as many as you like. Each one gets a plain-language plan, and you can change your list any time. It&apos;s free.</p>
       </div>
 
       <div>
         <div className="relative">
           <Icon name="glass" size={20} strokeWidth={2.2} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-subtle" />
           <input value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. high BP, sugar, belle pain, expensive drugs" aria-label="Search health challenges" autoComplete="off"
-            className="min-h-[54px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface pr-4 pl-12 text-[16px] outline-none focus:border-primary" />
+            className="min-h-[54px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface pr-4 pl-12 text-[15px] outline-none focus:border-primary" />
         </div>
-        <p className="mt-3 mb-2 text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">{typed ? (shown.length ? "Tap to add" : "") : "Popular, tap to add"}</p>
+        <p className="mt-3 mb-2 text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">{typed ? (shown.length ? "Tap to add" : "") : "Popular, tap to add"}</p>
         {typed && !shown.length ? (
-          <div className="rounded-[var(--radius-lg)] bg-surface-2 p-4 text-[15px] text-muted">
+          <div className="rounded-[var(--radius-lg)] bg-surface-2 p-4 text-[14px] text-muted">
             We don&apos;t have a card for that yet. <a href={teamChat(`I couldn't find "${text.trim()}" on Poveon's health challenges list. Please add it.`)} target="_blank" rel="noreferrer" className="font-semibold text-primary underline">Tell us what you were looking for</a> and we&apos;ll add it.
           </div>
         ) : (
@@ -66,9 +66,9 @@ export function Challenges({ list }: { list: Challenge[] }) {
       </div>
 
       <section aria-label="Your list">
-        <h2 className="text-[20px] font-bold">{self ? "Your list" : `${name}'s list`}{mine.length > 0 && <span className="ml-2 text-[15px] font-semibold text-subtle">{mine.length}</span>}</h2>
+        <h2 className="text-[18.5px] font-bold">{self ? "Your list" : `${name}'s list`}{mine.length > 0 && <span className="ml-2 text-[14px] font-semibold text-subtle">{mine.length}</span>}</h2>
         {mine.length === 0 ? (
-          <p className="mt-3 rounded-[var(--radius-lg)] border border-dashed border-line-strong p-5 text-[15px] text-muted">Nothing added yet. Search above, or browse everything below.</p>
+          <p className="mt-3 rounded-[var(--radius-lg)] border border-dashed border-line-strong p-5 text-[14px] text-muted">Nothing added yet. Search above, or browse everything below.</p>
         ) : (
           <ul className="mt-3 flex flex-col gap-2.5">
             {mine.map((c) => {
@@ -77,7 +77,7 @@ export function Challenges({ list }: { list: Challenge[] }) {
                 <li key={c.slug} className="flex items-stretch gap-2">
                   <Link href={`/tools/challenges/${c.slug}`} className="flex min-h-[64px] min-w-0 flex-1 items-center gap-3 rounded-[var(--radius-lg)] border border-line bg-surface p-3 transition hover:border-line-strong">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{ background: g.tint, color: g.ink }}><Icon name="clipboard" size={18} strokeWidth={2.2} /></span>
-                    <span className="min-w-0 flex-1"><span className="block text-[16px] leading-snug font-semibold">{c.title}</span><span className="block text-[13px] text-muted">See your plan</span></span>
+                    <span className="min-w-0 flex-1"><span className="block text-[15px] leading-snug font-semibold">{c.title}</span><span className="block text-[12.5px] text-muted">See your plan</span></span>
                     <Icon name="arrowRight" size={16} strokeWidth={2.4} className="shrink-0 text-primary" />
                   </Link>
                   <button type="button" onClick={() => toggle(c.slug)} aria-label={`Remove ${c.title}`} className="flex w-12 shrink-0 items-center justify-center rounded-[var(--radius-lg)] border border-line bg-surface text-subtle hover:text-ink"><Icon name="close" size={16} strokeWidth={2.4} /></button>
@@ -89,15 +89,15 @@ export function Challenges({ list }: { list: Challenge[] }) {
       </section>
 
       <section aria-label="Browse everything">
-        <h2 className="text-[20px] font-bold">Browse everything</h2>
+        <h2 className="text-[18.5px] font-bold">Browse everything</h2>
         <div className="mt-3 flex flex-col gap-2">
           {GROUPS.map((g) => {
             const inGroup = list.filter((c) => c.group === g.id);
             if (!inGroup.length) return null;
             return (
               <details key={g.id} className="group rounded-[var(--radius-lg)] border border-line bg-surface p-4 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex min-h-[28px] cursor-pointer list-none items-center justify-between gap-3 text-[16px] font-semibold">
-                  <span>{g.title} <span className="text-[13px] font-medium text-subtle">{inGroup.length}</span></span>
+                <summary className="flex min-h-[28px] cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold">
+                  <span>{g.title} <span className="text-[12.5px] font-medium text-subtle">{inGroup.length}</span></span>
                   <Icon name="arrowRight" size={16} strokeWidth={2} className="transition-transform group-open:rotate-90" />
                 </summary>
                 <div className="mt-3 flex flex-wrap gap-2">{inGroup.map((c) => <AddChip key={c.slug} c={c} on={has(c.slug)} onToggle={() => toggle(c.slug)} />)}</div>
@@ -108,7 +108,7 @@ export function Challenges({ list }: { list: Challenge[] }) {
       </section>
 
       <Card tone="soft">
-        <p className="text-[15px] leading-6 text-muted">The plans are guidance, not a diagnosis, and they never tell you to start or stop a medicine. If you feel very unwell, see a doctor. In an emergency call <a href="tel:112" className="font-semibold underline">112</a>.</p>
+        <p className="text-[14px] leading-6 text-muted">The plans are guidance, not a diagnosis, and they never tell you to start or stop a medicine. If you feel very unwell, see a doctor. In an emergency call <a href="tel:112" className="font-semibold underline">112</a>.</p>
       </Card>
     </div>
   );
@@ -117,7 +117,7 @@ export function Challenges({ list }: { list: Challenge[] }) {
 function AddChip({ c, on, onToggle }: { c: Challenge; on: boolean; onToggle: () => void }) {
   return (
     <button type="button" aria-pressed={on} onClick={onToggle}
-      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[22px] border px-4 py-2 text-left text-[15px] leading-snug font-semibold transition active:scale-95 ${on ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-ink hover:border-ink/40"}`}>
+      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[22px] border px-4 py-2 text-left text-[14px] leading-snug font-semibold transition active:scale-95 ${on ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-ink hover:border-ink/40"}`}>
       <Icon name={on ? "check" : "plus"} size={14} strokeWidth={3} className="shrink-0" /><span>{c.title}</span>
     </button>
   );

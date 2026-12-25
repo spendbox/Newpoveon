@@ -30,7 +30,7 @@ export function ProgressChart({ points, label = "Your scores" }: { points: { sco
           </g>
         ))}
       </svg>
-      {pts.length === 1 && <figcaption className="mt-1 text-center text-[13px] text-muted">Play again to see your progress line.</figcaption>}
+      {pts.length === 1 && <figcaption className="mt-1 text-center text-[12.5px] text-muted">Play again to see your progress line.</figcaption>}
     </figure>
   );
 }

@@ -97,21 +97,21 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
         {!editing && shown ? (
           <div className="flex flex-col gap-3 rounded-[28px] bg-white p-5 shadow-[0_20px_50px_rgba(16,34,29,0.14)] sm:flex-row sm:items-center sm:justify-between md:px-8">
             <div className="min-w-0">
-              <p className="text-[13px] font-semibold text-muted">Your details</p>
-              <p className="mt-0.5 text-[15px] font-semibold">
+              <p className="text-[12.5px] font-semibold text-muted">Your details</p>
+              <p className="mt-0.5 text-[14px] font-semibold">
                 {[`Born ${Number(shown.dob.slice(8))} ${MONTHS[Number(shown.dob.slice(5, 7)) - 1]} ${shown.dob.slice(0, 4)}`, `${shown.sleep === 9 ? "9+" : shown.sleep} h sleep`, `${STEPS[shown.steps].label} steps`, shown.height ? `${shown.height} cm` : null, shown.name].filter(Boolean).join(" · ")}
               </p>
             </div>
             <button type="button" onClick={() => setEditing(true)} aria-expanded={false}
-              className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#161B22]/8 px-5 text-[15px] font-semibold whitespace-nowrap text-[#161B22]">
+              className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#161B22]/8 px-5 text-[14px] font-semibold whitespace-nowrap text-[#161B22]">
               <Icon name="edit" size={16} strokeWidth={2.2} /> Change my details
             </button>
           </div>
         ) : (
         <form onSubmit={make} className="grid gap-6 rounded-[28px] bg-white p-5 shadow-[0_20px_50px_rgba(16,34,29,0.14)] md:grid-cols-2 md:gap-x-10 md:p-8">
           <fieldset className="min-w-0">
-            <legend className="text-[17px] font-semibold">1. Your date of birth</legend>
-            <p className="text-[14px] text-muted">Your age is never shown on the card.</p>
+            <legend className="text-[15.5px] font-semibold">1. Your date of birth</legend>
+            <p className="text-[13px] text-muted">Your age is never shown on the card.</p>
             <div className="mt-3 grid grid-cols-[1fr_1.3fr_1.3fr] gap-2">
               <select aria-label="Day" value={day} onChange={(e) => setDay(e.target.value)} className={inputCls} required>
                 <option value="">Day</option>{Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
@@ -126,23 +126,23 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
           </fieldset>
 
           <fieldset className="min-w-0">
-            <legend className="text-[17px] font-semibold">2. Hours of sleep most nights</legend>
-            <p className="text-[14px] text-muted">Childhood sleep is worked out for you.</p>
+            <legend className="text-[15.5px] font-semibold">2. Hours of sleep most nights</legend>
+            <p className="text-[13px] text-muted">Childhood sleep is worked out for you.</p>
             <div className="mt-3 grid grid-cols-5 gap-2">
               {SLEEP_CHOICES.map((h) => (
-                <button key={h} type="button" aria-pressed={sleep === h} onClick={() => setSleep(h)} className={`${chip(sleep === h)} text-center! text-[17px] font-bold`}>{h === 9 ? "9+" : h}</button>
+                <button key={h} type="button" aria-pressed={sleep === h} onClick={() => setSleep(h)} className={`${chip(sleep === h)} text-center! text-[15.5px] font-bold`}>{h === 9 ? "9+" : h}</button>
               ))}
             </div>
           </fieldset>
 
           <fieldset className="min-w-0 md:col-span-2">
-            <legend className="text-[17px] font-semibold">3. Steps on a normal day</legend>
-            <p className="text-[14px] text-muted">A phone or watch shows this. If not, pick what sounds most like you.</p>
+            <legend className="text-[15.5px] font-semibold">3. Steps on a normal day</legend>
+            <p className="text-[13px] text-muted">A phone or watch shows this. If not, pick what sounds most like you.</p>
             <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
               {(Object.keys(STEPS) as Steps[]).map((k) => (
                 <button key={k} type="button" aria-pressed={steps === k} onClick={() => setSteps(k)} className={chip(steps === k)}>
-                  <span className="block text-[15px] font-bold whitespace-nowrap">{STEPS[k].label}</span>
-                  <span className={`block text-[13px] ${steps === k ? "text-white/70" : "text-muted"}`}>{STEPS[k].hint}</span>
+                  <span className="block text-[14px] font-bold whitespace-nowrap">{STEPS[k].label}</span>
+                  <span className={`block text-[12.5px] ${steps === k ? "text-white/70" : "text-muted"}`}>{STEPS[k].hint}</span>
                 </button>
               ))}
             </div>
@@ -158,8 +158,8 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
           </label>
 
           <div className="flex flex-col gap-2 md:col-span-2 md:flex-row md:items-center md:justify-between">
-            {error ? <p className="text-[15px] font-semibold text-act-text" role="alert">{error}</p> : <p className="text-[13px] text-subtle">Typical averages for each stage of life, for fun. Not a medical result.</p>}
-            <button type="submit" className="flex h-13 shrink-0 items-center justify-center gap-2 rounded-full bg-[#161B22] px-8 py-3.5 text-[16px] font-bold whitespace-nowrap text-white">
+            {error ? <p className="text-[14px] font-semibold text-act-text" role="alert">{error}</p> : <p className="text-[12.5px] text-subtle">Typical averages for each stage of life, for fun. Not a medical result.</p>}
+            <button type="submit" className="flex h-13 shrink-0 items-center justify-center gap-2 rounded-full bg-[#161B22] px-8 py-3.5 text-[15px] font-bold whitespace-nowrap text-white">
               {shown ? "Update my numbers" : "Show my numbers"} <Icon name="arrowRight" size={18} strokeWidth={2.4} />
             </button>
           </div>
@@ -173,27 +173,27 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
             <section className={`${wrap} pt-12`} aria-labelledby="heart-total">
               <div className="relative overflow-hidden rounded-[28px] bg-[#161B22] p-6 text-white md:p-10">
                 <span className="absolute -top-24 -right-16 h-72 w-72 rounded-full bg-[#D9452B]/35 blur-3xl" aria-hidden="true" />
-                <p className="relative flex items-center gap-2 text-[15px] font-semibold text-[#8FD3BF]"><Icon name="heart" size={18} strokeWidth={2.4} className="text-[#D9452B] motion-safe:animate-pulse" /> {shown.name ? `${shown.name}, your` : "Your"} heart has beaten about</p>
+                <p className="relative flex items-center gap-2 text-[14px] font-semibold text-[#8FD3BF]"><Icon name="heart" size={18} strokeWidth={2.4} className="text-[#D9452B] motion-safe:animate-pulse" /> {shown.name ? `${shown.name}, your` : "Your"} heart has beaten about</p>
                 <p id="heart-total" className="relative mt-2 font-display text-[clamp(40px,9vw,88px)] leading-none font-bold tracking-[-0.03em] tabular-nums"><LiveBeats base={n.beats} perSecond={n.beatsPerSecond} /></p>
-                <p className="relative mt-3 max-w-xl text-[16px] text-white/75">times, and it&apos;s still going while you read this. About 125 beats a minute as a baby, slowing to about 75 as an adult.</p>
+                <p className="relative mt-3 max-w-xl text-[15px] text-white/75">times, and it&apos;s still going while you read this. About 125 beats a minute as a baby, slowing to about 75 as an adult.</p>
                 <div className="relative mt-6 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-white/10 px-4 py-3">
                   <Icon name="calendar" size={18} strokeWidth={2.2} className="text-[#FFD166]" />
-                  <span className="text-[15px]">Your {milestoneText(n.next.beats)} heartbeat is around <b className="whitespace-nowrap">{dayFmt.format(new Date(`${n.next.on}T12:00:00Z`))}</b>.</span>
+                  <span className="text-[14px]">Your {milestoneText(n.next.beats)} heartbeat is around <b className="whitespace-nowrap">{dayFmt.format(new Date(`${n.next.on}T12:00:00Z`))}</b>.</span>
                 </div>
               </div>
             </section>
 
             <section className={`${wrap} pt-10`} aria-labelledby="all-numbers">
-              <h2 id="all-numbers" className="text-[28px] leading-tight font-bold tracking-[-0.02em] md:text-[36px]">Everything else your body has done</h2>
+              <h2 id="all-numbers" className="text-[26.5px] leading-tight font-bold tracking-[-0.02em] md:text-[34.5px]">Everything else your body has done</h2>
               <ul className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {n.stats.map((s) => {
                   const l = LOOK[s.key];
                   return (
                     <li key={s.key} className={`flex min-w-0 flex-col rounded-[24px] p-4 md:p-5 ${l.bg} ${l.ink}`}>
                       <Icon name={l.icon} size={24} strokeWidth={2.2} />
-                      <p className="mt-3 font-display text-[24px] leading-none font-bold md:text-[30px]">{s.big}</p>
-                      <p className="mt-1 text-[14px] leading-snug font-semibold opacity-90 md:text-[15px]">{s.small}</p>
-                      <p className="mt-2 text-[12px] leading-snug opacity-70 md:text-[13px]">{s.how}</p>
+                      <p className="mt-3 font-display text-[22.5px] leading-none font-bold md:text-[28.5px]">{s.big}</p>
+                      <p className="mt-1 text-[13px] leading-snug font-semibold opacity-90 md:text-[14px]">{s.small}</p>
+                      <p className="mt-2 text-[12px] leading-snug opacity-70 md:text-[12.5px]">{s.how}</p>
                     </li>
                   );
                 })}
@@ -205,14 +205,14 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
                 <div className="flex rounded-full bg-[#161B22]/8 p-1" role="group" aria-label="Card size">
                   {(["story", "feed"] as const).map((f) => (
                     <button key={f} type="button" aria-pressed={shape === f} onClick={() => setShape(f)}
-                      className={`rounded-full px-4 py-2 text-[14px] font-semibold whitespace-nowrap ${shape === f ? "bg-white text-[#161B22] shadow-sm" : "text-[#161B22]/70"}`}>{f === "story" ? "For Status" : "For feed"}</button>
+                      className={`rounded-full px-4 py-2 text-[13px] font-semibold whitespace-nowrap ${shape === f ? "bg-white text-[#161B22] shadow-sm" : "text-[#161B22]/70"}`}>{f === "story" ? "For Status" : "For feed"}</button>
                   ))}
                 </div>
                 {/* eslint-disable-next-line @next/next/no-img-element -- a generated PNG */}
                 <img key={src(shape)} src={src(shape)} alt="Your body in numbers card" width={1080} height={shape === "story" ? 1920 : 1350}
                   className={`w-full rounded-[24px] bg-[#161B22] shadow-[0_20px_40px_rgba(16,34,29,0.25)] ${shape === "story" ? "max-w-[320px]" : "max-w-[400px]"}`} />
                 <div className="flex w-full max-w-[400px] gap-2">
-                  <button type="button" onClick={share} disabled={busy} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#161B22] text-[15px] font-bold whitespace-nowrap text-white disabled:opacity-60">
+                  <button type="button" onClick={share} disabled={busy} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#161B22] text-[14px] font-bold whitespace-nowrap text-white disabled:opacity-60">
                     <Icon name="share" size={18} strokeWidth={2.2} /> Share my card
                   </button>
                   <a href={src(shape, "&download=1")} download="poveon-my-numbers.png" aria-label="Save as an image" title="Save as an image"
@@ -220,20 +220,20 @@ export function NumbersMaker({ today, initial }: { today: string; initial: Init 
                 </div>
               </div>
               <div className="flex flex-col gap-4">
-                <h2 id="share-card" className="text-[28px] leading-tight font-bold tracking-[-0.02em] md:text-[36px]">Share your card</h2>
-                <p className="text-[16px] text-muted">Post it to your WhatsApp Status or Instagram and see how your friends compare. The card shows your numbers and first name only: never your age or anything about your health.</p>
+                <h2 id="share-card" className="text-[26.5px] leading-tight font-bold tracking-[-0.02em] md:text-[34.5px]">Share your card</h2>
+                <p className="text-[15px] text-muted">Post it to your WhatsApp Status or Instagram and see how your friends compare. The card shows your numbers and first name only: never your age or anything about your health.</p>
                 <div className="rounded-[24px] bg-[#161B22] p-6 text-white">
-                  <p className="font-display text-[22px] leading-tight font-bold">Your heart does all this for free.</p>
-                  <p className="mt-1 text-[15px] text-white/75">See how old it really is, and the small things that make its job easier. About 10 minutes, on your phone.</p>
-                  <Link href="/check" className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#FFD166] text-[15px] font-bold whitespace-nowrap text-[#161B22]">
+                  <p className="font-display text-[20.5px] leading-tight font-bold">Your heart does all this for free.</p>
+                  <p className="mt-1 text-[14px] text-white/75">See how old it really is, and the small things that make its job easier. About 10 minutes, on your phone.</p>
+                  <Link href="/check" className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#FFD166] text-[14px] font-bold whitespace-nowrap text-[#161B22]">
                     Check my heart age <Icon name="arrowRight" size={18} strokeWidth={2.4} />
                   </Link>
                 </div>
                 <details className="rounded-[24px] border border-line bg-surface p-5">
                   <summary className="cursor-pointer font-semibold">How we work it out</summary>
-                  <p className="mt-2 text-[14px] text-muted">Each stage of life has its own typical rates. From 18, we use your own sleep and steps, and your height for your stride.</p>
+                  <p className="mt-2 text-[13px] text-muted">Each stage of life has its own typical rates. From 18, we use your own sleep and steps, and your height for your stride.</p>
                   <div className="mt-3 overflow-x-auto">
-                    <table className="w-full text-[13px] tabular-nums">
+                    <table className="w-full text-[12.5px] tabular-nums">
                       <thead><tr className="text-left text-muted"><th className="py-1 pr-2 font-semibold">Age</th><th className="pr-2 font-semibold">Heart</th><th className="pr-2 font-semibold">Breaths</th><th className="pr-2 font-semibold">Sleep</th><th className="font-semibold">Steps</th></tr></thead>
                       <tbody>
                         {STAGES.map((s) => (

@@ -42,8 +42,8 @@ export function FocusGame(start: GameStart) {
       {phase === "intro" && (
         <>
           <div className="flex items-center gap-4 rounded-[var(--radius-lg)] border border-line bg-surface p-4">
-            <span className="text-[34px] font-black tracking-wide" style={{ color: COLOURS[0].hex }}>BLUE</span>
-            <p className="text-[14px] leading-snug text-muted">Example: the word says blue, but the ink is red. <b className="text-ink">Tap Red.</b></p>
+            <span className="text-[32.5px] font-black tracking-wide" style={{ color: COLOURS[0].hex }}>BLUE</span>
+            <p className="text-[13px] leading-snug text-muted">Example: the word says blue, but the ink is red. <b className="text-ink">Tap Red.</b></p>
           </div>
           <StartButton onClick={begin} />
         </>

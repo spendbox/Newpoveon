@@ -18,7 +18,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
         <div className="mx-auto max-w-md rounded-[28px] bg-surface p-6 text-center">
           <Icon name="lock" size={28} className="mx-auto text-muted" />
           <h1 className="mt-3 text-xl font-bold">{view === "expired" ? "This link has expired" : "This link no longer works"}</h1>
-          <p className="mt-2 text-[15px] text-muted">{view === "expired" ? "Links work for 7 days." : "The case may have moved to another doctor because it wasn't opened in time."} If you think this is wrong, reply to the email you got.</p>
+          <p className="mt-2 text-[14px] text-muted">{view === "expired" ? "Links work for 7 days." : "The case may have moved to another doctor because it wasn't opened in time."} If you think this is wrong, reply to the email you got.</p>
         </div>
       </Shell>
     );

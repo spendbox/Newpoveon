@@ -47,7 +47,7 @@ export function SideNav({ email, appName, badge, home, groups, tabs, center, log
             {g.items.map(([href, label, icon]) => (
               <li key={href}>
                 <Link href={href} onClick={tap(href)} aria-current={isActive(href) ? "page" : undefined}
-                  className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-[15px] font-semibold transition-colors active:bg-line ${isActive(href) ? "bg-ink text-white" : "text-ink/80 hover:bg-ground"}`}>
+                  className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-[14px] font-semibold transition-colors active:bg-line ${isActive(href) ? "bg-ink text-white" : "text-ink/80 hover:bg-ground"}`}>
                   <LinkIcon name={icon} size={18} strokeWidth={2} />{label}
                 </Link>
               </li>
@@ -61,7 +61,7 @@ export function SideNav({ email, appName, badge, home, groups, tabs, center, log
     <div className="border-t border-line pt-4">
       <p className="truncate px-3 text-xs text-subtle">{email}</p>
       <form action={logoutAction} method="post" className="mt-2">
-        <SubmitButton className="!justify-start flex min-h-[44px] w-full gap-3 rounded-lg px-3 text-[15px] font-semibold text-ink/80 hover:bg-ground">
+        <SubmitButton className="!justify-start flex min-h-[44px] w-full gap-3 rounded-lg px-3 text-[14px] font-semibold text-ink/80 hover:bg-ground">
           <Icon name="arrowLeft" size={18} strokeWidth={2} /> {logoutLabel}
         </SubmitButton>
       </form>
@@ -95,7 +95,7 @@ export function SideNav({ email, appName, badge, home, groups, tabs, center, log
               const item = (
                 <li key={href} className={on ? "flex-[1.6]" : "flex-1"}>
                   <Link href={href} onClick={tap(href)} aria-current={on ? "page" : undefined} aria-label={on ? undefined : label} title={label}
-                    className={`flex h-full items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors ${on ? "bg-ink text-white" : "text-muted active:bg-ground"}`}>
+                    className={`flex h-full items-center justify-center gap-1.5 rounded-full text-[12.5px] font-semibold whitespace-nowrap transition-colors ${on ? "bg-ink text-white" : "text-muted active:bg-ground"}`}>
                     <LinkIcon name={icon} size={20} strokeWidth={2.1} />{on && label}
                   </Link>
                 </li>

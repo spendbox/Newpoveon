@@ -73,8 +73,8 @@ export function ChatShell({ theme, onTheme, left, right, subtitle, typing, banne
         {left}
         <span className="relative shrink-0"><Pove size={38} /><span className="absolute right-0 bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#3FB68B]" /></span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] leading-tight font-bold">Pove</span>
-          <span className={`block truncate text-[12.5px] leading-tight ${typing ? "text-primary" : theme.dark ? "text-white/60" : "text-muted"}`}>{typing ? "typing…" : subtitle}</span>
+          <span className="block text-[14px] leading-tight font-bold">Pove</span>
+          <span className={`block truncate text-[12px] leading-tight ${typing ? "text-primary" : theme.dark ? "text-white/60" : "text-muted"}`}>{typing ? "typing…" : subtitle}</span>
         </span>
         <button type="button" onClick={() => setPicker(true)} aria-label="Change the chat background"
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${theme.dark ? "hover:bg-white/10" : "hover:bg-surface-2"}`}>
@@ -117,7 +117,7 @@ function ThemePicker({ current, onPick, onClose }: { current: string; onPick: (i
         className="w-full rounded-t-[28px] bg-white p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-ink shadow-[var(--shadow-lg)]"
         initial={reduce ? false : { y: 40 }} animate={{ y: 0 }} exit={reduce ? undefined : { y: 40 }}>
         <div className="flex items-center justify-between">
-          <p className="text-[17px] font-bold">Chat background</p>
+          <p className="text-[15.5px] font-bold">Chat background</p>
           <button type="button" onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-surface-2"><Icon name="close" size={18} strokeWidth={2} /></button>
         </div>
         <div className="mt-3 grid grid-cols-4 gap-3" role="radiogroup" aria-label="Backgrounds">
@@ -128,7 +128,7 @@ function ThemePicker({ current, onPick, onClose }: { current: string; onPick: (i
                 <span className="ml-auto h-3 w-1/2 rounded-full" style={{ background: t.me }} />
                 {t.id === current && <span className="absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white"><Icon name="check" size={12} strokeWidth={3} /></span>}
               </span>
-              <span className="text-[13px] font-semibold">{t.label}</span>
+              <span className="text-[12.5px] font-semibold">{t.label}</span>
             </button>
           ))}
         </div>
@@ -154,7 +154,7 @@ export function BotBubble({ theme, avatar = false, animate = false, children }: 
   return (
     <motion.div className="flex items-end gap-2 pr-10" {...(animate && !reduce ? pop : {})}>
       <span className="w-8 shrink-0">{avatar && <Pove size={32} />}</span>
-      <div className="rounded-[20px] rounded-bl-[6px] px-3.5 py-2.5 text-[15.5px] leading-snug shadow-[0_1px_2px_rgba(22,27,34,0.08)]" style={{ background: theme.bot, color: theme.botText }}>{children}</div>
+      <div className="rounded-[20px] rounded-bl-[6px] px-3.5 py-2.5 text-[14.5px] leading-snug shadow-[0_1px_2px_rgba(22,27,34,0.08)]" style={{ background: theme.bot, color: theme.botText }}>{children}</div>
     </motion.div>
   );
 }
@@ -170,7 +170,7 @@ export function MeBubble({ theme, text, onEdit, editing = false, animate = false
       </span>
     </>
   );
-  const cls = `max-w-[82%] rounded-[20px] rounded-br-[6px] px-3.5 py-2 text-left text-[15.5px] leading-snug font-medium shadow-[0_1px_2px_rgba(22,27,34,0.12)] ${editing ? "ring-[3px] ring-sun" : ""}`;
+  const cls = `max-w-[82%] rounded-[20px] rounded-br-[6px] px-3.5 py-2 text-left text-[14.5px] leading-snug font-medium shadow-[0_1px_2px_rgba(22,27,34,0.12)] ${editing ? "ring-[3px] ring-sun" : ""}`;
   return (
     <motion.div className="flex justify-end pl-12" {...(animate && !reduce ? pop : {})}>
       {onEdit ? (

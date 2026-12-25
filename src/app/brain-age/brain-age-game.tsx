@@ -106,13 +106,13 @@ export function BrainAgeGame(start: GameStart) {
 
       {phase === "age" && (
         <form onSubmit={(e) => { e.preventDefault(); setAge(false); }} className="grid gap-2 rounded-[28px] bg-surface p-4 shadow-[0_2px_4px_rgb(0_0_0/.04),0_18px_40px_-24px_rgb(0_0_0/.35)]">
-          <label className="text-[14px] font-semibold" htmlFor="ba-age">Your age</label>
+          <label className="text-[13px] font-semibold" htmlFor="ba-age">Your age</label>
           <div className="grid grid-cols-[1fr_auto] gap-2">
             <input id="ba-age" inputMode="numeric" pattern="[0-9]*" maxLength={2} value={ageText} onChange={(e) => setAgeText(e.target.value.replace(/\D/g, ""))} placeholder="e.g. 34"
-              className="min-h-[52px] w-full min-w-0 rounded-[var(--radius-md)] border border-line bg-surface px-4 text-[18px]" />
-            <button type="submit" disabled={!ageOk} className="inline-flex min-h-[52px] items-center gap-1.5 rounded-full bg-[var(--ga)] shadow-[0_12px_24px_-14px_var(--gd)] px-5 text-[16px] font-bold text-white disabled:opacity-40">Next <Icon name="arrowRight" size={18} strokeWidth={2.4} /></button>
+              className="min-h-[52px] w-full min-w-0 rounded-[var(--radius-md)] border border-line bg-surface px-4 text-[16.5px]" />
+            <button type="submit" disabled={!ageOk} className="inline-flex min-h-[52px] items-center gap-1.5 rounded-full bg-[var(--ga)] shadow-[0_12px_24px_-14px_var(--gd)] px-5 text-[15px] font-bold text-white disabled:opacity-40">Next <Icon name="arrowRight" size={18} strokeWidth={2.4} /></button>
           </div>
-          <button type="button" onClick={() => setAge(true)} className="justify-self-start text-[14px] font-semibold text-muted underline">Skip this</button>
+          <button type="button" onClick={() => setAge(true)} className="justify-self-start text-[13px] font-semibold text-muted underline">Skip this</button>
         </form>
       )}
 

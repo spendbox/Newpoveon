@@ -82,7 +82,7 @@ export function ResultsView({ offer, signedInEmail = null }: { offer: Offer; sig
     return (
       <div className="mx-auto w-full max-w-[430px] px-6 pt-10">
         <IllustrationCard name="checklist" />
-        <h1 className="mt-5 text-[27px]">Let&apos;s finish your check first</h1>
+        <h1 className="mt-5 text-[25.5px]">Let&apos;s finish your check first</h1>
         <p className="mt-2 text-muted">{progress ? `${sectionStates(progress.answers).filter((x) => x.done).length} of ${CHAPTERS.length} sections done. Answer the rest, one at a time, and your results will appear here.` : "Answer the questions and your results will appear here."}</p>
         <ButtonLink href="/check" className="mt-6 w-full" iconRight="arrowRight">{progress ? "Carry on" : "Let's start"}</ButtonLink>
       </div>
@@ -177,12 +177,12 @@ function EmailGate({ progress, onDone, onBack, signedInEmail }: { progress: Prog
         {!error ? (
           <>
             <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-primary border-t-transparent" aria-hidden="true" />
-            <p className="mt-4 text-[17px] font-semibold">Saving to your account…</p>
-            <p className="mt-1 text-[15px] text-muted">Your results will be sent to {signedInEmail}.</p>
+            <p className="mt-4 text-[15.5px] font-semibold">Saving to your account…</p>
+            <p className="mt-1 text-[14px] text-muted">Your results will be sent to {signedInEmail}.</p>
           </>
         ) : (
           <>
-            <p className="text-[17px] font-semibold">{error}</p>
+            <p className="text-[15.5px] font-semibold">{error}</p>
             <Button className="mt-5 w-full" onClick={() => submit(signedInEmail, true)}>Try again</Button>
             <Button variant="secondary" className="mt-3 w-full" onClick={() => onDone(null)}>Just show my results</Button>
           </>
@@ -197,8 +197,8 @@ function EmailGate({ progress, onDone, onBack, signedInEmail }: { progress: Prog
         <Icon name="arrowLeft" size={16} strokeWidth={2.2} /> Back to my results
       </button>
       <IllustrationCard name="checklist" compact />
-      <h1 className="mt-5 text-[26px] leading-[1.15] font-semibold">Where should we send your results?</h1>
-      <p className="mt-2 text-[15px] text-muted">We&apos;ll email you a copy to keep and save them to your account. Then it&apos;s on to secure payment with Paystack.</p>
+      <h1 className="mt-5 text-[24.5px] leading-[1.15] font-semibold">Where should we send your results?</h1>
+      <p className="mt-2 text-[14px] text-muted">We&apos;ll email you a copy to keep and save them to your account. Then it&apos;s on to secure payment with Paystack.</p>
       <Steps
         className="mt-5"
         busy={busy}
@@ -257,9 +257,9 @@ function Reveal({ results, answers, name, saved, offer, signedIn }: { results: R
 
       {saved?.paid && !signedIn && (
         <section className="mt-4 rounded-[var(--radius-xl)] border border-primary/30 bg-primary-soft p-5" aria-labelledby="setup-login">
-          <p className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.06em] text-primary uppercase"><Icon name="check" size={16} strokeWidth={3} /> Payment received</p>
-          <h2 id="setup-login" className="mt-1 text-[22px] leading-tight font-semibold">Set up your login</h2>
-          <p className="mt-1 text-[15px] text-ink/80">
+          <p className="flex items-center gap-2 text-[12.5px] font-semibold tracking-[0.06em] text-primary uppercase"><Icon name="check" size={16} strokeWidth={3} /> Payment received</p>
+          <h2 id="setup-login" className="mt-1 text-[20.5px] leading-tight font-semibold">Set up your login</h2>
+          <p className="mt-1 text-[14px] text-ink/80">
             Your results and {offer.months}-month plan are saved to your account{offer.perk ? `, with ${perkText(offer.perk)}` : ""}. We&apos;ll email you a code, then you choose a password. Next, you&apos;ll choose your goals.
           </p>
           <div className="-mt-2"><LoginForm next="/account/plan" presetEmail={saved.email} /></div>
@@ -291,7 +291,7 @@ function Reveal({ results, answers, name, saved, offer, signedIn }: { results: R
         )}
         {heart ? (
           <>
-            <h1 id="heart-title" className="font-body text-[13px] font-semibold tracking-[0.08em] text-white/65 uppercase">Your heart age</h1>
+            <h1 id="heart-title" className="font-body text-[12.5px] font-semibold tracking-[0.08em] text-white/65 uppercase">Your heart age</h1>
             <div className="relative mt-2 h-[134px] w-[150px]">
               <div className="absolute top-[18px] left-[25px] h-[100px] w-[100px]">
                 <div className="ring" />
@@ -300,7 +300,7 @@ function Reveal({ results, answers, name, saved, offer, signedIn }: { results: R
               <div className="beat-loop absolute inset-0">
                 <svg width="150" height="134" viewBox="0 0 150 134" aria-hidden="true"><path d="M75 128 C26 96 6 70 12 44 C18 18 50 8 75 34 C100 8 132 18 138 44 C144 70 124 96 75 128 Z" fill="#FF7A59" /></svg>
               </div>
-              <div className="absolute inset-0 flex items-center justify-center pb-2.5 font-display text-[54px] font-bold text-ink tabular" aria-live="polite">
+              <div className="absolute inset-0 flex items-center justify-center pb-2.5 font-display text-[52.5px] font-bold text-ink tabular" aria-live="polite">
                 {heart.heartAge.kind === "below" ? "<" : heart.heartAge.kind === "above" ? ">" : ""}
                 {n}
               </div>
@@ -328,21 +328,21 @@ function Reveal({ results, answers, name, saved, offer, signedIn }: { results: R
           </>
         ) : (
           <>
-            <h1 id="heart-title" className="font-body text-[13px] font-semibold tracking-[0.08em] text-white/65 uppercase">Your results are ready</h1>
-            <p className="mt-3 text-center font-display text-[40px] leading-[1.05] font-semibold">
+            <h1 id="heart-title" className="font-body text-[12.5px] font-semibold tracking-[0.08em] text-white/65 uppercase">Your results are ready</h1>
+            <p className="mt-3 text-center font-display text-[38.5px] leading-[1.05] font-semibold">
               {counts.good} looking good
-              {counts.check + counts.act > 0 && <span className="block text-[28px] text-sun">{counts.check + counts.act} to look at</span>}
+              {counts.check + counts.act > 0 && <span className="block text-[26.5px] text-sun">{counts.check + counts.act} to look at</span>}
             </p>
             {results.age < EXTENDED_MIN_AGE && !results.cards.some((c) => c.id === "heart") ? (
               <div className="mt-4 flex w-full max-w-sm items-start gap-3 rounded-[var(--radius-lg)] bg-white/10 p-4 text-left">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-coral/90"><Icon name="heart" size={20} strokeWidth={2.2} /></span>
                 <div>
                   <p className="font-semibold">Heart age: not calculated</p>
-                  <p className="mt-0.5 text-[14px] leading-snug text-white/75">Heart age starts at {EXTENDED_MIN_AGE}. The WHO heart model wasn&apos;t built for people under {EXTENDED_MIN_AGE}, so any number would be a guess. Your other results below still count.</p>
+                  <p className="mt-0.5 text-[13px] leading-snug text-white/75">Heart age starts at {EXTENDED_MIN_AGE}. The WHO heart model wasn&apos;t built for people under {EXTENDED_MIN_AGE}, so any number would be a guess. Your other results below still count.</p>
                 </div>
               </div>
             ) : (
-              results.heartNote && <p className="mt-3 text-center text-[15px] leading-snug font-medium">{results.heartNote}</p>
+              results.heartNote && <p className="mt-3 text-center text-[14px] leading-snug font-medium">{results.heartNote}</p>
             )}
             {results.cards.find((c) => c.id === "heart")?.next.kind === "test" && (
               <ButtonLink href="/home-tests?test=bp-check" className="mt-4" icon="home">Book a BP check</ButtonLink>
@@ -364,8 +364,8 @@ function Reveal({ results, answers, name, saved, offer, signedIn }: { results: R
               className="flex flex-col items-start gap-1.5 rounded-[var(--radius-lg)] border border-line bg-surface px-3.5 py-3 transition-shadow hover:shadow-[var(--shadow-md)]"
             >
               <StatusLabel status={c.status} />
-              <span className="text-[13px] text-muted">{c.topic}</span>
-              <span className="font-display text-[18px] leading-[22px] font-semibold">{displayValue(c)}</span>
+              <span className="text-[12.5px] text-muted">{c.topic}</span>
+              <span className="font-display text-[16.5px] leading-[22px] font-semibold">{displayValue(c)}</span>
             </motion.a>
           ))}
         </div>
@@ -374,9 +374,9 @@ function Reveal({ results, answers, name, saved, offer, signedIn }: { results: R
       {/* Logged out: the health tools open once they log in. */}
       {!signedIn && (
         <section className="mt-6 rounded-[var(--radius-xl)] bg-[#161B22] p-5 text-white md:p-6" aria-labelledby="tools-login">
-          <p className="text-[13px] font-semibold tracking-[0.06em] text-[#8FD3BF] uppercase">More when you log in</p>
-          <h2 id="tools-login" className="mt-1 text-[22px] leading-tight font-semibold">Your health tools are waiting</h2>
-          <p className="mt-1.5 text-[15px] text-white/75">Log in to use Poveon&apos;s health tools, picked for these results: BP Week, Sleep Reset, Mood Steps, Calm Kit, Quit Coach and more. Your results and checklist stay in one place.</p>
+          <p className="text-[12.5px] font-semibold tracking-[0.06em] text-[#8FD3BF] uppercase">More when you log in</p>
+          <h2 id="tools-login" className="mt-1 text-[20.5px] leading-tight font-semibold">Your health tools are waiting</h2>
+          <p className="mt-1.5 text-[14px] text-white/75">Log in to use Poveon&apos;s health tools, picked for these results: BP Week, Sleep Reset, Mood Steps, Calm Kit, Quit Coach and more. Your results and checklist stay in one place.</p>
           <ButtonLink href="/login?next=/tools" icon="user" className="mt-4 w-full bg-[#FFD166]! text-[#161B22]! hover:bg-[#FFC23D]!">Log in to see my tools</ButtonLink>
         </section>
       )}
@@ -384,7 +384,7 @@ function Reveal({ results, answers, name, saved, offer, signedIn }: { results: R
       {/* Body map */}
       <section className="mt-8 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-8" aria-labelledby="bodymap">
         <h2 id="bodymap" className="scroll-mt-4 text-2xl font-semibold">Your body map</h2>
-        <p className="mt-1 text-[15px] text-muted">Tap a point to see your result there and how to improve it.</p>
+        <p className="mt-1 text-[14px] text-muted">Tap a point to see your result there and how to improve it.</p>
         <div className="mt-6">
           <BodyMap mode="results"
             results={Object.fromEntries(results.cards.map((c) => [c.id, { status: c.status, value: displayValue(c), summary: c.summary }]))} />
@@ -449,7 +449,7 @@ function Reveal({ results, answers, name, saved, offer, signedIn }: { results: R
 
       <section className="mt-8 rounded-[var(--radius-xl)] bg-primary-soft p-5">
         <h2 className="text-2xl font-semibold">Keep track over time</h2>
-        <p className="mt-1 text-[15px] text-muted">Your results are saved to your account. Check again in {monthsText(offer.months)} to see how your scores change.</p>
+        <p className="mt-1 text-[14px] text-muted">Your results are saved to your account. Check again in {monthsText(offer.months)} to see how your scores change.</p>
         <ButtonLink href="/account" variant="secondary" icon="user" className="mt-4 w-full">Go to my dashboard</ButtonLink>
       </section>
 
@@ -477,7 +477,7 @@ function ResultsMenu({ results, signedIn, paidNotSignedIn }: { results: Results;
   }, [open]);
   const sections: [string, string][] = [["#summary", "Summary"], ["#bodymap", "Body map"], ["#details", "Your results in detail"], ["#due", "Check-ups you're due for"], ["#share", "Share your numbers"]];
   const go = () => setOpen(false);
-  const row = "flex min-h-[48px] items-center justify-between gap-3 rounded-2xl px-4 text-[16px] font-semibold transition-colors hover:bg-surface-2 active:bg-line";
+  const row = "flex min-h-[48px] items-center justify-between gap-3 rounded-2xl px-4 text-[15px] font-semibold transition-colors hover:bg-surface-2 active:bg-line";
   return (
     <>
       <div className="sticky top-0 z-30 -mx-5 flex h-14 items-center justify-between gap-2 bg-ground/95 px-5 backdrop-blur">
@@ -505,9 +505,9 @@ function ResultsMenu({ results, signedIn, paidNotSignedIn }: { results: Results;
             <p className="mt-4 px-4 text-[12px] font-bold tracking-[0.08em] text-subtle uppercase">Each result</p>
             <ul className="mt-1 flex flex-col">
               {results.cards.map((c) => (
-                <li key={c.id}><a href={`#card-${c.id}`} onClick={go} className={`${row} text-[15px] font-medium`}>
+                <li key={c.id}><a href={`#card-${c.id}`} onClick={go} className={`${row} text-[14px] font-medium`}>
                   <span className="flex min-w-0 items-center gap-2.5"><span className={`h-2.5 w-2.5 shrink-0 rounded-full ${STATUS_STYLE[c.status].dot}`} aria-hidden="true" />{c.topic}</span>
-                  <span className="shrink-0 text-[13px] whitespace-nowrap text-muted">{displayValue(c)}</span>
+                  <span className="shrink-0 text-[12.5px] whitespace-nowrap text-muted">{displayValue(c)}</span>
                 </a></li>
               ))}
             </ul>

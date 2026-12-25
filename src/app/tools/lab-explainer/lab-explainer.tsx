@@ -53,16 +53,16 @@ export function LabExplainer() {
       <Card>
         <StepTitle title="Add a result" />
         <label htmlFor="test" className="text-sm font-semibold">Test</label>
-        <select id="test" value={test} onChange={(e) => { setTest(e.target.value); setUnit(labById(e.target.value)!.units[0].unit); }} className="mt-1.5 h-[52px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-[16px] font-semibold">
+        <select id="test" value={test} onChange={(e) => { setTest(e.target.value); setUnit(labById(e.target.value)!.units[0].unit); }} className="mt-1.5 h-[52px] w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-[15px] font-semibold">
           {LABS.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
         </select>
-        <p className="mt-1.5 text-[13px] text-muted">{t.why}</p>
+        <p className="mt-1.5 text-[12.5px] text-muted">{t.why}</p>
         <div className="mt-4 flex gap-2">
           <input aria-label="Result" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ""))} placeholder="Result"
-            className="h-[56px] min-w-0 flex-1 rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-center font-display text-[26px] font-bold focus:border-primary focus:outline-none" />
+            className="h-[56px] min-w-0 flex-1 rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-center font-display text-[24.5px] font-bold focus:border-primary focus:outline-none" />
           {t.units.length > 1
-            ? <select aria-label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} className="h-[56px] rounded-[var(--radius-md)] border border-line-strong bg-surface px-2 text-[15px] font-semibold">{t.units.map((u) => <option key={u.unit}>{u.unit}</option>)}</select>
-            : <span className="flex h-[56px] items-center px-2 text-[15px] font-semibold text-muted">{t.units[0].unit}</span>}
+            ? <select aria-label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} className="h-[56px] rounded-[var(--radius-md)] border border-line-strong bg-surface px-2 text-[14px] font-semibold">{t.units.map((u) => <option key={u.unit}>{u.unit}</option>)}</select>
+            : <span className="flex h-[56px] items-center px-2 text-[14px] font-semibold text-muted">{t.units[0].unit}</span>}
         </div>
         <Button className="mt-4 w-full" disabled={!Number(value)} onClick={() => { add([{ test, value: Number(value), unit }]); setValue(""); }}>{self ? "Explain my result" : `Explain ${name}'s result`}</Button>
       </Card>
@@ -75,7 +75,7 @@ export function LabExplainer() {
           <History results={d.results} sex={sex} />
         </div>
       </PlusGate>
-      <button type="button" onClick={() => { const other: Sex = sex === "male" ? "female" : "male"; setD({ ...d, sex: other }); ctx?.saveFacts({ sex: other }); }} className="min-h-[44px] text-[14px] font-semibold text-muted underline">Ranges for a {sex === "male" ? "man" : "woman"}. Change to {sex === "male" ? "woman" : "man"}</button>
+      <button type="button" onClick={() => { const other: Sex = sex === "male" ? "female" : "male"; setD({ ...d, sex: other }); ctx?.saveFacts({ sex: other }); }} className="min-h-[44px] text-[13px] font-semibold text-muted underline">Ranges for a {sex === "male" ? "man" : "woman"}. Change to {sex === "male" ? "woman" : "man"}</button>
       <SavedHere onClear={reset} />
     </div>
   );
@@ -88,12 +88,12 @@ function Explained({ r, sex, history }: { r: Result; sex: Sex; history: Result[]
   return (
     <Card>
       <div className="flex items-start justify-between gap-3">
-        <div><p className="text-[14px] font-semibold text-muted">{t.name}</p><p className="tabular mt-1 font-display text-[40px] leading-none font-bold">{r.value} <span className="text-[16px] text-subtle">{r.unit}</span></p></div>
-        <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[14px] font-bold ${TONE[j.status].cls}`}><Icon name={TONE[j.status].icon} size={14} strokeWidth={2.6} />{j.word}</span>
+        <div><p className="text-[13px] font-semibold text-muted">{t.name}</p><p className="tabular mt-1 font-display text-[38.5px] leading-none font-bold">{r.value} <span className="text-[15px] text-subtle">{r.unit}</span></p></div>
+        <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold ${TONE[j.status].cls}`}><Icon name={TONE[j.status].icon} size={14} strokeWidth={2.6} />{j.word}</span>
       </div>
-      <p className="mt-4 text-[16px] leading-6">{j.meaning}</p>
-      <div className="mt-3 flex gap-2.5 rounded-[var(--radius-lg)] bg-surface-2 p-3"><Icon name="arrowRight" size={18} strokeWidth={2.4} className="mt-0.5 shrink-0 text-primary" /><p className="text-[15px] leading-6"><b>What to do:</b> {j.next}</p></div>
-      {prev && <p className="mt-3 text-[14px] text-muted">Last time ({prev.day}): <b className="text-ink">{prev.value} {prev.unit}</b></p>}
+      <p className="mt-4 text-[15px] leading-6">{j.meaning}</p>
+      <div className="mt-3 flex gap-2.5 rounded-[var(--radius-lg)] bg-surface-2 p-3"><Icon name="arrowRight" size={18} strokeWidth={2.4} className="mt-0.5 shrink-0 text-primary" /><p className="text-[14px] leading-6"><b>What to do:</b> {j.next}</p></div>
+      {prev && <p className="mt-3 text-[13px] text-muted">Last time ({prev.day}): <b className="text-ink">{prev.value} {prev.unit}</b></p>}
     </Card>
   );
 }
@@ -103,7 +103,7 @@ function History({ results, sex }: { results: Result[]; sex: Sex }) {
   const byTest = [...new Set(results.map((r) => r.test))];
   return (
     <Card>
-      <h3 className="text-[17px] font-bold">Your results</h3>
+      <h3 className="text-[15.5px] font-bold">Your results</h3>
       <ul className="mt-2 divide-y divide-line">
         {byTest.map((id) => {
           const t = labById(id)!, rs = results.filter((r) => r.test === id), last = rs.at(-1)!;
@@ -111,8 +111,8 @@ function History({ results, sex }: { results: Result[]; sex: Sex }) {
           return (
             <li key={id} className="flex items-center gap-3 py-3">
               <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${TONE[j.status].cls}`}><Icon name={TONE[j.status].icon} size={14} strokeWidth={2.6} /></span>
-              <div className="min-w-0 flex-1"><p className="text-[15px] font-semibold">{t.name}</p><p className="text-[13px] text-muted">{j.word} · {rs.length} result{rs.length > 1 ? "s" : ""}</p></div>
-              <p className="tabular text-right text-[15px]">{rs.slice(-3).map((r) => r.value).join(" → ")}</p>
+              <div className="min-w-0 flex-1"><p className="text-[14px] font-semibold">{t.name}</p><p className="text-[12.5px] text-muted">{j.word} · {rs.length} result{rs.length > 1 ? "s" : ""}</p></div>
+              <p className="tabular text-right text-[14px]">{rs.slice(-3).map((r) => r.value).join(" → ")}</p>
             </li>
           );
         })}

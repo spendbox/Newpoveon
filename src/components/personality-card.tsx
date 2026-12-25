@@ -47,17 +47,17 @@ function Buttons({ id, dark = false }: { id: PersonalityId; dark?: boolean }) {
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={go} disabled={state === "busy"}
-          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[#1FA855] px-5 text-[15px] font-semibold whitespace-nowrap text-white hover:opacity-90 disabled:opacity-60">
+          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[#1FA855] px-5 text-[14px] font-semibold whitespace-nowrap text-white hover:opacity-90 disabled:opacity-60">
           <Icon name="whatsapp" size={20} /> {state === "busy" ? "Opening…" : "Share to WhatsApp"}
         </button>
         <a href={cardImage(id)} download={`poveon-${id}.png`}
-          className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-md)] border px-4 text-[15px] font-semibold whitespace-nowrap ${dark ? "border-white/30 text-white hover:bg-white/10" : "border-line bg-surface hover:bg-surface-2"}`}>
+          className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-md)] border px-4 text-[14px] font-semibold whitespace-nowrap ${dark ? "border-white/30 text-white hover:bg-white/10" : "border-line bg-surface hover:bg-surface-2"}`}>
           <Icon name="download" size={18} strokeWidth={2.2} /> Save image
         </a>
       </div>
       <div className="mt-2"><ShareRow text={`I'm ${PERSONALITIES[id].name}! What's your health personality? Find out on Poveon:`} url={`${site.siteUrl}/personality/${id}`} dark={dark} label="Or share the link on" /></div>
       {state === "fallback" && (
-        <p className={`text-[13px] ${dark ? "text-white/75" : "text-muted"}`} role="status">
+        <p className={`text-[12.5px] ${dark ? "text-white/75" : "text-muted"}`} role="status">
           Your card is saved. Attach it in WhatsApp, or post it to your Status.
         </p>
       )}
@@ -80,12 +80,12 @@ export function PersonalityReveal({ id }: { id: PersonalityId }) {
           transition={{ type: "spring", stiffness: 140, damping: 14, delay: 0.2 }}
         />
         <div>
-          <p className="text-[13px] font-semibold tracking-[0.08em] text-primary-soft uppercase">Your health personality</p>
-          <h2 id="persona-title" className="mt-1 text-[32px] leading-tight font-bold text-white md:text-[40px]">You&apos;re {p.name}!</h2>
-          <p className="mt-2 text-[16px] text-white/80">{p.tagline}</p>
-          <p className="mt-3 text-[14px] text-white/70">Your superpower: <b className="text-white">{p.power}</b></p>
+          <p className="text-[12.5px] font-semibold tracking-[0.08em] text-primary-soft uppercase">Your health personality</p>
+          <h2 id="persona-title" className="mt-1 text-[30.5px] leading-tight font-bold text-white md:text-[38.5px]">You&apos;re {p.name}!</h2>
+          <p className="mt-2 text-[15px] text-white/80">{p.tagline}</p>
+          <p className="mt-3 text-[13px] text-white/70">Your superpower: <b className="text-white">{p.power}</b></p>
           <div className="mt-5"><Buttons id={id} dark /></div>
-          <p className="mt-4 text-[13px] text-white/60">Your card shows your personality only. Your health results stay private to you.</p>
+          <p className="mt-4 text-[12.5px] text-white/60">Your card shows your personality only. Your health results stay private to you.</p>
         </div>
       </div>
     </section>
@@ -102,8 +102,8 @@ export function PersonalityTile({ id }: { id: PersonalityId }) {
       </Link>
       <div className="min-w-0 flex-1">
         <p className="text-[12px] font-semibold tracking-[0.08em] text-primary uppercase">Your health personality</p>
-        <h2 id="persona-tile" className="mt-0.5 text-[22px] leading-tight font-semibold">{p.name}</h2>
-        <p className="mt-1 text-[14px] text-muted">{p.tagline} Share your card on WhatsApp and see what your friends get.</p>
+        <h2 id="persona-tile" className="mt-0.5 text-[20.5px] leading-tight font-semibold">{p.name}</h2>
+        <p className="mt-1 text-[13px] text-muted">{p.tagline} Share your card on WhatsApp and see what your friends get.</p>
         <div className="mt-3"><Buttons id={id} /></div>
       </div>
     </section>

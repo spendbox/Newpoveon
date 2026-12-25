@@ -53,7 +53,7 @@ export function CheckinForm({ id, base }: { id: CheckinId; base: Answers }) {
       {qs.map((q, i) => (
         <section key={q.id} className="rounded-[var(--radius-lg)] border border-line bg-surface p-4" aria-labelledby={`q-${q.id}`}>
           <p className="text-[12px] font-semibold tracking-[0.06em] text-subtle uppercase">Question {i + 1} of {qs.length}</p>
-          <h2 id={`q-${q.id}`} className="mt-1 text-[18px] leading-snug font-semibold">{q.title}</h2>
+          <h2 id={`q-${q.id}`} className="mt-1 text-[16.5px] leading-snug font-semibold">{q.title}</h2>
           {q.help && <p className="mt-1 text-sm text-muted">{q.help}</p>}
           <div className="mt-3"><Editor q={q} value={answers[q.id]} onChange={(v) => set(q.id, v)} /></div>
         </section>

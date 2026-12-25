@@ -33,7 +33,7 @@ export function Guide({ lines, replyFirst = false, big = false }: { lines: strin
           ) : (
             <motion.div key="lines" className="flex flex-col items-start gap-1.5">
               {lines.map((l, i) => (
-                <motion.p key={l} className={`rounded-[18px] px-4 py-2.5 text-[15px] leading-snug ${i === lines.length - 1 ? "rounded-bl-[6px]" : ""} ${replyFirst && i === 0 ? "bg-primary-soft text-ink" : "bg-surface-2 text-ink"}`}
+                <motion.p key={l} className={`rounded-[18px] px-4 py-2.5 text-[14px] leading-snug ${i === lines.length - 1 ? "rounded-bl-[6px]" : ""} ${replyFirst && i === 0 ? "bg-primary-soft text-ink" : "bg-surface-2 text-ink"}`}
                   initial={reduce ? false : { opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ duration: 0.25, delay: reduce ? 0 : i * 0.35, ease: [0.2, 0.8, 0.2, 1] }}>
                   {l}

@@ -44,7 +44,7 @@ export function ShareRow({ text, url, dark = false, label = "Share on" }: { text
 
   return (
     <div>
-      <p className={`text-[13px] font-semibold ${dark ? "text-white/70" : "text-muted"}`}>{label}</p>
+      <p className={`text-[12.5px] font-semibold ${dark ? "text-white/70" : "text-muted"}`}>{label}</p>
       <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-2">
         {btns.map((b) => {
           const inner = (

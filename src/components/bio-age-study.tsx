@@ -37,14 +37,14 @@ export function BioAgeStudy({ id, className = "" }: { id?: string; className?: s
   return (
     <section id={id} className={`scroll-mt-6 ${className}`} aria-labelledby={`${id ?? "bio"}-study-title`}>
       <h2 id={`${id ?? "bio"}-study-title`} className="text-xl font-semibold md:text-2xl">The science, and how accurate it is</h2>
-      <p className="mt-1 text-[15px] text-muted">In simple words: where the number comes from, and how much to trust it.</p>
+      <p className="mt-1 text-[14px] text-muted">In simple words: where the number comes from, and how much to trust it.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {POINTS.map((p) => (
           <article key={p.title} className="flex gap-3.5 rounded-[var(--radius-xl)] border border-line bg-surface p-4">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary-soft text-primary"><Icon name={p.icon} size={20} strokeWidth={2} /></span>
             <span>
               <span className="block font-semibold">{p.title}</span>
-              <span className="mt-0.5 block text-[15px] leading-snug text-muted">{p.text}</span>
+              <span className="mt-0.5 block text-[14px] leading-snug text-muted">{p.text}</span>
             </span>
           </article>
         ))}

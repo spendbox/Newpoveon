@@ -72,7 +72,7 @@ export function AttachmentsInput({ files, onChange }: { files: File[]; onChange:
       )}
       {files.length < MAX_FILES && (
         <button type="button" onClick={() => input.current?.click()} disabled={busy}
-          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-line-strong bg-surface px-4 text-[15px] font-semibold whitespace-nowrap text-ink/80 hover:bg-surface-2 disabled:opacity-50">
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-line-strong bg-surface px-4 text-[14px] font-semibold whitespace-nowrap text-ink/80 hover:bg-surface-2 disabled:opacity-50">
           <Icon name="link" size={18} strokeWidth={2} /> {busy ? "Adding…" : files.length ? "Add another" : "Add a photo or file"}
         </button>
       )}

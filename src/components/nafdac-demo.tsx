@@ -57,7 +57,7 @@ export function NafdacDemo() {
         {/* The verify screen (our own drawing of it) */}
         <div className="bg-[#0B5E2E] p-6 text-white" aria-hidden="true">
           <p className="text-center font-display text-xl font-bold tracking-wide uppercase">Verify products</p>
-          <p className="mt-1 text-center text-[13px] text-white/85">Enter the NAFDAC number of the product</p>
+          <p className="mt-1 text-center text-[12.5px] text-white/85">Enter the NAFDAC number of the product</p>
           <div className={`mx-auto mt-4 flex h-12 max-w-[280px] items-center rounded-xl bg-white px-4 text-lg font-semibold text-ink tabular ring-4 transition-shadow ${step === 1 ? "ring-sun/80" : "ring-transparent"}`}>
             {typed}
             {step === 1 && <span className="ml-0.5 inline-block h-5 w-[2px] animate-pulse bg-ink" />}
@@ -77,7 +77,7 @@ export function NafdacDemo() {
         {CAPTIONS.map((c, i) => {
           const on = reduce || i === step;
           return (
-            <li key={c} className={`flex gap-2.5 rounded-[var(--radius-md)] p-2 text-[14px] leading-snug transition-colors ${on && !reduce ? "bg-primary-soft text-ink" : "text-muted"}`}>
+            <li key={c} className={`flex gap-2.5 rounded-[var(--radius-md)] p-2 text-[13px] leading-snug transition-colors ${on && !reduce ? "bg-primary-soft text-ink" : "text-muted"}`}>
               <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold ${on ? "bg-primary text-white" : "bg-surface-2"}`}>{i + 1}</span>
               {c}
             </li>

@@ -38,7 +38,7 @@ export default async function VerifyRx({ params }: { params: Promise<{ ref: stri
               ))}
             </ol>
           </div>
-          <p className="border-t border-line bg-surface-2 px-5 py-3 text-[13px] text-muted">Check that the medicines match the paper or PDF in front of you. Questions? Call {site.legal.phone}.</p>
+          <p className="border-t border-line bg-surface-2 px-5 py-3 text-[12.5px] text-muted">Check that the medicines match the paper or PDF in front of you. Questions? Call {site.legal.phone}.</p>
         </section>
       ) : (
         <section className="rounded-3xl border border-line bg-surface p-5">

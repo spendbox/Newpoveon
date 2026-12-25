@@ -42,7 +42,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     return (
       <main className="mx-auto w-full max-w-[430px] px-6 pt-7">
         <Logo />
-        <h1 className="mt-6 text-[30px]">My account</h1>
+        <h1 className="mt-6 text-[28.5px]">My account</h1>
         <div className="mt-4"><Notice tone="warn">Accounts aren&apos;t switched on yet.</Notice></div>
       </main>
     );
@@ -94,8 +94,8 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         <header className="mb-6 flex items-center gap-4">
           <Avatar id={m.id} name={m.name} size={64} />
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">{RELATION_LABEL[m.relation]} · {ageText(m.dob)}</p>
-            <h1 className="mt-0.5 truncate text-[30px] leading-[1.05] font-bold md:text-4xl">{m.name}</h1>
+            <p className="text-[12.5px] font-semibold tracking-[0.06em] text-primary uppercase">{RELATION_LABEL[m.relation]} · {ageText(m.dob)}</p>
+            <h1 className="mt-0.5 truncate text-[28.5px] leading-[1.05] font-bold md:text-4xl">{m.name}</h1>
             <p className="mt-1 text-sm text-muted">{!features.free && chosen.paid && m.paid_until ? `Active until ${fmt.format(new Date(`${m.paid_until}T12:00:00Z`))}` : chosen.started ? "Checks done" : "Not started yet"}</p>
           </div>
           <Link href={`/account/family/${m.id}`} className="hidden min-h-[44px] items-center gap-1.5 rounded-full border border-line-strong px-4 text-sm font-semibold whitespace-nowrap hover:bg-surface sm:inline-flex"><Icon name="edit" size={15} strokeWidth={2.2} /> Details</Link>

@@ -7,7 +7,7 @@ function Button({ failed }: { failed: boolean }) {
   const { pending } = useFormStatus();
   return (
     <>
-      <p className="text-[15px] text-muted">{pending ? "Writing your summary and plan… this can take up to a minute." : failed ? "We couldn't write your summary just now. Your call is saved, so you can try again." : "Your call is saved. Let's write your summary and plan."}</p>
+      <p className="text-[14px] text-muted">{pending ? "Writing your summary and plan… this can take up to a minute." : failed ? "We couldn't write your summary just now. Your call is saved, so you can try again." : "Your call is saved. Let's write your summary and plan."}</p>
       <button disabled={pending} className="mt-3 inline-flex min-h-[48px] items-center rounded-full bg-ink px-6 font-semibold text-white disabled:opacity-60">{pending ? "Writing…" : failed ? "Try again" : "Write my summary"}</button>
     </>
   );

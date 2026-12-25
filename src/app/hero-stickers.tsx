@@ -32,7 +32,7 @@ export function HeroStickers() {
           transition={{ duration: 0.32, ease: "easeOut" }}
           className={`rounded-[18px] px-4 py-3 shadow-[0_14px_30px_rgba(0,0,0,0.35)] md:px-5 md:py-4 ${x.bg} ${x.ink}`}>
           <p className="text-[12px] font-semibold opacity-80">{x.label}</p>
-          <p className="mt-1 font-display text-[26px] leading-none font-bold tracking-tight whitespace-nowrap md:text-[34px]">{x.big}</p>
+          <p className="mt-1 font-display text-[24.5px] leading-none font-bold tracking-tight whitespace-nowrap md:text-[32.5px]">{x.big}</p>
           {x.small && <p className="mt-1 text-[12px] font-medium whitespace-nowrap opacity-80">{x.small}</p>}
         </motion.div>
       </AnimatePresence>

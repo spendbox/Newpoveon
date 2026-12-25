@@ -7,9 +7,9 @@ export function Stat({ label, value, sub, tone = "plain" }: { label: string; val
   const bg = { plain: "bg-surface border-line", alert: "bg-act-bg border-transparent text-act-text", good: "bg-good-bg border-transparent text-good-text", warm: "bg-sun-soft border-transparent text-[#6b4700]" }[tone];
   return (
     <div className={`rounded-[var(--radius-lg)] border p-4 ${bg}`}>
-      <p className="text-[12.5px] font-semibold uppercase tracking-wide opacity-75">{label}</p>
-      <p className="mt-1 font-display text-[32px] leading-none font-bold">{value}</p>
-      {sub && <p className="mt-1.5 text-[12.5px] opacity-80">{sub}</p>}
+      <p className="text-[12px] font-semibold uppercase tracking-wide opacity-75">{label}</p>
+      <p className="mt-1 font-display text-[30.5px] leading-none font-bold">{value}</p>
+      {sub && <p className="mt-1.5 text-[12px] opacity-80">{sub}</p>}
     </div>
   );
 }

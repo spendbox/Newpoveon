@@ -31,7 +31,7 @@ export function Sheet({ open, onClose, title, children, wide = false }: { open: 
           className={`relative max-h-[88dvh] w-full overflow-y-auto rounded-t-[28px] bg-surface p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-ink outline-none md:rounded-[28px] md:p-7 ${wide ? "md:max-w-[760px]" : "md:max-w-[560px]"}`}>
           <div className="mx-auto mb-3 h-1.5 w-11 rounded-full bg-line md:hidden" />
           <div className="flex items-start justify-between gap-3">
-            <h2 id={id} className="font-display text-[24px] leading-tight font-bold tracking-[-0.02em] md:text-[28px]">{title}</h2>
+            <h2 id={id} className="font-display text-[22.5px] leading-tight font-bold tracking-[-0.02em] md:text-[26.5px]">{title}</h2>
             <button type="button" onClick={onClose} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 hover:bg-line"><Icon name="close" size={18} strokeWidth={2.4} /></button>
           </div>
           <div className="mt-4">{children}</div>
@@ -48,7 +48,7 @@ export function More({ label, title, children, tone = "light", icon, wide }: { l
   const look = { light: "bg-surface text-ink ring-1 ring-line", white: "bg-white/70 text-ink ring-1 ring-black/10", dark: "bg-ink text-white", green: "bg-[#136F58] text-white" }[tone];
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={`inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold transition-transform active:scale-95 ${look}`}>
+      <button type="button" onClick={() => setOpen(true)} className={`inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 text-[14px] font-semibold transition-transform active:scale-95 ${look}`}>
         {icon && <Icon name={icon} size={17} strokeWidth={2.4} />}{label}{!icon && <Icon name="arrowRight" size={16} strokeWidth={2.4} />}
       </button>
       <Sheet open={open} onClose={close} title={title} wide={wide}>{children}</Sheet>
@@ -174,7 +174,7 @@ export function SwipeDeck({ pages, ids, labels, start, startTitle }: { pages: Re
               </button>
             ))}
           </div>
-          <button type="button" onClick={openStart} className="pointer-events-auto flex min-h-[60px] w-full max-w-[440px] items-center justify-center gap-2.5 rounded-full bg-[#FFC23D] px-6 text-[18px] font-bold text-[#161B22] shadow-[0_16px_34px_-14px_rgb(255_194_61/0.9)] transition-transform active:scale-95">
+          <button type="button" onClick={openStart} className="pointer-events-auto flex min-h-[60px] w-full max-w-[440px] items-center justify-center gap-2.5 rounded-full bg-[#FFC23D] px-6 text-[16.5px] font-bold text-[#161B22] shadow-[0_16px_34px_-14px_rgb(255_194_61/0.9)] transition-transform active:scale-95">
             <Icon name="mic" size={21} strokeWidth={2.4} />Talk to Pove
           </button>
           <p className="text-center text-[12px] text-muted">Pove is an AI, not a doctor. In an emergency, call 112.</p>

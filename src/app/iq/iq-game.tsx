@@ -107,28 +107,28 @@ export function IQGame(start: GameStart) {
 
       {phase === "practice" && (
         <div className="grid gap-3 rounded-[28px] bg-surface p-4 shadow-[0_2px_4px_rgb(0_0_0/.04),0_18px_40px_-24px_rgb(0_0_0/.35)]">
-          <p className="text-center text-[13px] font-bold tracking-[0.12em] text-muted uppercase">Practice puzzle</p>
+          <p className="text-center text-[12.5px] font-bold tracking-[0.12em] text-muted uppercase">Practice puzzle</p>
           <PuzzleGrid grid={practice.grid} picked={practicePick !== null ? practice.options[practicePick] : null} />
           <Choices options={practice.options} picked={practicePick} right={practicePick !== null ? practice.answer : null} onPick={pickPractice} />
           {practicePick !== null && <BigButton onClick={begin}>Start the real test <Icon name="arrowRight" size={20} strokeWidth={2.4} /></BigButton>}
         </div>
       )}
 
-      {phase === "loading" && <p className="py-6 text-center text-[15px] text-muted">Making your puzzles…</p>}
+      {phase === "loading" && <p className="py-6 text-center text-[14px] text-muted">Making your puzzles…</p>}
 
       {phase === "test" && p && (
         <div className="grid gap-3 rounded-[28px] bg-surface p-4 shadow-[0_2px_4px_rgb(0_0_0/.04),0_18px_40px_-24px_rgb(0_0_0/.35)]">
-          <div className="flex items-center justify-between gap-3 text-[13.5px] font-semibold">
+          <div className="flex items-center justify-between gap-3 text-[13px] font-semibold">
             <span>Puzzle {i + 1} of {list.length}</span>
             <span className={`inline-flex items-center gap-1 tabular-nums ${left < 120_000 ? "text-act-text" : "text-muted"}`}><Icon name="clock" size={15} strokeWidth={2.4} />{mmss(left)}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-surface-2"><div className="h-full rounded-full bg-[var(--ga)] transition-[width] duration-300" style={{ width: `${(i / list.length) * 100}%` }} /></div>
           <PuzzleGrid grid={p.grid} picked={pickNow !== null ? p.options[pickNow] : null} />
-          <p className="text-center text-[13.5px] text-muted">Which piece fits the empty square?<span className="hidden md:inline"> Keys 1 to 8, then Enter.</span></p>
+          <p className="text-center text-[13px] text-muted">Which piece fits the empty square?<span className="hidden md:inline"> Keys 1 to 8, then Enter.</span></p>
           <Choices options={p.options} picked={pickNow} onPick={setPickNow} />
           <div className="grid grid-cols-[auto_1fr] gap-2">
-            <button type="button" onClick={() => next(-1)} className="min-h-[54px] rounded-full bg-surface-2 px-5 text-[15px] font-semibold text-muted">Skip</button>
-            <button type="button" onClick={() => pickNow !== null && next(pickNow)} disabled={pickNow === null} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-[var(--ga)] shadow-[0_12px_24px_-14px_var(--gd)] text-[16px] font-bold text-white disabled:opacity-40">
+            <button type="button" onClick={() => next(-1)} className="min-h-[54px] rounded-full bg-surface-2 px-5 text-[14px] font-semibold text-muted">Skip</button>
+            <button type="button" onClick={() => pickNow !== null && next(pickNow)} disabled={pickNow === null} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-[var(--ga)] shadow-[0_12px_24px_-14px_var(--gd)] text-[15px] font-bold text-white disabled:opacity-40">
               {i + 1 >= list.length ? "Finish" : "Next"} <Icon name="arrowRight" size={18} strokeWidth={2.4} />
             </button>
           </div>

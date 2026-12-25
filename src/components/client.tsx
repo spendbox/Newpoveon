@@ -19,7 +19,7 @@ export function AnswerTile({
       onClick={onClick}
       animate={selected && !reduce ? { scale: [1, 1.03, 1] } : { scale: 1 }}
       transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-      className={`relative flex rounded-[var(--radius-lg)] border text-[15px] leading-5 font-medium text-ink transition-[background,border-color,box-shadow] ${
+      className={`relative flex rounded-[var(--radius-lg)] border text-[14px] leading-5 font-medium text-ink transition-[background,border-color,box-shadow] ${
         selected ? "border-primary bg-primary-soft shadow-[0_0_0_1px_var(--color-primary)]" : "border-line bg-surface hover:border-line-strong hover:shadow-[var(--shadow-sm)]"
       } ${layout === "grid" ? "min-h-[104px] flex-col items-center justify-center gap-2.5 px-2 py-3 text-center" : "min-h-[58px] items-center gap-3 px-4 py-3 text-left"}`}
     >
@@ -58,7 +58,7 @@ export function ProgressWalker({ fraction, cheer }: { fraction: number; cheer: s
         <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${pct}%` }} />
         <span className="pulse-dot absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-[3px] border-surface bg-coral transition-[left] duration-500" style={{ left: `calc(${pct}% - 7px)` }} />
       </div>
-      <p className="mt-2 text-[13px] font-medium text-primary" aria-live="polite">{cheer}</p>
+      <p className="mt-2 text-[12.5px] font-medium text-primary" aria-live="polite">{cheer}</p>
     </div>
   );
 }
@@ -83,7 +83,7 @@ export function FloatingDoctor() {
   return (
     <Link
       href="/doctor"
-      className="fixed right-4 bottom-4 z-40 inline-flex min-h-[60px] items-center gap-2.5 rounded-full border border-line bg-surface/95 py-2 pr-5 pl-2 text-[16px] font-semibold text-ink shadow-[var(--shadow-lg)] backdrop-blur transition-transform hover:-translate-y-0.5 active:scale-95"
+      className="fixed right-4 bottom-4 z-40 inline-flex min-h-[60px] items-center gap-2.5 rounded-full border border-line bg-surface/95 py-2 pr-5 pl-2 text-[15px] font-semibold text-ink shadow-[var(--shadow-lg)] backdrop-blur transition-transform hover:-translate-y-0.5 active:scale-95"
       aria-label={consultsOn ? "Get help from a doctor" : "Get help: chat with our team"}
       style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
     >

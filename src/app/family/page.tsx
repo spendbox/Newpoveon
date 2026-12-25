@@ -40,18 +40,18 @@ export default async function FamilyPage() {
     <main className="mx-auto w-full max-w-6xl px-5 md:px-8">
       <header className="flex items-center justify-between gap-3 py-5">
         <Logo />
-        <a href="#enquire" className="rounded-full border border-line bg-surface px-4 py-2 text-[15px] font-medium hover:border-line-strong">Talk to us</a>
+        <a href="#enquire" className="rounded-full border border-line bg-surface px-4 py-2 text-[14px] font-medium hover:border-line-strong">Talk to us</a>
       </header>
 
       <section className="grid items-center gap-8 pt-4 pb-14 md:grid-cols-[1.1fr_1fr] md:pt-10">
         <div>
           <Overline>For Nigerians abroad</Overline>
-          <h1 className="mt-3 text-[38px] leading-[1.03] font-bold md:text-[60px]">Care for your parents in Nigeria, <span className="text-primary">from wherever you are</span></h1>
-          <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-muted md:text-lg">
+          <h1 className="mt-3 text-[36.5px] leading-[1.03] font-bold md:text-[58.5px]">Care for your parents in Nigeria, <span className="text-primary">from wherever you are</span></h1>
+          <p className="mt-4 max-w-lg text-[15.5px] leading-relaxed text-muted md:text-lg">
             A named Nigerian doctor, regular checks at home, medicines delivered, and a monthly report you can trust. You stay close, even from far away.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <a href="#enquire" className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary px-6 text-[17px] font-semibold text-white hover:bg-primary-hover">Tell us about your parent <Icon name="arrowRight" size={20} strokeWidth={2} /></a>
+            <a href="#enquire" className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary px-6 text-[15.5px] font-semibold text-white hover:bg-primary-hover">Tell us about your parent <Icon name="arrowRight" size={20} strokeWidth={2} /></a>
             <a href="#plans" className="inline-flex min-h-[50px] items-center justify-center rounded-[var(--radius-md)] border border-line-strong bg-surface px-5 font-semibold hover:bg-surface-2">See plans</a>
           </div>
         </div>
@@ -70,7 +70,7 @@ export default async function FamilyPage() {
             </div>
             <div className="mt-4 flex items-start gap-3 rounded-[14px] bg-primary-soft p-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-white"><Icon name="stethoscope" size={16} strokeWidth={2} /></span>
-              <p className="text-[13px] leading-snug">&quot;Her readings are good on the new dose. Next review in 4 weeks.&quot; <span className="text-muted">— her doctor</span></p>
+              <p className="text-[12.5px] leading-snug">&quot;Her readings are good on the new dose. Next review in 4 weeks.&quot; <span className="text-muted">— her doctor</span></p>
             </div>
           </div>
           <p className="mt-3 text-center text-xs text-subtle">An example report</p>
@@ -88,7 +88,7 @@ export default async function FamilyPage() {
             ].map(([t, d]) => (
               <div key={t}>
                 <p className="text-lg font-semibold">{t}</p>
-                <p className="mt-1 text-[15px] text-white/70">{d}</p>
+                <p className="mt-1 text-[14px] text-white/70">{d}</p>
               </div>
             ))}
           </div>
@@ -97,7 +97,7 @@ export default async function FamilyPage() {
 
       <section className="py-12" aria-labelledby="how">
         <Overline>How it works</Overline>
-        <h2 id="how" className="mt-2 text-3xl font-bold md:text-[40px]">Four simple steps</h2>
+        <h2 id="how" className="mt-2 text-3xl font-bold md:text-[38.5px]">Four simple steps</h2>
         <ol className="mt-8 grid gap-6 md:grid-cols-4">
           {[
             ["Tell us about your parent", "Where they live, their health and what worries you."],
@@ -107,7 +107,7 @@ export default async function FamilyPage() {
           ].map(([t, d], i) => (
             <li key={t} className="flex gap-4 md:flex-col md:gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft font-display font-bold text-primary">{i + 1}</span>
-              <div><h3 className="text-lg font-semibold">{t}</h3><p className="mt-0.5 text-[15px] text-muted">{d}</p></div>
+              <div><h3 className="text-lg font-semibold">{t}</h3><p className="mt-0.5 text-[14px] text-muted">{d}</p></div>
             </li>
           ))}
         </ol>
@@ -115,12 +115,12 @@ export default async function FamilyPage() {
 
       <section className="py-12" aria-labelledby="included">
         <Overline>What&apos;s included</Overline>
-        <h2 id="included" className="mt-2 text-3xl font-bold md:text-[40px]">Real care, not just a phone number</h2>
+        <h2 id="included" className="mt-2 text-3xl font-bold md:text-[38.5px]">Real care, not just a phone number</h2>
         <div className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
           {INCLUDED.map((f) => (
             <div key={f.title} className="flex gap-4">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary-soft text-primary"><Icon name={f.icon} size={22} strokeWidth={2} /></span>
-              <div><h3 className="text-[17px] font-semibold">{f.title}</h3><p className="mt-0.5 text-[15px] text-muted">{f.text}</p></div>
+              <div><h3 className="text-[15.5px] font-semibold">{f.title}</h3><p className="mt-0.5 text-[14px] text-muted">{f.text}</p></div>
             </div>
           ))}
         </div>
@@ -128,14 +128,14 @@ export default async function FamilyPage() {
 
       <section id="plans" className="scroll-mt-6 py-12" aria-labelledby="plans-title">
         <Overline>Plans</Overline>
-        <h2 id="plans-title" className="mt-2 text-3xl font-bold md:text-[40px]">Choose how much support they need</h2>
+        <h2 id="plans-title" className="mt-2 text-3xl font-bold md:text-[38.5px]">Choose how much support they need</h2>
         <FamilyPlans plans={plans} fx={fx} offered={offered} />
       </section>
 
       <section className="py-12" aria-labelledby="trust">
         <div className="grid gap-6 rounded-[var(--radius-xl)] bg-primary-soft p-6 md:grid-cols-3 md:p-10">
           <div className="md:col-span-1"><h2 id="trust" className="text-2xl font-bold">Your parent stays in charge</h2></div>
-          <div className="space-y-3 text-[15px] text-muted md:col-span-2">
+          <div className="space-y-3 text-[14px] text-muted md:col-span-2">
             <p>We only start care, and only share your parent&apos;s health information with you, once your parent has agreed. That&apos;s the law under the Nigeria Data Protection Act, and it&apos;s the right thing to do.</p>
             <p>Every doctor is registered with the Medical and Dental Council of Nigeria. Tests go to accredited labs and medicines come from licensed pharmacies.</p>
           </div>
@@ -154,7 +154,7 @@ export default async function FamilyPage() {
           ].map(([q, a]) => (
             <details key={q} className="group px-5 py-4">
               <summary className="flex cursor-pointer items-center justify-between gap-4 font-semibold">{q}<span className="text-primary group-open:rotate-45 transition-transform" aria-hidden="true">+</span></summary>
-              <p className="mt-2 text-[15px] text-muted">{a}</p>
+              <p className="mt-2 text-[14px] text-muted">{a}</p>
             </details>
           ))}
         </div>
@@ -163,8 +163,8 @@ export default async function FamilyPage() {
       <section id="enquire" className="scroll-mt-6 py-12" aria-labelledby="enquire-title">
         <div className="mx-auto max-w-2xl">
           <Overline>Get started</Overline>
-          <h2 id="enquire-title" className="mt-2 text-3xl font-bold md:text-[40px]">Tell us about your parent</h2>
-          <p className="mt-2 text-[15px] text-muted">We&apos;ll reply within one working day by WhatsApp or email. Nothing is charged until you and your parent agree a plan.</p>
+          <h2 id="enquire-title" className="mt-2 text-3xl font-bold md:text-[38.5px]">Tell us about your parent</h2>
+          <p className="mt-2 text-[14px] text-muted">We&apos;ll reply within one working day by WhatsApp or email. Nothing is charged until you and your parent agree a plan.</p>
           <FamilyForm plans={plans.map((p) => p.name)} />
           <p className="mt-6 text-center text-sm text-muted">Living in Nigeria yourself? <Link href="/" className="font-medium text-primary hover:underline">Do the free {site.appName} check</Link></p>
         </div>

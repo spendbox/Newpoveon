@@ -36,7 +36,7 @@ export function MannequinHero({ compact = false }: { compact?: boolean }) {
               style={{ top: `${p.top}%`, ...(c.side === "left" ? { right: `${100 - p.left + (compact ? 18 : 30)}%` } : { left: `${p.left + (compact ? 18 : 30)}%` }), ["--d" as string]: `${c.d}s` }}
             >
               <div className={`font-medium text-muted ${compact ? "text-[10px]" : "text-[11px]"}`}>{c.label}</div>
-              <div className={`font-display font-bold tabular ${compact ? "text-[15px]" : "text-lg"}`}>
+              <div className={`font-display font-bold tabular ${compact ? "text-[14px]" : "text-lg"}`}>
                 {c.value}{c.note && <span className={`ml-1 font-body text-[11px] font-semibold text-primary ${compact ? "hidden min-[360px]:inline" : ""}`}>{c.note}</span>}
               </div>
             </div>

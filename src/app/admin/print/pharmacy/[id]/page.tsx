@@ -23,7 +23,7 @@ export default async function PharmacyPrint({ params }: { params: Promise<{ id: 
       <style dangerouslySetInnerHTML={{ __html: PRINT_CSS }} />
       <div className="no-print mx-auto mb-6 flex max-w-[210mm] flex-wrap items-center justify-between gap-3 px-4">
         <div>
-          <p className="text-[13px] font-semibold tracking-[0.12em] text-muted uppercase">QR cards for</p>
+          <p className="text-[12.5px] font-semibold tracking-[0.12em] text-muted uppercase">QR cards for</p>
           <h1 className="text-2xl font-bold">{p.name}</h1>
           <p className="text-sm text-muted">Page 1: poster for the wall. Page 2: four counter cards (cut along the dashed lines). Code: <b className="font-mono">{p.code}</b></p>
         </div>

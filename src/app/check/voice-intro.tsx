@@ -26,21 +26,21 @@ export function VoiceIntro({ onClose }: { onClose: () => void }) {
           <span className={`absolute inset-0 -m-6 rounded-full bg-[#25A886]/15 ${voice.playing ? "animate-ping" : ""}`} aria-hidden="true" />
           <Pove size={150} happy wave />
         </div>
-        <h1 className="mt-8 text-[32px] leading-tight font-bold">Hi, I&apos;m Pove</h1>
-        <p className="mt-3 text-[17px] leading-relaxed text-muted">I&apos;ll guide you through your health check. I can read every question out loud, like a quick phone call. You can switch it off any time.</p>
+        <h1 className="mt-8 text-[30.5px] leading-tight font-bold">Hi, I&apos;m Pove</h1>
+        <p className="mt-3 text-[15.5px] leading-relaxed text-muted">I&apos;ll guide you through your health check. I can read every question out loud, like a quick phone call. You can switch it off any time.</p>
         <button type="button" onClick={() => (voice.playing ? voice.stop() : voice.say([{ key: "welcome", text: WELCOME }]))}
-          className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold shadow-sm">
+          className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold shadow-sm">
           <Icon name="sound" size={16} strokeWidth={2.2} />{voice.playing ? "Stop" : "Hear Pove say hello"}
         </button>
       </div>
       <div className="flex w-full max-w-[430px] flex-col gap-2.5">
-        <button type="button" onClick={() => voice.choose(true)} className="flex h-[56px] items-center justify-center gap-2 rounded-full bg-ink text-[17px] font-bold text-white active:scale-[0.99]">
+        <button type="button" onClick={() => voice.choose(true)} className="flex h-[56px] items-center justify-center gap-2 rounded-full bg-ink text-[15.5px] font-bold text-white active:scale-[0.99]">
           <Icon name="sound" size={18} strokeWidth={2.2} />Continue with audio
         </button>
-        <button type="button" onClick={() => voice.choose(false)} className="flex h-[52px] items-center justify-center rounded-full border border-line-strong bg-white text-[16px] font-semibold active:scale-[0.99]">
+        <button type="button" onClick={() => voice.choose(false)} className="flex h-[52px] items-center justify-center rounded-full border border-line-strong bg-white text-[15px] font-semibold active:scale-[0.99]">
           Continue without audio
         </button>
-        <p className="mt-1 text-center text-[12.5px] text-subtle">Use headphones in public places. Some questions are personal.</p>
+        <p className="mt-1 text-center text-[12px] text-subtle">Use headphones in public places. Some questions are personal.</p>
       </div>
     </div>
   );

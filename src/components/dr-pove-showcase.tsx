@@ -52,7 +52,7 @@ function Bubble({ t, at, who, children }: { t: number; at: number; who: "pove" |
       style={{ opacity: p, transform: `translateY(${(1 - p) * 12}px) scale(${0.96 + p * 0.04})`, transformOrigin: pove ? "left bottom" : "right bottom" }}
       className={`flex ${pove ? "justify-start" : "justify-end"}`}
     >
-      <div className={`max-w-[86%] rounded-[16px] px-3 py-2 text-[13px] leading-snug ${pove ? "rounded-bl-md bg-white text-ink shadow-sm" : "rounded-br-md bg-[#16705C] text-white"}`}>{children}</div>
+      <div className={`max-w-[86%] rounded-[16px] px-3 py-2 text-[12.5px] leading-snug ${pove ? "rounded-bl-md bg-white text-ink shadow-sm" : "rounded-br-md bg-[#16705C] text-white"}`}>{children}</div>
     </div>
   );
 }
@@ -95,8 +95,8 @@ function CallPhone({ t }: { t: number }) {
               <Pove size={96} doctor />
             </span>
           </div>
-          <p className="mt-3 font-display text-[21px] font-bold text-ink">Pove</p>
-          <p className="mt-0.5 text-[13px] font-semibold text-[#16705C]">Calling…</p>
+          <p className="mt-3 font-display text-[19.5px] font-bold text-ink">Pove</p>
+          <p className="mt-0.5 text-[12.5px] font-semibold text-[#16705C]">Calling…</p>
         </div>
 
         {/* In the call */}
@@ -106,7 +106,7 @@ function CallPhone({ t }: { t: number }) {
               <Pove size={34} doctor talking={talking} />
             </span>
             <span className="min-w-0 flex-1">
-              <b className="block font-display text-[15px] leading-tight">Pove</b>
+              <b className="block font-display text-[14px] leading-tight">Pove</b>
               <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[#16705C]">
                 {talking ? <Wave t={t} on /> : <span className="h-1.5 w-1.5 rounded-full bg-[#16705C]" />}
                 {talking ? "Speaking" : "Listening…"}
@@ -126,7 +126,7 @@ function CallPhone({ t }: { t: number }) {
                     <Icon name="clipboard" size={12} strokeWidth={2.4} />From your health check
                   </p>
                   <div className="mt-1 flex items-center justify-between">
-                    <b className="text-[13px]">Blood pressure</b>
+                    <b className="text-[12.5px]">Blood pressure</b>
                     <span className="rounded-full bg-[#FFF1D6] px-2 py-0.5 text-[11px] font-semibold text-[#8A5A00]">152/96 · high</span>
                   </div>
                 </div>
@@ -135,7 +135,7 @@ function CallPhone({ t }: { t: number }) {
               {prog(t, 10.0, 0.5) > 0 && (
                 <div style={rise(t, 10.0)} className="rounded-[16px] bg-[#16705C] p-3 text-white shadow-md">
                   <p className="text-[10px] font-bold tracking-wide text-white/75 uppercase">Your summary</p>
-                  <p className="mt-1 flex items-center gap-2 text-[14px] font-bold">
+                  <p className="mt-1 flex items-center gap-2 text-[13px] font-bold">
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#FFC23D] text-ink"><Icon name="alert" size={12} strokeWidth={2.6} /></span>
                     See a doctor today
                   </p>
@@ -178,25 +178,25 @@ export function DrPoveShowcase() {
             <span className="relative flex h-2 w-2"><span className="absolute inset-0 animate-ping rounded-full bg-[#FFB4A2] opacity-70 motion-reduce:hidden" /><span className="relative h-2 w-2 rounded-full bg-[#FFB4A2]" /></span>
             New · Your AI health assistant
           </p>
-          <h2 id="dr-pove" className="mt-4 text-[34px] leading-[1.04] font-bold tracking-[-0.02em] md:text-[52px]">Talk it through with Pove.</h2>
-          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-white/75">When something doesn&apos;t feel right, call Pove any time. A real voice conversation, not a form.</p>
+          <h2 id="dr-pove" className="mt-4 text-[32.5px] leading-[1.04] font-bold tracking-[-0.02em] md:text-[50.5px]">Talk it through with Pove.</h2>
+          <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-white/75">When something doesn&apos;t feel right, call Pove any time. A real voice conversation, not a form.</p>
           <ul className="mt-7 grid gap-4">
             {POINTS.map((p) => (
               <li key={p.title} className="flex gap-3.5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#6EE7B7]"><Icon name={p.icon} size={19} strokeWidth={2} /></span>
                 <span>
-                  <b className="block text-[16px]">{p.title}</b>
-                  <span className="text-[15px] leading-snug text-white/70">{p.text}</span>
+                  <b className="block text-[15px]">{p.title}</b>
+                  <span className="text-[14px] leading-snug text-white/70">{p.text}</span>
                 </span>
               </li>
             ))}
           </ul>
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Link href="/account/dr-pove" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-white px-6 text-[16px] font-semibold whitespace-nowrap text-ink transition hover:bg-white/90">
+            <Link href="/account/dr-pove" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold whitespace-nowrap text-ink transition hover:bg-white/90">
               <Icon name="phone" size={19} strokeWidth={2} /> Talk to Pove
             </Link>
           </div>
-          <p className="mt-5 flex max-w-md items-start gap-2 text-[13px] leading-snug text-white/55">
+          <p className="mt-5 flex max-w-md items-start gap-2 text-[12.5px] leading-snug text-white/55">
             <Icon name="shield" size={16} strokeWidth={2} className="mt-px shrink-0" />
             An AI health assistant, not a human doctor. It can&apos;t examine you. In an emergency, call 112.
           </p>

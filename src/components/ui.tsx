@@ -15,13 +15,13 @@ export function Logo({ animate = false }: { animate?: boolean }) {
   return (
     <HomeLink className="inline-flex items-center gap-2" label={`${site.appName} home`}>
       <PoveonMark size={32} animate={animate} />
-      <span className={`font-display text-[19px] font-bold tracking-tight ${animate ? "pv-word" : ""}`}>{site.appName}</span>
+      <span className={`font-display text-[17.5px] font-bold tracking-tight ${animate ? "pv-word" : ""}`}>{site.appName}</span>
     </HomeLink>
   );
 }
 
 export function Pill({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <span className={`inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[13px] font-medium text-muted ${className}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[12.5px] font-medium text-muted ${className}`}>{children}</span>;
 }
 
 /* ---------------- Status: always a word + an icon, never colour alone ---------------- */
@@ -61,7 +61,7 @@ export function ResultCard({ card }: { card: ResultCardData }) {
         <StatusLabel status={card.status} />
       </div>
       <p className="font-display text-xl leading-6 font-semibold">{displayValue(card)}</p>
-      <p className="text-[15px] leading-6 text-ink/90">{card.summary}</p>
+      <p className="text-[14px] leading-6 text-ink/90">{card.summary}</p>
       <p className="text-xs leading-5 text-subtle">{card.basis} An estimate, not a diagnosis.</p>
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
         {href ? (
@@ -89,7 +89,7 @@ export function ResultCard({ card }: { card: ResultCardData }) {
 }
 
 export function Overline({ children }: { children: ReactNode }) {
-  return <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">{children}</p>;
+  return <p className="text-[12.5px] font-semibold tracking-[0.06em] text-primary uppercase">{children}</p>;
 }
 
 export function Field({ label, hint, children, id }: { label: string; hint?: string; id: string; children: ReactNode }) {

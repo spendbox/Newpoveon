@@ -206,8 +206,8 @@ function WatchButton({ plan, label, sub, name, className = "" }: { plan: Summary
         className={`group flex w-full items-center gap-3 rounded-[var(--radius-xl)] bg-[#161B22] p-3 pr-5 text-left text-white shadow-[var(--shadow-md)] transition hover:shadow-[var(--shadow-lg)] ${className}`}>
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FFD166] text-[#161B22] transition group-hover:scale-105"><PlayGlyph size={20} /></span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[17px] font-semibold whitespace-nowrap">{label}</span>
-          <span className="block truncate text-[13px] text-white/70">{sub}</span>
+          <span className="block truncate text-[15.5px] font-semibold whitespace-nowrap">{label}</span>
+          <span className="block truncate text-[12.5px] text-white/70">{sub}</span>
         </span>
       </button>
       {open && <VideoPlayer timeline={plan.timeline} label={label} onClose={() => setOpen(false)} render={(t) => <Draw plan={plan} t={t} name={name} />} />}

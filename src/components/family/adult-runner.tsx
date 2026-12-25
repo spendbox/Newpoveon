@@ -153,8 +153,8 @@ export function AdultRunner({ member, mode, submit, submitLabel = "See results",
         <div className="flex items-center gap-4 rounded-[24px] border border-white bg-surface/80 p-4 shadow-[var(--shadow-sm)]">
           <BodyProgress done={bodyDone} current={allDone ? null : next?.key ?? null} className="h-[140px] w-[52px] shrink-0" label={`${doneCount} of ${states.length} sections done`} />
           <div>
-            <p className="text-[17px] leading-snug font-semibold">{allDone ? "All filled in" : `${doneCount} of ${states.length} sections done`}</p>
-            <p className="mt-1 text-[14px] leading-snug text-muted">{allDone ? "Every result is ready." : "One section at a time. Answers are kept on this phone, so you can finish later."}</p>
+            <p className="text-[15.5px] leading-snug font-semibold">{allDone ? "All filled in" : `${doneCount} of ${states.length} sections done`}</p>
+            <p className="mt-1 text-[13px] leading-snug text-muted">{allDone ? "Every result is ready." : "One section at a time. Answers are kept on this phone, so you can finish later."}</p>
           </div>
         </div>
         <SectionList states={states} answers={answers} onOpen={open} lockAfterYou={false} about={(k) => (mode === "link" ? undefined : ABOUT_THEM[k])} />
@@ -174,19 +174,19 @@ export function AdultRunner({ member, mode, submit, submitLabel = "See results",
       <div className="flex flex-col gap-4 pb-10">
         <section className="rounded-[28px] border border-white bg-primary-soft p-5 text-center md:p-7">
           <BodyProgress done={bodyDone} glow={view.key} className="mx-auto h-[160px] w-[60px]" label={`${states.filter((s) => s.done).length} of ${states.length} sections done`} />
-          <p className="mt-3 text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">{CHAPTERS.find((c) => c.key === view.key)?.title}</p>
-          <h2 className="mt-1 text-[26px] leading-tight font-bold">{left === 0 ? "That's everything!" : "Section done"}</h2>
-          <p className="mt-1 text-[15px] text-muted">{left === 0 ? "Every result is ready." : left === 1 ? "One more section and it's all ready." : `${left} sections to go. Carry on now, or come back later.`}</p>
+          <p className="mt-3 text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">{CHAPTERS.find((c) => c.key === view.key)?.title}</p>
+          <h2 className="mt-1 text-[24.5px] leading-tight font-bold">{left === 0 ? "That's everything!" : "Section done"}</h2>
+          <p className="mt-1 text-[14px] text-muted">{left === 0 ? "Every result is ready." : left === 1 ? "One more section and it's all ready." : `${left} sections to go. Carry on now, or come back later.`}</p>
         </section>
         <div className="rounded-[24px] border border-line bg-surface p-4">
-          <p className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">Ready for {mode === "link" ? "you" : member.name}</p>
+          <p className="text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">Ready for {mode === "link" ? "you" : member.name}</p>
           <ul className="mt-3 flex flex-col gap-2">
             {sectionTeaser(view.key, answers).map((t, i) => (
               <motion.li key={t} className="flex items-center gap-3 rounded-[16px] bg-surface-2 px-3.5 py-3"
                 initial={reduce ? false : { opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.1 }}>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-white"><Icon name="lock" size={14} strokeWidth={2.4} /></span>
-                <span className="min-w-0 flex-1 text-[15px] font-semibold">{mode === "link" ? t : t.replace(/^Your /, `${member.name}'s `).replace("you're", `${member.name} is`)}</span>
-                <span className="rounded-full bg-white px-2 py-0.5 font-display text-[15px] font-bold tracking-[0.2em] text-subtle blur-[3px] select-none" aria-hidden="true">88</span>
+                <span className="min-w-0 flex-1 text-[14px] font-semibold">{mode === "link" ? t : t.replace(/^Your /, `${member.name}'s `).replace("you're", `${member.name} is`)}</span>
+                <span className="rounded-full bg-white px-2 py-0.5 font-display text-[14px] font-bold tracking-[0.2em] text-subtle blur-[3px] select-none" aria-hidden="true">88</span>
               </motion.li>
             ))}
           </ul>
@@ -194,7 +194,7 @@ export function AdultRunner({ member, mode, submit, submitLabel = "See results",
         {left === 0 ? submitBox : next && (
           <>
             <Button className="w-full" iconRight="arrowRight" onClick={() => open(next.key)}>Next: {next.title}</Button>
-            <button type="button" onClick={() => show({ kind: "hub" })} className="mx-auto flex min-h-[44px] items-center gap-1.5 px-4 text-[15px] font-semibold text-muted hover:text-ink">
+            <button type="button" onClick={() => show({ kind: "hub" })} className="mx-auto flex min-h-[44px] items-center gap-1.5 px-4 text-[14px] font-semibold text-muted hover:text-ink">
               <Icon name="clock" size={16} strokeWidth={2} /> Later: back to the sections
             </button>
           </>

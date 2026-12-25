@@ -7,7 +7,7 @@ import { BackButton } from "./back-button";
 
 export const WRAP = "mx-auto w-full max-w-6xl px-5 md:px-8";
 export const EYEBROW = "text-[12px] font-semibold tracking-[0.18em] uppercase";
-export const H2 = "text-[32px] leading-[1.04] font-bold tracking-[-0.02em] md:text-[48px]";
+export const H2 = "text-[30.5px] leading-[1.04] font-bold tracking-[-0.02em] md:text-[46.5px]";
 
 /** The dark top bar used on every public page: logo, two links and Log in / My dashboard. */
 export function SiteHeader({ back = false, light = false }: { /** Show a back button before the logo (inner pages). */ back?: boolean; /** On a light page instead of a dark one. */ light?: boolean }) {
@@ -19,10 +19,10 @@ export function SiteHeader({ back = false, light = false }: { /** Show a back bu
         <span className={back ? "hidden sm:inline" : ""}><Logo animate /></span>
       </span>
       <nav className="flex items-center gap-1" aria-label="Main">
-        <Link href="/doctor" className={`hidden rounded-full px-3 py-2 text-[15px] font-medium md:inline-block ${dim}`}>Get help</Link>
-        <Link href="/home-tests" className={`hidden rounded-full px-3 py-2 text-[15px] font-medium md:inline-block ${dim}`}>Lab tests</Link>
-        <Link href="/medication" className={`hidden rounded-full px-3 py-2 text-[15px] font-medium lg:inline-block ${dim}`}>Medicines</Link>
-        <Link href="/brain" className={`hidden rounded-full px-3 py-2 text-[15px] font-medium lg:inline-block ${dim}`}>Brain games</Link>
+        <Link href="/doctor" className={`hidden rounded-full px-3 py-2 text-[14px] font-medium md:inline-block ${dim}`}>Get help</Link>
+        <Link href="/home-tests" className={`hidden rounded-full px-3 py-2 text-[14px] font-medium md:inline-block ${dim}`}>Lab tests</Link>
+        <Link href="/medication" className={`hidden rounded-full px-3 py-2 text-[14px] font-medium lg:inline-block ${dim}`}>Medicines</Link>
+        <Link href="/brain" className={`hidden rounded-full px-3 py-2 text-[14px] font-medium lg:inline-block ${dim}`}>Brain games</Link>
         <AccountLink className={light ? "text-[#161B22]" : "border-transparent! text-[#161B22]"} />
       </nav>
     </header>
@@ -43,8 +43,8 @@ export function PageHero({ eyebrow, title, intro, children, photo, size = "lg", 
       <section className={`${WRAP} grid items-center gap-8 pt-4 pb-10 md:pt-10 md:pb-16 ${photo ? "md:grid-cols-[1.15fr_1fr] md:gap-14" : ""}`}>
         <div>
           <p className={`${EYEBROW} pv-rise text-muted`}>{eyebrow}</p>
-          <h1 style={{ "--d": "80ms" } as React.CSSProperties} className={`pv-rise mt-4 font-bold tracking-[-0.03em] text-ink ${size === "lg" ? "text-[40px] leading-[1] md:text-[64px]" : "text-[34px] leading-[1.04] md:text-[52px]"}`}>{title}</h1>
-          {intro && <div style={{ "--d": "180ms" } as React.CSSProperties} className="pv-rise mt-5 max-w-xl text-[17px] leading-relaxed text-muted md:text-[19px]">{intro}</div>}
+          <h1 style={{ "--d": "80ms" } as React.CSSProperties} className={`pv-rise mt-4 font-bold tracking-[-0.03em] text-ink ${size === "lg" ? "text-[38.5px] leading-[1] md:text-[62.5px]" : "text-[32.5px] leading-[1.04] md:text-[50.5px]"}`}>{title}</h1>
+          {intro && <div style={{ "--d": "180ms" } as React.CSSProperties} className="pv-rise mt-5 max-w-xl text-[15.5px] leading-relaxed text-muted md:text-[17.5px]">{intro}</div>}
           {children && <div style={{ "--d": "280ms" } as React.CSSProperties} className="pv-rise mt-8">{children}</div>}
         </div>
         {photo && (

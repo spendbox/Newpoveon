@@ -101,7 +101,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(150deg,#2FB08C_0%,#16705C_55%,#0E4F40_100%)] p-5 text-white shadow-[0_18px_40px_-18px_rgb(19_111_88/0.7)]">
             <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-white/10" aria-hidden="true" />
             <div className="relative mb-4 flex items-center justify-between">
-              <h2 className="text-[17px] font-semibold">Needs attention</h2>
+              <h2 className="text-[15.5px] font-semibold">Needs attention</h2>
               <span className="rounded-lg bg-white/15 px-2 py-1 text-xs font-semibold">{attention.reduce((n, x) => n + x.n, 0)} items</span>
             </div>
             <ul className="relative grid grid-cols-2 gap-x-3 gap-y-4">
@@ -114,7 +114,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                 </li>
               ))}
             </ul>
-            <p className="relative mt-4 flex items-start gap-2 rounded-xl bg-white/12 px-3 py-2.5 text-[13px] leading-snug ring-1 ring-white/15">
+            <p className="relative mt-4 flex items-start gap-2 rounded-xl bg-white/12 px-3 py-2.5 text-[12.5px] leading-snug ring-1 ring-white/15">
               <Icon name="info" size={16} strokeWidth={2.3} className="mt-0.5 shrink-0" />
               {first ? <span>Start with <b>{first.label.toLowerCase()}</b> ({first.n}).</span> : <span>All clear. Nothing needs you right now.</span>}
             </p>
@@ -144,7 +144,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
           <Card>
             <CardHead title="Revenue" sub={`Last 30 days · ${money.payments.toLocaleString("en-NG")} payments`} href="/admin/revenue" />
-            <p className="-mt-2 mb-3 font-display text-[30px] font-semibold tabular">{naira(money.netKobo)}</p>
+            <p className="-mt-2 mb-3 font-display text-[28.5px] font-semibold tabular">{naira(money.netKobo)}</p>
             <TrendChart name="Revenue" points={moneyLine} unit="money" color="#1F9A78" height={220} />
           </Card>
 

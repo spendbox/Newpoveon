@@ -60,7 +60,7 @@ export function Steps({
 
   const progress = (
     <>
-      <div className="flex items-center justify-between text-[13px] font-medium text-muted">
+      <div className="flex items-center justify-between text-[12.5px] font-medium text-muted">
         <span className="tabular">Step {idx + 1} of {steps.length}</span>
       </div>
       <div className="mt-2 h-1 rounded-full bg-line" role="progressbar" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={idx + 1} aria-label="Progress">
@@ -79,8 +79,8 @@ export function Steps({
         transition={{ duration: reduce ? 0.1 : 0.26, ease: [0.2, 0.8, 0.2, 1] }}
         className={full ? "pt-7" : "mt-5"}
       >
-        <h2 ref={heading} tabIndex={-1} className={`font-semibold outline-none ${full ? "text-[28px] leading-[1.1] md:text-4xl" : "text-xl md:text-2xl"}`}>{step.title}</h2>
-        {step.hint && <p className={`mt-2 text-muted ${full ? "text-[16px]" : "text-sm"}`}>{step.hint}</p>}
+        <h2 ref={heading} tabIndex={-1} className={`font-semibold outline-none ${full ? "text-[26.5px] leading-[1.1] md:text-4xl" : "text-xl md:text-2xl"}`}>{step.title}</h2>
+        {step.hint && <p className={`mt-2 text-muted ${full ? "text-[15px]" : "text-sm"}`}>{step.hint}</p>}
         <div className={`flex flex-col gap-4 ${full ? "mt-6" : "mt-4"}`}>{step.content}</div>
         {error && <div className="mt-4"><Notice tone="warn">{error}</Notice></div>}
       </motion.div>

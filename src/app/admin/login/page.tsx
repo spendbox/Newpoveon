@@ -16,7 +16,7 @@ export default async function AdminLogin({ searchParams }: PageProps<"/admin/log
   return (
     <main className="flex min-h-[80vh] items-center justify-center px-5">
       <form action={adminLogin} className="w-full max-w-sm rounded-[var(--radius-xl)] border border-line bg-surface p-7 shadow-[var(--shadow-md)]">
-        <p className="text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">{site.appName} admin</p>
+        <p className="text-[12.5px] font-semibold tracking-[0.06em] text-primary uppercase">{site.appName} admin</p>
         <h1 className="mt-1 text-2xl font-semibold">Log in</h1>
         {!configured && (
           <p className="mt-4 rounded-[var(--radius-md)] bg-check-bg px-3 py-2 text-sm text-check-text">
