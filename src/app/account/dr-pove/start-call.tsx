@@ -22,31 +22,30 @@ function StartSheet({ open, onClose, chat, action, guest, blocked, addHref, step
   const [agree, setAgree] = useState(false);
   const word = chat ? "chat" : "call";
   return (
-    <Sheet open={open} onClose={onClose} title={chat ? "Chat with Pove" : "Call Pove"}>
+    <Sheet open={open} onClose={onClose} title={chat ? "Chat with Pove" : "Call Pove"} footer={blocked ? (
+      <>
+        <p className="text-[13.5px] font-semibold text-act-text">{blocked}</p>
+        <a href={addHref} onClick={onClose} className="mt-2 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15.5px] font-bold text-white"><Icon name="plus" size={18} strokeWidth={2.4} />Add minutes</a>
+      </>
+    ) : (
+      <form action={action}>
+        {agree && <input type="hidden" name="agree" value="on" />}
+        <button type="button" role="checkbox" aria-checked={agree} onClick={() => setAgree((a) => !a)}
+          className={`flex w-full items-center gap-3 rounded-[16px] border-2 px-3 py-2.5 text-left text-[14px] font-semibold transition ${agree ? "border-brand bg-good-bg" : "border-line hover:border-line-strong"}`}>
+          <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition ${agree ? "border-brand bg-brand text-white" : "border-line-strong bg-white"}`}>{agree && <Icon name="check" size={14} strokeWidth={3} />}</span>
+          I understand, and I&apos;m ready to {chat ? "chat" : "talk"}
+        </button>
+        <SubmitButton disabled={!agree} className="mt-2.5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15.5px] font-bold text-white transition disabled:opacity-40">
+          <Icon name={chat ? "chat" : "phone"} size={18} strokeWidth={2.4} />{chat ? "Start the chat" : "Start the call"}
+        </SubmitButton>
+      </form>
+    )}>
       <ul className="flex flex-col gap-3">{steps}</ul>
       <div className="mt-4 rounded-[18px] bg-surface-2 p-4 text-[13px] leading-relaxed text-muted">
         <p><b className="text-ink">Pove is an AI, not a doctor.</b> His guidance isn&apos;t a diagnosis, and he never tells you to start, stop or change a medicine.</p>
         <p className="mt-1.5"><b className="text-act-text">Not for emergencies.</b> Chest pain, trouble breathing, fainting or heavy bleeding: call 112 or go to the nearest hospital.</p>
         <p className="mt-1.5">{guest ? <>You&apos;re not logged in, so Pove only knows what you tell him. Add your email afterwards to keep your plan.</> : <>Pove knows your health check and remembers your earlier {word}s.</>} We use {word}s to improve Pove; our team may read them without your name.</p>
       </div>
-      {blocked ? (
-        <>
-          <p className="mt-4 text-[14px] font-semibold text-act-text">{blocked}</p>
-          <a href={addHref} onClick={onClose} className="mt-3 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15.5px] font-bold text-white"><Icon name="plus" size={18} strokeWidth={2.4} />Add minutes</a>
-        </>
-      ) : (
-        <form action={action} className="mt-4">
-          {agree && <input type="hidden" name="agree" value="on" />}
-          <button type="button" role="checkbox" aria-checked={agree} onClick={() => setAgree((a) => !a)}
-            className={`flex w-full items-center gap-3 rounded-[16px] border-2 p-3 text-left text-[14.5px] font-semibold transition ${agree ? "border-brand bg-good-bg" : "border-line hover:border-line-strong"}`}>
-            <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition ${agree ? "border-brand bg-brand text-white" : "border-line-strong bg-white"}`}>{agree && <Icon name="check" size={14} strokeWidth={3} />}</span>
-            I understand, and I&apos;m ready to {chat ? "chat" : "talk"}
-          </button>
-          <SubmitButton disabled={!agree} className="mt-3 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15.5px] font-bold text-white transition disabled:opacity-40">
-            <Icon name={chat ? "chat" : "phone"} size={18} strokeWidth={2.4} />{chat ? "Start the chat" : "Start the call"}
-          </SubmitButton>
-        </form>
-      )}
     </Sheet>
   );
 }

@@ -41,7 +41,7 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
 
         <div className="mt-4 flex flex-col gap-4 lg:mt-0">
           {sp.need === "chat" && <p className="rounded-[var(--radius-md)] bg-act-bg px-4 py-3 font-semibold text-act-text">A chat uses {chatMinutes} minutes. Add minutes to start one.</p>}
-          {paid && on && <AddMinutes price={price} need={sp.need === "1"} />}
+          {paid && on && <AddMinutes price={price} need={sp.need === "1"} chatMinutes={chatMinutes} />}
         </div>
       </div>
 

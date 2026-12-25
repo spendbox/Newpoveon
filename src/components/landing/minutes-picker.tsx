@@ -9,7 +9,7 @@ import { ProgressButton } from "@/components/motion";
  * Pick minutes and pay to talk to Pove, with no account. Someone not logged in gives an email for
  * the Paystack receipt (remembered on this device, so creating an account later is one tap).
  */
-export function MinutesPicker({ price, signedIn, dark = false, id, cta = "Pay and talk to Pove" }: { price: number; signedIn: boolean; dark?: boolean; id?: string; cta?: string }) {
+export function MinutesPicker({ price, signedIn, dark = false, id, cta = "Pay and talk to Pove", chatMinutes }: { price: number; signedIn: boolean; dark?: boolean; id?: string; cta?: string; chatMinutes?: number }) {
   const [m, setM] = useState(10);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -47,7 +47,7 @@ export function MinutesPicker({ price, signedIn, dark = false, id, cta = "Pay an
 
   return (
     <form onSubmit={pay} noValidate data-pay className={`rounded-[28px] p-5 md:p-6 ${dark ? "bg-[#17231f]/85 ring-1 ring-white/15 backdrop-blur" : "bg-surface shadow-[0_24px_60px_-28px_rgb(22_27_34/0.45)] ring-1 ring-line"}`}>
-      <MinutesSlider value={m} onChange={setM} price={price} dark={dark} />
+      <MinutesSlider value={m} onChange={setM} price={price} dark={dark} chatMinutes={chatMinutes} />
       {!signedIn && (
         <label className="mt-4 block">
           <span className={`text-[12.5px] font-semibold ${sub}`}>Your email, for the receipt</span>
