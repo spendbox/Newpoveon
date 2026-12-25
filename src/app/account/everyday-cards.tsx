@@ -36,29 +36,26 @@ export function EverydayCards({ cards }: { cards: EverydayCard[] }) {
   const tool = card?.tool ? toolBySlug(card.tool) : undefined;
 
   return (
-    <section aria-labelledby="everyday" className="mt-4">
-      <button type="button" onClick={() => setAt(0)} aria-haspopup="dialog"
-        className="group flex w-full flex-col rounded-[28px] bg-[#FFF4D6] p-5 text-left text-[#161B22] ring-1 ring-[#161B22]/8 transition hover:shadow-[var(--shadow-md)]">
-        <span className="flex w-full items-start justify-between gap-3">
+    <section aria-labelledby="everyday" className="mt-3">
+      <div className="rounded-[24px] bg-surface p-4 ring-1 ring-line">
+        <button type="button" onClick={() => setAt(0)} aria-haspopup="dialog" className="flex w-full items-center justify-between gap-3 text-left">
           <span className="min-w-0">
-            <span className="block text-[12px] font-bold tracking-[0.08em] text-[#8a5a00] uppercase">Today · changes every day</span>
-            <span id="everyday" className="mt-1 block font-display text-[22.5px] leading-tight font-bold">Everyday cards</span>
-            <span className="mt-1 block text-[13.5px] leading-snug text-[#161B22]/70">
-              {cards.length} {cards.length === 1 ? "card" : "cards"}{fromPove ? `, ${fromPove} from Pove` : ""}. Tap to see what to do and why, with a short video.
-            </span>
+            <span id="everyday" className="block text-[16px] leading-tight font-bold">Today&apos;s cards</span>
+            <span className="block text-[12.5px] text-muted">{cards.length} {cards.length === 1 ? "card" : "cards"}{fromPove ? `, ${fromPove} from Pove` : ""} · what to do and why</span>
           </span>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#161B22] text-[#FFD166] transition group-hover:translate-x-0.5"><Icon name="arrowRight" size={20} strokeWidth={2.4} /></span>
-        </span>
-        <span className="mt-4 flex flex-col gap-2">
-          {cards.slice(0, 3).map((c) => (
-            <span key={c.id} className="flex items-center gap-2.5 rounded-2xl bg-white/70 px-3 py-2.5">
-              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${KIND_LOOK[c.kind].bg} ${KIND_LOOK[c.kind].ink}`}><Icon name={c.from === "pove" ? "stethoscope" : KIND_LOOK[c.kind].icon} size={15} strokeWidth={2.4} /></span>
-              <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{c.title}</span>
-            </span>
+          <span className="shrink-0 text-[13px] font-semibold text-[#136F58]">Open</span>
+        </button>
+        <ul className="-mx-4 mt-3 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          {cards.map((c, i) => (
+            <li key={c.id} className="shrink-0 snap-start">
+              <button type="button" onClick={() => setAt(i)} className="flex h-[92px] w-[132px] flex-col justify-between rounded-[18px] bg-[#FFF4D6] p-3 text-left text-[#161B22] transition active:scale-[.98]">
+                <span className={`flex h-7 w-7 items-center justify-center rounded-full ${KIND_LOOK[c.kind].bg} ${KIND_LOOK[c.kind].ink}`}><Icon name={c.from === "pove" ? "stethoscope" : KIND_LOOK[c.kind].icon} size={14} strokeWidth={2.4} /></span>
+                <span className="line-clamp-2 text-[13px] leading-snug font-semibold">{c.title}</span>
+              </button>
+            </li>
           ))}
-          {cards.length > 3 && <span className="px-1 text-[13px] font-semibold text-[#161B22]/60">+ {cards.length - 3} more</span>}
-        </span>
-      </button>
+        </ul>
+      </div>
 
       {card && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={`Everyday card ${at! + 1} of ${cards.length}: ${card.title}`}>

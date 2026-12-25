@@ -55,10 +55,11 @@ function StartSheet({ open, onClose, chat, action, guest, blocked, addHref, step
  * The Pove card: time left, and two buttons, Call and Chat. Each opens a short pop-up that explains how
  * it works before starting. `credit` is seconds left; `price` 0 means calls are free.
  */
-export function PoveStart({ callAction, chatAction, guest = false, on, credit, price, chatMinutes, freeMinutes, addHref = "#add" }: {
+export function PoveStart({ callAction, chatAction, guest = false, on, credit, price, chatMinutes, freeMinutes, addHref = "#add", initial = null }: {
   callAction: Action; chatAction: Action; guest?: boolean; on: boolean; credit: number; price: number; chatMinutes: number; freeMinutes?: number; addHref?: string;
+  /** Open this pop-up straight away (from the Call or Chat buttons on Home). */ initial?: "call" | "chat" | null;
 }) {
-  const [open, setOpen] = useState<null | "call" | "chat">(null);
+  const [open, setOpen] = useState<null | "call" | "chat">(on ? initial : null);
   const close = useCallback(() => setOpen(null), []);
   const paid = price > 0;
   const chatCost = paid ? chatMinutes * 60 : 0;

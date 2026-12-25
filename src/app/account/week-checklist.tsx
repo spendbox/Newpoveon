@@ -67,33 +67,33 @@ export function WeekChecklist({ week }: { week: Week }) {
     const look = it.kind === "card" ? { icon: "leaf" as IconName, label: "Card" } : LOOK[it.kind];
     const canTick = (it.act === "task" || it.act === "test") && day <= today;
     const circle = (
-      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${on ? "border-[#FFD166] bg-[#FFD166] text-[#161B22]" : it.urgent ? "border-[#ff8a7a]" : "border-white/40"}`}>
+      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${on ? "border-[#136F58] bg-[#136F58] text-white" : it.urgent ? "border-act-text" : "border-line-strong"}`}>
         {on && <Icon name="check" size={16} strokeWidth={3.2} />}
       </span>
     );
     const text = (
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5 text-[12px] font-semibold text-white/60">
-          <Icon name={look.icon} size={12} strokeWidth={2.4} />{look.label}{it.meta ? ` · ${it.meta}` : ""}{it.person ? ` · ${it.person}` : ""}{it.urgent ? <span className="text-[#ff8a7a]"> · soon</span> : null}
+        <span className="flex items-center gap-1.5 text-[12px] font-semibold text-muted">
+          <Icon name={look.icon} size={12} strokeWidth={2.4} />{look.label}{it.meta ? ` · ${it.meta}` : ""}{it.person ? ` · ${it.person}` : ""}{it.urgent ? <span className="text-act-text"> · soon</span> : null}
         </span>
-        <span className={`block text-[15px] leading-snug font-semibold ${on ? "text-white/50 line-through" : ""}`}>{it.title}</span>
-        {it.tool && !on && <span className="mt-0.5 block text-[12px] font-semibold text-[#FFD166]">Opens {toolBySlug(it.tool)?.name ?? "a tool"} · ticks off when you fill it in</span>}
-        {it.why && !on && <span className="mt-0.5 line-clamp-2 block text-[12.5px] leading-snug text-white/60"><b className="font-semibold text-white/75">Why: </b>{it.why}</span>}
+        <span className={`block text-[15px] leading-snug font-semibold ${on ? "text-subtle line-through" : ""}`}>{it.title}</span>
+        {it.tool && !on && <span className="mt-0.5 block text-[12px] font-semibold text-[#136F58]">Opens {toolBySlug(it.tool)?.name ?? "a tool"} · ticks off when you fill it in</span>}
+        {it.why && !on && <span className="mt-0.5 line-clamp-2 block text-[12.5px] leading-snug text-muted"><b className="font-semibold text-ink/75">Why: </b>{it.why}</span>}
       </span>
     );
-    const box = `flex w-full items-center gap-3 rounded-2xl p-3.5 text-left transition-colors ${on ? "bg-white/5" : "bg-white/10 hover:bg-white/15"}`;
+    const box = `flex w-full items-center gap-3 rounded-2xl p-3.5 text-left transition-colors ${on ? "bg-surface-2/50" : "bg-surface-2 hover:bg-line/70"}`;
     if (it.act === "link") {
-      return <Link href={it.href ?? "/account"} className={box}>{circle}{text}<Icon name="arrowRight" size={18} strokeWidth={2.2} className="shrink-0 text-white/50" /></Link>;
+      return <Link href={it.href ?? "/account"} className={box}>{circle}{text}<Icon name="arrowRight" size={18} strokeWidth={2.2} className="shrink-0 text-subtle" /></Link>;
     }
     // Pove's items and tests: the circle ticks; the words open the page if there is one.
     return (
       <div className={box}>
         <button type="button" onClick={() => tick(it, day)} disabled={!canTick} aria-label={on ? `Mark "${it.title}" as not done` : `Mark "${it.title}" as done`} className="-m-2 p-2 disabled:opacity-50">{circle}</button>
-        {it.href ? <Link href={it.href} className="flex min-w-0 flex-1 items-center gap-3">{text}<Icon name="arrowRight" size={18} strokeWidth={2.2} className="shrink-0 text-white/50" /></Link>
+        {it.href ? <Link href={it.href} className="flex min-w-0 flex-1 items-center gap-3">{text}<Icon name="arrowRight" size={18} strokeWidth={2.2} className="shrink-0 text-subtle" /></Link>
           : <button type="button" onClick={() => tick(it, day)} disabled={!canTick} className="flex min-w-0 flex-1 text-left">{text}</button>}
         {it.act === "task" && it.taskId && (
           <button type="button" onClick={() => setEdit({ ids: [it.taskId!], title: it.title, note: it.why ?? "", noteLabel: "Why (optional)", kind: "item" })} aria-label={`Edit or delete "${it.title}"`}
-            className="-mr-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/55 hover:bg-white/10 hover:text-white"><Icon name="edit" size={17} strokeWidth={2.2} /></button>
+            className="-mr-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-subtle hover:bg-line hover:text-ink"><Icon name="edit" size={17} strokeWidth={2.2} /></button>
         )}
       </div>
     );
@@ -107,16 +107,16 @@ export function WeekChecklist({ week }: { week: Week }) {
   const weekLeft = weekTodo.length;
 
   return (
-    <section aria-labelledby="week-list" className="rounded-[28px] bg-[#161B22] p-5 text-white md:p-6">
+    <section aria-labelledby="week-list" className="rounded-[24px] bg-surface p-4 text-ink ring-1 ring-line md:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[12px] font-bold tracking-[0.08em] text-[#FFD166] uppercase">{sel === today ? "Today" : longDay.format(new Date(`${sel}T12:00:00Z`))}</p>
-          <h2 id="week-list" className="mt-1 font-display text-[24.5px] leading-tight font-bold">
+          <p className="text-[12px] font-bold tracking-[0.08em] text-[#136F58] uppercase">{sel === today ? "Today" : longDay.format(new Date(`${sel}T12:00:00Z`))}</p>
+          <h2 id="week-list" className="mt-0.5 font-display text-[20px] leading-tight font-bold">
             {!items.length ? (future ? "Nothing planned yet" : "A free day") : count === items.length ? "All done. Lovely." : `${count} of ${items.length} done`}
           </h2>
         </div>
-        <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-bold whitespace-nowrap" title="Days in a row you showed up">
-          <Icon name="sun" size={16} strokeWidth={2.4} className="text-[#FFD166]" /> {run} {run === 1 ? "day" : "days"}
+        <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-[12.5px] font-bold whitespace-nowrap" title="Days in a row you showed up">
+          <Icon name="sun" size={16} strokeWidth={2.4} className="text-[#E9A100]" /> {run} {run === 1 ? "day" : "days"}
         </span>
       </div>
 
@@ -128,51 +128,51 @@ export function WeekChecklist({ week }: { week: Week }) {
           const active = day === sel;
           return (
             <button key={day} type="button" role="tab" aria-selected={active} onClick={() => setSel(day)} aria-label={`${longDay.format(new Date(`${day}T12:00:00Z`))}${some ? `, ${its.length} item${its.length === 1 ? "" : "s"}` : ""}`}
-              className={`flex flex-col items-center gap-1 rounded-2xl py-2 transition-colors ${active ? "bg-[#FFD166] text-[#161B22]" : "hover:bg-white/10"}`}>
-              <span className={`text-[11.5px] font-semibold ${active ? "" : "text-white/55"}`}>{WD[i]}</span>
+              className={`flex flex-col items-center gap-1 rounded-2xl py-2 transition-colors ${active ? "bg-[#FFD166] text-[#161B22]" : "hover:bg-surface-2"}`}>
+              <span className={`text-[11.5px] font-semibold ${active ? "" : "text-muted"}`}>{WD[i]}</span>
               <span className={`flex h-8 w-8 items-center justify-center rounded-full text-[14px] font-bold ${day === today && !active ? "ring-2 ring-[#FFD166]" : ""}`}>{dayNum(day)}</span>
               <span className="flex h-2.5 items-center" aria-hidden>
-                {all ? <Icon name="check" size={11} strokeWidth={3.4} className={active ? "" : "text-[#FFD166]"} /> : some ? <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-[#161B22]" : day < today ? "bg-white/35" : "bg-[#FFD166]"}`} /> : null}
+                {all ? <Icon name="check" size={11} strokeWidth={3.4} className={active ? "" : "text-[#136F58]"} /> : some ? <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-[#161B22]" : day < today ? "bg-line-strong" : "bg-[#E9A100]"}`} /> : null}
               </span>
             </button>
           );
         })}
       </div>
       {items.length > 0 && (
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
           <div className="h-full rounded-full bg-[#FFD166] transition-all" style={{ width: `${(count / items.length) * 100}%` }} />
         </div>
       )}
 
       {todo.length > 0 && <ul className="mt-3 flex flex-col gap-2">{todo.map((it) => <li key={it.key}>{row(it, sel)}</li>)}</ul>}
-      {!items.length && <p className="mt-4 rounded-2xl bg-white/5 p-4 text-[13.5px] text-white/65">{future ? "Things for this day show up here as they come: your plan, check-ins and tests." : "Nothing was on your list this day."}</p>}
-      {items.length > 0 && !todo.length && <p className="mt-3 rounded-2xl bg-white/5 p-4 text-[13.5px] text-white/70">{sel === today ? "Everything for today is done. Well done." : "All done for this day."}</p>}
-      {future && items.length > 0 && <p className="mt-2 text-[12px] text-white/50">You can tick these off on the day.</p>}
+      {!items.length && <p className="mt-4 rounded-2xl bg-surface-2 p-4 text-[13.5px] text-muted">{future ? "Things for this day show up here as they come: your plan, check-ins and tests." : "Nothing was on your list this day."}</p>}
+      {items.length > 0 && !todo.length && <p className="mt-3 rounded-2xl bg-surface-2 p-4 text-[13.5px] text-muted">{sel === today ? "Everything for today is done. Well done." : "All done for this day."}</p>}
+      {future && items.length > 0 && <p className="mt-2 text-[12px] text-muted">You can tick these off on the day.</p>}
       {doneToday.length > 0 && (
         <details className="group mt-3">
-          <summary className="flex min-h-[40px] cursor-pointer list-none items-center gap-1.5 text-[13px] font-semibold text-white/60 hover:text-white/85">
-            <Icon name="check" size={15} strokeWidth={2.6} className="text-[#FFD166]" />Done ({doneToday.length})<Icon name="arrowRight" size={14} strokeWidth={2.4} className="rotate-90 transition group-open:-rotate-90" />
+          <summary className="flex min-h-[40px] cursor-pointer list-none items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-ink">
+            <Icon name="check" size={15} strokeWidth={2.6} className="text-[#136F58]" />Done ({doneToday.length})<Icon name="arrowRight" size={14} strokeWidth={2.4} className="rotate-90 transition group-open:-rotate-90" />
           </summary>
           <ul className="mt-1 flex flex-col gap-1">{doneToday.map((it) => <li key={it.key}>{row(it, sel)}</li>)}</ul>
         </details>
       )}
 
       {week.week.length > 0 && (
-        <div className="mt-6 border-t border-white/10 pt-4">
+        <div className="mt-5 border-t border-line pt-4">
           <div className="flex items-baseline justify-between gap-2">
-            <h3 className="text-[12.5px] font-bold tracking-[0.08em] text-[#FFD166] uppercase">Sometime this week</h3>
-            <span className="text-[12.5px] text-white/55">{weekLeft ? `${weekLeft} to do` : "All done"}</span>
+            <h3 className="text-[12.5px] font-bold tracking-[0.08em] text-[#136F58] uppercase">Sometime this week</h3>
+            <span className="text-[12.5px] text-muted">{weekLeft ? `${weekLeft} to do` : "All done"}</span>
           </div>
           {weekShown.length > 0 && <ul className="mt-2 flex flex-col gap-2">{weekShown.map((it) => <li key={it.key}>{row(it, today)}</li>)}</ul>}
           {weekTodo.length > 3 && (
-            <button type="button" onClick={() => setShowWeek(!showWeek)} className="mt-2 flex min-h-[44px] w-full items-center justify-center rounded-2xl bg-white/5 text-[13.5px] font-semibold text-white/80 hover:bg-white/10">
+            <button type="button" onClick={() => setShowWeek(!showWeek)} className="mt-2 flex min-h-[44px] w-full items-center justify-center rounded-2xl bg-surface-2 text-[13.5px] font-semibold text-ink/80 hover:bg-line">
               {showWeek ? "Show less" : `Show ${weekTodo.length - 3} more`}
             </button>
           )}
           {weekDone.length > 0 && (
             <details className="group mt-2">
-              <summary className="flex min-h-[40px] cursor-pointer list-none items-center gap-1.5 text-[13px] font-semibold text-white/60 hover:text-white/85">
-                <Icon name="check" size={15} strokeWidth={2.6} className="text-[#FFD166]" />Done ({weekDone.length})<Icon name="arrowRight" size={14} strokeWidth={2.4} className="rotate-90 transition group-open:-rotate-90" />
+              <summary className="flex min-h-[40px] cursor-pointer list-none items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-ink">
+                <Icon name="check" size={15} strokeWidth={2.6} className="text-[#136F58]" />Done ({weekDone.length})<Icon name="arrowRight" size={14} strokeWidth={2.4} className="rotate-90 transition group-open:-rotate-90" />
               </summary>
               <ul className="mt-1 flex flex-col gap-2">{weekDone.map((it) => <li key={it.key}>{row(it, today)}</li>)}</ul>
             </details>

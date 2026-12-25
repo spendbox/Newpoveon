@@ -2,17 +2,23 @@ import Link from "next/link";
 import { Pove } from "@/app/check/pove";
 import { Icon } from "@/components/icons";
 
-/** A way into talking to Pove, shown on Home. */
+/** Talk to Pove on Home: Call or Chat open the Pove page with that pop-up already showing. */
 export function PoveCallCard() {
+  const btn = "flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full text-[14px] font-bold transition active:scale-[.98]";
   return (
-    <Link href="/account/dr-pove" className="mb-4 flex items-center gap-4 rounded-[var(--radius-xl)] bg-[linear-gradient(135deg,#1d2a4d_0%,#24396b_70%,#136f58_140%)] p-4 text-white transition hover:shadow-[var(--shadow-md)]">
-      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(160deg,#eef3fb,#cfe3dc)]"><Pove size={44} doctor /></span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[12.5px] font-semibold text-white/70">Not feeling well?</span>
-        <span className="block font-display text-[17.5px] leading-tight font-bold">Talk to Pove</span>
-        <span className="block text-[12.5px] text-white/80">Our AI health assistant. Speak, get guidance, know if you need a doctor.</span>
-      </span>
-      <Icon name="phone" size={22} strokeWidth={2.2} className="shrink-0" />
-    </Link>
+    <section className="rounded-[24px] bg-surface p-4 ring-1 ring-line" aria-labelledby="pove-home">
+      <Link href="/account/dr-pove" className="flex items-center gap-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EAF4EF]"><Pove size={34} doctor /></span>
+        <span className="min-w-0 flex-1">
+          <span id="pove-home" className="block text-[16px] leading-tight font-bold">Talk to Pove</span>
+          <span className="block text-[12.5px] text-muted">Your AI health assistant</span>
+        </span>
+        <Icon name="arrowRight" size={17} strokeWidth={2.2} className="shrink-0 text-subtle" />
+      </Link>
+      <div className="mt-3 flex gap-2">
+        <Link href="/account/dr-pove?start=call" className={`${btn} bg-[#FFD166] text-ink`}><Icon name="phone" size={16} strokeWidth={2.4} />Call</Link>
+        <Link href="/account/dr-pove?start=chat" className={`${btn} bg-[#136F58] text-white`}><Icon name="chat" size={16} strokeWidth={2.4} />Chat</Link>
+      </div>
+    </section>
   );
 }
