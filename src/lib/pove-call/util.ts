@@ -145,6 +145,25 @@ export const POVE_GREETING = "Hello, I'm Pove, an AI health assistant, trained t
 /** For someone who isn't logged in: Pove doesn't know them yet, so he asks their name. Recorded as guest-greeting.mp3. */
 export const POVE_GUEST_GREETING = voiceClips.guestGreeting;
 
+/* Text chat. A chat uses a fixed number of minutes (set in Admin), however long it lasts, until Pove
+ * gives his advice. It stays open while the patient keeps typing, up to a day, with a message limit. */
+export const DEFAULT_CHAT_MINUTES = 2;
+/** The most messages the patient can send in one chat. */
+export const CHAT_MAX_MESSAGES = 40;
+/** A chat is open for a day at most (kept in `minutes`, so the usual time checks work). */
+export const CHAT_WINDOW_MINUTES = 24 * 60;
+/** A chat nobody has typed in for this long is finished, and the plan is written. */
+export const CHAT_QUIET_MINUTES = 60;
+export const POVE_CHAT_GREETING = "Hello, I'm Pove, an AI health assistant. I'll ask you some questions, then tell you what may be going on and what to do next. I'm not a human doctor and I can't examine you, but a real doctor on the Poveon team reviews every chat. If this is an emergency, call 112 now. What's bothering you today?";
+export const POVE_GUEST_CHAT_GREETING = "Hello, I'm Pove, an AI health assistant. I'll ask you some questions, then tell you what may be going on and what to do next. I'm not a human doctor and I can't examine you, but a real doctor on the Poveon team reviews every chat. If this is an emergency, call 112 now. First, what's your first name, and is this chat about you or someone else?";
+/** Messages the patient has sent in a chat. */
+export const userMessages = (t: Turn[]) => (t ?? []).filter((x) => x.role === "user").length;
+/** Minutes one chat uses: a whole number from 0 to 60. */
+export const chatMinutes = (x: unknown) => {
+  const n = Math.round(Number(x));
+  return Number.isFinite(n) ? Math.min(60, Math.max(0, n)) : DEFAULT_CHAT_MINUTES;
+};
+
 
 /** How Pove's voice should say things: 112 is "one one two", Poveon is "Pov-eon". */
 export const forSpeech = (t: string) => t.replace(/\b112\b/g, "one-one-two").replace(/Poveon/g, "Pov-eon");

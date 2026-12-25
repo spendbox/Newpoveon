@@ -4,7 +4,8 @@ export const maxDuration = 300;
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { callOf, callSummary, closeStaleCalls, confirmCallPayment, isCallReference, voiceConfigured } from "@/lib/pove-call/server";
+import { callOf, callSummary, closeStaleCalls, confirmCallPayment, isCallReference, isChat, voiceConfigured } from "@/lib/pove-call/server";
+import { ChatScreen } from "@/components/pove-chat/chat-screen";
 import { secondsLeft } from "@/lib/pove-call/util";
 import { CallSummary } from "./summary-view";
 import { reviewForCall } from "@/lib/doctors/reviews";
@@ -45,5 +46,6 @@ export default async function CallPage({ params, searchParams }: { params: Promi
     return <CallSummary call={call} people={people} summaryFailed={sp.sumerr === "1"} review={review} />;
   }
 
+  if (isChat(call)) return <ChatScreen id={call.id} initial={call.transcript} />;
   return <CallLauncher id={call.id} initial={call.transcript} secondsLeft={secondsLeft(call.started_at, call.minutes)} voice={voiceConfigured()} />;
 }

@@ -16,7 +16,8 @@ const POINTS: { icon: "user" | "info" | "alert" | "heart" | "lock"; text: React.
 const GUEST_POINT: (typeof POINTS)[number] = { icon: "heart", text: <>You&apos;re not logged in. Pove only knows what you tell him. <b>Add your email after the call</b> to keep your summary and checklist, and so he remembers you.</> };
 
 /** The yellow Start button. Before the call: a short "please understand" with a round tick. */
-export function StartCall({ disabled, action = startCallAction, guest = false }: { disabled?: boolean; action?: (f: FormData) => void | Promise<void>; guest?: boolean }) {
+export function StartCall({ disabled, action = startCallAction, guest = false, chat = false, note }: { disabled?: boolean; action?: (f: FormData) => void | Promise<void>; guest?: boolean; /** A text chat instead of a call. */ chat?: boolean; /** A line under the button, such as what a chat costs. */ note?: string }) {
+  const points = (guest ? POINTS.map((p) => (p.icon === "heart" ? GUEST_POINT : p)) : POINTS).map((p) => (chat && p.icon === "lock" ? { ...p, text: <>Your chat is saved. We use chats to keep improving Pove, and our team may read them to check quality, without your name or contact details.</> } : p));
   const [open, setOpen] = useState(false);
   const [agree, setAgree] = useState(false);
   useEffect(() => {
@@ -28,9 +29,10 @@ export function StartCall({ disabled, action = startCallAction, guest = false }:
   }, [open]);
   return (
     <>
-      <button type="button" disabled={disabled} onClick={() => setOpen(true)} className="flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full bg-[#FFD166] px-6 text-[17px] font-bold text-ink transition hover:bg-[#ffc94a] disabled:opacity-50">
-        <Icon name="phone" size={20} strokeWidth={2.4} />Start the call
+      <button type="button" disabled={disabled} onClick={() => setOpen(true)} className={`flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full px-6 text-[17px] font-bold transition disabled:opacity-50 ${chat ? "bg-white text-ink hover:bg-white/90" : "bg-[#FFD166] text-ink hover:bg-[#ffc94a]"}`}>
+        <Icon name={chat ? "chat" : "phone"} size={20} strokeWidth={2.4} />{chat ? "Start a text chat" : "Start the call"}
       </button>
+      {note && <p className="-mt-1 text-center text-[12.5px] text-white/70">{note}</p>}
       {open && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby="pu-h">
           <button type="button" className="absolute inset-0 bg-[#161B22]/65" onClick={() => setOpen(false)} aria-label="Close" />
@@ -41,7 +43,7 @@ export function StartCall({ disabled, action = startCallAction, guest = false }:
             </div>
             <p className="mt-1 text-[14.5px] text-muted">Please understand this about Pove.</p>
             <ul className="mt-4 flex flex-col gap-3">
-              {(guest ? POINTS.map((p) => (p.icon === "heart" ? GUEST_POINT : p)) : POINTS).map((p, i) => (
+              {points.map((p, i) => (
                 <li key={i} className="flex items-start gap-3 text-[15px] leading-snug">
                   <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${p.icon === "alert" ? "bg-act-bg text-act-text" : "bg-surface-2 text-ink"}`}><Icon name={p.icon} size={18} strokeWidth={2.2} /></span>
                   <span className="pt-1.5">{p.text}</span>
@@ -55,10 +57,10 @@ export function StartCall({ disabled, action = startCallAction, guest = false }:
                 <span aria-hidden className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition ${agree ? "border-brand bg-brand text-white" : "border-line-strong bg-white"}`}>
                   {agree && <Icon name="check" size={16} strokeWidth={3} />}
                 </span>
-                I understand, and I&apos;m ready to talk
+                I understand, and I&apos;m ready to {chat ? "chat" : "talk"}
               </button>
               <SubmitButton disabled={!agree} className="mt-3 flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full bg-ink px-6 text-[17px] font-bold text-white transition disabled:opacity-40">
-                <Icon name="phone" size={20} strokeWidth={2.4} />Start the call
+                <Icon name={chat ? "chat" : "phone"} size={20} strokeWidth={2.4} />{chat ? "Start the chat" : "Start the call"}
               </SubmitButton>
             </form>
           </div>

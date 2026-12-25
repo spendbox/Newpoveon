@@ -97,6 +97,23 @@ export function turnNote(opts: { minutesLeft: number; urgentHint: boolean }): st
   return time + urgent;
 }
 
+/**
+ * A text chat instead of a call. Sent with every turn of a chat (after the conversation, so the
+ * cached rules above stay the same). The clinical rules don't change; only how he writes.
+ */
+export const CHAT_STYLE = `THIS IS A TEXT CHAT, NOT A VOICE CALL. The patient types and reads your replies on their phone; nothing is read aloud. Everything else in your rules still applies, but instead of "HOW TO TALK (this is a phone call)":
+- Write short, warm text messages: usually 1 to 3 sentences, under 80 words. Still ask ONE question at a time.
+- When you give your guidance at the end, you may use a short list (a dash at the start of each line) so it is easy to read. No headings, bold or emojis.
+- There is no time limit. Take the history properly, then give your guidance and end with [END] in the same way as on a call.
+- Where your rules say "call" (for example "a doctor reviews every call"), say "chat" instead.`;
+
+export function chatNote(opts: { messagesLeft: number; urgentHint: boolean }): string {
+  const left = opts.messagesLeft <= 1 ? " This is the patient's LAST message in this chat: give your most important guidance now, then end with [END]."
+    : opts.messagesLeft <= 5 ? ` The patient can send ${opts.messagesLeft} more messages in this chat: start moving towards your guidance.` : "";
+  const urgent = opts.urgentHint ? " THE PATIENT'S LAST MESSAGE MAY DESCRIBE AN EMERGENCY. Treat it as one unless it clearly is not: set emergency to true and tell them to call 112 or go to the nearest hospital now." : "";
+  return CHAT_STYLE + left + urgent;
+}
+
 export const SUMMARY_PROMPT = `You are Pove, an AI health assistant on the Poveon health app in Nigeria. Below are their health check questions (if any), their family, and the transcript of a voice call with them. Write the written summary the patient keeps and may show a real doctor. Use the reasoning of an experienced clinician, written for someone with no medical training.
 
 RULES

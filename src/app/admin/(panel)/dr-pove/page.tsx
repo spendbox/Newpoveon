@@ -3,7 +3,7 @@ import { SubmitButton } from "@/components/buttons";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { callSettings, recentCalls } from "@/lib/pove-call/server";
-import { SEE_DOCTOR } from "@/lib/pove-call/util";
+import { CHAT_MAX_MESSAGES, SEE_DOCTOR } from "@/lib/pove-call/util";
 import { giftMinutesAction, saveCallSettingsAction, savePoveKnowledgeAction } from "../../actions";
 import { adminNotes } from "@/lib/pove-call/knowledge";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -15,7 +15,7 @@ const when = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", 
 /** Pove: what a call costs, and every call as text so a clinician can check the quality. */
 export default async function DrPoveAdmin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
-  const [{ price, minutes }, calls, notes] = await Promise.all([callSettings(), recentCalls().catch(() => []), adminNotes().catch(() => "")]);
+  const [{ price, minutes, chatMinutes }, calls, notes] = await Promise.all([callSettings(), recentCalls().catch(() => []), adminNotes().catch(() => "")]);
   // Calls where the phone couldn't play Pove's voice (after SQL 36).
   const issues = new Map<string, number>();
   if (calls.length) {
@@ -35,9 +35,10 @@ export default async function DrPoveAdmin({ searchParams }: { searchParams: Prom
         <p className="mb-3 text-sm text-muted">Patients add minutes with a slider (5 to 60 at a time) and pay per minute. Calls use them minute by minute; unused minutes stay for their next call. Set the price to 0 to make calls free ({minutes} minutes each).</p>
         <form action={saveCallSettingsAction} className="flex flex-wrap items-end gap-3">
           <label className="text-sm font-semibold">Price per minute (₦)<input name="price" inputMode="numeric" defaultValue={price} className={`${aInput} mt-1`} /></label>
+          <label className="text-sm font-semibold">Minutes per text chat<input name="chat" inputMode="numeric" defaultValue={chatMinutes} className={`${aInput} mt-1 !w-24`} /></label>
           <SubmitButton className={aBtn}>Save</SubmitButton>
         </form>
-        <p className="mt-2 text-xs text-muted">At ₦{price.toLocaleString("en-NG")} a minute, a usual 5 to 10 minute consultation costs ₦{(price * 5).toLocaleString("en-NG")} to ₦{(price * 10).toLocaleString("en-NG")}.</p>
+        <p className="mt-2 text-xs text-muted">At ₦{price.toLocaleString("en-NG")} a minute, a usual 5 to 10 minute consultation costs ₦{(price * 5).toLocaleString("en-NG")} to ₦{(price * 10).toLocaleString("en-NG")}. A text chat uses {chatMinutes} minute{chatMinutes === 1 ? "" : "s"} (₦{(price * chatMinutes).toLocaleString("en-NG")}), however long it lasts, up to {CHAT_MAX_MESSAGES} messages. Set it to 0 to make chats free.</p>
         <h3 className="mt-5 mb-1 text-sm font-semibold">Give free minutes</h3>
         <form action={giftMinutesAction} className="flex flex-wrap items-end gap-3">
           <label className="text-sm font-semibold">Patient&apos;s email<input name="email" type="email" required placeholder="name@example.com" className={`${aInput} mt-1`} /></label>
