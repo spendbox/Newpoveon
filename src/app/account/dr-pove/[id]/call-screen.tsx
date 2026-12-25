@@ -10,13 +10,19 @@ export const STATUS: Record<Phase, string> = { ready: "Ready", ringing: "Calling
 
 function Ctl({ icon, label, on, onClick, disabled }: { icon: IconName; label: string; on?: boolean; onClick: () => void; disabled?: boolean }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} aria-pressed={on} aria-label={label} className={`flex h-[52px] w-[52px] items-center justify-center rounded-full transition active:scale-95 disabled:opacity-35 ${on ? "bg-ink text-white" : "bg-ground text-ink"}`}>
-      <Icon name={icon} size={22} strokeWidth={2} />
+    <button type="button" onClick={onClick} disabled={disabled} aria-pressed={on} className="flex w-[64px] flex-col items-center gap-1.5 transition active:scale-95 disabled:opacity-35">
+      <span className={`flex h-14 w-14 items-center justify-center rounded-full shadow-[0_6px_18px_-10px_rgba(22,27,34,0.45)] ${on ? "bg-ink text-white" : "bg-surface text-ink"}`}><Icon name={icon} size={22} strokeWidth={2} /></span>
+      <span className="text-[11.5px] font-semibold text-muted">{label}</span>
     </button>
   );
 }
-function EndBtn({ onClick, disabled, small = false }: { onClick: () => void; disabled?: boolean; small?: boolean }) {
-  return <button type="button" onClick={onClick} disabled={disabled} aria-label="End call" className={`flex items-center justify-center rounded-full bg-[#E0382A] text-white transition active:scale-95 disabled:opacity-60 ${small ? "h-[52px] w-[64px]" : "h-[70px] w-[70px]"}`}><Icon name="phone" size={small ? 22 : 28} strokeWidth={2.2} className="rotate-[135deg]" /></button>;
+function EndBtn({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} aria-label="End call" className="flex w-[64px] flex-col items-center gap-1.5 transition active:scale-95 disabled:opacity-60">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#E0382A] text-white shadow-[0_8px_20px_-8px_rgba(224,56,42,0.7)]"><Icon name="phone" size={22} strokeWidth={2.2} className="rotate-[135deg]" /></span>
+      <span className="text-[11.5px] font-semibold text-muted">End</span>
+    </button>
+  );
 }
 function CallBtn({ onClick }: { onClick: () => void }) {
   return <button type="button" onClick={onClick} aria-label="Call Pove" className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#2FA88A] text-white shadow-[0_10px_30px_-6px_rgba(47,168,138,0.8)] transition active:scale-95"><Icon name="phone" size={30} strokeWidth={2.2} /></button>;
@@ -33,7 +39,7 @@ function Avatar({ size, ring, talking, level, listening }: { size: number; ring:
 }
 
 /** The clock: not counting during Pove's introduction, or while the patient was away. */
-export const clockText = (c: CallControls) => (!c.clockOn ? "Intro · not counted" : c.paused ? "Paused" : fmt(c.left));
+export const clockText = (c: CallControls) => (!c.clockOn ? "Intro · not counted" : c.paused ? "Paused" : `${fmt(c.left)} left`);
 
 /** A call with Pove: a light, calm screen with a floating button bar. */
 export function CallScreen({ c, onMinimize }: { c: CallControls; onMinimize: () => void }) {
@@ -50,33 +56,30 @@ export function CallScreen({ c, onMinimize }: { c: CallControls; onMinimize: () 
     </div>
   );
   const typeBox = c.typing && connected && (
-    <form onSubmit={(e) => { e.preventDefault(); c.submitDraft(); }} className="mx-4 mb-3 flex gap-2">
-      <input value={c.draft} onChange={(e) => c.setDraft(e.target.value)} maxLength={600} placeholder="Type to Pove" aria-label="Type your reply" className={`min-h-[48px] min-w-0 flex-1 rounded-full px-5 text-[14px] outline-none border border-line-strong bg-surface`} />
-      <button disabled={!c.draft.trim() || c.phase === "thinking" || c.phase === "ending"} className="min-h-[48px] rounded-full bg-[#2FA88A] px-5 text-[14px] font-semibold text-white disabled:opacity-50">Send</button>
+    <form onSubmit={(e) => { e.preventDefault(); c.submitDraft(); }} className="mx-4 mb-4 flex items-center gap-2 rounded-full bg-surface p-1.5 pl-5 shadow-[0_10px_30px_-14px_rgba(22,27,34,0.4)] ring-1 ring-line focus-within:ring-2 focus-within:ring-[#1F9A78]">
+      <input value={c.draft} onChange={(e) => c.setDraft(e.target.value)} maxLength={600} placeholder="Type to Pove" aria-label="Type your reply" autoFocus className="min-h-[44px] min-w-0 flex-1 bg-transparent text-[14px] !outline-none" />
+      <button disabled={!c.draft.trim() || c.phase === "thinking" || c.phase === "ending"} aria-label="Send" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#136F58] text-white transition active:scale-95 disabled:opacity-40"><Icon name="arrowRight" size={20} strokeWidth={2.6} /></button>
     </form>
   );
   const micIcon: IconName = c.muted || !c.hasMic ? "micOff" : "mic";
   const shell = (bg: string, children: ReactNode) => <div className={`fixed inset-0 z-[70] flex flex-col pt-[max(env(safe-area-inset-top),14px)] pb-[max(env(safe-area-inset-bottom),18px)] ${bg}`}>{children}</div>;
-  const foot = <p className={`mt-3 px-6 text-center text-[11px] text-subtle`}>An AI health assistant, not a human doctor. Calls help improve Pove. Emergency? Call 112.</p>;
+  const foot = <p className="mt-4 px-6 text-center text-[11px] text-subtle">Pove is an AI, not a doctor. In an emergency, call 112.</p>;
 
   return shell("bg-[linear-gradient(180deg,#eef3f9_0%,#e3f1eb_100%)] text-ink", <>
-    <div className="flex items-center justify-between px-5">
-      <span className="flex items-center gap-2">
-        {connected && (
-          <button type="button" onClick={onMinimize} aria-label="Minimise the call. It keeps going while you use the app." title="Minimise"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-ink shadow-sm transition active:scale-95">
-            <Icon name="arrowLeft" size={18} strokeWidth={2.4} className="-rotate-90" />
-          </button>
-        )}
-        <span className="rounded-full bg-surface px-3 py-1.5 text-[12.5px] font-semibold text-muted tabular-nums shadow-sm">{connected ? clockText(c) : "Pove"}</span>
-      </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-semibold text-brand shadow-sm"><Icon name="shield" size={13} strokeWidth={2.4} />AI health assistant</span>
+    <div className="relative flex h-10 items-center justify-center px-5">
+      {connected && (
+        <button type="button" onClick={onMinimize} aria-label="Minimise the call. It keeps going while you use the app." title="Minimise"
+          className="absolute left-5 flex h-10 w-10 items-center justify-center rounded-full bg-surface text-ink shadow-sm transition active:scale-95">
+          <Icon name="arrowLeft" size={18} strokeWidth={2.4} className="-rotate-90" />
+        </button>
+      )}
+      {connected && <span className="rounded-full bg-surface px-3.5 py-1.5 text-[12.5px] font-semibold text-ink tabular-nums shadow-sm">{clockText(c)}</span>}
     </div>
     <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
       <Avatar size={168} ring={c.phase === "ringing" || c.phase === "speaking"} talking={c.phase === "speaking"} level={c.level} listening={c.phase === "listening"} />
       <h1 className="mt-4 font-display text-[24.5px] font-bold">Pove</h1>
       <span className="mt-1 inline-flex items-center gap-2 text-[13px] font-semibold text-brand">{(c.phase === "listening" || c.phase === "speaking") && <span className="h-2 w-2 animate-pulse rounded-full bg-brand" />}{c.phase === "ready" ? "Your AI health assistant" : status}</span>
-      {caption && <p className="mt-4 line-clamp-5 max-w-[32ch] text-[14px] leading-snug text-muted">{caption}</p>}
+      {caption && <p className="mt-5 line-clamp-5 max-w-[34ch] rounded-[22px] bg-surface/80 px-5 py-3.5 text-[14.5px] leading-snug text-ink shadow-[0_8px_24px_-16px_rgba(22,27,34,0.35)]">{caption}</p>}
     </div>
     {connected && c.blocked && (
       <button type="button" onClick={c.unblock} className="mx-4 mb-3 flex min-h-[64px] items-center justify-center gap-3 rounded-[var(--radius-lg)] bg-[#161B22] text-[16.5px] font-bold text-white shadow-lg">
@@ -98,12 +101,12 @@ export function CallScreen({ c, onMinimize }: { c: CallControls; onMinimize: () 
     )}
     {connected && c.notice && <p role="status" className="mx-4 mb-3 rounded-[var(--radius-lg)] bg-surface px-4 py-3 text-center text-[13px] font-medium text-ink shadow-sm">{c.notice}</p>}
     {emergency}{typeBox}
-    {c.phase === "ready" ? <div className="flex flex-col items-center gap-2 pb-4"><CallBtn onClick={() => void c.placeCall()} /><span className="text-[13px] font-semibold">Call Pove</span><span className="mt-1 max-w-[30ch] text-center text-[12.5px] text-muted">Stay on this screen during the call. If you leave the browser, the call pauses until you come back.</span></div> : (
-      <div className="mx-auto flex items-center gap-3 rounded-full bg-surface p-2.5 shadow-[0_12px_40px_-12px_rgba(22,27,34,0.35)]">
-        <Ctl icon={micIcon} label="Mute" on={c.muted || !c.hasMic} disabled={busy} onClick={() => void c.toggleMute()} />
+    {c.phase === "ready" ? <div className="flex flex-col items-center gap-2 pb-4"><CallBtn onClick={() => void c.placeCall()} /><span className="text-[13px] font-semibold">Call Pove</span><span className="mt-1 max-w-[30ch] text-center text-[12.5px] text-muted">Keep this screen open. If you leave, the call pauses.</span></div> : (
+      <div className="mx-auto flex items-start gap-4">
+        <Ctl icon={micIcon} label={c.muted || !c.hasMic ? "Unmute" : "Mute"} on={c.muted || !c.hasMic} disabled={busy} onClick={() => void c.toggleMute()} />
         <Ctl icon="edit" label="Type" on={c.typing} disabled={busy} onClick={() => c.setTyping(!c.typing)} />
-        <Ctl icon={c.sound ? "sound" : "mute"} label="Sound" on={!c.sound} disabled={busy} onClick={c.toggleSound} />
-        <EndBtn small onClick={() => void c.finish()} disabled={c.phase === "ending"} />
+        <Ctl icon={c.sound ? "sound" : "mute"} label="Speaker" on={!c.sound} disabled={busy} onClick={c.toggleSound} />
+        <EndBtn onClick={() => void c.finish()} disabled={c.phase === "ending"} />
       </div>
     )}
     {foot}
