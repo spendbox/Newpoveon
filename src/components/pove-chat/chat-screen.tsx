@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Pove } from "@/app/check/pove";
 import { Icon } from "@/components/icons";
@@ -11,7 +12,7 @@ type Ev = { t?: string; done?: boolean; emergency?: boolean; end?: boolean; erro
  * A text chat with Pove: the patient types, Pove's reply appears as he writes it. When Pove has given
  * his advice (or the patient taps Finish), the chat closes and the written plan is made, as after a call.
  */
-export function ChatScreen({ id, initial }: { id: string; initial: Turn[] }) {
+export function ChatScreen({ id, initial, back = "/account/dr-pove" }: { id: string; initial: Turn[]; /** The Pove page to go back to. */ back?: string }) {
   const router = useRouter();
   const [turns, setTurns] = useState<Turn[]>(initial);
   const [draft, setDraft] = useState("");
@@ -94,47 +95,57 @@ export function ChatScreen({ id, initial }: { id: string; initial: Turn[] }) {
   }
 
   return (
-    <section className="flex h-[calc(100dvh-170px)] min-h-[480px] flex-col overflow-hidden rounded-[28px] bg-surface ring-1 ring-line" aria-label="Chat with Pove">
-      <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EAF4EF]"><Pove size={34} happy /></span>
-        <span className="min-w-0 flex-1 leading-tight">
-          <b className="block text-[15px]">Pove</b>
-          <span className="block text-[12px] text-muted">{busy ? "Typing…" : "AI health assistant · a doctor reviews every chat"}</span>
-        </span>
-        {sent > 0 && !finishing && (
-          <button type="button" onClick={finish} className="min-h-[40px] shrink-0 rounded-full bg-surface-2 px-4 text-[13px] font-semibold hover:bg-line">Finish</button>
-        )}
+    <section className="fixed inset-0 z-[70] flex flex-col bg-[linear-gradient(180deg,#eef3f9_0%,#e3f1eb_100%)] text-ink" aria-label="Chat with Pove">
+      <header className="shrink-0 border-b border-black/5 bg-surface/85 pt-[max(env(safe-area-inset-top),0px)] backdrop-blur">
+        <div className="mx-auto flex h-16 w-full max-w-2xl items-center gap-3 px-3">
+          <Link href={back} aria-label="Back to Pove. Your chat stays open." className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-surface-2"><Icon name="arrowLeft" size={20} strokeWidth={2.4} /></Link>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EAF4EF]"><Pove size={32} happy /></span>
+          <span className="min-w-0 flex-1 leading-tight">
+            <b className="block text-[15px]">Pove</b>
+            <span className={`block text-[12px] ${busy ? "font-semibold text-brand" : "text-muted"}`}>{busy ? "Typing…" : finishing ? "Writing your plan…" : "AI health assistant"}</span>
+          </span>
+          {sent > 0 && !finishing && (
+            <button type="button" onClick={finish} className="min-h-[38px] shrink-0 rounded-full bg-[#EAF4EF] px-4 text-[13px] font-bold text-[#136F58] hover:bg-[#dcefe6]">Finish</button>
+          )}
+        </div>
       </header>
 
-      <div ref={list} className="flex flex-1 flex-col gap-2.5 overflow-y-auto bg-ground px-3 py-4 sm:px-5" aria-live="polite">
-        {turns.map((t, i) => (
-          <div key={i} className={`max-w-[85%] rounded-[22px] px-4 py-2.5 text-[14.5px] leading-relaxed whitespace-pre-line shadow-[0_6px_18px_-14px_rgb(0_0_0/0.4)] ${t.role === "user" ? "self-end rounded-br-md bg-[#136F58] text-white" : "self-start rounded-bl-md bg-surface text-ink"}`}>
-            {t.text || <span className="inline-flex gap-1 py-1.5" aria-label="Pove is typing">{[0, 1, 2].map((d) => <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-subtle" style={{ animationDelay: `${d * 0.15}s` }} />)}</span>}
-          </div>
-        ))}
-        {emergency && (
-          <a href="tel:112" className="mt-1 flex items-center gap-3 rounded-2xl bg-act-bg px-4 py-3 font-bold text-act-text"><Icon name="phone" size={20} strokeWidth={2.4} />This may be an emergency. Call 112 now.</a>
-        )}
-        {(advised || left === 0) && !finishing && (
-          <div className="mt-2 rounded-[22px] bg-surface p-4 ring-1 ring-line">
-            <p className="text-[14px] font-semibold">{left === 0 ? "You've reached the message limit for this chat." : "Pove has given his advice."}</p>
-            <p className="mt-1 text-[13px] text-muted">Get your written plan and checklist. A doctor will review your chat.</p>
-            <button type="button" onClick={finish} className="mt-3 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-[15px] font-bold text-white"><Icon name="clipboard" size={19} strokeWidth={2.3} />Get my written plan</button>
-            {left > 0 && <p className="mt-2 text-center text-[12.5px] text-muted">Or keep typing if you have more questions.</p>}
-          </div>
-        )}
-        {finishing && <p role="status" className="mt-2 self-center rounded-full bg-surface px-4 py-2 text-[13px] font-semibold">Writing your plan… this can take a minute.</p>}
+      <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-live="polite">
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-2 px-3 py-4 sm:px-5">
+          <p className="mb-2 flex items-center gap-1.5 self-center rounded-full bg-surface/70 px-3 py-1 text-[11.5px] font-semibold text-muted"><Icon name="shield" size={12} strokeWidth={2.4} />A licensed doctor reviews every chat</p>
+          {turns.map((t, i) => (
+            <div key={i} className={`max-w-[84%] rounded-[20px] px-4 py-2.5 text-[14.5px] leading-relaxed whitespace-pre-line ${t.role === "user" ? "self-end rounded-br-[6px] bg-[#136F58] text-white" : "self-start rounded-bl-[6px] bg-surface text-ink shadow-[0_4px_14px_-10px_rgb(22_27_34/0.35)]"}`}>
+              {t.text || <span className="inline-flex gap-1 py-1.5" aria-label="Pove is typing">{[0, 1, 2].map((d) => <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-subtle" style={{ animationDelay: `${d * 0.15}s` }} />)}</span>}
+            </div>
+          ))}
+          {emergency && (
+            <a href="tel:112" className="mt-1 flex items-center gap-3 rounded-[20px] bg-act-bg px-4 py-3 text-[14px] font-bold text-act-text"><Icon name="phone" size={18} strokeWidth={2.4} />This may be an emergency. Call 112 now.</a>
+          )}
+          {(advised || left === 0) && !finishing && (
+            <div className="mt-3 rounded-[22px] bg-surface p-4 shadow-[0_10px_30px_-18px_rgb(22_27_34/0.4)]">
+              <p className="text-[14.5px] font-bold">{left === 0 ? "You've reached the message limit." : "Pove has given his advice."}</p>
+              <p className="mt-0.5 text-[13px] text-muted">Get your written plan and checklist. A doctor will review your chat.</p>
+              <button type="button" onClick={finish} className="mt-3 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-[15px] font-bold text-white transition active:scale-[.98]"><Icon name="clipboard" size={18} strokeWidth={2.3} />Get my written plan</button>
+              {left > 0 && <p className="mt-2 text-center text-[12px] text-muted">Or keep typing if you have more questions.</p>}
+            </div>
+          )}
+          {finishing && <p role="status" className="mt-3 flex items-center gap-2 self-center rounded-full bg-surface px-4 py-2 text-[13px] font-semibold"><span className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-brand" aria-hidden />Writing your plan… this can take a minute.</p>}
+        </div>
       </div>
 
-      {error && <p role="alert" className="bg-act-bg px-4 py-2 text-[13px] font-semibold text-act-text">{error}</p>}
-      <form onSubmit={send} className="flex items-end gap-2 border-t border-line bg-surface p-3">
-        <label className="sr-only" htmlFor="chat-box">Message Pove</label>
-        <textarea id="chat-box" ref={box} value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} maxLength={1200} disabled={finishing || left === 0}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); void send(); } }}
-          placeholder={left === 0 ? "Message limit reached" : "Type your message"} className="max-h-36 min-h-[48px] min-w-0 flex-1 resize-none rounded-[24px] border border-line-strong bg-surface px-4 py-3 text-[15px] outline-none focus:ring-2 focus:ring-[#1F9A78] disabled:opacity-50" />
-        <button type="submit" disabled={!draft.trim() || busy || finishing || left === 0} aria-label="Send" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#136F58] text-white transition active:scale-95 disabled:opacity-40"><Icon name="arrowRight" size={22} strokeWidth={2.6} /></button>
-      </form>
-      <p className="bg-surface px-4 pb-2 text-center text-[11.5px] text-subtle">{left <= 10 ? `${left} message${left === 1 ? "" : "s"} left · ` : ""}Pove is an AI, not a doctor. In an emergency, call 112.</p>
+      <div className="shrink-0 pb-[max(env(safe-area-inset-bottom),10px)]">
+        <div className="mx-auto w-full max-w-2xl px-3">
+          {error && <p role="alert" className="mb-2 rounded-2xl bg-act-bg px-4 py-2 text-[13px] font-semibold text-act-text">{error}</p>}
+          <form onSubmit={send} className="flex items-end gap-2 rounded-[26px] bg-surface p-1.5 pl-4 shadow-[0_10px_30px_-14px_rgba(22,27,34,0.4)] ring-1 ring-line focus-within:ring-2 focus-within:ring-[#1F9A78]">
+            <label className="sr-only" htmlFor="chat-box">Message Pove</label>
+            <textarea id="chat-box" ref={box} value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} maxLength={1200} disabled={finishing || left === 0}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); void send(); } }}
+              placeholder={left === 0 ? "Message limit reached" : "Type your message"} className="max-h-36 min-h-[44px] min-w-0 flex-1 resize-none bg-transparent py-2.5 text-[15px] leading-snug !outline-none [field-sizing:content] disabled:opacity-50" />
+            <button type="submit" disabled={!draft.trim() || busy || finishing || left === 0} aria-label="Send" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#136F58] text-white transition active:scale-95 disabled:opacity-40"><Icon name="arrowRight" size={20} strokeWidth={2.6} /></button>
+          </form>
+          <p className="mt-2 text-center text-[11px] text-subtle">{left <= 10 ? `${left} message${left === 1 ? "" : "s"} left · ` : ""}Pove is an AI, not a doctor. In an emergency, call 112.</p>
+        </div>
+      </div>
     </section>
   );
 }
