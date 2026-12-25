@@ -15,14 +15,14 @@ import { openReview } from "@/lib/doctors/reviews";
 import { partnerFromCookie } from "@/lib/partners";
 import { saveIntake } from "./intake";
 import { parseSummaryText, SUMMARY_SHAPE } from "./summary-schema";
-import { SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
-import { asSummary, cleanNewPeople, CALL_MINUTES, cleanUtterance, DEFAULT_MINUTE_PRICE, expired, MAX_TURNS, POVE_GREETING, POVE_GUEST_GREETING, secondsLeft, topupMinutes, usedSeconds, type SeeDoctor, type Summary, type Turn } from "./util";
+import { chatNote, SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
+import { asSummary, chatMinutes, CHAT_MAX_MESSAGES, CHAT_QUIET_MINUTES, CHAT_WINDOW_MINUTES, cleanNewPeople, CALL_MINUTES, DEFAULT_CHAT_MINUTES, POVE_CHAT_GREETING, POVE_GUEST_CHAT_GREETING, userMessages, cleanUtterance, DEFAULT_MINUTE_PRICE, expired, MAX_TURNS, POVE_GREETING, POVE_GUEST_GREETING, secondsLeft, topupMinutes, usedSeconds, type SeeDoctor, type Summary, type Turn } from "./util";
 
 const db = () => supabaseAdmin();
 const ID_OK = /^[0-9a-f-]{36}$/i;
 const MODEL = "claude-opus-5-5";
 
-export interface Call { id: string; user_id: string; reference: string | null; amount_kobo: number; status: "pending" | "paid" | "active" | "ended" | "failed"; minutes: number; transcript: Turn[]; summary: Summary | null; urgent: boolean; see_doctor: SeeDoctor | null; created_at: string; paid_at: string | null; started_at: string | null; ended_at: string | null; credit?: boolean; charged_seconds?: number }
+export interface Call { id: string; user_id: string; reference: string | null; amount_kobo: number; status: "pending" | "paid" | "active" | "ended" | "failed"; minutes: number; transcript: Turn[]; summary: Summary | null; urgent: boolean; see_doctor: SeeDoctor | null; created_at: string; paid_at: string | null; started_at: string | null; ended_at: string | null; credit?: boolean; charged_seconds?: number; mode?: "call" | "chat" }
 const BASE_COLS = "id, user_id, reference, amount_kobo, status, minutes, transcript, summary, urgent, see_doctor, created_at, paid_at, started_at, ended_at";
 /** Call time needs SQL 38. Until it's run, calls are read without it (checked again every few minutes). */
 let creditCheck: { at: number; ok: Promise<boolean> } | null = null;
@@ -34,7 +34,21 @@ export function creditReady(): Promise<boolean> {
   }
   return creditCheck.ok;
 }
-const cols = async () => ((await creditReady()) ? `${BASE_COLS}, credit, charged_seconds` : BASE_COLS);
+/** Text chats need SQL 50 (the mode column). Checked the same way. */
+let chatCheck: { at: number; ok: Promise<boolean> } | null = null;
+export function chatReady(): Promise<boolean> {
+  if (!chatCheck || Date.now() - chatCheck.at > 300_000) {
+    const ok = Promise.resolve(db().from("dr_pove_calls").select("mode").limit(1)).then((r) => !r.error, () => false);
+    chatCheck = { at: Date.now(), ok };
+    return ok;
+  }
+  return chatCheck.ok;
+}
+const cols = async () => {
+  const [credit, chat] = await Promise.all([creditReady(), chatReady()]);
+  return `${BASE_COLS}${credit ? ", credit, charged_seconds" : ""}${chat ? ", mode" : ""}`;
+};
+export const isChat = (c: Pick<Call, "mode">) => c.mode === "chat";
 
 export const aiConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY);
 export const voiceConfigured = () => Boolean(process.env.ELEVENLABS_API_KEY);
@@ -45,20 +59,29 @@ export interface CallSettings {
   /** Naira per minute of call time. 0 makes calls free, at `minutes` each. */
   price: number;
   minutes: number;
+  /** Minutes one text chat uses (SQL 50). 0 makes chats free. */
+  chatMinutes: number;
 }
 
 export async function callSettings(): Promise<CallSettings> {
   // No database (or before SQL 39): use the defaults, never break a page.
   const { data, error } = await Promise.resolve().then(() => db().from("booking_settings").select("pove_minute_price").eq("id", 1).maybeSingle())
     .catch(() => ({ data: null, error: true }));
-  if (error || !data) return { price: DEFAULT_MINUTE_PRICE, minutes: CALL_MINUTES }; // before SQL 39
-  return { price: data.pove_minute_price ?? DEFAULT_MINUTE_PRICE, minutes: CALL_MINUTES };
+  // Minutes per chat are read on their own, so the price still works before SQL 50.
+  const chat = await Promise.resolve().then(() => db().from("booking_settings").select("pove_chat_minutes").eq("id", 1).maybeSingle())
+    .then((r) => (r.error || !r.data ? DEFAULT_CHAT_MINUTES : chatMinutes(r.data.pove_chat_minutes ?? DEFAULT_CHAT_MINUTES)), () => DEFAULT_CHAT_MINUTES);
+  if (error || !data) return { price: DEFAULT_MINUTE_PRICE, minutes: CALL_MINUTES, chatMinutes: chat }; // before SQL 39
+  return { price: data.pove_minute_price ?? DEFAULT_MINUTE_PRICE, minutes: CALL_MINUTES, chatMinutes: chat };
 }
-export async function saveCallSettings(price: number) {
+export async function saveCallSettings(price: number, chat?: number) {
   const p = Math.min(10_000, Math.max(0, Math.round(price) || 0));
   // No free starter minutes any more: keep the old setting at 0 as well.
   const { error } = await db().from("booking_settings").update({ pove_minute_price: p, pove_free_minutes: 0 }).eq("id", 1);
   if (error) throw new Error("Couldn't save. Has SQL 39 been run?");
+  if (chat !== undefined && Number.isFinite(chat)) {
+    const { error: e2 } = await db().from("booking_settings").update({ pove_chat_minutes: chatMinutes(chat) }).eq("id", 1);
+    if (e2) throw new Error("The price is saved, but not the minutes per chat. Has SQL 50 been run?");
+  }
 }
 
 /* ---------------------------------------------------------------- Calls and payment */
@@ -74,6 +97,7 @@ export async function callsOf(userId: string): Promise<Call[]> {
 }
 
 /** Pove opens the call. Someone not logged in gets a greeting that asks who they are. */
+const chatOpening = (guest = false): Turn[] => [{ role: "assistant", text: guest ? POVE_GUEST_CHAT_GREETING : POVE_CHAT_GREETING, at: new Date().toISOString() }];
 const opening = (guest = false): Turn[] => [{ role: "assistant", text: guest ? POVE_GUEST_GREETING : POVE_GREETING, at: new Date().toISOString() }];
 
 /* ---------------------------------------------------------------- Call time */
@@ -192,6 +216,43 @@ export async function startCall(user: { id: string; email: string; guest?: boole
   return { id: data.id };
 }
 
+/**
+ * Start a text chat. It uses the admin's minutes per chat straight away (free when calls are free or
+ * the setting is 0), however long it lasts. A chat already open is returned instead, so a double tap
+ * never pays twice.
+ */
+export async function startChat(user: { id: string; guest?: boolean }): Promise<{ id: string; needTime?: boolean }> {
+  if (!aiConfigured()) throw new Error("Pove isn't switched on yet.");
+  if (!(await chatReady())) throw new Error("Chatting with Pove isn't ready yet. Please try again later.");
+  const { price, chatMinutes: mins } = await callSettings();
+  const cost = price === 0 ? 0 : mins * 60;
+  const { data: open } = await db().from("dr_pove_calls").select("id, transcript, started_at, created_at").eq("user_id", user.id).eq("mode", "chat")
+    .in("status", ["paid", "active"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (open) {
+    const last = Math.max(lastSaid(open.transcript as Turn[]), Date.parse(open.created_at as string) || 0);
+    if (Date.now() - last < CHAT_QUIET_MINUTES * 60_000) return { id: open.id as string };
+  }
+  if (cost > 0) {
+    if (!(await creditReady())) throw new Error("Chatting with Pove isn't ready yet. Please try again later.");
+    if ((await creditOf(user.id)) < cost) return { id: "", needTime: true };
+  }
+  const row = { user_id: user.id, mode: "chat", credit: false, minutes: CHAT_WINDOW_MINUTES, amount_kobo: 0, charged_seconds: cost,
+    reference: `PC-${randomToken(9)}`, status: "paid", paid_at: new Date().toISOString(), transcript: chatOpening(user.guest) };
+  const partner = await partnerFromCookie().catch(() => null);
+  let { data, error } = await db().from("dr_pove_calls").insert({ ...row, ...(partner ? { partner_id: partner } : {}) }).select("id").single();
+  if (error && partner) ({ data, error } = await db().from("dr_pove_calls").insert(row).select("id").single());
+  if (error || !data) throw new Error("Couldn't start the chat. Please try again.");
+  if (cost > 0) {
+    const { error: e } = await db().rpc("pove_credit_add", { p_user: user.id, p_delta: -cost });
+    if (e) {
+      await db().from("dr_pove_calls").delete().eq("id", data.id);
+      throw new Error("Couldn't start the chat. Please try again.");
+    }
+  }
+  after(() => updateMemory(user.id).then(() => undefined, () => undefined));
+  return { id: data.id };
+}
+
 export const isCallReference = (r: unknown): r is string => typeof r === "string" && /^PC-[A-Za-z0-9_-]{6,40}$/.test(r);
 
 export async function confirmCallPayment(reference: string, _source: "webhook" | "verify"): Promise<"paid" | "pending"> {
@@ -209,16 +270,17 @@ export async function confirmCallPayment(reference: string, _source: "webhook" |
 /* ---------------------------------------------------------------- The conversation */
 
 /** The call opens with Pove's greeting, so a short "connected" line comes first (the API wants a person to speak first). */
-const asMessages = (t: Turn[]) => [{ role: "user" as const, content: "(The call has connected.)" }, ...t.map((x) => ({ role: x.role, content: x.text }))];
+const asMessages = (t: Turn[], chat = false) => [{ role: "user" as const, content: chat ? "(The chat has opened.)" : "(The call has connected.)" }, ...t.map((x) => ({ role: x.role, content: x.text }))];
 
 /** Checks before Pove answers. Throws a message the patient can read if the call can't go on. */
 export function prepareTurn(call: Call, textRaw: string) {
   if (!aiConfigured()) throw new Error("Pove isn't switched on yet.");
-  if (call.status !== "paid" && call.status !== "active") throw new Error("This call has ended.");
-  if (expired(call.started_at, call.minutes)) throw new Error("This call's time is up.");
+  const chat = isChat(call);
+  if (call.status !== "paid" && call.status !== "active") throw new Error(chat ? "This chat has finished." : "This call has ended.");
+  if (expired(call.started_at, call.minutes)) throw new Error(chat ? "This chat has been open for a day, so it has closed. Tap Finish to get your plan." : "This call's time is up.");
   const text = cleanUtterance(textRaw);
-  if (!text) throw new Error("I didn't catch that. Please try again.");
-  if (call.transcript.length >= MAX_TURNS) throw new Error("This call has reached its limit.");
+  if (!text) throw new Error(chat ? "Please type a message." : "I didn't catch that. Please try again.");
+  if (chat ? userMessages(call.transcript) >= CHAT_MAX_MESSAGES : call.transcript.length >= MAX_TURNS) throw new Error(chat ? "This chat has reached its message limit. Tap Finish to get your plan." : "This call has reached its limit.");
   return { call, text, startedAt: call.started_at ?? new Date().toISOString() };
 }
 
@@ -244,7 +306,8 @@ export async function* streamTurn(prep: ReturnType<typeof prepareTurn>): AsyncGe
   const left = secondsLeft(startedAt, call.minutes);
   const transcript: Turn[] = [...call.transcript, { role: "user", text, at: new Date().toISOString() }];
   const context = await patientContext(call.user_id, call.id).catch(() => "");
-  const note = turnNote({ minutesLeft: Math.max(1, Math.ceil(left / 60)), urgentHint });
+  const chat = isChat(call);
+  const note = chat ? chatNote({ messagesLeft: CHAT_MAX_MESSAGES - userMessages(transcript), urgentHint }) : turnNote({ minutesLeft: Math.max(1, Math.ceil(left / 60)), urgentHint });
 
   let full = "", sent = 0;
   // Two tries if the first stalls before any words. (Fast mode isn't on for this account, so both are normal speed.)
@@ -259,7 +322,7 @@ export async function* streamTurn(prep: ReturnType<typeof prepareTurn>): AsyncGe
         output_config: { effort: "low" },
         betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
         system: [{ type: "text", text: SYSTEM_PROMPT }, ...(context ? [{ type: "text" as const, text: context, cache_control: { type: "ephemeral" as const } }] : [])],
-        messages: [...asMessages(transcript), { role: "system" as const, content: note }],
+        messages: [...asMessages(transcript, chat), { role: "system" as const, content: note }],
       }, { signal: ac.signal });
       for await (const ev of stream) {
         if (ev.type !== "content_block_delta" || ev.delta.type !== "text_delta") continue;
@@ -315,7 +378,7 @@ async function writeSummary(call: Call): Promise<Summary | null> {
         output_config: { effort: "low" },
         betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
         system: `${SUMMARY_PROMPT}\n\nREPLY FORMAT: one JSON object only, no other words, following this JSON Schema exactly (every field present; empty lists, "" or 0 when unknown):\n${SUMMARY_SHAPE}`,
-        messages: [{ role: "user", content: `${extras}\n\nTHE CALL:\n${transcript}` }],
+        messages: [{ role: "user", content: `${extras}\n\n${isChat(call) ? "THE CHAT (typed, not spoken; treat it exactly like a call):" : "THE CALL:"}\n${transcript}` }],
       });
       if (msg.stop_reason === "refusal") return null;
       const text = msg.content.map((c) => (c.type === "text" ? c.text : "")).join("");
@@ -411,7 +474,7 @@ export async function closeStaleCalls(userId: string): Promise<number> {
   const { data } = await db().from("dr_pove_calls").select(await cols()).eq("user_id", userId).eq("status", "active").limit(5);
   let n = 0;
   for (const c of (data ?? []) as unknown as Call[]) {
-    const quiet = Date.now() - lastSaid(c.transcript) > 10 * 60_000;
+    const quiet = Date.now() - lastSaid(c.transcript) > (isChat(c) ? CHAT_QUIET_MINUTES : 10) * 60_000;
     if (expired(c.started_at, c.minutes) || quiet) { await endCall(c).catch((e) => console.error("[dr-pove close]", (e as Error).message)); n++; }
   }
   return n;

@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { deleteCalls, startCall, startTopup } from "@/lib/pove-call/server";
+import { deleteCalls, startCall, startChat, startTopup } from "@/lib/pove-call/server";
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/supabase/server";
 
@@ -12,6 +12,19 @@ export async function startCallAction(f: FormData) {
   try {
     const r = await startCall({ id: u.id, email: u.email ?? "" });
     url = r.needTime ? "/account/dr-pove?need=1#add" : r.url ?? `/account/dr-pove/${r.id}`;
+  } catch (e) { redirect(`/account/dr-pove?err=${encodeURIComponent((e as Error).message)}`); }
+  redirect(url);
+}
+
+/** Start a text chat: it uses the admin's minutes per chat. */
+export async function startChatAction(f: FormData) {
+  const u = await currentUser();
+  if (!u) redirect("/login?next=/account/dr-pove");
+  if (f.get("agree") !== "on") redirect(`/account/dr-pove?err=${encodeURIComponent("Please tick the box to say you understand.")}`);
+  let url = "";
+  try {
+    const r = await startChat({ id: u.id });
+    url = r.needTime ? "/account/dr-pove?need=chat#add" : `/account/dr-pove/${r.id}`;
   } catch (e) { redirect(`/account/dr-pove?err=${encodeURIComponent((e as Error).message)}`); }
   redirect(url);
 }

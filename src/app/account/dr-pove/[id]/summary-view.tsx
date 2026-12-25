@@ -166,7 +166,7 @@ export function CallSummary({ call, base = "/account/dr-pove", save, people, sum
     return (
       <div className="max-w-3xl">
         <Link href={base} className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Icon name="arrowLeft" size={16} strokeWidth={2} /> Pove</Link>
-        <h1 className="text-[28px] leading-tight font-bold">{s?.headline || "Your call with Pove"}</h1>
+        <h1 className="text-[28px] leading-tight font-bold">{s?.headline || (call.mode === "chat" ? "Your chat with Pove" : "Your call with Pove")}</h1>
         {sd && <p className={`mt-3 rounded-[var(--radius-md)] px-4 py-3 text-[16px] font-bold ${tone[sd.tone]}`}>{sd.label}{s?.see_doctor_reason ? <span className="mt-1 block text-[14.5px] font-medium">{s.see_doctor_reason}</span> : null}</p>}
         {save}
         {review && <div className="mt-4"><DoctorReview r={review} /></div>}
@@ -199,7 +199,7 @@ export function CallSummary({ call, base = "/account/dr-pove", save, people, sum
           </div>
         )}
         <p className="mt-4 text-[12.5px] text-subtle">Pove is an AI. This is guidance, not a diagnosis, and it does not replace seeing a doctor. It never advises starting, stopping or changing a medicine. In an emergency call 112.</p>
-        <Link href={base} className="mt-4 inline-flex min-h-[48px] items-center rounded-full border border-line-strong px-6 font-semibold">Call again</Link>
+        <Link href={base} className="mt-4 inline-flex min-h-[48px] items-center rounded-full border border-line-strong px-6 font-semibold">{call.mode === "chat" ? "Back to Pove" : "Call again"}</Link>
       </div>
     );
   }
