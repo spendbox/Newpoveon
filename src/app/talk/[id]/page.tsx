@@ -37,7 +37,7 @@ export default async function GuestCallPage({ params, searchParams }: { params: 
               <h1 className="text-xl font-bold">This call hasn&apos;t started</h1>
               <Link href="/talk" className="mt-4 inline-flex min-h-[48px] items-center rounded-full bg-ink px-6 font-semibold text-white">Back to Pove</Link>
             </div>
-          ) : isChat(call) ? <ChatScreen id={call.id} initial={call.transcript} /> : <CallLauncher id={call.id} initial={call.transcript} secondsLeft={secondsLeft(call.started_at, call.minutes)} voice={voiceConfigured()} base="/talk" />}
+          ) : isChat(call) ? <ChatScreen id={call.id} initial={call.transcript} back="/talk" /> : <CallLauncher id={call.id} initial={call.transcript} secondsLeft={secondsLeft(call.started_at, call.minutes)} voice={voiceConfigured()} base="/talk" />}
       </div>
     </main>
   );
