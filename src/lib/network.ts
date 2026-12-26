@@ -19,10 +19,14 @@ export type OrgKind = (typeof ORG_KINDS)[number]["key"];
 export const isOrgKind = (k: unknown): k is OrgKind => ORG_KINDS.some((x) => x.key === k);
 export const kindLabel = (k: string) => ORG_KINDS.find((x) => x.key === k)?.label ?? "Organisation";
 
-export const DEFAULT_BASE_FEE = 300;
+export const DEFAULT_BASE_FEE = 350;
+/** The least an organisation must add on top of the base fee: its lowest price is base fee + this. */
+export const DEFAULT_ORG_MIN_MARGIN = 50;
 export const DEFAULT_ORG_MAX_PRICE = 1500;
 
-export type NetworkSettings = { baseFee: number; maxPrice: number };
+export type NetworkSettings = { baseFee: number; minMargin: number; maxPrice: number };
+/** The lowest price per minute an organisation may sell at. */
+export const minPrice = (s: NetworkSettings) => s.baseFee + s.minMargin;
 export type Split = {
   /** Naira per minute the customer pays. */
   pricePerMinute: number;
@@ -37,12 +41,13 @@ export type Split = {
 
 /**
  * The price per minute an organisation's customer pays. No price of its own: Poveon's standard price.
- * Never below the base fee (Poveon always gets its fee) nor above the highest price allowed.
+ * Never below the lowest price (base fee + the least margin) nor above the highest price allowed.
  */
 export function orgPrice(org: { minute_price?: number | null } | null, standard: number, s: NetworkSettings): number {
   if (!org) return standard;
   const want = org.minute_price ?? standard;
-  return Math.max(s.baseFee, Math.min(Math.max(s.maxPrice, s.baseFee), want));
+  const lo = minPrice(s);
+  return Math.max(lo, Math.min(Math.max(s.maxPrice, lo), want));
 }
 
 /** How a purchase of some minutes is split between Poveon and the organisation, if any. */
@@ -59,7 +64,7 @@ export function splitFor(minutes: number, org: { minute_price?: number | null; p
 export function priceProblem(price: number | null, s: NetworkSettings): string | null {
   if (price === null) return null;
   if (!Number.isInteger(price) || price < 0) return "Please enter the price per minute as a whole number of naira.";
-  if (price <= s.baseFee) return `The price must be more than Poveon's base fee of ₦${s.baseFee.toLocaleString("en-NG")} a minute.`;
+  if (price < minPrice(s)) return `The lowest price allowed is ₦${minPrice(s).toLocaleString("en-NG")} a minute (Poveon's base fee of ₦${s.baseFee.toLocaleString("en-NG")} + ₦${s.minMargin.toLocaleString("en-NG")}).`;
   if (price > s.maxPrice) return `The highest price allowed is ₦${s.maxPrice.toLocaleString("en-NG")} a minute.`;
   return null;
 }

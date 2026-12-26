@@ -20,8 +20,11 @@ alter table public.partners add column if not exists bank_name text;
 alter table public.partners add column if not exists account_last4 text;
 alter table public.partners add column if not exists account_name text;
 
--- 2. Poveon's base fee per minute, and the highest price an organisation may charge per minute.
-alter table public.booking_settings add column if not exists pove_base_fee integer not null default 300 check (pove_base_fee between 0 and 100000);
+-- 2. Poveon's base fee per minute (₦350 to start), the least an organisation must add on top of it
+--    (₦50 to start, so the lowest price an organisation can sell at is ₦400 a minute), and the
+--    highest price an organisation may charge per minute. All three can be changed in Admin -> Poveon Network.
+alter table public.booking_settings add column if not exists pove_base_fee integer not null default 350 check (pove_base_fee between 0 and 100000);
+alter table public.booking_settings add column if not exists pove_org_min_margin integer not null default 50 check (pove_org_min_margin between 0 and 100000);
 alter table public.booking_settings add column if not exists pove_org_max_price integer not null default 1500 check (pove_org_max_price between 0 and 100000);
 
 -- 3. Each payment keeps how it was split.

@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { DEFAULT_BASE_FEE, DEFAULT_ORG_MAX_PRICE, isOrgKind, priceProblem, type NetworkSettings, type OrgKind } from "@/lib/network";
+import { DEFAULT_BASE_FEE, DEFAULT_ORG_MAX_PRICE, DEFAULT_ORG_MIN_MARGIN, isOrgKind, priceProblem, type NetworkSettings, type OrgKind } from "@/lib/network";
 
 /**
  * Organisations in the Poveon Network (SQL 44 for pharmacies, SQL 52 for every kind and their prices).
@@ -83,18 +83,22 @@ export async function savePayout(id: string, p: { code: string; bankName: string
 
 /* ---------------------------------------------------------------- Network settings */
 
-/** Poveon's base fee per minute and the highest price an organisation may charge (defaults before SQL 52). */
+/**
+ * Poveon's base fee per minute, the least an organisation adds on top (its lowest price is the sum),
+ * and the highest price it may charge. Defaults before SQL 52.
+ */
 export async function networkSettings(): Promise<NetworkSettings> {
-  const { data, error } = await Promise.resolve().then(() => db().from("booking_settings").select("pove_base_fee, pove_org_max_price").eq("id", 1).maybeSingle())
+  const { data, error } = await Promise.resolve().then(() => db().from("booking_settings").select("pove_base_fee, pove_org_min_margin, pove_org_max_price").eq("id", 1).maybeSingle())
     .catch(() => ({ data: null, error: true }));
-  if (error || !data) return { baseFee: DEFAULT_BASE_FEE, maxPrice: DEFAULT_ORG_MAX_PRICE };
-  return { baseFee: data.pove_base_fee ?? DEFAULT_BASE_FEE, maxPrice: data.pove_org_max_price ?? DEFAULT_ORG_MAX_PRICE };
+  if (error || !data) return { baseFee: DEFAULT_BASE_FEE, minMargin: DEFAULT_ORG_MIN_MARGIN, maxPrice: DEFAULT_ORG_MAX_PRICE };
+  return { baseFee: data.pove_base_fee ?? DEFAULT_BASE_FEE, minMargin: data.pove_org_min_margin ?? DEFAULT_ORG_MIN_MARGIN, maxPrice: data.pove_org_max_price ?? DEFAULT_ORG_MAX_PRICE };
 }
-export async function saveNetworkSettings(baseFee: number, maxPrice: number) {
-  const b = Math.round(baseFee), m = Math.round(maxPrice);
+export async function saveNetworkSettings(baseFee: number, minMargin: number, maxPrice: number) {
+  const b = Math.round(baseFee), g = Math.round(minMargin), m = Math.round(maxPrice);
   if (!Number.isFinite(b) || b < 0 || b > 100000) throw new Error("Please enter the base fee in naira per minute.");
-  if (!Number.isFinite(m) || m <= b || m > 100000) throw new Error("The highest price must be more than the base fee.");
-  const { error } = await db().from("booking_settings").update({ pove_base_fee: b, pove_org_max_price: m }).eq("id", 1);
+  if (!Number.isFinite(g) || g < 0 || g > 100000) throw new Error("Please enter the least an organisation adds, in naira per minute.");
+  if (!Number.isFinite(m) || m < b + g || m > 100000) throw new Error(`The highest price must be at least the lowest price (₦${(b + g).toLocaleString("en-NG")}).`);
+  const { error } = await db().from("booking_settings").update({ pove_base_fee: b, pove_org_min_margin: g, pove_org_max_price: m }).eq("id", 1);
   if (error) throw new Error("Couldn't save. Has SQL 52 been run?");
 }
 

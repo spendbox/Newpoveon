@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { orgPrice, priceProblem, splitFor } from "./network";
 
-const s = { baseFee: 400, maxPrice: 1500 };
+const s = { baseFee: 400, minMargin: 50, maxPrice: 1500 };
 
 describe("Poveon Network pricing", () => {
   it("with no organisation, Poveon's own price and Poveon keeps it all", () => {
@@ -19,15 +19,16 @@ describe("Poveon Network pricing", () => {
     expect(r.pricePerMinute).toBe(575);
     expect(r.orgKobo).toBe(175 * 5 * 100);
   });
-  it("never charges below the base fee or above the highest price (if settings change later)", () => {
-    expect(orgPrice({ minute_price: 300 }, 575, s)).toBe(400);
+  it("never charges below base fee + margin or above the highest price (if settings change later)", () => {
+    expect(orgPrice({ minute_price: 300 }, 575, s)).toBe(450);
     expect(orgPrice({ minute_price: 5000 }, 575, s)).toBe(1500);
-    expect(splitFor(10, { minute_price: 300, paystack_subaccount: "ACCT_x" }, 575, s)).toMatchObject({ orgKobo: 0, direct: false });
+    expect(splitFor(10, { minute_price: 300, paystack_subaccount: "ACCT_x" }, 575, s)).toMatchObject({ pricePerMinute: 450, orgKobo: 50 * 10 * 100, direct: true });
   });
   it("checks a price before saving it", () => {
     expect(priceProblem(null, s)).toBeNull();
     expect(priceProblem(700, s)).toBeNull();
-    expect(priceProblem(400, s)).toMatch(/more than Poveon's base fee/);
+    expect(priceProblem(450, s)).toBeNull();
+    expect(priceProblem(449, s)).toMatch(/lowest price allowed is ₦450/);
     expect(priceProblem(2000, s)).toMatch(/highest price/);
   });
 });

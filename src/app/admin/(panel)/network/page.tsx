@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 import { SubmitButton } from "@/components/buttons";
 import { site } from "@/config/site";
-import { kindLabel, ORG_KINDS, splitFor, type NetworkSettings } from "@/lib/network";
+import { kindLabel, minPrice, ORG_KINDS, splitFor, type NetworkSettings } from "@/lib/network";
 import { listPartners, networkSettings, partnerStats, type Partner, type PartnerStats } from "@/lib/partners";
 import { listBanks, paystackConfigured, type Bank } from "@/lib/paystack";
 import { callSettings } from "@/lib/pove-call/server";
@@ -33,7 +33,7 @@ function OrgFields({ o, s, standard }: { o?: Partner; s: NetworkSettings; standa
       <input name="email" type="email" defaultValue={o?.email ?? ""} placeholder="Email" className={aInput} />
       <label className="grid gap-1 text-[12.5px] font-semibold text-muted">Their price per minute (₦)
         <input name="minute_price" inputMode="numeric" defaultValue={o?.minute_price ?? ""} placeholder={`Empty: Poveon's price, ₦${standard}`} className={aInput} />
-        <span className="font-normal">More than the base fee (₦{s.baseFee}), up to ₦{s.maxPrice}. They keep the difference.</span>
+        <span className="font-normal">From ₦{minPrice(s)} (base fee ₦{s.baseFee} + ₦{s.minMargin}) up to ₦{s.maxPrice}. They keep what&apos;s above the base fee.</span>
       </label>
       <textarea name="about" defaultValue={o?.about ?? ""} rows={2} maxLength={400} placeholder="A line about them for their page (optional)" className={`${aInput} py-2.5`} />
     </>
@@ -56,8 +56,8 @@ export default async function NetworkAdmin({ searchParams }: { searchParams: Pro
   const banks: Bank[] = payout && paystackConfigured() ? await listBanks().catch(() => []) : [];
   const host = site.siteUrl.replace(/^https?:\/\//, "");
   const total = list.reduce((t, p) => { const x = stats[p.id] ?? EMPTY; return { naira: t.naira + x.naira, poveon: t.poveon + x.poveonNaira, org: t.org + x.orgNaira, owed: t.owed + x.owedNaira, customers: t.customers + x.customers }; }, { naira: 0, poveon: 0, org: 0, owed: 0, customers: 0 });
-  const note = one(sp.added) ? "Organisation added. Next: add its bank account so its share is paid automatically." : one(sp.saved) ? "Saved." : one(sp.paid) ? "Bank account added. Its share of each payment now goes straight to it." : one(sp.settings) ? "Base fee and highest price saved." : "";
-  const ex = splitFor(10, { minute_price: Math.min(s.maxPrice, s.baseFee + 300), paystack_subaccount: "x" }, standard, s);
+  const note = one(sp.added) ? "Organisation added. Next: add its bank account so its share is paid automatically." : one(sp.saved) ? "Saved." : one(sp.paid) ? "Bank account added. Its share of each payment now goes straight to it." : one(sp.settings) ? "Base fee and price range saved." : "";
+  const ex = splitFor(10, { minute_price: Math.min(s.maxPrice, minPrice(s) + 250), paystack_subaccount: "x" }, standard, s);
 
   return (
     <>
@@ -99,12 +99,14 @@ export default async function NetworkAdmin({ searchParams }: { searchParams: Pro
         <div className="grid content-start gap-5">
           <Card>
             <h2 className="mb-1 text-base font-semibold">Poveon&apos;s base fee</h2>
-            <p className="mb-3 text-sm text-muted">What Poveon keeps for every minute an organisation sells. You can change it at any time; it applies to new payments. A chat costs {call.chatMinutes} minutes.</p>
+            <p className="mb-3 text-sm text-muted">What Poveon keeps for every minute an organisation sells, and the price range they can sell at. You can change these at any time; they apply to new payments. A chat costs {call.chatMinutes} minutes.</p>
             <form action={networkSettingsAction} className="grid gap-3">
-              <div className="grid grid-cols-2 gap-3">
-                <label className="grid gap-1 text-[12.5px] font-semibold text-muted">Base fee per minute (₦)<input name="base_fee" inputMode="numeric" defaultValue={s.baseFee} className={aInput} /></label>
-                <label className="grid gap-1 text-[12.5px] font-semibold text-muted">Highest price allowed (₦)<input name="max_price" inputMode="numeric" defaultValue={s.maxPrice} className={aInput} /></label>
+              <div className="grid grid-cols-3 gap-3">
+                <label className="grid content-between gap-1 text-[12.5px] font-semibold text-muted">Base fee per minute (₦)<input name="base_fee" inputMode="numeric" defaultValue={s.baseFee} className={aInput} /></label>
+                <label className="grid content-between gap-1 text-[12.5px] font-semibold text-muted">They add at least (₦)<input name="min_margin" inputMode="numeric" defaultValue={s.minMargin} className={aInput} /></label>
+                <label className="grid content-between gap-1 text-[12.5px] font-semibold text-muted">Highest price (₦)<input name="max_price" inputMode="numeric" defaultValue={s.maxPrice} className={aInput} /></label>
               </div>
+              <p className="text-[13px] text-muted">Lowest price an organisation can sell at: <b className="text-ink">₦{minPrice(s).toLocaleString("en-NG")} a minute</b>.</p>
               <SubmitButton className={aBtn}>Save</SubmitButton>
             </form>
             <p className="mt-3 rounded-lg bg-surface-2 px-3 py-2 text-[13px] text-muted">

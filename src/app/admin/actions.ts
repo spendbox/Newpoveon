@@ -576,7 +576,8 @@ export async function payoutAction(f: FormData) {
 export async function networkSettingsAction(f: FormData) {
   await requireAdmin();
   let err = "";
-  try { await saveNetworkSettings(Number(str(f, "base_fee", 10).replace(/[₦,\s]/g, "")), Number(str(f, "max_price", 10).replace(/[₦,\s]/g, ""))); } catch (e) { err = (e as Error).message; }
+  const n = (k: string) => Number(str(f, k, 10).replace(/[₦,\s]/g, ""));
+  try { await saveNetworkSettings(n("base_fee"), n("min_margin"), n("max_price")); } catch (e) { err = (e as Error).message; }
   back(err ? `?err=${encodeURIComponent(err)}` : "?settings=1");
 }
 export async function partnerActiveAction(f: FormData) {
