@@ -9,7 +9,7 @@ import { ProgressButton } from "@/components/motion";
  * Pick minutes and pay to talk to Pove, with no account. Someone not logged in gives an email for
  * the Paystack receipt (remembered on this device, so creating an account later is one tap).
  */
-export function MinutesPicker({ price, signedIn, dark = false, id, cta = "Pay and talk to Pove", chatMinutes }: { price: number; signedIn: boolean; dark?: boolean; id?: string; cta?: string; chatMinutes?: number }) {
+export function MinutesPicker({ price, signedIn, dark = false, id, cta = "Pay and talk to Pove", chatMinutes, org }: { price: number; signedIn: boolean; dark?: boolean; id?: string; cta?: string; chatMinutes?: number; /** On an organisation's page (Poveon Network): its code, so its price applies. */ org?: string }) {
   const [m, setM] = useState(10);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -38,7 +38,7 @@ export function MinutesPicker({ price, signedIn, dark = false, id, cta = "Pay an
     setBusy(true);
     setError(null);
     if (!signedIn) rememberMe({ email });
-    const r = await fetch("/api/dr-pove/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ minutes: m, email }) }).catch(() => null);
+    const r = await fetch("/api/dr-pove/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ minutes: m, email, ...(org ? { org } : {}) }) }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : { error: "You seem to be offline." };
     if (d.url) { window.location.href = d.url; return; }
     setBusy(false);

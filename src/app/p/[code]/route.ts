@@ -6,8 +6,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * A pharmacy's QR code (poveon.com/p/<code>). Counts the scan, remembers the pharmacy on this phone
- * for 30 days (so the payment and call that follow are credited to it), then opens the home page.
+ * An organisation's QR code (poveon.com/p/<code>). Counts the scan, remembers the organisation on this
+ * phone for 30 days (so the payment and call that follow are credited to it), then opens its own page.
  * An unknown or paused code still opens the home page, just without the credit.
  */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ code: string }> }) {
@@ -25,6 +25,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
     res.cookies.set(VISITOR_COOKIE, visitor, { maxAge: 365 * 86400, httpOnly: true, sameSite: "lax", secure: req.nextUrl.protocol === "https:", path: "/" });
   }
   await recordScan(p.id, visitor).catch(() => undefined);
-  res.cookies.set(PARTNER_COOKIE, p.code, { maxAge: PARTNER_DAYS * 86400, httpOnly: true, sameSite: "lax", secure: req.nextUrl.protocol === "https:", path: "/" });
-  return res;
+  const page = req.nextUrl.clone();
+  page.pathname = `/o/${p.code}`;
+  page.search = "";
+  const toOrg = NextResponse.redirect(page, 302);
+  for (const c of res.cookies.getAll()) toOrg.cookies.set(c);
+  toOrg.cookies.set(PARTNER_COOKIE, p.code, { maxAge: PARTNER_DAYS * 86400, httpOnly: true, sameSite: "lax", secure: req.nextUrl.protocol === "https:", path: "/" });
+  return toOrg;
 }

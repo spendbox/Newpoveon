@@ -10,7 +10,7 @@ import { LoopVideo, More, PlayVideo, SwipeDeck } from "@/components/landing/swip
 import { SiteHeader } from "@/components/page-hero";
 import { Icon, type IconName } from "@/components/icons";
 import { GAMES } from "@/lib/brain/games";
-import { callSettings } from "@/lib/pove-call/server";
+import { pricingFor } from "@/lib/pove-call/server";
 import { currentCaller } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +40,9 @@ const Tick = ({ children, tone = "green" }: { children: ReactNode; tone?: "green
 
 /** The home page: one simple screen. Swipe between pages; "Talk to Pove" stays in the same spot. */
 export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [{ price, chatMinutes }, caller, sp] = await Promise.all([callSettings().catch(() => ({ price: 150, chatMinutes: 3 })), currentCaller().catch(() => null), searchParams]);
+  const [caller, sp] = await Promise.all([currentCaller().catch(() => null), searchParams]);
+  // The price this visitor pays: their organisation's, if one brought them (Poveon Network).
+  const { price, chatMinutes } = await pricingFor(caller?.id ?? null).catch(() => ({ price: 150, chatMinutes: 3 }));
   const signedIn = !!caller && !caller.is_anonymous;
   // Logged in: home is the dashboard. The landing page is for visitors and guests; ?site=1 still opens it.
   if (signedIn && !sp.site) redirect("/account");

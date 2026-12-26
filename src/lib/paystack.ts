@@ -38,7 +38,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 /** Paystack is set up, or everything is free (features.free) so it isn't needed. */
 export const paymentsReady = () => features.free || paystackConfigured();
 
-export function initializeTransaction(p: { email: string; amountKobo: number; reference: string; callbackUrl: string; metadata: Record<string, unknown> }) {
+export function initializeTransaction(p: { email: string; amountKobo: number; reference: string; callbackUrl: string; metadata: Record<string, unknown>; /** Poveon Network: pay an organisation's share straight to its Paystack sub-account; Poveon keeps chargeKobo. */ split?: { subaccount: string; chargeKobo: number } }) {
   // Free (₦0): no Paystack. Go straight to the return page, which confirms it like a payment.
   if (p.amountKobo <= 0) {
     const u = new URL(p.callbackUrl);
@@ -48,8 +48,40 @@ export function initializeTransaction(p: { email: string; amountKobo: number; re
   }
   return call<{ authorization_url: string; access_code: string; reference: string }>("/transaction/initialize", {
     method: "POST",
-    body: JSON.stringify({ email: p.email, amount: p.amountKobo, currency: "NGN", reference: p.reference, callback_url: p.callbackUrl, metadata: p.metadata }),
+    body: JSON.stringify({
+      email: p.email, amount: p.amountKobo, currency: "NGN", reference: p.reference, callback_url: p.callbackUrl, metadata: p.metadata,
+      // Split: the main (Poveon) account gets exactly chargeKobo; the sub-account gets the rest and pays Paystack's fee.
+      ...(p.split ? { subaccount: p.split.subaccount, transaction_charge: p.split.chargeKobo, bearer: "subaccount" } : {}),
+    }),
   });
+}
+
+/* ---------------------------------------------------------------- Poveon Network: organisations' accounts */
+
+export type Bank = { name: string; code: string };
+/** Nigerian banks Paystack can pay into (for an organisation's share). */
+export async function listBanks(): Promise<Bank[]> {
+  const rows = await call<{ name: string; code: string; active: boolean }[]>("/bank?country=nigeria&currency=NGN&perPage=200");
+  const seen = new Set<string>();
+  return rows.filter((b) => b.active !== false && !seen.has(b.code) && seen.add(b.code)).map((b) => ({ name: b.name, code: b.code })).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * Make a Paystack sub-account for an organisation, so its share of each payment is paid to its bank
+ * automatically. Paystack checks the account number and gives back the account holder's name.
+ */
+export async function createSubaccount(p: { businessName: string; bankCode: string; accountNumber: string; email?: string | null }): Promise<{ code: string; accountName: string | null; bankName: string | null }> {
+  if (!/^\d{10}$/.test(p.accountNumber)) throw new Error("Please enter the 10-digit account number.");
+  const resolved = await call<{ account_name: string }>(`/bank/resolve?account_number=${p.accountNumber}&bank_code=${encodeURIComponent(p.bankCode)}`)
+    .catch(() => { throw new Error("Paystack couldn't find that account. Please check the bank and account number."); });
+  const body = (pct: number) => JSON.stringify({
+    business_name: p.businessName.slice(0, 100), settlement_bank: p.bankCode, account_number: p.accountNumber,
+    // Every payment sets Poveon's share exactly (transaction_charge), so this percentage isn't used.
+    percentage_charge: pct, ...(p.email ? { primary_contact_email: p.email } : {}),
+  });
+  type Sub = { subaccount_code: string; settlement_bank?: string; account_name?: string };
+  const sub = await call<Sub>("/subaccount", { method: "POST", body: body(0) }).catch(() => call<Sub>("/subaccount", { method: "POST", body: body(0.01) }));
+  return { code: sub.subaccount_code, accountName: sub.account_name ?? resolved.account_name ?? null, bankName: sub.settlement_bank ?? null };
 }
 
 export function verifyTransaction(reference: string) {

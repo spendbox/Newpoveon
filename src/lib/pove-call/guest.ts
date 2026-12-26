@@ -1,6 +1,7 @@
 import "server-only";
 import { after } from "next/server";
 import type { User } from "@supabase/supabase-js";
+import { linkCustomer } from "@/lib/partners";
 import { currentCaller, supabaseAdmin, supabaseUser } from "@/lib/supabase/server";
 import { updateMemory } from "./memory";
 
@@ -45,6 +46,9 @@ export async function adoptGuest(guestId: string | null, userId: string) {
     const { error } = await sb.from(table).update({ user_id: userId }).eq("user_id", guestId);
     if (error) console.error(`[pove adopt ${table}]`, error.message);
   }
+  // The organisation that brought them (Poveon Network): the account keeps its own if it has one.
+  const { data: oc } = await sb.from("org_customers").select("partner_id").eq("user_id", guestId).maybeSingle().then((r) => r, () => ({ data: null }));
+  if (oc?.partner_id) await linkCustomer(userId, oc.partner_id);
   // Minutes left: added to the account's own.
   const { data: c } = await sb.from("pove_credits").select("seconds").eq("user_id", guestId).maybeSingle();
   if (c?.seconds) {

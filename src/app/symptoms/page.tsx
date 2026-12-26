@@ -6,7 +6,7 @@ import { PageHero, WRAP } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
 import { TalkPanel } from "@/components/symptoms/talk-panel";
 import { StickyTalk } from "@/components/landing/sticky-talk";
-import { callSettings } from "@/lib/pove-call/server";
+import { pricingFor } from "@/lib/pove-call/server";
 import { currentCaller } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,8 @@ export const metadata: Metadata = {
 };
 
 export default async function SymptomsIndex() {
-  const [{ price }, caller] = await Promise.all([callSettings().catch(() => ({ price: 150 })), currentCaller().catch(() => null)]);
+  const caller = await currentCaller().catch(() => null);
+  const { price } = await pricingFor(caller?.id ?? null).catch(() => ({ price: 150 }));
   const signedIn = !!caller && !caller.is_anonymous;
   return (
     <main className="w-full pb-28">

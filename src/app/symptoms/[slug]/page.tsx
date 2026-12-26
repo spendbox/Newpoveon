@@ -7,7 +7,7 @@ import { PageHero, WRAP } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
 import { TalkPanel } from "@/components/symptoms/talk-panel";
 import { StickyTalk } from "@/components/landing/sticky-talk";
-import { callSettings } from "@/lib/pove-call/server";
+import { pricingFor } from "@/lib/pove-call/server";
 import { currentCaller } from "@/lib/supabase/server";
 import { site } from "@/config/site";
 
@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SymptomPage({ params }: Props) {
   const g = SYMPTOM[(await params).slug];
   if (!g) notFound();
-  const [{ price }, caller] = await Promise.all([callSettings().catch(() => ({ price: 150 })), currentCaller().catch(() => null)]);
+  const caller = await currentCaller().catch(() => null);
+  const { price } = await pricingFor(caller?.id ?? null).catch(() => ({ price: 150 }));
   const signedIn = !!caller && !caller.is_anonymous;
   const related = g.related.map((r) => SYMPTOM[r]).filter(Boolean);
 
