@@ -17,7 +17,7 @@ export const ADMIN_MAIN: AdminLink[] = [
 export const ADMIN_GROUPS: AdminGroup[] = [
   { title: "", items: [L("/admin", "Overview", "home"), L("/admin/revenue", "Revenue", "chart"), L("/admin/visitors", "Visitors and drop-off", "eye")] },
   { title: "People", items: [L("/admin/users", "Users", "user"), L("/admin/requests", "Requests", "clipboard"), L("/admin/bio-age", "Biological age", "dna"), L("/admin/dr-pove", "Pove calls", "phone"), L("/admin/medicines", "Pove medicines", "pill"), L("/admin/reviews", "Doctor reviews", "stethoscope"), L("/admin/prescriptions", "Prescriptions", "clipboard")] },
-  { title: "Growth", items: [L("/admin/pharmacies", "Pharmacy QR codes", "location"), L("/admin/brain", "Brain games", "mind")] },
+  { title: "Growth", items: [L("/admin/network", "Poveon Network", "location"), L("/admin/brain", "Brain games", "mind")] },
   { title: "Content", items: [L("/admin/cards", "Daily cards", "box"), L("/admin/challenges", "Health challenges", "target"), L("/admin/contacts", "Emergency contacts", "alert")] },
   ...(consultsOn || features.doctors || !features.free
     ? [{ title: "Money and doctors", items: [

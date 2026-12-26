@@ -6,7 +6,7 @@ import { PoveStart } from "@/app/account/dr-pove/start-call";
 import { Icon } from "@/components/icons";
 import { MinutesPicker } from "@/components/landing/minutes-picker";
 import { SiteHeader } from "@/components/page-hero";
-import { aiConfigured, callSettings, callsOf, confirmTopup, creditOf, isTopupReference } from "@/lib/pove-call/server";
+import { aiConfigured, pricingFor, callsOf, confirmTopup, creditOf, isTopupReference } from "@/lib/pove-call/server";
 import { SEE_DOCTOR } from "@/lib/pove-call/util";
 import { currentCaller, supabaseConfigured } from "@/lib/supabase/server";
 import { startGuestCallAction, startGuestChatAction } from "./actions";
@@ -25,7 +25,7 @@ export default async function TalkPage({ searchParams }: { searchParams: Promise
   if (!u.is_anonymous) redirect(`/account/dr-pove${topup ? `?topup=${topup}` : ""}`);
   // Back from Paystack: add the minutes now (the webhook may beat us to it, which is fine).
   const added = topup ? await confirmTopup(topup).then((r) => (r.status === "paid" ? r.seconds : null), () => null) : null;
-  const [{ price, chatMinutes }, calls, credit] = await Promise.all([callSettings(), callsOf(u.id).catch(() => []), creditOf(u.id).catch(() => 0)]);
+  const [{ price, chatMinutes }, calls, credit] = await Promise.all([pricingFor(u.id), callsOf(u.id).catch(() => []), creditOf(u.id).catch(() => 0)]);
   const on = aiConfigured();
   const ready = credit >= 60;
   return (

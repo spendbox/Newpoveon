@@ -13,7 +13,8 @@ import { isGameSlug } from "@/lib/brain/games";
 import { saveBundleSettings, saveGameSettings } from "@/lib/brain/server";
 import { addDoctor, setDoctorFee, setDoctorStatus } from "@/lib/doctors/server";
 import { addReviewDoctor, cleanSignature, reassignReview, setReviewDoctorActive, setReviewDoctorSignature } from "@/lib/doctors/reviews";
-import { addPartner, setPartnerActive } from "@/lib/partners";
+import { addPartner, partnerById, saveNetworkSettings, savePayout, setPartnerActive, updatePartner, type OrgInput } from "@/lib/partners";
+import { createSubaccount, paystackConfigured } from "@/lib/paystack";
 import { createAdminRx } from "@/lib/doctors/admin-rx";
 
 const str = (f: FormData, k: string, max = 500) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -534,18 +535,55 @@ export async function reassignReviewAction(f: FormData) {
   revalidatePath("/admin/reviews");
 }
 
-/* Pharmacy partners (QR cards) */
+/* Poveon Network: organisations (pharmacies, labs, hospitals, clinics, doctors) */
+const NET = "/admin/network";
+const orgInput = (f: FormData): OrgInput => {
+  const raw = str(f, "minute_price", 10).replace(/[₦,\s]/g, "");
+  return {
+    name: str(f, "name", 100), kind: str(f, "kind", 20), area: str(f, "area", 100), contact_name: str(f, "contact", 80), phone: str(f, "phone", 30),
+    email: str(f, "email", 120), licence_no: str(f, "licence", 60), about: str(f, "about", 400), minute_price: raw === "" ? null : Number(raw),
+  };
+};
+const back = (q: string) => { revalidatePath(NET); redirect(`${NET}${q}`); };
 export async function addPartnerAction(f: FormData) {
   await requireAdmin();
   let err = "", id = "";
-  try { id = (await addPartner({ name: str(f, "name", 80), area: str(f, "area", 80), contact_name: str(f, "contact", 80), phone: str(f, "phone", 30) })).id; } catch (e) { err = (e as Error).message; }
-  revalidatePath("/admin/pharmacies");
-  redirect(`/admin/pharmacies${err ? `?err=${encodeURIComponent(err)}` : `?added=${id}`}`);
+  try { id = (await addPartner(orgInput(f))).id; } catch (e) { err = (e as Error).message; }
+  back(err ? `?err=${encodeURIComponent(err)}` : `?added=${id}`);
+}
+export async function updatePartnerAction(f: FormData) {
+  await requireAdmin();
+  const id = uuid(f, "id");
+  let err = "";
+  try { await updatePartner(id, orgInput(f)); } catch (e) { err = (e as Error).message; }
+  back(err ? `?edit=${id}&err=${encodeURIComponent(err)}` : `?saved=${id}`);
+}
+/** Make the organisation's Paystack sub-account, so its share is paid to its bank automatically. */
+export async function payoutAction(f: FormData) {
+  await requireAdmin();
+  const id = uuid(f, "id");
+  let err = "";
+  try {
+    if (!paystackConfigured()) throw new Error("Paystack isn't set up yet, so the account can't be added.");
+    const org = await partnerById(id);
+    if (!org) throw new Error("That organisation wasn't found.");
+    const acct = str(f, "account", 10).replace(/\D/g, "");
+    const sub = await createSubaccount({ businessName: org.name, bankCode: str(f, "bank", 20), accountNumber: acct, email: org.email });
+    await savePayout(id, { code: sub.code, bankName: sub.bankName ?? str(f, "bank_name", 80), accountName: sub.accountName, last4: acct.slice(-4) });
+  } catch (e) { err = (e as Error).message; }
+  back(err ? `?payout=${id}&err=${encodeURIComponent(err)}` : `?paid=${id}`);
+}
+export async function networkSettingsAction(f: FormData) {
+  await requireAdmin();
+  let err = "";
+  const n = (k: string) => Number(str(f, k, 10).replace(/[₦,\s]/g, ""));
+  try { await saveNetworkSettings(n("base_fee"), n("min_margin"), n("max_price")); } catch (e) { err = (e as Error).message; }
+  back(err ? `?err=${encodeURIComponent(err)}` : "?settings=1");
 }
 export async function partnerActiveAction(f: FormData) {
   await requireAdmin();
   await setPartnerActive(uuid(f, "id"), str(f, "active", 5) === "yes");
-  revalidatePath("/admin/pharmacies");
+  revalidatePath(NET);
 }
 
 /* Prescriptions written in the admin, for any patient */

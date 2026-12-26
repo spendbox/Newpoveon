@@ -5,7 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { DeleteCall } from "./delete-calls";
-import { aiConfigured, callSettings, callsOf, closeStaleCalls, confirmTopup, creditOf, isTopupReference } from "@/lib/pove-call/server";
+import { aiConfigured, pricingFor, callsOf, closeStaleCalls, confirmTopup, creditOf, isTopupReference } from "@/lib/pove-call/server";
 import { AddMinutes } from "./add-minutes";
 import { PoveStart } from "./start-call";
 import { startCallAction, startChatAction } from "./actions";
@@ -22,7 +22,7 @@ export default async function DrPovePage({ searchParams }: { searchParams: Promi
   const user = await getUser();
   // Back from paying for minutes: add them now (the webhook may beat us to it, which is fine).
   const added = typeof sp.topup === "string" && isTopupReference(sp.topup) ? await confirmTopup(sp.topup).then((r) => (r.status === "paid" ? r.seconds : null), () => null) : null;
-  const settings = await callSettings();
+  const settings = await pricingFor(user.id); // their organisation's price, if they have one
   const { price, minutes, chatMinutes } = settings;
   const paid = price > 0; // calls use the person's minutes, bought with the slider
   // A call left open (the screen went off) is finished in the background, so its plan gets written.

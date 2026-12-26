@@ -12,7 +12,8 @@ import { assignDependant } from "@/lib/families/server";
 import { applyCallActions, familyNames, summaryExtras } from "./agent";
 import { clearMemory, updateMemory } from "./memory";
 import { openReview } from "@/lib/doctors/reviews";
-import { partnerFromCookie } from "@/lib/partners";
+import { linkCustomer, networkSettings, orgForBuyer, type Partner } from "@/lib/partners";
+import { splitFor } from "@/lib/network";
 import { saveIntake } from "./intake";
 import { parseSummaryText, SUMMARY_SHAPE } from "./summary-schema";
 import { chatNote, SUMMARY_PROMPT, SYSTEM_PROMPT, turnNote } from "./prompt";
@@ -84,6 +85,19 @@ export async function saveCallSettings(price: number, chat?: number) {
   }
 }
 
+/**
+ * The price per minute this person pays, and the organisation in the Poveon Network they belong to
+ * (SQL 52). Someone with no organisation pays Poveon's own price. A chat costs chatMinutes of it.
+ */
+export async function pricingFor(userId: string | null, pageCode?: string | null): Promise<CallSettings & { org: Partner | null }> {
+  const settings = await callSettings();
+  if (settings.price === 0) return { ...settings, org: null }; // free for everyone
+  const org = await orgForBuyer(userId, pageCode).catch(() => null);
+  if (!org) return { ...settings, org: null };
+  const { pricePerMinute } = splitFor(1, org, settings.price, await networkSettings());
+  return { ...settings, price: pricePerMinute, org };
+}
+
 /* ---------------------------------------------------------------- Calls and payment */
 
 export async function callOf(userId: string, id: string): Promise<Call | null> {
@@ -110,27 +124,36 @@ export async function creditOf(userId: string): Promise<number> {
 }
 
 /** Buy call time: any whole number of minutes from 5 to 60, at the admin's price per minute. Returns the Paystack page. */
-export async function startTopup(user: { id: string; email: string }, minutesRaw: unknown, back = "/account/dr-pove"): Promise<string> {
+export async function startTopup(user: { id: string; email: string }, minutesRaw: unknown, back = "/account/dr-pove", pageCode?: string | null): Promise<string> {
   const minutes = topupMinutes(minutesRaw);
   if (!minutes) throw new Error("Please pick between 5 and 60 minutes.");
-  const { price } = await callSettings();
-  if (price === 0) throw new Error("Calls are free right now: no need to add minutes.");
+  const { price: standard } = await callSettings();
+  if (standard === 0) throw new Error("Calls are free right now: no need to add minutes.");
   if (!paystackConfigured()) throw new Error("Payments for Pove aren't switched on yet. Please try again later.");
   if (!(await creditReady())) throw new Error("Adding minutes isn't ready yet. Please try again later.");
   if (!/\S+@\S+\.\S+/.test(user.email)) throw new Error("Please enter your email for the receipt.");
   const reference = `PT-${randomToken(9)}`;
-  const amountKobo = price * minutes * 100;
+  // Poveon Network (SQL 52): the customer's organisation sets the price, and its share is split off.
+  const org = await orgForBuyer(user.id, pageCode).catch(() => null);
+  const split = splitFor(minutes, org, standard, await networkSettings());
+  const amountKobo = split.amountKobo;
   const row = { user_id: user.id, reference, seconds: minutes * 60, amount_kobo: amountKobo };
+  const splitCols = org ? { price_per_minute: split.pricePerMinute, base_fee_kobo: split.baseKobo, org_share_kobo: split.orgKobo, org_paid_direct: split.direct } : { price_per_minute: split.pricePerMinute, base_fee_kobo: split.baseKobo, org_share_kobo: 0 };
   // The receipt email is kept too (after SQL 40), so the admin can see who paid before they have an account.
-  // Came from a pharmacy's QR code (SQL 44): credit that pharmacy with the payment.
-  const partner = await partnerFromCookie().catch(() => null);
-  let { error } = await db().from("pove_topups").insert({ ...row, email: user.email.toLowerCase(), ...(partner ? { partner_id: partner } : {}) });
-  if (error && partner) ({ error } = await db().from("pove_topups").insert({ ...row, email: user.email.toLowerCase() }));
+  // Came from an organisation (QR code, its page, or its customer): credit it with the payment.
+  const email = user.email.toLowerCase();
+  const partner = org?.id ?? null;
+  let { error } = await db().from("pove_topups").insert({ ...row, email, ...(partner ? { partner_id: partner } : {}), ...splitCols });
+  // Before SQL 52 the split columns don't exist. Then the organisation's share can't be split off: charge Poveon's price.
+  if (error && org && amountKobo !== standard * minutes * 100) throw new Error("Couldn't start the payment. Please try again later.");
+  if (error) ({ error } = await db().from("pove_topups").insert({ ...row, email, ...(partner ? { partner_id: partner } : {}) }));
+  if (error && partner) ({ error } = await db().from("pove_topups").insert({ ...row, email }));
   if (error) ({ error } = await db().from("pove_topups").insert(row));
   if (error) throw new Error("Couldn't start the payment. Please try again.");
   const tx = await initializeTransaction({
     email: user.email, amountKobo, reference, callbackUrl: `${site.siteUrl}${back}?topup=${reference}`,
-    metadata: { purpose: "dr_pove_time", custom_fields: [{ display_name: "Product", variable_name: "product", value: `${minutes} minutes with Pove` }] },
+    metadata: { purpose: "dr_pove_time", custom_fields: [{ display_name: "Product", variable_name: "product", value: `${minutes} minutes with Pove` }, ...(org ? [{ display_name: "Provider", variable_name: "provider", value: org.name }] : [])] },
+    ...(split.direct && org?.paystack_subaccount ? { split: { subaccount: org.paystack_subaccount, chargeKobo: split.baseKobo } } : {}),
   });
   return tx.authorization_url;
 }
@@ -154,7 +177,7 @@ export const isTopupReference = (r: unknown): r is string => typeof r === "strin
 /** Add the time once Paystack says it's paid. Safe to run twice (webhook and return page). */
 export async function confirmTopup(reference: string): Promise<{ status: "paid" | "pending"; seconds: number }> {
   if (!isTopupReference(reference)) return { status: "pending", seconds: 0 };
-  const { data: t } = await db().from("pove_topups").select("id, user_id, seconds, amount_kobo, status").eq("reference", reference).maybeSingle();
+  const { data: t } = await db().from("pove_topups").select("id, user_id, seconds, amount_kobo, status, partner_id").eq("reference", reference).maybeSingle();
   if (!t) return { status: "pending", seconds: 0 };
   if (t.status === "paid") return { status: "paid", seconds: t.seconds };
   const tx = await verifyTransaction(reference);
@@ -167,6 +190,8 @@ export async function confirmTopup(reference: string): Promise<{ status: "paid" 
       await db().from("pove_topups").update({ status: "pending", paid_at: null }).eq("id", t.id); // try again next time
       throw new Error(error.message);
     }
+    // Their first purchase through an organisation makes them its customer (SQL 52).
+    if (t.partner_id) await linkCustomer(t.user_id, t.partner_id);
   }
   return { status: "paid", seconds: t.seconds };
 }
@@ -206,8 +231,8 @@ export async function startCall(user: { id: string; email: string; guest?: boole
     row = { minutes: Math.max(1, Math.floor(left / 60)), amount_kobo: 0, credit: true };
   }
   const call = { ...row, user_id: user.id, reference: `PC-${randomToken(9)}`, status: "paid", paid_at: new Date().toISOString(), transcript: opening(user.guest) };
-  // Came from a pharmacy's QR code (SQL 44): credit that pharmacy with the call.
-  const partner = await partnerFromCookie().catch(() => null);
+  // The organisation in the Poveon Network this person belongs to (or whose QR code they scanned) gets the credit.
+  const partner = (await orgForBuyer(user.id).catch(() => null))?.id ?? null;
   let { data, error } = await db().from("dr_pove_calls").insert({ ...call, ...(partner ? { partner_id: partner } : {}) }).select("id").single();
   if (error && partner) ({ data, error } = await db().from("dr_pove_calls").insert(call).select("id").single());
   if (error || !data) throw new Error("Couldn't start the call. Please try again.");
@@ -238,7 +263,7 @@ export async function startChat(user: { id: string; guest?: boolean }): Promise<
   }
   const row = { user_id: user.id, mode: "chat", credit: false, minutes: CHAT_WINDOW_MINUTES, amount_kobo: 0, charged_seconds: cost,
     reference: `PC-${randomToken(9)}`, status: "paid", paid_at: new Date().toISOString(), transcript: chatOpening(user.guest) };
-  const partner = await partnerFromCookie().catch(() => null);
+  const partner = (await orgForBuyer(user.id).catch(() => null))?.id ?? null;
   let { data, error } = await db().from("dr_pove_calls").insert({ ...row, ...(partner ? { partner_id: partner } : {}) }).select("id").single();
   if (error && partner) ({ data, error } = await db().from("dr_pove_calls").insert(row).select("id").single());
   if (error || !data) throw new Error("Couldn't start the chat. Please try again.");
